@@ -20,6 +20,6 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "fontawesome": "^5.6.3"
+        "@fortawesome/fontawesome-free": "^7.3.1"
     }
 }
