@@ -1,8 +1,9 @@
 {
     "version": "2.0.0",
     "tasks": [
-        { "label": "Serve Laravel", "type": "shell", "command": "php artisan serve", "isBackground": true, "problemMatcher": [] },
-        { "label": "Serve phpMyAdmin", "type": "shell", "command": "php -S localhost:8080 -t C:\\phpmyadmin", "isBackground": true, "problemMatcher": [] },
-        { "label": "Start Laravel and phpMyAdmin", "dependsOn": ["Serve Laravel", "Serve phpMyAdmin"], "problemMatcher": [] }
+        { "label": "npm run dev", "type": "shell", "command": "npm run dev", "isBackground": true, "problemMatcher": [] },
+        { "label": "php artisan serve", "type": "shell", "command": "php artisan serve", "isBackground": true, "problemMatcher": [] },
+        { "label": "run phpMyAdmin", "type": "shell", "command": "php -S localhost:8080 -t C:\\phpmyadmin", "isBackground": true, "problemMatcher": [] },
+        { "label": "Start all of them", "dependsOn": ["php artisan serve", "npm run dev", "run phpMyAdmin"], "problemMatcher": [] }
     ]
 }
