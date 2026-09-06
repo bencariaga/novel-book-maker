@@ -1,0 +1,8 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        { "label": "Serve Laravel", "type": "shell", "command": "php artisan serve", "isBackground": true, "problemMatcher": [] },
+        { "label": "Serve phpMyAdmin", "type": "shell", "command": "php -S localhost:8080 -t C:\\phpmyadmin", "isBackground": true, "problemMatcher": [] },
+        { "label": "Start Laravel and phpMyAdmin", "dependsOn": ["Serve Laravel", "Serve phpMyAdmin"], "problemMatcher": [] }
+    ]
+}
