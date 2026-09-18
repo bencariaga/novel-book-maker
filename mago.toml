@@ -1,0 +1,17 @@
+[formatter]
+preset = "laravel"
+
+space-around-concatenation-binary-operator = true
+following-clause-on-newline = false
+
+classlike-brace-style = "next-line"
+function-brace-style = "next-line"
+method-brace-style = "next-line"
+closure-brace-style = "same-line"
+
+inline-empty-anonymous-class-braces = true
+inline-empty-closure-braces = true
+
+trailing-comma = true
+sort-uses = "alpha-ascending"
+expand-use-groups = true
