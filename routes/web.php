@@ -6,7 +6,7 @@ use App\Http\Controllers\FranchiseController;
 use App\Http\Controllers\NovelController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('login'));
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('pages.login'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
