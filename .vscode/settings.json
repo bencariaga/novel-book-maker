@@ -1,4 +1,9 @@
 {
+    "[php]": {
+        "editor.defaultFormatter": "clearlyip.mago-vscode-extension",
+        "editor.formatOnSave": true
+    },
+
     "mago.executablePath": "C:\\Users\\Benhur\\.mago-lsp\\mago.exe",
     "mago.configPath": "C:\\code-projects\\novel-book-maker\\mago.toml",
     "mago.workspace": "C:\\code-projects\\novel-book-maker"
