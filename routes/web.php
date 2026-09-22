@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FranchiseController;
 use App\Http\Controllers\NovelController;
+use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
+use App\Livewire\Pages\Characters\Show as CharacterShowPage;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('pages.login'));
@@ -20,4 +22,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/franchises/{franchise:slug}', [FranchiseController::class, 'show'])->name('franchises.show');
     Route::get('/novels/{novel:slug}', [NovelController::class, 'show'])->name('novels.show');
     Route::get('/novels/{novel:slug}/write', [NovelController::class, 'write'])->name('novels.write');
+    Route::get('/characters', CharacterIndexPage::class)->name('characters.index');
+    Route::get('/characters/{character}', CharacterShowPage::class)->name('characters.show');
 });
