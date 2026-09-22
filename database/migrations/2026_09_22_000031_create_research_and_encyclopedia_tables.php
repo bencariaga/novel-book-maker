@@ -47,8 +47,6 @@ return new class extends Migration
             $table->string('relationship_type')->default('Referenced');
             $table->text('description')->nullable();
             $table->timestamps();
-
-            $table->index(['inspirationable_type', 'inspirationable_id']);
         });
 
         Schema::create('trivia', function (Blueprint $table) {
@@ -59,7 +57,6 @@ return new class extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
 
-            $table->index(['triviable_type', 'triviable_id']);
             $table->index('sort_order');
         });
 
@@ -76,7 +73,6 @@ return new class extends Migration
             $table->timestamps();
 
             $table->primary(['tag_id', 'taggable_type', 'taggable_id']);
-            $table->index(['taggable_type', 'taggable_id']);
         });
     }
 

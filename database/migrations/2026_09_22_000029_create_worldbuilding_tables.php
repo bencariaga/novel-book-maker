@@ -125,22 +125,6 @@ return new class extends Migration
             $table->index('franchise_id');
         });
 
-        Schema::create('settings', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('parent_id')->nullable()->constrained('settings')->nullOnDelete();
-            $table->string('name');
-            $table->string('slug')->nullable();
-            $table->string('setting_type')->default('Other');
-            $table->text('summary')->nullable();
-            $table->longText('description')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-
-            $table->unique(['franchise_id', 'slug']);
-            $table->index(['franchise_id', 'parent_id']);
-        });
-
         Schema::create('setting_attributes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('setting_id')->constrained()->cascadeOnDelete();

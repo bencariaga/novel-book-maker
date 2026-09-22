@@ -13,6 +13,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read int $id
+ * @property-read int|null $franchise_id
+ * @property-read string|null $name
+ * @property-read string|null $full_name
+ * @property-read string|null $summary
+ */
 class Character extends Model
 {
     use HasFactory;

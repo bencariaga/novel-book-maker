@@ -1,7 +1,9 @@
 <div {{ $attributes->merge(['class' => 'flex items-center justify-center gap-3']) }}>
-    <div class="rounded-2xl bg-teal-700 p-3 shadow-lg shadow-teal-900/20">
-        <i class="fa-solid fa-feather-pointed text-2xl text-white"></i>
-    </div>
+    <img
+        src="{{ asset('images/novel-book-maker-logo.png') }}"
+        alt="{{ config('app.name', 'Novel Book Maker') }} logo"
+        class="h-12 w-12 rounded-xl object-cover shadow-lg shadow-teal-900/10 ring-1 ring-slate-200 dark:ring-slate-700"
+    >
 
     <span class="font-display text-3xl font-semibold tracking-tight text-black dark:text-white">
         {{ config('app.name', 'Novel Book Maker') }}
