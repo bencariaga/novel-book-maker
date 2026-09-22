@@ -12,8 +12,33 @@ class Setting extends Model
 
     protected $guarded = [];
 
-    public function novel(): BelongsTo
+    public function franchise(): BelongsTo
     {
-        return $this->belongsTo(Novel::class);
+        return $this->belongsTo(Franchise::class);
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function novels(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Novel::class, 'novel_settings');
+    }
+
+    public function attributes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SettingAttribute::class);
+    }
+
+    public function cultures(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Culture::class, 'setting_cultures');
     }
 }

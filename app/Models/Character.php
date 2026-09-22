@@ -118,4 +118,29 @@ class Character extends Model
     {
         return $this->hasMany(CharacterArc::class);
     }
+
+    public function cultures(): HasMany
+    {
+        return $this->hasMany(CharacterCulture::class);
+    }
+
+    public function languages(): HasMany
+    {
+        return $this->hasMany(CharacterLanguage::class);
+    }
+
+    public function religions(): HasMany
+    {
+        return $this->hasMany(CharacterReligion::class);
+    }
+
+    public function organizations(): HasMany
+    {
+        return $this->hasMany(CharacterOrganization::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(CharacterItem::class);
+    }
 }

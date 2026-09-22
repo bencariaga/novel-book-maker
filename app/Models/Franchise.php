@@ -23,4 +23,54 @@ class Franchise extends Model
     {
         return $this->hasMany(Character::class);
     }
+
+    public function settings(): HasMany
+    {
+        return $this->hasMany(Setting::class);
+    }
+
+    public function species(): HasMany
+    {
+        return $this->hasMany(Species::class);
+    }
+
+    public function cultures(): HasMany
+    {
+        return $this->hasMany(Culture::class);
+    }
+
+    public function languages(): HasMany
+    {
+        return $this->hasMany(Language::class);
+    }
+
+    public function religions(): HasMany
+    {
+        return $this->hasMany(Religion::class);
+    }
+
+    public function organizations(): HasMany
+    {
+        return $this->hasMany(Organization::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class);
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
+    public function technologies(): HasMany
+    {
+        return $this->hasMany(Technology::class);
+    }
+
+    public function magicSystems(): HasMany
+    {
+        return $this->hasMany(MagicSystem::class);
+    }
 }
