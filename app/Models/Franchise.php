@@ -88,4 +88,9 @@ class Franchise extends Model
     {
         return $this->hasMany(MagicSystem::class);
     }
+
+    public function inspirations(): HasMany
+    {
+        return $this->hasMany(Inspiration::class);
+    }
 }
