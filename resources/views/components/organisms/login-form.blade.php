@@ -8,7 +8,7 @@
             <x-molecules.input-group :id="$field['id']" :name="$field['name']" :type="$field['type']" :label="$field['label']" :icon="$field['icon']" :autocomplete="$field['autocomplete']" :placeholder="$field['placeholder']" :required="$field['required']" :value="$field['value']" />
         @endforeach
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-3">
             <div class="flex items-center">
                 <x-atoms.checkbox id="remember" name="remember" value="1" />
 
@@ -17,8 +17,8 @@
                 </x-atoms.label>
             </div>
 
-            <div class="text-sm leading-6">
-                <span class="text-sm text-slate-400">Need help signing in?</span>
+            <div class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Secure workspace
             </div>
         </div>
 

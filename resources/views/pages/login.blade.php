@@ -12,15 +12,31 @@
         </x-atoms.button>
     </div>
 
-    <x-molecules.brand-header class="mb-8" />
+    <div class="surface-panel p-6 sm:p-7">
+        <x-molecules.brand-header class="mb-6 justify-center" />
 
-    <h2 class="text-center font-display text-2xl font-semibold text-slate-950 dark:text-white">
-        Sign in to your account
-    </h2>
+        <div class="text-center">
+            <p class="page-kicker">Welcome back</p>
+            <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                Continue your story
+            </h2>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Your workspace for planning worlds, tracking characters, and finishing the next draft.
+            </p>
+        </div>
 
-    <p class="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
-        A calm workspace for building worlds and finishing books.
-    </p>
+        <div class="mt-6 grid gap-2 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-2.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                Planning
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-2.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                Writing
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-2.5 text-center text-[0.66rem] font-semibold uppercase tracking-[0.12em] text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                Research
+            </div>
+        </div>
 
-    <x-organisms.login-form :fields="$fields" />
+        <x-organisms.login-form :fields="$fields" />
+    </div>
 </x-templates.auth-layout>
