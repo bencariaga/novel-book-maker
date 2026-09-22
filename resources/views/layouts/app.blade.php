@@ -68,7 +68,28 @@
                             </div>
 
                             <div class="flex items-center gap-2.5">
-                                <a href="{{ route('search.index') }}" class="secondary-button">Search</a>
+                                <div class="header-crest" aria-hidden="true">
+                                    <i class="fa-solid fa-book-open-reader text-[0.8rem]"></i>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="theme-toggle theme-toggle-small"
+                                    data-theme-toggle
+                                    aria-label="Toggle dark mode"
+                                    aria-pressed="false"
+                                >
+                                    <span class="theme-toggle-track">
+                                        <span class="theme-toggle-indicator"></span>
+                                        <span class="theme-toggle-option sun is-active" data-theme-option="sun" aria-hidden="true">
+                                            <i class="fa-solid fa-sun"></i>
+                                        </span>
+                                        <span class="theme-toggle-option moon" data-theme-option="moon" aria-hidden="true">
+                                            <i class="fa-solid fa-moon"></i>
+                                        </span>
+                                    </span>
+                                </button>
+
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" class="ghost-button">Logout</button>

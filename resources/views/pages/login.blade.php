@@ -6,37 +6,43 @@
 @endphp
 
 <x-templates.auth-layout>
-    <div class="mb-3 flex justify-end px-2">
-        <x-atoms.button
+    <div class="mb-2 flex justify-end px-2">
+        <button
             type="button"
-            variant="ghost"
-            icon="fa-circle-half-stroke"
+            class="theme-toggle"
             data-theme-toggle
             aria-label="Toggle dark mode"
             aria-pressed="false"
-            class="login-appearance-button border border-slate-300 bg-slate-100/90 text-slate-900 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-700"
         >
-            Appearance
-        </x-atoms.button>
+            <span class="theme-toggle-track">
+                <span class="theme-toggle-indicator"></span>
+                <span class="theme-toggle-option sun is-active" data-theme-option="sun" aria-hidden="true">
+                    <i class="fa-solid fa-sun"></i>
+                </span>
+                <span class="theme-toggle-option moon" data-theme-option="moon" aria-hidden="true">
+                    <i class="fa-solid fa-moon"></i>
+                </span>
+            </span>
+        </button>
     </div>
 
-    <div class="surface-panel login-card mx-auto max-h-[90vh] overflow-hidden p-5 sm:p-7 lg:p-8">
-        <x-molecules.brand-header class="mb-5 justify-center" />
+    <div class="surface-panel login-card mx-auto max-w-md max-h-[85vh] overflow-hidden p-4 sm:p-5 lg:p-6">
+        <x-molecules.brand-header class="mb-3 justify-center" />
 
         <div class="text-center">
-            <p class="page-kicker login-page-kicker">Welcome back</p>
-            <h2 class="login-title mt-3 font-display text-5xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-[4rem]">
+            <p class="page-kicker login-page-kicker text-xs">Welcome back</p>
+            <h2 class="login-title mt-2 font-display text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
                 Continue your story
             </h2>
-            <p class="login-subtitle mt-3 text-base text-slate-600 dark:text-slate-400">
+            <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-400">
                 Your workspace for planning worlds, tracking characters, and finishing the next draft.
             </p>
         </div>
 
-        <div class="login-pill-grid mt-5 grid gap-3 sm:grid-cols-3">
-            <div class="login-pill">Planning</div>
-            <div class="login-pill">Writing</div>
-            <div class="login-pill">Research</div>
+        <div class="login-pill-grid mt-4 grid gap-2 sm:grid-cols-3">
+            <div class="login-pill text-xs py-1.5">Planning</div>
+            <div class="login-pill text-xs py-1.5">Writing</div>
+            <div class="login-pill text-xs py-1.5">Research</div>
         </div>
 
         <x-organisms.login-form :fields="$fields" />

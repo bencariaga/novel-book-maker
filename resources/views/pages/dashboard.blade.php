@@ -2,11 +2,11 @@
 
 @section('content')
     <div class="space-y-8">
-        <section class="surface-panel p-5 sm:p-7">
+        <section class="surface-panel dashboard-hero p-5 sm:p-7">
             <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                <div>
-                    <p class="page-kicker">{{ now()->format('l, F j') }}</p>
-                    <h1 class="mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+                <div class="flex-1">
+                    <p class="page-kicker dashboard-kicker">{{ now()->format('l, F j') }}</p>
+                    <h1 class="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
                         Good to see you, {{ auth()->user()->name }}.
                     </h1>
                     <p class="mt-3 max-w-xl text-sm text-slate-500 dark:text-slate-400">
@@ -21,9 +21,9 @@
             </div>
         </section>
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="dashboard-metrics grid gap-4 sm:grid-cols-3">
             @foreach ([['label' => 'Words written', 'value' => number_format($stats['words']), 'icon' => 'fa-pen-nib'], ['label' => 'Chapters', 'value' => number_format($stats['chapters']), 'icon' => 'fa-book-open'], ['label' => 'Active novels', 'value' => number_format($stats['active']), 'icon' => 'fa-sparkles']] as $stat)
-                <div class="surface-card p-5">
+                <div class="metric-card surface-card p-5">
                     <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
                         <span>{{ $stat['label'] }}</span>
                         <i class="fa-solid {{ $stat['icon'] }} text-teal-700 dark:text-teal-400"></i>

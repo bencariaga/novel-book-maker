@@ -9,6 +9,13 @@ const updateThemeToggleState = () => {
     document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
         toggle.setAttribute('aria-pressed', String(isDark));
         toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        toggle.classList.toggle('is-dark', isDark);
+
+        const sunOption = toggle.querySelector('[data-theme-option="sun"]');
+        const moonOption = toggle.querySelector('[data-theme-option="moon"]');
+
+        if (sunOption) sunOption.classList.toggle('is-active', !isDark);
+        if (moonOption) moonOption.classList.toggle('is-active', isDark);
     });
 };
 
