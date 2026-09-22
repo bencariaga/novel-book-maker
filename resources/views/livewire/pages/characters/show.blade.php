@@ -1,96 +1,85 @@
-<div class="min-h-screen bg-[#f6f3ee] dark:bg-[#121518]">
-    <div class="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-        <header class="mb-8 rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm shadow-slate-200/40 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-none">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+@extends('layouts.app', ['title' => $character->name])
+
+@section('content')
+    <div class="space-y-6">
+        <header class="surface-panel p-5 sm:p-6">
+            <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                 <div class="flex items-center gap-4">
                     <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
                         {{ Str::limit($character->name, 1, '') ?: 'C' }}
                     </span>
 
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">
-                            {{ $character->franchise?->name ?? 'Franchise' }}
-                        </p>
-                        <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
-                            {{ $character->name }}
-                        </h1>
+                        <p class="page-kicker">{{ $character->franchise?->name ?? 'Franchise' }}</p>
+                        <h1 class="page-title mt-3">{{ $character->name }}</h1>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('characters.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                        <i class="fa-solid fa-arrow-left mr-2"></i>
-                        All characters
-                    </a>
-
-                    <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-teal-800">
-                        <i class="fa-solid fa-pen"></i>
-                        Edit
-                    </button>
+                    <a href="{{ route('characters.index') }}" class="secondary-button"><i class="fa-solid fa-arrow-left"></i> All characters</a>
+                    <button type="button" class="primary-button"><i class="fa-solid fa-pen"></i> Edit</button>
                 </div>
             </div>
         </header>
 
-        <div class="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_360px]">
             <main class="space-y-6">
-                <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                    <x-atoms.eyebrow>Overview</x-atoms.eyebrow>
+                <section class="surface-card p-6">
+                    <p class="page-kicker">Overview</p>
                     <p class="mt-4 text-base leading-7 text-slate-700 dark:text-slate-300">
                         {{ $character->summary ?: 'This character does not yet have a written overview.' }}
                     </p>
                 </section>
 
-                <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                    <x-atoms.eyebrow>Core profile</x-atoms.eyebrow>
+                <section class="surface-card p-6">
+                    <p class="page-kicker">Core profile</p>
 
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Status</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">{{ $character->status?->value ?? 'unknown' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Status</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->status?->value ?? 'unknown' }}</p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Alias</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">{{ $character->alias ?? 'No alias recorded' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Alias</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->alias ?? 'No alias recorded' }}</p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Full name</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">{{ $character->full_name ?? 'Not provided' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Full name</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->full_name ?? 'Not provided' }}</p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Novel appearances</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">{{ $character->novels->count() }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Novel appearances</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->novels->count() }}</p>
                         </div>
                     </div>
                 </section>
 
                 @if ($character->traits->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Traits</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">Traits</p>
                         <div class="mt-5 flex flex-wrap gap-2">
                             @foreach ($character->traits as $trait)
-                                <span class="rounded-full bg-teal-50 px-3 py-1.5 text-sm font-medium text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
-                                    {{ $trait->name }}
-                                </span>
+                                <span class="chip">{{ $trait->name }}</span>
                             @endforeach
                         </div>
                     </section>
                 @endif
 
                 @if ($character->relationships->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Relationships</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">Relationships</p>
 
                         <div class="mt-5 space-y-3">
                             @foreach ($character->relationships as $relationship)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                                    <p class="font-semibold text-slate-900 dark:text-white">
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">
                                         {{ $relationship->relatedCharacter?->name ?? 'Unknown character' }}
                                     </p>
                                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                        {{ $relationship->relationship_type }} · {{ $relationship->relationship_status }}
+                                        {{ $relationship->relationship_type ?? 'Connection' }} · {{ $relationship->relationship_status ?? 'unclear' }}
                                     </p>
                                 </div>
                             @endforeach
@@ -99,8 +88,8 @@
                 @endif
 
                 @if ($character->organizations->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Organizations</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">Organizations</p>
                         <div class="mt-5 flex flex-wrap gap-2">
                             @foreach ($character->organizations as $link)
                                 <span class="rounded-full bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
@@ -112,12 +101,12 @@
                 @endif
 
                 @if ($character->histories->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>History</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">History</p>
                         <div class="mt-5 space-y-3">
                             @foreach ($character->histories as $history)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $history->title ?? 'Timeline note' }}</p>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $history->title ?? 'Timeline note' }}</p>
                                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $history->description }}</p>
                                 </div>
                             @endforeach
@@ -126,13 +115,13 @@
                 @endif
 
                 @if ($character->trivia->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Trivia</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">Trivia</p>
                         <div class="mt-5 space-y-3">
                             @foreach ($character->trivia as $fact)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
                                     @if ($fact->title)
-                                        <p class="font-semibold text-slate-900 dark:text-white">{{ $fact->title }}</p>
+                                        <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $fact->title }}</p>
                                     @endif
                                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $fact->description }}</p>
                                 </div>
@@ -142,12 +131,12 @@
                 @endif
 
                 @if ($character->inspirationLinks->isNotEmpty())
-                    <section class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Inspirations</x-atoms.eyebrow>
+                    <section class="surface-card p-6">
+                        <p class="page-kicker">Inspirations</p>
                         <div class="mt-5 space-y-3">
                             @foreach ($character->inspirationLinks as $link)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                                    <p class="font-semibold text-slate-900 dark:text-white">{{ $link->inspiration?->title ?? 'Referenced inspiration' }}</p>
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $link->inspiration?->title ?? 'Referenced inspiration' }}</p>
                                     @if ($link->description)
                                         <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $link->description }}</p>
                                     @endif
@@ -159,33 +148,52 @@
             </main>
 
             <aside class="space-y-6">
-                <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                    <x-atoms.eyebrow>Quick facts</x-atoms.eyebrow>
+                <div class="surface-card p-5">
+                    <p class="page-kicker">Quick facts</p>
 
                     <div class="mt-5 space-y-4">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Goals</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $character->goals->isNotEmpty() ? $character->goals->first()->description : 'No goals recorded yet.' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Goals</p>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                {{ $character->goals->isNotEmpty() ? $character->goals->first()->description : 'No goals recorded yet.' }}
+                            </p>
                         </div>
 
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Fears</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $character->fears->isNotEmpty() ? $character->fears->first()->description : 'No fears recorded yet.' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Fears</p>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                {{ $character->fears->isNotEmpty() ? $character->fears->first()->description : 'No fears recorded yet.' }}
+                            </p>
                         </div>
 
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Desires</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $character->desires->isNotEmpty() ? $character->desires->first()->description : 'No desires recorded yet.' }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Desires</p>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                {{ $character->desires->isNotEmpty() ? $character->desires->first()->description : 'No desires recorded yet.' }}
+                            </p>
                         </div>
                     </div>
                 </div>
 
+                @if ($character->roles->isNotEmpty())
+                    <div class="surface-card p-5">
+                        <p class="page-kicker">Roles</p>
+                        <ul class="mt-4 space-y-2">
+                            @foreach ($character->roles as $role)
+                                <li class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                                    {{ $role->name }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 @if ($character->items->isNotEmpty())
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Items</x-atoms.eyebrow>
-                        <ul class="mt-5 space-y-3">
+                    <div class="surface-card p-5">
+                        <p class="page-kicker">Items</p>
+                        <ul class="mt-4 space-y-2">
                             @foreach ($character->items as $item)
-                                <li class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                                <li class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                                     {{ $item->item?->name ?? 'Item' }}
                                 </li>
                             @endforeach
@@ -194,9 +202,9 @@
                 @endif
 
                 @if ($character->tags->isNotEmpty())
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Tags</x-atoms.eyebrow>
-                        <div class="mt-5 flex flex-wrap gap-2">
+                    <div class="surface-card p-5">
+                        <p class="page-kicker">Tags</p>
+                        <div class="mt-4 flex flex-wrap gap-2">
                             @foreach ($character->tags as $tag)
                                 <span class="rounded-full bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
                                     {{ $tag->name }}
@@ -207,12 +215,12 @@
                 @endif
 
                 @if ($character->novels->isNotEmpty())
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <x-atoms.eyebrow>Novel appearances</x-atoms.eyebrow>
+                    <div class="surface-card p-5">
+                        <p class="page-kicker">Novel appearances</p>
 
-                        <ul class="mt-5 space-y-3">
+                        <ul class="mt-4 space-y-2">
                             @foreach ($character->novels as $novel)
-                                <li class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
+                                <li class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                                     {{ $novel->title }}
                                 </li>
                             @endforeach
@@ -222,4 +230,4 @@
             </aside>
         </div>
     </div>
-</div>
+@endsection
