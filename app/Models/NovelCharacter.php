@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CharacterSignificance;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,10 @@ class NovelCharacter extends Model
     protected $table = 'novel_characters';
 
     protected $guarded = [];
+
+    protected $casts = [
+        'significance' => CharacterSignificance::class,
+    ];
 
     public function novel(): BelongsTo
     {

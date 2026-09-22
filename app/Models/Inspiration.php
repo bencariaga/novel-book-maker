@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InspirationCategory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ class Inspiration extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'category' => 'string',
+        'category' => InspirationCategory::class,
     ];
 
     public function franchise(): BelongsTo

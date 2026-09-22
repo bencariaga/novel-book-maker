@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\NovelType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,10 @@ class Novel extends Model
     use SoftDeletes;
 
     protected $guarded = [];
+
+    protected $casts = [
+        'novel_type' => NovelType::class,
+    ];
 
     public function franchise(): BelongsTo
     {
