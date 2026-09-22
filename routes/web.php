@@ -20,6 +20,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/franchises/{franchise:slug}', [FranchiseController::class, 'show'])->name('franchises.show');
+    Route::get('/franchises/{franchise:slug}/worldbuilding', [FranchiseController::class, 'worldbuilding'])->name('franchises.worldbuilding');
     Route::get('/novels/{novel:slug}', [NovelController::class, 'show'])->name('novels.show');
     Route::get('/novels/{novel:slug}/write', [NovelController::class, 'write'])->name('novels.write');
     Route::get('/characters', CharacterIndexPage::class)->name('characters.index');
