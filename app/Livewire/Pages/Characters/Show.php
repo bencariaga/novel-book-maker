@@ -35,6 +35,11 @@ class Show extends Component
             'relatedRelationships.relatedCharacter',
             'histories',
             'arcs',
+            'organizations.organization',
+            'items.item',
+            'tags',
+            'trivia',
+            'inspirationLinks.inspiration',
             'novels' => fn ($query) => $query->orderBy('title'),
         ]);
 

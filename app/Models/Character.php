@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Character extends Model
@@ -142,5 +144,20 @@ class Character extends Model
     public function items(): HasMany
     {
         return $this->hasMany(CharacterItem::class);
+    }
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable');
+    }
+
+    public function trivia(): MorphMany
+    {
+        return $this->morphMany(Trivia::class, 'triviable');
+    }
+
+    public function inspirationLinks(): MorphMany
+    {
+        return $this->morphMany(InspirationLink::class, 'inspirationable');
     }
 }
