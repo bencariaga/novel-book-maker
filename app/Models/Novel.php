@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\NovelCharacter;
 
@@ -70,14 +71,19 @@ class Novel extends Model
         return $this->hasOne(NarrativeSetting::class);
     }
 
-    public function settings(): HasMany
+    public function settings(): BelongsToMany
     {
-        return $this->hasMany(Setting::class);
+        return $this->belongsToMany(Setting::class, 'novel_settings');
     }
 
-    public function inspirations(): HasMany
+    public function inspirations(): MorphToMany
     {
-        return $this->hasMany(Inspiration::class);
+        return $this->morphToMany(Inspiration::class, 'inspirationable', 'inspiration_links');
+    }
+
+    public function inspirationLinks(): HasMany
+    {
+        return $this->hasMany(InspirationLink::class, 'inspirationable_id')->where('inspirationable_type', self::class);
     }
 
     public function metadata(): HasMany

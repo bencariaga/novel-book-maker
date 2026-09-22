@@ -11,7 +11,7 @@ class AuthController extends Controller
 {
     public function showLogin(): View
     {
-        return view('login');
+        return view('pages.login');
     }
 
     public function login(Request $request): RedirectResponse
