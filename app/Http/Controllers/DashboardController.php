@@ -15,7 +15,7 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        return view('dashboard', [
+        return view('pages.dashboard', [
             'franchises' => Franchise::query()->withCount('novels')->latest()->get(),
             'novels' => $novels,
             'stats' => [
