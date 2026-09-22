@@ -24,6 +24,21 @@ class Franchise extends Model
         return $this->hasMany(Character::class);
     }
 
+    public function themes(): HasMany
+    {
+        return $this->hasMany(Theme::class);
+    }
+
+    public function genres(): HasMany
+    {
+        return $this->hasMany(Genre::class);
+    }
+
+    public function timelines(): HasMany
+    {
+        return $this->hasMany(Timeline::class);
+    }
+
     public function settings(): HasMany
     {
         return $this->hasMany(Setting::class);

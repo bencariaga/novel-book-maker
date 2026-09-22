@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\NovelCharacter;
 
@@ -37,6 +38,31 @@ class Novel extends Model
     public function novelCharacters(): HasMany
     {
         return $this->hasMany(NovelCharacter::class);
+    }
+
+    public function themes(): BelongsToMany
+    {
+        return $this->belongsToMany(Theme::class, 'novel_themes');
+    }
+
+    public function genres(): BelongsToMany
+    {
+        return $this->belongsToMany(Genre::class, 'novel_genres');
+    }
+
+    public function storyArcs(): HasMany
+    {
+        return $this->hasMany(StoryArc::class);
+    }
+
+    public function plotPoints(): HasMany
+    {
+        return $this->hasMany(PlotPoint::class);
+    }
+
+    public function narrativeSettings(): HasOne
+    {
+        return $this->hasOne(NarrativeSetting::class);
     }
 
     public function settings(): HasMany
