@@ -1,178 +1,21 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
+    /**
+     * Legacy migration left intentionally blank.
+     * The Phase 1 schema is now defined in dated migrations and this file
+     * must not recreate the same tables again.
+     */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
-        });
-
-        Schema::create('cache', function (Blueprint $table) {
-            $table->string('key')->primary();
-            $table->mediumText('value');
-            $table->integer('expiration');
-        });
-
-        Schema::create('cache_locks', function (Blueprint $table) {
-            $table->string('key')->primary();
-            $table->string('owner');
-            $table->integer('expiration');
-        });
-
-        Schema::create('jobs', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->string('queue')->index();
-            $table->longText('payload');
-            $table->unsignedTinyInteger('attempts');
-            $table->unsignedInteger('reserved_at')->nullable();
-            $table->unsignedInteger('available_at');
-            $table->unsignedInteger('created_at');
-        });
-
-        Schema::create('job_batches', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->string('name');
-            $table->integer('total_jobs');
-            $table->integer('pending_jobs');
-            $table->integer('failed_jobs');
-            $table->longText('failed_job_ids');
-            $table->mediumText('options')->nullable();
-            $table->integer('cancelled_at')->nullable();
-            $table->integer('created_at');
-            $table->integer('finished_at')->nullable();
-        });
-
-        Schema::create('failed_jobs', function (Blueprint $table) {
-            $table->id();
-            $table->string('uuid')->unique();
-            $table->text('connection');
-            $table->text('queue');
-            $table->longText('payload');
-            $table->longText('exception');
-            $table->timestamp('failed_at')->useCurrent();
-        });
-
-        Schema::create('franchises', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->text('description')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('novels', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('franchise_id')->nullable()->constrained('franchises')->nullOnDelete();
-            $table->string('title');
-            $table->string('slug')->unique();
-            $table->string('subtitle')->nullable();
-            $table->string('author_name');
-            $table->string('isbn', 50)->nullable();
-            $table->string('publisher_name')->nullable();
-            $table->text('blurb')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('chapters', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('novel_id')->constrained('novels')->cascadeOnDelete();
-            $table->foreignId('parent_id')->nullable()->constrained('chapters')->cascadeOnDelete();
-            $table->string('title');
-            $table->string('slug');
-            $table->longText('content')->nullable();
-            $table->integer('sort_order')->default(0);
-            $table->boolean('is_visible')->default(true);
-            $table->timestamps();
-            $table->softDeletes();
-            $table->unique(['novel_id', 'slug']);
-            $table->index(['novel_id', 'sort_order']);
-        });
-
-        Schema::create('characters', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('novel_id')->constrained('novels')->cascadeOnDelete();
-            $table->string('name');
-            $table->string('role', 100)->nullable();
-            $table->text('description')->nullable();
-            $table->text('arc')->nullable();
-            $table->timestamps();
-            $table->index(['novel_id', 'role']);
-        });
-
-        Schema::create('inspirations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('novel_id')->constrained('novels')->cascadeOnDelete();
-            $table->enum('category', ['real_life', 'works']);
-            $table->string('title');
-            $table->text('reference_details')->nullable();
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->index(['novel_id', 'category']);
-        });
-
-        Schema::create('settings', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('novel_id')->constrained('novels')->cascadeOnDelete();
-            $table->string('name');
-            $table->string('category', 100)->nullable();
-            $table->text('description')->nullable();
-            $table->timestamps();
-            $table->index(['novel_id', 'category']);
-        });
-
-        Schema::create('novel_metadata', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('novel_id')->constrained('novels')->cascadeOnDelete();
-            $table->string('meta_key');
-            $table->text('meta_value')->nullable();
-            $table->timestamps();
-            $table->unique(['novel_id', 'meta_key']);
-        });
+        // Intentionally left blank.
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('novel_metadata');
-        Schema::dropIfExists('settings');
-        Schema::dropIfExists('inspirations');
-        Schema::dropIfExists('characters');
-        Schema::dropIfExists('chapters');
-        Schema::dropIfExists('novels');
-        Schema::dropIfExists('franchises');
-        Schema::dropIfExists('failed_jobs');
-        Schema::dropIfExists('job_batches');
-        Schema::dropIfExists('jobs');
-        Schema::dropIfExists('cache_locks');
-        Schema::dropIfExists('cache');
-        Schema::dropIfExists('sessions');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('users');
+        // Intentionally left blank.
     }
 };

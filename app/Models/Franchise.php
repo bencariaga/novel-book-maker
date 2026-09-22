@@ -18,4 +18,9 @@ class Franchise extends Model
     {
         return $this->hasMany(Novel::class);
     }
+
+    public function characters(): HasMany
+    {
+        return $this->hasMany(Character::class);
+    }
 }

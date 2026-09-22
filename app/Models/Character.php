@@ -2,18 +2,120 @@
 
 namespace App\Models;
 
+use App\Enums\CharacterStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Character extends Model
 {
     use HasFactory;
+    use SoftDeletes;
 
     protected $guarded = [];
 
-    public function novel(): BelongsTo
+    protected $casts = [
+        'status' => CharacterStatus::class,
+    ];
+
+    public function franchise(): BelongsTo
     {
-        return $this->belongsTo(Novel::class);
+        return $this->belongsTo(Franchise::class);
+    }
+
+    public function novels(): BelongsToMany
+    {
+        return $this->belongsToMany(Novel::class, 'novel_characters')
+            ->withPivot(['role', 'significance', 'first_chapter_id', 'last_chapter_id', 'description'])
+            ->withTimestamps();
+    }
+
+    public function novelCharacters(): HasMany
+    {
+        return $this->hasMany(NovelCharacter::class);
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(CharacterProfile::class);
+    }
+
+    public function physicalAttributes(): HasMany
+    {
+        return $this->hasMany(CharacterPhysicalAttribute::class);
+    }
+
+    public function personality(): HasOne
+    {
+        return $this->hasOne(CharacterPersonality::class);
+    }
+
+    public function traits(): HasMany
+    {
+        return $this->hasMany(CharacterTrait::class);
+    }
+
+    public function goals(): HasMany
+    {
+        return $this->hasMany(CharacterGoal::class);
+    }
+
+    public function fears(): HasMany
+    {
+        return $this->hasMany(CharacterFear::class);
+    }
+
+    public function desires(): HasMany
+    {
+        return $this->hasMany(CharacterDesire::class);
+    }
+
+    public function values(): HasMany
+    {
+        return $this->hasMany(CharacterValue::class);
+    }
+
+    public function strengths(): HasMany
+    {
+        return $this->hasMany(CharacterStrength::class);
+    }
+
+    public function flaws(): HasMany
+    {
+        return $this->hasMany(CharacterFlaw::class);
+    }
+
+    public function abilities(): HasMany
+    {
+        return $this->hasMany(CharacterAbility::class);
+    }
+
+    public function roles(): HasMany
+    {
+        return $this->hasMany(CharacterRole::class);
+    }
+
+    public function relationships(): HasMany
+    {
+        return $this->hasMany(CharacterRelationship::class, 'character_id');
+    }
+
+    public function relatedRelationships(): HasMany
+    {
+        return $this->hasMany(CharacterRelationship::class, 'related_character_id');
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(CharacterHistory::class);
+    }
+
+    public function arcs(): HasMany
+    {
+        return $this->hasMany(CharacterArc::class);
     }
 }

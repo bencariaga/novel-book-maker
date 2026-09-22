@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class CharacterRelationship extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    public function character(): BelongsTo
+    {
+        return $this->belongsTo(Character::class, 'character_id');
+    }
+
+    public function relatedCharacter(): BelongsTo
+    {
+        return $this->belongsTo(Character::class, 'related_character_id');
+    }
+}
