@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/franchises/{franchise:slug}', [FranchiseController::class, 'show'])->name('franchises.show');
     Route::get('/franchises/{franchise:slug}/worldbuilding', [FranchiseController::class, 'worldbuilding'])->name('franchises.worldbuilding');
+    Route::get('/franchises/{franchise:slug}/story-planning', [FranchiseController::class, 'storyPlanning'])->name('franchises.story-planning');
     Route::get('/novels/{novel:slug}', [NovelController::class, 'show'])->name('novels.show');
     Route::get('/novels/{novel:slug}/write', [NovelController::class, 'write'])->name('novels.write');
     Route::get('/characters', CharacterIndexPage::class)->name('characters.index');
