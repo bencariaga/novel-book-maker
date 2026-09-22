@@ -6,6 +6,7 @@ use App\Http\Controllers\FranchiseController;
 use App\Http\Controllers\NovelController;
 use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
 use App\Livewire\Pages\Characters\Show as CharacterShowPage;
+use App\Livewire\Pages\Search\Index as SearchIndexPage;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('pages.login'));
@@ -19,6 +20,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/search', SearchIndexPage::class)->name('search.index');
     Route::get('/franchises/{franchise:slug}', [FranchiseController::class, 'show'])->name('franchises.show');
     Route::get('/franchises/{franchise:slug}/worldbuilding', [FranchiseController::class, 'worldbuilding'])->name('franchises.worldbuilding');
     Route::get('/franchises/{franchise:slug}/story-planning', [FranchiseController::class, 'storyPlanning'])->name('franchises.story-planning');

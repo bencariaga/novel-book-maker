@@ -3,7 +3,10 @@
 @section('content')
     <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div><p class="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">{{ now()->format('l, F j') }}</p><h1 class="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">Good to see you, {{ auth()->user()->name }}.</h1><p class="mt-3 max-w-xl text-slate-500 dark:text-slate-400">Your stories, ideas, and next chapters in one quiet place.</p></div>
-        <a href="#novels" class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:bg-teal-800"><i class="fa-solid fa-plus"></i> New novel</a>
+        <div class="flex items-center gap-3">
+            <a href="#novels" class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:bg-teal-800"><i class="fa-solid fa-plus"></i> New novel</a>
+            <a href="{{ route('search.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
+        </div>
     </div>
 
     <div class="mt-10 grid gap-4 sm:grid-cols-3">
