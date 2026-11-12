@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
+use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Scene;
@@ -20,6 +21,8 @@ class NovelWorkspaceTest extends TestCase
 
     protected User $user;
 
+    protected User $otherUser;
+
     protected Franchise $franchise;
 
     protected Novel $novel;
@@ -29,6 +32,8 @@ class NovelWorkspaceTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
+        $this->otherUser = User::factory()->create();
+
         $this->franchise = Franchise::create([
             'user_id' => $this->user->id,
             'name' => 'The Lantern Archives',
@@ -52,6 +57,13 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('The City Beneath Glass');
     }
 
+    public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
+    {
+        $this->actingAs($this->otherUser)
+            ->get(route('novels.write', $this->novel))
+            ->assertStatus(403);
+    }
+
     public function test_workspace_livewire_can_create_chapter_and_scene(): void
     {
         Livewire::actingAs($this->user)
@@ -68,11 +80,31 @@ class NovelWorkspaceTest extends TestCase
         $chapter = Chapter::where('novel_id', $this->novel->id)->first();
         $this->assertNotNull($chapter);
 
-        // Verify scene was auto-created or can be created
+        // Verify scene was auto-created
         $this->assertDatabaseHas('scenes', [
             'chapter_id' => $chapter->id,
             'title' => 'Scene 1',
         ]);
+    }
+
+    public function test_workspace_livewire_can_rename_chapter(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Draft Chapter',
+            'slug' => 'draft-chapter',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('editChapter', $chapter->id)
+            ->assertSet('editingChapterTitle', 'Draft Chapter')
+            ->set('editingChapterTitle', 'Chapter 1: The Unmapped')
+            ->call('updateChapter');
+
+        $chapter->refresh();
+        $this->assertEquals('Chapter 1: The Unmapped', $chapter->title);
     }
 
     public function test_workspace_livewire_can_save_editor_content(): void
@@ -96,13 +128,124 @@ class NovelWorkspaceTest extends TestCase
             ->call('selectScene', $scene->id)
             ->set('editorContent', 'New rich draft text for the novel scene.')
             ->set('editorStatus', 'revised')
+            ->set('editorImportance', 4)
             ->call('saveEditor')
             ->assertDispatched('content-saved');
 
         $scene->refresh();
         $this->assertEquals('New rich draft text for the novel scene.', $scene->content);
         $this->assertEquals('revised', $scene->status);
+        $this->assertEquals(4, $scene->importance);
         $this->assertEquals(8, $scene->word_count);
+    }
+
+    public function test_switching_scenes_saves_pending_dirty_content_automatically(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'chapter-1',
+            'sort_order' => 1,
+        ]);
+
+        $sceneA = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene A',
+            'content' => 'Initial text in A',
+            'sort_order' => 1,
+        ]);
+
+        $sceneB = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene B',
+            'content' => 'Initial text in B',
+            'sort_order' => 2,
+        ]);
+
+        // Start at Scene A, type something without explicitly pressing save, then select Scene B
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $sceneA->id)
+            ->set('editorContent', 'Updated text in Scene A before switching')
+            ->call('selectScene', $sceneB->id)
+            ->assertSet('selectedSceneId', $sceneB->id)
+            ->assertSet('editorTitle', 'Scene B')
+            ->assertSet('editorContent', 'Initial text in B');
+
+        // Verify Scene A's content was preserved in database
+        $sceneA->refresh();
+        $this->assertEquals('Updated text in Scene A before switching', $sceneA->content);
+        $this->assertEquals(7, $sceneA->word_count);
+    }
+
+    public function test_cannot_attach_foreign_character_or_storyline_to_scene(): void
+    {
+        $otherFranchise = Franchise::create([
+            'user_id' => $this->otherUser->id,
+            'name' => 'Foreign Franchise',
+            'slug' => 'foreign-franchise',
+        ]);
+
+        $foreignCharacter = Character::create([
+            'franchise_id' => $otherFranchise->id,
+            'name' => 'Intruder',
+            'status' => 'active',
+        ]);
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'chapter-1',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 1',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->set('editorPovCharacterId', $foreignCharacter->id)
+            ->call('saveEditor');
+
+        $scene->refresh();
+        // Foreign character should NOT be set because it does not belong to this novel
+        $this->assertNull($scene->pov_character_id);
+    }
+
+    public function test_can_reorder_scenes_within_chapter(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'chapter-1',
+            'sort_order' => 1,
+        ]);
+
+        $scene1 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 1',
+            'sort_order' => 1,
+        ]);
+
+        $scene2 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 2',
+            'sort_order' => 2,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('moveScene', $scene1->id, 'down');
+
+        $scene1->refresh();
+        $scene2->refresh();
+
+        $this->assertEquals(2, $scene1->sort_order);
+        $this->assertEquals(1, $scene2->sort_order);
     }
 
     public function test_workspace_livewire_can_manage_storylines(): void

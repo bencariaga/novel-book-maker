@@ -14,7 +14,7 @@
                 <i class="fa-solid {{ $item['icon'] ?? 'fa-circle' }} text-xs"></i>
             </span>
 
-            <span class="truncate flex-1">{{ $item['label'] }}</span>
+            <span class="flex-1 truncate">{{ $item['label'] }}</span>
 
             @if (!empty($item['badge']))
                 <span class="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">

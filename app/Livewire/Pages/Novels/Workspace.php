@@ -6,9 +6,12 @@ use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Novel;
 use App\Models\Scene;
+use App\Models\Setting;
+use App\Models\Storyline;
 use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -85,6 +88,12 @@ class Workspace extends Component
 
     public string $newChapterTitle = '';
 
+    public bool $showEditChapterModal = false;
+
+    public ?int $editingChapterId = null;
+
+    public string $editingChapterTitle = '';
+
     public bool $showNewSceneModal = false;
 
     public string $newSceneTitle = '';
@@ -120,7 +129,9 @@ class Workspace extends Component
     // Full screen distraction-free mode
     public bool $distractionFree = false;
 
-    // Save notification
+    // Save state indicator: 'idle', 'saving', 'saved', 'error'
+    public string $saveStatus = 'saved';
+
     public string $saveNotification = '';
 
     public function mount(Novel $novel): void
@@ -156,15 +167,19 @@ class Workspace extends Component
             $this->selectedChapterId = $firstChapter->id;
             $firstScene = $firstChapter->scenes()->orderBy('sort_order')->first();
             if ($firstScene) {
-                $this->selectScene($firstScene->id);
+                $this->populateSceneState($firstScene);
             } else {
-                $this->selectChapter($firstChapter->id);
+                $this->populateChapterState($firstChapter);
             }
         }
     }
 
     public function setTab(string $tab): void
     {
+        // Flush any active changes before switching tab
+        if ($this->selectedSceneId || $this->selectedChapterId) {
+            $this->saveEditor(quiet: true);
+        }
         $this->activeTab = $tab;
     }
 
@@ -175,12 +190,22 @@ class Workspace extends Component
 
     public function selectChapter(int $chapterId): void
     {
-        $chapter = Chapter::find($chapterId);
-        if (!$chapter || $chapter->novel_id !== $this->novel->id) {
+        // Flush active editor state if any
+        if ($this->selectedSceneId || $this->selectedChapterId) {
+            $this->saveEditor(quiet: true);
+        }
+
+        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        if (!$chapter) {
             return;
         }
 
-        $this->selectedChapterId = $chapterId;
+        $this->populateChapterState($chapter);
+    }
+
+    protected function populateChapterState(Chapter $chapter): void
+    {
+        $this->selectedChapterId = $chapter->id;
         $this->selectedSceneId = null;
 
         $this->editorTitle = $chapter->title;
@@ -193,16 +218,30 @@ class Workspace extends Component
         $this->editorSettingId = null;
         $this->editorStorylineIds = [];
         $this->editorTargetWords = null;
+        $this->saveStatus = 'saved';
     }
 
     public function selectScene(int $sceneId): void
     {
-        $scene = Scene::with('storylines')->find($sceneId);
-        if (!$scene || $scene->chapter->novel_id !== $this->novel->id) {
+        // Flush active editor state before changing selection to prevent losing work
+        if ($this->selectedSceneId || $this->selectedChapterId) {
+            $this->saveEditor(quiet: true);
+        }
+
+        $scene = Scene::with('storylines')
+            ->whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+            ->find($sceneId);
+
+        if (!$scene) {
             return;
         }
 
-        $this->selectedSceneId = $sceneId;
+        $this->populateSceneState($scene);
+    }
+
+    protected function populateSceneState(Scene $scene): void
+    {
+        $this->selectedSceneId = $scene->id;
         $this->selectedChapterId = $scene->chapter_id;
 
         $this->editorTitle = $scene->title ?? 'Untitled Scene';
@@ -215,6 +254,7 @@ class Workspace extends Component
         $this->editorSettingId = $scene->setting_id;
         $this->editorStorylineIds = $scene->storylines->pluck('id')->all();
         $this->editorTargetWords = $scene->target_words;
+        $this->saveStatus = 'saved';
     }
 
     public function autoSaveEditor(): void
@@ -225,11 +265,56 @@ class Workspace extends Component
     public function saveEditor(bool $quiet = false): void
     {
         $this->authorize('update', $this->novel);
+        $this->saveStatus = 'saving';
 
         if ($this->selectedSceneId) {
-            $scene = Scene::find($this->selectedSceneId);
-            if ($scene && $scene->chapter->novel_id === $this->novel->id) {
-                $wordCount = str_word_count(strip_tags($this->editorContent));
+            $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+                ->find($this->selectedSceneId);
+
+            if (!$scene) {
+                $this->saveStatus = 'error';
+                return;
+            }
+
+            // Validate scene properties
+            $this->validate([
+                'editorTitle' => 'required|string|max:255',
+                'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
+                'editorImportance' => 'required|integer|between:1,5',
+                'editorPovCharacterId' => 'nullable|integer',
+                'editorSettingId' => 'nullable|integer',
+                'editorStorylineIds' => 'nullable|array',
+                'editorTargetWords' => 'nullable|integer|min:0',
+            ]);
+
+            // Validate relational ownership boundaries
+            $povId = null;
+            if ($this->editorPovCharacterId) {
+                $validPov = $this->novel->characters()->where('characters.id', $this->editorPovCharacterId)->exists();
+                if ($validPov) {
+                    $povId = $this->editorPovCharacterId;
+                }
+            }
+
+            $settingId = null;
+            if ($this->editorSettingId) {
+                $validSetting = $this->novel->settings()->where('settings.id', $this->editorSettingId)->exists();
+                if ($validSetting) {
+                    $settingId = $this->editorSettingId;
+                }
+            }
+
+            $validStorylineIds = [];
+            if (!empty($this->editorStorylineIds)) {
+                $validStorylineIds = $this->novel->storylines()
+                    ->whereIn('id', $this->editorStorylineIds)
+                    ->pluck('id')
+                    ->all();
+            }
+
+            $wordCount = $this->calculateWordCount($this->editorContent);
+
+            DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $validStorylineIds) {
                 $scene->update([
                     'title' => $this->editorTitle,
                     'content' => $this->editorContent,
@@ -237,31 +322,62 @@ class Workspace extends Component
                     'notes' => $this->editorNotes,
                     'status' => $this->editorStatus,
                     'importance' => $this->editorImportance,
-                    'pov_character_id' => $this->editorPovCharacterId ?: null,
-                    'setting_id' => $this->editorSettingId ?: null,
+                    'pov_character_id' => $povId,
+                    'setting_id' => $settingId,
                     'target_words' => $this->editorTargetWords ?: null,
                     'word_count' => $wordCount,
                 ]);
 
-                $scene->storylines()->sync($this->editorStorylineIds);
-            }
+                $scene->storylines()->sync($validStorylineIds);
+            });
+
         } elseif ($this->selectedChapterId) {
-            $chapter = Chapter::find($this->selectedChapterId);
-            if ($chapter && $chapter->novel_id === $this->novel->id) {
-                $chapter->update([
-                    'title' => $this->editorTitle,
-                    'content' => $this->editorContent,
-                    'summary' => $this->editorSummary,
-                    'notes' => $this->editorNotes,
-                    'status' => $this->editorStatus,
-                ]);
+            $chapter = Chapter::where('novel_id', $this->novel->id)->find($this->selectedChapterId);
+
+            if (!$chapter) {
+                $this->saveStatus = 'error';
+                return;
             }
+
+            $this->validate([
+                'editorTitle' => 'required|string|max:255',
+                'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
+            ]);
+
+            $chapter->update([
+                'title' => $this->editorTitle,
+                'content' => $this->editorContent,
+                'summary' => $this->editorSummary,
+                'notes' => $this->editorNotes,
+                'status' => $this->editorStatus,
+            ]);
         }
 
+        $this->saveStatus = 'saved';
         $this->saveNotification = 'Saved at ' . now()->format('H:i:s');
         if (!$quiet) {
             $this->dispatch('content-saved');
         }
+    }
+
+    public function calculateWordCount(?string $text): int
+    {
+        if (empty($text)) {
+            return 0;
+        }
+
+        // Clean text and count words accurately
+        $stripped = strip_tags($text);
+        return str_word_count($stripped);
+    }
+
+    public function calculateCharacterCount(?string $text): int
+    {
+        if (empty($text)) {
+            return 0;
+        }
+
+        return mb_strlen(strip_tags($text));
     }
 
     public function saveBookInfo(): void
@@ -310,28 +426,69 @@ class Workspace extends Component
             'newChapterTitle' => 'required|string|max:255',
         ]);
 
-        $maxOrder = (int) ($this->novel->chapters()->whereNull('parent_id')->max('sort_order') ?? 0);
-        $slug = Str::slug($this->newChapterTitle) . '-' . uniqid();
+        $chapter = DB::transaction(function () {
+            $maxOrder = (int) ($this->novel->chapters()->whereNull('parent_id')->max('sort_order') ?? 0);
+            $slug = Str::slug($this->newChapterTitle) . '-' . uniqid();
 
-        $chapter = Chapter::create([
-            'novel_id' => $this->novel->id,
-            'title' => $this->newChapterTitle,
-            'slug' => $slug,
-            'sort_order' => $maxOrder + 1,
-            'status' => 'draft',
-        ]);
+            $created = Chapter::create([
+                'novel_id' => $this->novel->id,
+                'title' => $this->newChapterTitle,
+                'slug' => $slug,
+                'sort_order' => $maxOrder + 1,
+                'status' => 'draft',
+            ]);
 
-        // Automatically create a first scene for the new chapter
-        $scene = Scene::create([
-            'chapter_id' => $chapter->id,
-            'title' => 'Scene 1',
-            'sort_order' => 1,
-            'status' => 'idea',
-        ]);
+            // Auto-create initial scene for immediate writing
+            $scene = Scene::create([
+                'chapter_id' => $created->id,
+                'title' => 'Scene 1',
+                'sort_order' => 1,
+                'status' => 'idea',
+                'word_count' => 0,
+            ]);
+
+            return ['chapter' => $created, 'scene' => $scene];
+        });
 
         $this->newChapterTitle = '';
         $this->showNewChapterModal = false;
-        $this->selectScene($scene->id);
+        $this->populateSceneState($chapter['scene']);
+    }
+
+    public function editChapter(int $chapterId): void
+    {
+        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        if (!$chapter) {
+            return;
+        }
+
+        $this->editingChapterId = $chapter->id;
+        $this->editingChapterTitle = $chapter->title;
+        $this->showEditChapterModal = true;
+    }
+
+    public function updateChapter(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'editingChapterTitle' => 'required|string|max:255',
+        ]);
+
+        $chapter = Chapter::where('novel_id', $this->novel->id)->find($this->editingChapterId);
+        if ($chapter) {
+            $chapter->update([
+                'title' => $this->editingChapterTitle,
+            ]);
+
+            if ($this->selectedChapterId === $chapter->id && !$this->selectedSceneId) {
+                $this->editorTitle = $chapter->title;
+            }
+        }
+
+        $this->showEditChapterModal = false;
+        $this->editingChapterId = null;
+        $this->editingChapterTitle = '';
     }
 
     public function createScene(?int $chapterId = null): void
@@ -345,42 +502,101 @@ class Workspace extends Component
             return;
         }
 
-        $maxOrder = (int) ($chapter->scenes()->max('sort_order') ?? 0);
-        $title = trim($this->newSceneTitle) ?: 'Scene ' . ($maxOrder + 1);
+        $scene = DB::transaction(function () use ($chapter) {
+            $maxOrder = (int) ($chapter->scenes()->max('sort_order') ?? 0);
+            $title = trim($this->newSceneTitle) ?: 'Scene ' . ($maxOrder + 1);
 
-        $scene = Scene::create([
-            'chapter_id' => $chapter->id,
-            'title' => $title,
-            'sort_order' => $maxOrder + 1,
-            'status' => 'idea',
-        ]);
+            return Scene::create([
+                'chapter_id' => $chapter->id,
+                'title' => $title,
+                'sort_order' => $maxOrder + 1,
+                'status' => 'idea',
+                'word_count' => 0,
+            ]);
+        });
 
         $this->newSceneTitle = '';
         $this->showNewSceneModal = false;
-        $this->selectScene($scene->id);
+        $this->populateSceneState($scene);
+    }
+
+    public function moveScene(int $sceneId, string $direction): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+            ->find($sceneId);
+
+        if (!$scene) {
+            return;
+        }
+
+        $chapter = $scene->chapter;
+        $scenes = $chapter->scenes()->orderBy('sort_order')->get();
+        $index = $scenes->search(fn ($s) => $s->id === $scene->id);
+
+        if ($index === false) {
+            return;
+        }
+
+        if ($direction === 'up' && $index > 0) {
+            $prevScene = $scenes[$index - 1];
+            $currentOrder = $scene->sort_order;
+            $prevOrder = $prevScene->sort_order;
+
+            DB::transaction(function () use ($scene, $prevScene, $currentOrder, $prevOrder) {
+                $scene->update(['sort_order' => $prevOrder]);
+                $prevScene->update(['sort_order' => $currentOrder]);
+            });
+        } elseif ($direction === 'down' && $index < $scenes->count() - 1) {
+            $nextScene = $scenes[$index + 1];
+            $currentOrder = $scene->sort_order;
+            $nextOrder = $nextScene->sort_order;
+
+            DB::transaction(function () use ($scene, $nextScene, $currentOrder, $nextOrder) {
+                $scene->update(['sort_order' => $nextOrder]);
+                $nextScene->update(['sort_order' => $currentOrder]);
+            });
+        }
     }
 
     public function deleteSelectedScene(int $sceneId): void
     {
         $this->authorize('update', $this->novel);
 
-        $scene = Scene::find($sceneId);
-        if ($scene && $scene->chapter->novel_id === $this->novel->id) {
-            $scene->delete();
-            $this->initializeDefaultSelection();
+        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+            ->find($sceneId);
+
+        if (!$scene) {
+            return;
         }
+
+        DB::transaction(function () use ($scene) {
+            $scene->storylines()->detach();
+            $scene->delete();
+        });
+
+        $this->initializeDefaultSelection();
     }
 
     public function deleteSelectedChapter(int $chapterId): void
     {
         $this->authorize('update', $this->novel);
 
-        $chapter = Chapter::find($chapterId);
-        if ($chapter && $chapter->novel_id === $this->novel->id) {
-            $chapter->scenes()->delete();
-            $chapter->delete();
-            $this->initializeDefaultSelection();
+        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        if (!$chapter) {
+            return;
         }
+
+        DB::transaction(function () use ($chapter) {
+            foreach ($chapter->scenes as $scene) {
+                $scene->storylines()->detach();
+                $scene->delete();
+            }
+            $chapter->delete();
+        });
+
+        $this->initializeDefaultSelection();
     }
 
     public function createStoryline(): void
@@ -504,8 +720,8 @@ class Workspace extends Component
 
         // Calculate comprehensive project word count
         $totalWords = $chapters->sum(function ($chapter) {
-            $chapterDirectWords = str_word_count(strip_tags($chapter->content ?? ''));
-            $scenesWords = $chapter->scenes->sum(fn ($s) => $s->word_count ?: str_word_count(strip_tags($s->content ?? '')));
+            $chapterDirectWords = $this->calculateWordCount($chapter->content ?? '');
+            $scenesWords = $chapter->scenes->sum(fn ($s) => $s->word_count ?: $this->calculateWordCount($s->content ?? ''));
 
             return $chapterDirectWords + $scenesWords;
         });
@@ -514,6 +730,9 @@ class Workspace extends Component
             ? min(100, round(($totalWords / $this->novel->target_words) * 100))
             : 0;
 
+        $currentSceneWordCount = $this->calculateWordCount($this->editorContent);
+        $currentSceneCharCount = $this->calculateCharacterCount($this->editorContent);
+
         return view('livewire.pages.novels.workspace', [
             'chapters' => $chapters,
             'characters' => $characters,
@@ -521,6 +740,8 @@ class Workspace extends Component
             'storylines' => $storylines,
             'totalWords' => $totalWords,
             'progressPercent' => $progressPercent,
+            'currentSceneWordCount' => $currentSceneWordCount,
+            'currentSceneCharCount' => $currentSceneCharCount,
         ]);
     }
 }
