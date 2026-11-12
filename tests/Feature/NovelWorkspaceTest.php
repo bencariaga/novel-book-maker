@@ -8,6 +8,7 @@ use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Scene;
+use App\Models\Storyline;
 use App\Models\User;
 use App\Services\ExportService;
 use App\Services\ImportService;
@@ -573,5 +574,252 @@ TEXT;
         $this->actingAs($this->otherUser)
             ->get(route('novels.write', $this->novel))
             ->assertStatus(403);
+    }
+
+    public function test_workspace_livewire_can_create_and_select_character(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newCharacterName', 'Kaelen Drake')
+            ->set('newCharacterRole', 'Rogue Navigator')
+            ->set('newCharacterSignificance', 'Main')
+            ->set('newCharacterSummary', 'A skilled navigator who knows forbidden channels.')
+            ->call('createCharacter')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('characters', [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Kaelen Drake',
+        ]);
+
+        $character = Character::where('name', 'Kaelen Drake')->first();
+        $this->assertNotNull($character);
+
+        $this->assertDatabaseHas('novel_characters', [
+            'novel_id' => $this->novel->id,
+            'character_id' => $character->id,
+            'role' => 'Rogue Navigator',
+        ]);
+    }
+
+    public function test_workspace_livewire_can_save_character_identity_and_profile(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Vesper Quinn',
+            'status' => 'active',
+        ]);
+
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Protagonist',
+            'significance' => 'Main',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $character->id)
+            ->set('charEditFullName', 'Vespera Cordelia Quinn')
+            ->set('charEditAlias', 'The Ash Star')
+            ->set('charEditRole', 'Chief Astrologer')
+            ->set('charEditSignificance', 'Main')
+            ->set('charEditAge', '31')
+            ->set('charEditGender', 'Female')
+            ->set('charEditBio', 'Born during the Great Alignment.')
+            ->call('saveCharacterIdentity')
+            ->assertHasNoErrors();
+
+        $character->refresh();
+        $this->assertEquals('Vespera Cordelia Quinn', $character->full_name);
+        $this->assertEquals('The Ash Star', $character->alias);
+        $this->assertEquals('Born during the Great Alignment.', $character->profile->bio);
+        $this->assertEquals('31', $character->profile->age);
+
+        $pivot = $this->novel->characters()->where('characters.id', $character->id)->first()->pivot;
+        $this->assertEquals('Chief Astrologer', $pivot->role);
+    }
+
+    public function test_workspace_livewire_can_save_character_personality(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Thorne',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Antagonist']);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $character->id)
+            ->set('charPersonalityOverview', 'Calculating, quiet, observant.')
+            ->set('charPersonalityTemperament', 'Rarely raises voice; lashes out via proxies.')
+            ->set('charPersonalityMannerisms', 'Taps brass coin against knuckles when impatient.')
+            ->call('saveCharacterPersonality')
+            ->assertHasNoErrors();
+
+        $character->refresh();
+        $this->assertNotNull($character->personality);
+        $this->assertEquals('Calculating, quiet, observant.', $character->personality->overview);
+        $this->assertEquals('Taps brass coin against knuckles when impatient.', $character->personality->mannerisms);
+    }
+
+    public function test_workspace_livewire_can_manage_character_motivations(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Lyra',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Protagonist']);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $character->id)
+            ->set('newMotivationType', 'goal')
+            ->set('newMotivationTitle', 'Reach the Sunken Citadel')
+            ->set('newMotivationDescription', 'Before the solstice eclipse.')
+            ->call('addCharacterMotivation')
+            ->set('newMotivationType', 'fear')
+            ->set('newMotivationTitle', 'Drowning in enclosed waters')
+            ->call('addCharacterMotivation')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('character_goals', [
+            'character_id' => $character->id,
+            'title' => 'Reach the Sunken Citadel',
+        ]);
+
+        $this->assertDatabaseHas('character_fears', [
+            'character_id' => $character->id,
+            'title' => 'Drowning in enclosed waters',
+        ]);
+
+        $goal = $character->goals()->first();
+
+        // Test deletion of motivation factor
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $character->id)
+            ->call('deleteCharacterMotivation', 'goal', $goal->id);
+
+        $this->assertDatabaseMissing('character_goals', ['id' => $goal->id]);
+    }
+
+    public function test_workspace_livewire_can_manage_character_arcs(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Garrick',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Knight']);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $character->id)
+            ->set('newArcStage', 'Introduction')
+            ->set('newArcTitle', 'Blind Loyalty to the High Council')
+            ->set('newArcDescription', 'Accepts orders without moral interrogation.')
+            ->call('addCharacterArc')
+            ->set('newArcStage', 'Crisis')
+            ->set('newArcTitle', 'Discovery of Council Treason')
+            ->set('newArcDescription', 'Forced to choose between oath and innocent lives.')
+            ->call('addCharacterArc')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('character_arcs', [
+            'character_id' => $character->id,
+            'stage' => 'Introduction',
+            'title' => 'Blind Loyalty to the High Council',
+        ]);
+
+        $this->assertDatabaseHas('character_arcs', [
+            'character_id' => $character->id,
+            'stage' => 'Crisis',
+            'title' => 'Discovery of Council Treason',
+        ]);
+    }
+
+    public function test_workspace_livewire_can_link_character_relationships(): void
+    {
+        $char1 = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Rowan',
+            'status' => 'active',
+        ]);
+        $char2 = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Silas',
+            'status' => 'active',
+        ]);
+
+        $this->novel->characters()->attach([$char1->id, $char2->id]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectCharacter', $char1->id)
+            ->set('newRelRelatedCharacterId', $char2->id)
+            ->set('newRelType', 'Estranged Mentor')
+            ->set('newRelDescription', 'Parted ways during the Siege of Oakhaven.')
+            ->call('addCharacterRelationship')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('character_relationships', [
+            'character_id' => $char1->id,
+            'related_character_id' => $char2->id,
+            'type' => 'Estranged Mentor',
+        ]);
+    }
+
+    public function test_workspace_livewire_can_manage_storylines_and_render_matrix(): void
+    {
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Shadow Guild Conspiracy',
+            'color' => '#e11d48',
+            'description' => 'Unraveling the merchant guild infiltration.',
+            'sort_order' => 1,
+        ]);
+
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Elian',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Investigator']);
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Act 1: Clues',
+            'slug' => 'act-1-clues',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Dockside Interrogation',
+            'pov_character_id' => $character->id,
+            'sort_order' => 1,
+        ]);
+
+        $scene->storylines()->attach($storyline->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->assertSee('The Shadow Guild Conspiracy')
+            ->assertSee('Elian')
+            ->assertSee('Dockside Interrogation')
+            ->assertHasNoErrors();
+
+        // Edit storyline
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('editStoryline', $storyline->id)
+            ->set('editStorylineTitle', 'The Guild Coup')
+            ->call('updateStoryline')
+            ->assertHasNoErrors();
+
+        $storyline->refresh();
+        $this->assertEquals('The Guild Coup', $storyline->title);
     }
 }

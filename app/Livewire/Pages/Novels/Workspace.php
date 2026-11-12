@@ -116,7 +116,87 @@ class Workspace extends Component
 
     public string $newCharacterRole = 'Protagonist';
 
+    public string $newCharacterSignificance = 'Main';
+
     public string $newCharacterSummary = '';
+
+    // Phase 4D Character Development Workspace State
+    public ?int $selectedCharacterId = null;
+
+    public string $characterSubTab = 'identity'; // identity, personality, motivations, arcs, relationships, appearances
+
+    public string $characterSearch = '';
+
+    public string $characterSignificanceFilter = 'all';
+
+    // Character identity & profile editing
+    public string $charEditName = '';
+
+    public string $charEditFullName = '';
+
+    public string $charEditAlias = '';
+
+    public string $charEditStatus = 'active';
+
+    public string $charEditRole = '';
+
+    public string $charEditSignificance = 'Main';
+
+    public string $charEditSummary = '';
+
+    public string $charEditBio = '';
+
+    public string $charEditAge = '';
+
+    public string $charEditGender = '';
+
+    // Character personality editing
+    public string $charPersonalityOverview = '';
+
+    public string $charPersonalityTemperament = '';
+
+    public string $charPersonalityMannerisms = '';
+
+    // Motivation item creation (goal, desire, fear, value, strength, flaw)
+    public string $newMotivationType = 'goal'; // goal, desire, fear, value, strength, flaw
+
+    public string $newMotivationTitle = '';
+
+    public string $newMotivationDescription = '';
+
+    // Character Arc creation
+    public string $newArcTitle = '';
+
+    public string $newArcStage = 'Introduction'; // Introduction, Inciting Change, Conflict, Development, Crisis, Climax, Resolution
+
+    public string $newArcDescription = '';
+
+    // Character Relationship creation
+    public ?int $newRelRelatedCharacterId = null;
+
+    public string $newRelType = 'Ally';
+
+    public string $newRelDescription = '';
+
+    // Storyline Management State
+    public ?int $editingStorylineId = null;
+
+    public string $editStorylineTitle = '';
+
+    public string $editStorylineColor = '#0d9488';
+
+    public string $editStorylineDescription = '';
+
+    public bool $showEditStorylineModal = false;
+
+    // Attach existing franchise character modal
+    public bool $showAttachCharacterModal = false;
+
+    public ?int $attachCharacterId = null;
+
+    public string $attachCharacterRole = 'Supporting';
+
+    public string $attachCharacterSignificance = 'Supporting';
 
     // Corkboard & Outline Quick-Edit Card Modal
     public bool $showQuickEditCardModal = false;
@@ -844,6 +924,50 @@ class Workspace extends Component
         $this->showNewStorylineModal = false;
     }
 
+    public function editStoryline(int $storylineId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $storyline = $this->novel->storylines()->findOrFail($storylineId);
+        $this->editingStorylineId = $storyline->id;
+        $this->editStorylineTitle = $storyline->title;
+        $this->editStorylineColor = $storyline->color ?: '#0d9488';
+        $this->editStorylineDescription = $storyline->description ?: '';
+        $this->showEditStorylineModal = true;
+    }
+
+    public function updateStoryline(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'editStorylineTitle' => 'required|string|max:255',
+            'editStorylineColor' => 'required|string|max:30',
+        ]);
+
+        if (!$this->editingStorylineId) {
+            return;
+        }
+
+        $storyline = $this->novel->storylines()->findOrFail($this->editingStorylineId);
+        $storyline->update([
+            'title' => $this->editStorylineTitle,
+            'color' => $this->editStorylineColor,
+            'description' => $this->editStorylineDescription,
+        ]);
+
+        $this->showEditStorylineModal = false;
+        $this->editingStorylineId = null;
+    }
+
+    public function deleteStoryline(int $storylineId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $storyline = $this->novel->storylines()->findOrFail($storylineId);
+        $storyline->delete();
+    }
+
     public function createCharacter(): void
     {
         $this->authorize('update', $this->novel);
@@ -851,6 +975,7 @@ class Workspace extends Component
         $this->validate([
             'newCharacterName' => 'required|string|max:255',
             'newCharacterRole' => 'required|string|max:100',
+            'newCharacterSignificance' => 'required|string|in:Main,Supporting,Minor,Background',
         ]);
 
         $character = Character::create([
@@ -863,6 +988,7 @@ class Workspace extends Component
         $this->novel->characters()->syncWithoutDetaching([
             $character->id => [
                 'role' => $this->newCharacterRole,
+                'significance' => $this->newCharacterSignificance,
                 'description' => $this->newCharacterSummary,
             ],
         ]);
@@ -870,6 +996,267 @@ class Workspace extends Component
         $this->newCharacterName = '';
         $this->newCharacterSummary = '';
         $this->showNewCharacterModal = false;
+        $this->selectCharacter($character->id);
+    }
+
+    public function attachExistingCharacter(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'attachCharacterId' => 'required|integer',
+            'attachCharacterRole' => 'required|string|max:100',
+            'attachCharacterSignificance' => 'required|string|in:Main,Supporting,Minor,Background',
+        ]);
+
+        // Ensure character belongs to the franchise of this novel
+        $character = Character::where('franchise_id', $this->novel->franchise_id)
+            ->findOrFail($this->attachCharacterId);
+
+        $this->novel->characters()->syncWithoutDetaching([
+            $character->id => [
+                'role' => $this->attachCharacterRole,
+                'significance' => $this->attachCharacterSignificance,
+            ],
+        ]);
+
+        $this->showAttachCharacterModal = false;
+        $this->attachCharacterId = null;
+        $this->selectCharacter($character->id);
+    }
+
+    public function selectCharacter(int $characterId): void
+    {
+        $this->authorize('view', $this->novel);
+
+        $character = $this->novel->characters()->with(['profile', 'personality'])->findOrFail($characterId);
+        $this->selectedCharacterId = $character->id;
+
+        $this->charEditName = $character->name ?? '';
+        $this->charEditFullName = $character->full_name ?? '';
+        $this->charEditAlias = $character->alias ?? '';
+        $this->charEditStatus = is_object($character->status) ? $character->status->value : ($character->status ?? 'active');
+        $this->charEditRole = $character->pivot->role ?? 'Cast Member';
+        $this->charEditSignificance = is_object($character->pivot->significance) ? $character->pivot->significance->value : ($character->pivot->significance ?? 'Main');
+        $this->charEditSummary = $character->summary ?? '';
+
+        $this->charEditBio = $character->profile?->bio ?? '';
+        $this->charEditAge = $character->profile?->age ?? '';
+        $this->charEditGender = $character->profile?->gender ?? '';
+
+        $this->charPersonalityOverview = $character->personality?->overview ?? '';
+        $this->charPersonalityTemperament = $character->personality?->temperament ?? '';
+        $this->charPersonalityMannerisms = $character->personality?->mannerisms ?? '';
+    }
+
+    public function setCharacterSubTab(string $subTab): void
+    {
+        $this->characterSubTab = in_array($subTab, ['identity', 'personality', 'motivations', 'arcs', 'relationships', 'appearances'])
+            ? $subTab
+            : 'identity';
+    }
+
+    public function saveCharacterIdentity(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $this->validate([
+            'charEditName' => 'required|string|max:255',
+            'charEditRole' => 'required|string|max:100',
+            'charEditSignificance' => 'required|string|in:Main,Supporting,Minor,Background',
+            'charEditStatus' => 'required|string|in:active,inactive,deceased,unknown',
+        ]);
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        $character->update([
+            'name' => $this->charEditName,
+            'full_name' => $this->charEditFullName,
+            'alias' => $this->charEditAlias,
+            'status' => $this->charEditStatus,
+            'summary' => $this->charEditSummary,
+        ]);
+
+        $this->novel->characters()->updateExistingPivot($character->id, [
+            'role' => $this->charEditRole,
+            'significance' => $this->charEditSignificance,
+            'description' => $this->charEditSummary,
+        ]);
+
+        $character->profile()->updateOrCreate(
+            ['character_id' => $character->id],
+            [
+                'bio' => $this->charEditBio,
+                'age' => $this->charEditAge,
+                'gender' => $this->charEditGender,
+            ],
+        );
+
+        $this->saveNotification = "Character '{$character->name}' updated.";
+    }
+
+    public function saveCharacterPersonality(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        $character->personality()->updateOrCreate(
+            ['character_id' => $character->id],
+            [
+                'overview' => $this->charPersonalityOverview,
+                'temperament' => $this->charPersonalityTemperament,
+                'mannerisms' => $this->charPersonalityMannerisms,
+            ],
+        );
+
+        $this->saveNotification = "Personality notes saved for '{$character->name}'.";
+    }
+
+    public function addCharacterMotivation(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $this->validate([
+            'newMotivationType' => 'required|string|in:goal,desire,fear,value,strength,flaw',
+            'newMotivationTitle' => 'required|string|max:255',
+        ]);
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        match ($this->newMotivationType) {
+            'goal' => $character->goals()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'desire' => $character->desires()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'fear' => $character->fears()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'value' => $character->values()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'strength' => $character->strengths()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'flaw' => $character->flaws()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+        };
+
+        $this->newMotivationTitle = '';
+        $this->newMotivationDescription = '';
+    }
+
+    public function deleteCharacterMotivation(string $type, int $id): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        match ($type) {
+            'goal' => $character->goals()->whereKey($id)->delete(),
+            'desire' => $character->desires()->whereKey($id)->delete(),
+            'fear' => $character->fears()->whereKey($id)->delete(),
+            'value' => $character->values()->whereKey($id)->delete(),
+            'strength' => $character->strengths()->whereKey($id)->delete(),
+            'flaw' => $character->flaws()->whereKey($id)->delete(),
+            default => null,
+        };
+    }
+
+    public function addCharacterArc(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $this->validate([
+            'newArcTitle' => 'required|string|max:255',
+            'newArcStage' => 'required|string|max:100',
+        ]);
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        $character->arcs()->create([
+            'title' => $this->newArcTitle,
+            'stage' => $this->newArcStage,
+            'description' => $this->newArcDescription,
+        ]);
+
+        $this->newArcTitle = '';
+        $this->newArcDescription = '';
+    }
+
+    public function deleteCharacterArc(int $arcId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+        $character->arcs()->whereKey($arcId)->delete();
+    }
+
+    public function addCharacterRelationship(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $this->validate([
+            'newRelRelatedCharacterId' => 'required|integer|different:selectedCharacterId',
+            'newRelType' => 'required|string|max:100',
+        ]);
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+
+        // Ensure related character belongs to franchise
+        $related = Character::where('franchise_id', $this->novel->franchise_id)
+            ->findOrFail($this->newRelRelatedCharacterId);
+
+        $character->relationships()->create([
+            'related_character_id' => $related->id,
+            'type' => $this->newRelType,
+            'description' => $this->newRelDescription,
+        ]);
+
+        $this->newRelRelatedCharacterId = null;
+        $this->newRelDescription = '';
+    }
+
+    public function deleteCharacterRelationship(int $relId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedCharacterId) {
+            return;
+        }
+
+        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
+        $character->relationships()->whereKey($relId)->delete();
+    }
+
+    public function detachCharacter(int $characterId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->novel->characters()->detach($characterId);
+
+        if ($this->selectedCharacterId === $characterId) {
+            $this->selectedCharacterId = null;
+        }
     }
 
     public function handleImport(): void
@@ -971,9 +1358,89 @@ class Workspace extends Component
             ->orderBy('sort_order')
             ->get();
 
-        $characters = $this->novel->characters()->orderBy('name')->get();
+        // Filter characters if search/filter applied
+        $charactersQuery = $this->novel->characters();
+
+        if ($this->characterSignificanceFilter && $this->characterSignificanceFilter !== 'all') {
+            $charactersQuery->wherePivot('significance', $this->characterSignificanceFilter);
+        }
+
+        if (!empty($this->characterSearch)) {
+            $cTerm = '%' . trim($this->characterSearch) . '%';
+            $charactersQuery->where(function ($q) use ($cTerm) {
+                $q->where('name', 'like', $cTerm)
+                    ->orWhere('full_name', 'like', $cTerm)
+                    ->orWhere('alias', 'like', $cTerm);
+            });
+        }
+
+        $characters = $charactersQuery->with([
+            'profile',
+            'personality',
+            'arcs',
+            'goals',
+            'desires',
+            'fears',
+            'values',
+            'strengths',
+            'flaws',
+            'relationships.relatedCharacter',
+        ])->orderBy('name')->get();
+
+        // Selected Character for deep inspector
+        $selectedCharacter = null;
+        if ($this->selectedCharacterId) {
+            $selectedCharacter = $characters->firstWhere('id', $this->selectedCharacterId)
+                ?: $this->novel->characters()->with([
+                    'profile',
+                    'personality',
+                    'arcs',
+                    'goals',
+                    'desires',
+                    'fears',
+                    'values',
+                    'strengths',
+                    'flaws',
+                    'relationships.relatedCharacter',
+                ])->find($this->selectedCharacterId);
+        }
+
+        // Available franchise characters that can be attached to this novel
+        $franchiseCharacters = Character::where('franchise_id', $this->novel->franchise_id)
+            ->whereNotIn('id', $this->novel->characters()->pluck('characters.id'))
+            ->orderBy('name')
+            ->get();
+
+        // Storylines with scene counts and associated scenes
+        $storylines = $this->novel->storylines()
+            ->with(['scenes' => fn ($q) => $q->with('chapter')->orderBy('sort_order')])
+            ->withCount('scenes')
+            ->orderBy('sort_order')
+            ->get();
+
+        // Character-Storyline Matrix: mapping each character to each storyline with POV scenes & active arcs
+        $matrixData = [];
+        foreach ($characters as $char) {
+            $charMatrix = [
+                'character' => $char,
+                'storylines' => [],
+            ];
+
+            foreach ($storylines as $sLine) {
+                // Find scenes belonging to this storyline where this character is POV
+                $povScenes = $sLine->scenes->where('pov_character_id', $char->id);
+
+                $charMatrix['storylines'][$sLine->id] = [
+                    'storyline' => $sLine,
+                    'pov_scenes_count' => $povScenes->count(),
+                    'scenes' => $povScenes,
+                ];
+            }
+
+            $matrixData[] = $charMatrix;
+        }
+
         $settings = $this->novel->settings()->orderBy('name')->get();
-        $storylines = $this->novel->storylines()->withCount('scenes')->get();
 
         // Calculate comprehensive project word count
         $totalWords = $allChapters->sum(function ($chapter) {
@@ -991,19 +1458,32 @@ class Workspace extends Component
         $currentSceneCharCount = $this->calculateCharacterCount($this->editorContent);
 
         // Word counts for premise stages
+        $p1 = $this->calculateWordCount($this->premiseOneSentence);
+        $p2 = $this->calculateWordCount($this->premiseOneParagraph);
+        $p3 = $this->calculateWordCount($this->premiseOnePage);
+        $p4 = $this->calculateWordCount($this->fullSynopsis);
+
         $premiseWords = [
-            'sentence' => $this->calculateWordCount($this->premiseOneSentence),
-            'paragraph' => $this->calculateWordCount($this->premiseOneParagraph),
-            'page' => $this->calculateWordCount($this->premiseOnePage),
-            'synopsis' => $this->calculateWordCount($this->fullSynopsis),
+            '1' => $p1,
+            '2' => $p2,
+            '3' => $p3,
+            '4' => $p4,
+            'sentence' => $p1,
+            'paragraph' => $p2,
+            'page' => $p3,
+            'synopsis' => $p4,
+            'total' => $p1 + $p2 + $p3 + $p4,
         ];
 
         return view('livewire.pages.novels.workspace', [
             'chapters' => $chapters,
             'allChapters' => $allChapters,
             'characters' => $characters,
+            'selectedCharacter' => $selectedCharacter,
+            'franchiseCharacters' => $franchiseCharacters,
             'settings' => $settings,
             'storylines' => $storylines,
+            'matrixData' => $matrixData,
             'totalWords' => $totalWords,
             'progressPercent' => $progressPercent,
             'currentSceneWordCount' => $currentSceneWordCount,

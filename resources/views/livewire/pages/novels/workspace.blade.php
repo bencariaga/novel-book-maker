@@ -109,6 +109,7 @@
                     ['id' => 'premise', 'label' => 'Premise & Synopsis', 'icon' => 'fa-lightbulb'],
                     ['id' => 'characters', 'label' => 'Characters', 'icon' => 'fa-users'],
                     ['id' => 'storylines', 'label' => 'Plots & Storylines', 'icon' => 'fa-diagram-project'],
+                    ['id' => 'matrix', 'label' => 'Progression Matrix', 'icon' => 'fa-table-cells'],
                     ['id' => 'world', 'label' => 'World & Settings', 'icon' => 'fa-earth-americas'],
                     ['id' => 'infos', 'label' => 'Metadata & Goals', 'icon' => 'fa-book-open'],
                     ['id' => 'export', 'label' => 'Import / Export', 'icon' => 'fa-file-export'],
@@ -1348,78 +1349,849 @@
         </div>
     @endif
 
-    {{-- TAB 5: CHARACTERS --}}
+    {{-- TAB 5: CHARACTERS (OVERHAULED MASTER-DETAIL DEVELOPMENT WORKSPACE) --}}
     @if ($activeTab === 'characters')
         <div class="space-y-6">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            {{-- Header Actions --}}
+            <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
                 <div>
-                    <h2 class="font-display text-2xl font-bold">Characters & Cast</h2>
-                    <p class="text-xs text-slate-500">Track character arcs, roles, conflicts, and scene appearances.</p>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+                            <i class="fa-solid fa-users text-sm"></i>
+                        </span>
+                        <h2 class="font-display text-2xl font-bold">Character Development Workspace</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Develop multidimensional characters, track behavioral motivations, map narrative arcs, and
+                        monitor POV scenes.
+                    </p>
                 </div>
-                <x-atoms.button
-                    type="button"
-                    wire:click="$set('showNewCharacterModal', true)"
-                    variant="primary"
-                    icon="fa-plus"
-                >
-                    Add Character
-                </x-atoms.button>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($franchiseCharacters->isNotEmpty())
+                        <x-atoms.button
+                            type="button"
+                            wire:click="$set('showAttachCharacterModal', true)"
+                            variant="secondary"
+                            icon="fa-link"
+                        >
+                            Link Franchise Character
+                        </x-atoms.button>
+                    @endif
+
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showNewCharacterModal', true)"
+                        variant="primary"
+                        icon="fa-plus"
+                    >
+                        New Character
+                    </x-atoms.button>
+                </div>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @forelse ($characters as $character)
-                    <div class="surface-card space-y-3 p-5">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <h3 class="font-display text-lg font-bold">{{ $character->name }}</h3>
-                                <x-atoms.badge variant="teal" size="sm">
-                                    {{ $character->pivot->role ?? 'Cast Member' }}
-                                </x-atoms.badge>
+            {{-- Main Split View: Roster (Left) vs Character Dossier (Right) --}}
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                {{-- Left: Character Roster & Filters (4 Cols) --}}
+                <div class="space-y-4 lg:col-span-4">
+                    <div class="surface-card space-y-3 p-4">
+                        {{-- Search & Significance Filter --}}
+                        <div class="space-y-2">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
+                                <input
+                                    type="text"
+                                    wire:model.live.debounce.300ms="characterSearch"
+                                    placeholder="Filter cast by name..."
+                                    class="field-input pl-8 text-xs"
+                                />
                             </div>
-                            <a
-                                href="{{ route('characters.show', $character) }}"
-                                class="text-slate-400 transition hover:text-teal-600"
-                            >
-                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                            </a>
+
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-medium text-slate-400">Significance:</span>
+                                <select wire:model.live="characterSignificanceFilter" class="field-input py-1 text-xs">
+                                    <option value="all">All Roles</option>
+                                    <option value="Main">Main Cast</option>
+                                    <option value="Supporting">Supporting</option>
+                                    <option value="Minor">Minor</option>
+                                    <option value="Background">Background</option>
+                                </select>
+                            </div>
                         </div>
 
-                        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                            {{ $character->summary ?: 'No character profile summary provided yet.' }}
-                        </p>
-
-                        @if ($character->pivot?->significance)
-                            <div class="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-900">
-                                <strong class="text-teal-700 dark:text-teal-400">Arc:</strong>
-                                {{ $character->pivot->significance }}
-                            </div>
-                        @endif
-
-                        <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-xs text-slate-400 dark:border-slate-800">
-                            <span>Scenes with POV: {{ $novel->chapters->sum(fn ($ch) => $ch->scenes->where('pov_character_id', $character->id)->count()) }}</span>
+                        {{-- Character List --}}
+                        <div class="max-h-[650px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                            @forelse ($characters as $charItem)
+                                @php
+                                    $isSelected = $selectedCharacterId === $charItem->id;
+                                    $povCount = $novel->chapters->sum(fn ($ch) => $ch->scenes->where('pov_character_id', $charItem->id)->count());
+                                @endphp
+                                <div
+                                    wire:click="selectCharacter({{ $charItem->id }})"
+                                    class="cursor-pointer p-3 transition rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
+                                >
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <h4 class="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                                                {{ $charItem->name }}
+                                            </h4>
+                                            @if ($charItem->alias)
+                                                <span class="truncate text-[11px] text-slate-400">"{{ $charItem->alias }}"</span>
+                                            @endif
+                                        </div>
+                                        <div class="mt-1 flex items-center gap-2">
+                                            <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $charItem->pivot->significance === 'Main' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' }}">
+                                                {{ $charItem->pivot->role ?: 'Cast Member' }}
+                                            </span>
+                                            <span class="text-[10px] text-slate-400">
+                                                {{ $povCount }} POV {{ Str::plural('scene', $povCount) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="shrink-0 text-right">
+                                        <span class="inline-flex h-2 w-2 rounded-full {{ $charItem->status === 'active' || $charItem->status?->value === 'active' ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="py-8 text-center text-xs text-slate-500">
+                                    <i class="fa-solid fa-user-slash mb-2 text-2xl text-slate-300"></i>
+                                    <p>No characters found.</p>
+                                </div>
+                            @endforelse
                         </div>
                     </div>
-                @empty
-                    <div class="col-span-full">
-                        <x-molecules.empty-state
-                            title="No characters in this novel yet"
-                            description="Add characters to develop their roles, arcs, and POV perspectives."
-                            icon="fa-users"
-                        />
-                    </div>
-                @endforelse
+                </div>
+
+                {{-- Right: Comprehensive Character Dossier (8 Cols) --}}
+                <div class="lg:col-span-8">
+                    @if ($selectedCharacter)
+                        <div class="surface-card space-y-6 p-5 sm:p-7">
+                            {{-- Header & Sub-tab navigation --}}
+                            <div class="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center dark:border-slate-800">
+                                <div>
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+                                            {{ $selectedCharacter->name }}
+                                        </h3>
+                                        <span class="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">
+                                            {{ $selectedCharacter->pivot->role }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-slate-400">
+                                        Significance:
+                                        <strong>{{ $selectedCharacter->pivot->significance }}</strong> &bull; Status:
+                                        <span class="capitalize">{{ is_object($selectedCharacter->status) ? $selectedCharacter->status->value : $selectedCharacter->status }}</span>
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <a
+                                        href="{{ route('characters.show', $selectedCharacter) }}"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        title="Open full franchise character profile"
+                                    >
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                        <span>Full Profile</span>
+                                    </a>
+
+                                    <button
+                                        type="button"
+                                        wire:click="detachCharacter({{ $selectedCharacter->id }})"
+                                        wire:confirm="Remove {{ $selectedCharacter->name }} from this novel? The franchise character profile will remain preserved."
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                    >
+                                        <i class="fa-solid fa-user-minus text-[10px]"></i>
+                                        <span>Remove from Novel</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Sub-tab Bar --}}
+                            <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 pb-3 dark:border-slate-800">
+                                @php
+                                    $cTabs = [
+                                        ['id' => 'identity', 'label' => 'Identity & Bio', 'icon' => 'fa-id-badge'],
+                                        ['id' => 'personality', 'label' => 'Personality', 'icon' => 'fa-masks-theater'],
+                                        ['id' => 'motivations', 'label' => 'Internal Motivations', 'icon' => 'fa-bullseye'],
+                                        ['id' => 'arcs', 'label' => 'Character Arcs', 'icon' => 'fa-route'],
+                                        ['id' => 'relationships', 'label' => 'Relationships', 'icon' => 'fa-heart-circle-bolt'],
+                                        ['id' => 'appearances', 'label' => 'Scene POV & Log', 'icon' => 'fa-clapperboard'],
+                                    ];
+                                @endphp
+                                @foreach ($cTabs as $ct)
+                                    <button
+                                        type="button"
+                                        wire:click="setCharacterSubTab('{{ $ct['id'] }}')"
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition {{ $characterSubTab === $ct['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                                    >
+                                        <i class="fa-solid {{ $ct['icon'] }} text-[11px]"></i>
+                                        <span>{{ $ct['label'] }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            {{-- SUB-TAB 1: IDENTITY & BIO --}}
+                            @if ($characterSubTab === 'identity')
+                                <div class="space-y-4">
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Display Name</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditName"
+                                                class="field-input text-sm"
+                                            />
+                                            @error('charEditName')
+                                                <p class="text-xs text-rose-500">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Full Legal / Canon Name</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditFullName"
+                                                class="field-input text-sm"
+                                            />
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Alias / Moniker</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditAlias"
+                                                class="field-input text-sm"
+                                            />
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Status</x-atoms.label>
+                                            <select wire:model.defer="charEditStatus" class="field-input text-sm">
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
+                                                <option value="deceased">Deceased</option>
+                                                <option value="unknown">Unknown</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Role in this Novel</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditRole"
+                                                class="field-input text-sm"
+                                                placeholder="e.g. Protagonist, Detective, Mentor"
+                                            />
+                                            @error('charEditRole')
+                                                <p class="text-xs text-rose-500">{{ $message }}</p>
+                                            @enderror
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Narrative Significance</x-atoms.label>
+                                            <select wire:model.defer="charEditSignificance" class="field-input text-sm">
+                                                <option value="Main">Main Cast</option>
+                                                <option value="Supporting">Supporting</option>
+                                                <option value="Minor">Minor</option>
+                                                <option value="Background">Background</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Age</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditAge"
+                                                class="field-input text-sm"
+                                                placeholder="e.g. 29, Ageless"
+                                            />
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Gender / Expression</x-atoms.label>
+                                            <input
+                                                type="text"
+                                                wire:model.defer="charEditGender"
+                                                class="field-input text-sm"
+                                                placeholder="e.g. Female, Male, Non-binary"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <x-atoms.label>Core Hook / Character Summary</x-atoms.label>
+                                        <textarea
+                                            wire:model.defer="charEditSummary"
+                                            rows="3"
+                                            class="field-input text-sm"
+                                            placeholder="Short description of who this character is and why they matter..."
+                                        ></textarea>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <x-atoms.label>Backstory & History</x-atoms.label>
+                                        <textarea
+                                            wire:model.defer="charEditBio"
+                                            rows="4"
+                                            class="field-input text-sm"
+                                            placeholder="Comprehensive background history, origin, formative wounds..."
+                                        ></textarea>
+                                    </div>
+
+                                    <div class="flex justify-end pt-2">
+                                        <x-atoms.button
+                                            type="button"
+                                            wire:click="saveCharacterIdentity"
+                                            variant="primary"
+                                            icon="fa-floppy-disk"
+                                        >
+                                            Save Identity & Bio
+                                        </x-atoms.button>
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- SUB-TAB 2: PERSONALITY --}}
+                            @if ($characterSubTab === 'personality')
+                                <div class="space-y-4">
+                                    <div class="rounded-lg bg-teal-50/70 p-3 text-xs text-teal-900 dark:bg-teal-950/30 dark:text-teal-200">
+                                        <i class="fa-solid fa-brain mr-1.5"></i>
+                                        Capture how {{ $selectedCharacter->name }} thinks, acts under pressure, and
+                                        presents to the world.
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <x-atoms.label>Personality Overview</x-atoms.label>
+                                        <textarea
+                                            wire:model.defer="charPersonalityOverview"
+                                            rows="3"
+                                            class="field-input text-sm"
+                                            placeholder="General temperament, behavioral tendencies, social posture..."
+                                        ></textarea>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <x-atoms.label>Temperament & Emotional Patterns</x-atoms.label>
+                                        <textarea
+                                            wire:model.defer="charPersonalityTemperament"
+                                            rows="3"
+                                            class="field-input text-sm"
+                                            placeholder="How do they react to fear, anger, betrayal, or victory?"
+                                        ></textarea>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <x-atoms.label>Mannerisms & Speech Habits</x-atoms.label>
+                                        <textarea
+                                            wire:model.defer="charPersonalityMannerisms"
+                                            rows="3"
+                                            class="field-input text-sm"
+                                            placeholder="Physical ticks, cadence of speech, recurring phrases, gestures..."
+                                        ></textarea>
+                                    </div>
+
+                                    <div class="flex justify-end pt-2">
+                                        <x-atoms.button
+                                            type="button"
+                                            wire:click="saveCharacterPersonality"
+                                            variant="primary"
+                                            icon="fa-floppy-disk"
+                                        >
+                                            Save Personality Details
+                                        </x-atoms.button>
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- SUB-TAB 3: INTERNAL MOTIVATIONS --}}
+                            @if ($characterSubTab === 'motivations')
+                                <div class="space-y-6">
+                                    {{-- Motivation Addition Form --}}
+                                    <div class="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                                        <h4 class="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                            <i class="fa-solid fa-plus-circle mr-1 text-teal-600"></i>Add Motivational
+                                            Factor
+                                        </h4>
+                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                            <div class="space-y-1">
+                                                <x-atoms.label>Category</x-atoms.label>
+                                                <select wire:model="newMotivationType" class="field-input text-xs">
+                                                    <option value="goal">Goal (Concrete Objective)</option>
+                                                    <option value="desire">Desire (Core Want)</option>
+                                                    <option value="fear">Fear (Core Dread / Ghost)</option>
+                                                    <option value="value">Value (Moral Principle)</option>
+                                                    <option value="strength">Strength (Advantage)</option>
+                                                    <option value="flaw">Flaw (Internal Blindspot)</option>
+                                                </select>
+                                            </div>
+                                            <div class="space-y-1 sm:col-span-2">
+                                                <x-atoms.label>Title / Key Idea</x-atoms.label>
+                                                <input
+                                                    type="text"
+                                                    wire:model.defer="newMotivationTitle"
+                                                    class="field-input text-xs"
+                                                    placeholder="e.g. Find proof of the conspiracy"
+                                                />
+                                                @error('newMotivationTitle')
+                                                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Description & Context (Optional)</x-atoms.label>
+                                            <textarea
+                                                wire:model.defer="newMotivationDescription"
+                                                rows="2"
+                                                class="field-input text-xs"
+                                                placeholder="Why does this matter? How does it affect choices in the story?"
+                                            ></textarea>
+                                        </div>
+                                        <div class="flex justify-end">
+                                            <x-atoms.button
+                                                type="button"
+                                                wire:click="addCharacterMotivation"
+                                                variant="primary"
+                                                size="sm"
+                                                icon="fa-plus"
+                                            >
+                                                Add Factor
+                                            </x-atoms.button>
+                                        </div>
+                                    </div>
+
+                                    {{-- Grouped Motivation Lists --}}
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        {{-- Goals --}}
+                                        <div class="surface-card space-y-2 p-4">
+                                            <h5 class="flex items-center justify-between text-xs font-bold text-teal-700 dark:text-teal-400">
+                                                <span><i class="fa-solid fa-flag-checkered mr-1.5"></i>Goals ({{ $selectedCharacter->goals->count() }})</span>
+                                            </h5>
+                                            @forelse ($selectedCharacter->goals as $item)
+                                                <div class="flex items-start justify-between rounded-lg border border-slate-200/80 p-2 text-xs dark:border-slate-800">
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $item->title }}
+                                                        </p>
+                                                        @if ($item->description)
+                                                            <p class="mt-0.5 text-[11px] text-slate-500">
+                                                                {{ $item->description }}
+                                                            </p>
+                                                        @endif
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="deleteCharacterMotivation('goal', {{ $item->id }})"
+                                                        class="ml-2 text-slate-400 hover:text-rose-500"
+                                                    >
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            @empty
+                                                <p class="text-[11px] text-slate-400 italic">
+                                                    No concrete goals recorded.
+                                                </p>
+                                            @endforelse
+                                        </div>
+
+                                        {{-- Desires --}}
+                                        <div class="surface-card space-y-2 p-4">
+                                            <h5 class="flex items-center justify-between text-xs font-bold text-indigo-700 dark:text-indigo-400">
+                                                <span><i class="fa-solid fa-heart mr-1.5"></i>Desires ({{ $selectedCharacter->desires->count() }})</span>
+                                            </h5>
+                                            @forelse ($selectedCharacter->desires as $item)
+                                                <div class="flex items-start justify-between rounded-lg border border-slate-200/80 p-2 text-xs dark:border-slate-800">
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $item->title }}
+                                                        </p>
+                                                        @if ($item->description)
+                                                            <p class="mt-0.5 text-[11px] text-slate-500">
+                                                                {{ $item->description }}
+                                                            </p>
+                                                        @endif
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="deleteCharacterMotivation('desire', {{ $item->id }})"
+                                                        class="ml-2 text-slate-400 hover:text-rose-500"
+                                                    >
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            @empty
+                                                <p class="text-[11px] text-slate-400 italic">No desires recorded.</p>
+                                            @endforelse
+                                        </div>
+
+                                        {{-- Fears --}}
+                                        <div class="surface-card space-y-2 p-4">
+                                            <h5 class="flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-400">
+                                                <span><i class="fa-solid fa-skull mr-1.5"></i>Fears & Wounds ({{ $selectedCharacter->fears->count() }})</span>
+                                            </h5>
+                                            @forelse ($selectedCharacter->fears as $item)
+                                                <div class="flex items-start justify-between rounded-lg border border-slate-200/80 p-2 text-xs dark:border-slate-800">
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $item->title }}
+                                                        </p>
+                                                        @if ($item->description)
+                                                            <p class="mt-0.5 text-[11px] text-slate-500">
+                                                                {{ $item->description }}
+                                                            </p>
+                                                        @endif
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="deleteCharacterMotivation('fear', {{ $item->id }})"
+                                                        class="ml-2 text-slate-400 hover:text-rose-500"
+                                                    >
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            @empty
+                                                <p class="text-[11px] text-slate-400 italic">No fears recorded.</p>
+                                            @endforelse
+                                        </div>
+
+                                        {{-- Strengths & Flaws --}}
+                                        <div class="surface-card space-y-2 p-4">
+                                            <h5 class="flex items-center justify-between text-xs font-bold text-amber-700 dark:text-amber-400">
+                                                <span
+                                                    ><i class="fa-solid fa-scale-balanced mr-1.5"></i>Strengths &
+                                                    Flaws</span>
+                                            </h5>
+                                            @foreach ($selectedCharacter->strengths as $item)
+                                                <div class="flex items-start justify-between rounded-lg border border-emerald-200/80 bg-emerald-50/30 p-2 text-xs dark:border-emerald-900 dark:bg-emerald-950/20">
+                                                    <div>
+                                                        <span class="text-[10px] font-bold text-emerald-700 uppercase dark:text-emerald-400">Strength:</span>
+                                                        <p class="font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $item->title }}
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="deleteCharacterMotivation('strength', {{ $item->id }})"
+                                                        class="ml-2 text-slate-400 hover:text-rose-500"
+                                                    >
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                            @foreach ($selectedCharacter->flaws as $item)
+                                                <div class="flex items-start justify-between rounded-lg border border-rose-200/80 bg-rose-50/30 p-2 text-xs dark:border-rose-900 dark:bg-rose-950/20">
+                                                    <div>
+                                                        <span class="text-[10px] font-bold text-rose-700 uppercase dark:text-rose-400">Flaw:</span>
+                                                        <p class="font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $item->title }}
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="deleteCharacterMotivation('flaw', {{ $item->id }})"
+                                                        class="ml-2 text-slate-400 hover:text-rose-500"
+                                                    >
+                                                        <i class="fa-solid fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                            @if ($selectedCharacter->strengths->isEmpty() && $selectedCharacter->flaws->isEmpty())
+                                                <p class="text-[11px] text-slate-400 italic">
+                                                    No strengths or flaws recorded.
+                                                </p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- SUB-TAB 4: CHARACTER ARCS --}}
+                            @if ($characterSubTab === 'arcs')
+                                <div class="space-y-6">
+                                    {{-- Arc Step Creation --}}
+                                    <div class="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                                        <h4 class="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                            <i class="fa-solid fa-plus-circle mr-1 text-teal-600"></i>Add Character Arc
+                                            Stage
+                                        </h4>
+                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                            <div class="space-y-1">
+                                                <x-atoms.label>Arc Stage</x-atoms.label>
+                                                <select wire:model="newArcStage" class="field-input text-xs">
+                                                    <option value="Introduction">1. Introduction (Status Quo)</option>
+                                                    <option value="Inciting Change">2. Inciting Change (Call)</option>
+                                                    <option value="Conflict">3. Conflict & Resistance</option>
+                                                    <option value="Development">4. Development & Lessons</option>
+                                                    <option value="Crisis">5. Crisis (Dark Night)</option>
+                                                    <option value="Climax">6. Climax (Defining Choice)</option>
+                                                    <option value="Resolution">7. Resolution (Transformed)</option>
+                                                </select>
+                                            </div>
+                                            <div class="space-y-1 sm:col-span-2">
+                                                <x-atoms.label>Milestone Title</x-atoms.label>
+                                                <input
+                                                    type="text"
+                                                    wire:model.defer="newArcTitle"
+                                                    class="field-input text-xs"
+                                                    placeholder="e.g. Refusing the promotion out of fear"
+                                                />
+                                                @error('newArcTitle')
+                                                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <x-atoms.label>Narrative Description & Inner Shift</x-atoms.label>
+                                            <textarea
+                                                wire:model.defer="newArcDescription"
+                                                rows="2"
+                                                class="field-input text-xs"
+                                                placeholder="What changes inside the character during this stage?"
+                                            ></textarea>
+                                        </div>
+                                        <div class="flex justify-end">
+                                            <x-atoms.button
+                                                type="button"
+                                                wire:click="addCharacterArc"
+                                                variant="primary"
+                                                size="sm"
+                                                icon="fa-plus"
+                                            >
+                                                Add Arc Stage
+                                            </x-atoms.button>
+                                        </div>
+                                    </div>
+
+                                    {{-- Arc Timeline Display --}}
+                                    <div class="space-y-3">
+                                        <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">
+                                            Character Arc Timeline
+                                        </h4>
+                                        @forelse ($selectedCharacter->arcs as $arc)
+                                            <div class="flex items-start justify-between rounded-xl border border-slate-200/80 p-4 transition dark:border-slate-800 dark:bg-slate-900/40">
+                                                <div class="space-y-1">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="rounded bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800 dark:bg-teal-900/60 dark:text-teal-300">
+                                                            {{ $arc->stage ?: 'Milestone' }}
+                                                        </span>
+                                                        <h5 class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                                            {{ $arc->title }}
+                                                        </h5>
+                                                    </div>
+                                                    @if ($arc->description)
+                                                        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                                            {{ $arc->description }}
+                                                        </p>
+                                                    @endif
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    wire:click="deleteCharacterArc({{ $arc->id }})"
+                                                    wire:confirm="Delete this arc milestone?"
+                                                    class="p-1 text-slate-400 hover:text-rose-500"
+                                                >
+                                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                                </button>
+                                            </div>
+                                        @empty
+                                            <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
+                                                <i class="fa-solid fa-route mb-2 text-2xl text-slate-300"></i>
+                                                <p>No character arc stages planned yet.</p>
+                                                <p class="mt-1 text-[11px] text-slate-400">
+                                                    Add stages from Introduction through Climax and Resolution to map
+                                                    psychological growth.
+                                                </p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- SUB-TAB 5: RELATIONSHIPS --}}
+                            @if ($characterSubTab === 'relationships')
+                                <div class="space-y-6">
+                                    {{-- Add Relationship --}}
+                                    <div class="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                                        <h4 class="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                            <i class="fa-solid fa-plus-circle mr-1 text-teal-600"></i>Link Cast
+                                            Relationship
+                                        </h4>
+                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                            <div class="space-y-1">
+                                                <x-atoms.label>Connected Character</x-atoms.label>
+                                                <select
+                                                    wire:model="newRelRelatedCharacterId"
+                                                    class="field-input text-xs"
+                                                >
+                                                    <option value="">Select cast member...</option>
+                                                    @foreach ($novel->characters->where('id', '!=', $selectedCharacter->id) as $otherChar)
+                                                        <option value="{{ $otherChar->id }}">
+                                                            {{ $otherChar->name }} ({{ $otherChar->pivot->role }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('newRelRelatedCharacterId')
+                                                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div class="space-y-1">
+                                                <x-atoms.label>Relationship Type</x-atoms.label>
+                                                <input
+                                                    type="text"
+                                                    wire:model.defer="newRelType"
+                                                    class="field-input text-xs"
+                                                    placeholder="e.g. Ally, Bitter Rival, Mentor, Sibling"
+                                                />
+                                                @error('newRelType')
+                                                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div class="space-y-1">
+                                                <x-atoms.label>Dynamic / History</x-atoms.label>
+                                                <input
+                                                    type="text"
+                                                    wire:model.defer="newRelDescription"
+                                                    class="field-input text-xs"
+                                                    placeholder="e.g. Distrusts due to old family feud"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-end">
+                                            <x-atoms.button
+                                                type="button"
+                                                wire:click="addCharacterRelationship"
+                                                variant="primary"
+                                                size="sm"
+                                                icon="fa-plus"
+                                            >
+                                                Add Relationship
+                                            </x-atoms.button>
+                                        </div>
+                                    </div>
+
+                                    {{-- Existing Relationships List --}}
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        @forelse ($selectedCharacter->relationships as $rel)
+                                            <div class="surface-card flex items-start justify-between p-3.5">
+                                                <div class="space-y-1">
+                                                    <div class="flex items-center gap-2">
+                                                        <h5 class="text-sm font-bold text-slate-800 dark:text-slate-200">
+                                                            {{ $rel->relatedCharacter->name ?? 'Unknown Character' }}
+                                                        </h5>
+                                                        <span class="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                                                            {{ $rel->type }}
+                                                        </span>
+                                                    </div>
+                                                    @if ($rel->description)
+                                                        <p class="text-xs text-slate-500">{{ $rel->description }}</p>
+                                                    @endif
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    wire:click="deleteCharacterRelationship({{ $rel->id }})"
+                                                    class="ml-2 text-slate-400 hover:text-rose-500"
+                                                >
+                                                    <i class="fa-solid fa-times"></i>
+                                                </button>
+                                            </div>
+                                        @empty
+                                            <div class="col-span-full rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
+                                                <p>No character-to-character relationships linked yet.</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- SUB-TAB 6: SCENE POV & LOG --}}
+                            @if ($characterSubTab === 'appearances')
+                                <div class="space-y-4">
+                                    <div class="rounded-lg bg-teal-50/70 p-3 text-xs text-teal-900 dark:bg-teal-950/30 dark:text-teal-200">
+                                        <i class="fa-solid fa-eye mr-1.5"></i>
+                                        All scenes where {{ $selectedCharacter->name }} serves as the POV perspective
+                                        character.
+                                    </div>
+
+                                    @php
+                                        $charPovScenes = collect();
+                                        foreach ($novel->chapters as $chap) {
+                                            foreach ($chap->scenes->where('pov_character_id', $selectedCharacter->id) as $sc) {
+                                                $charPovScenes->push(['chapter' => $chap, 'scene' => $sc]);
+                                            }
+                                        }
+                                    @endphp
+
+                                    <div class="space-y-2">
+                                        @forelse ($charPovScenes as $entry)
+                                            <div class="surface-card flex items-center justify-between p-3.5">
+                                                <div>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="text-xs font-semibold text-teal-600 dark:text-teal-400">
+                                                            {{ $entry['chapter']->title }}:
+                                                        </span>
+                                                        <span class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                                            {{ $entry['scene']->title ?: 'Untitled Scene' }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="mt-0.5 text-xs text-slate-500">
+                                                        Status: {{ ucfirst($entry['scene']->status) }} &bull; {{ $entry['scene']->word_count }} words
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    wire:click="selectScene({{ $entry['scene']->id }})"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
+                                                >
+                                                    <i class="fa-solid fa-pen-nib text-[10px]"></i>
+                                                    <span>Open in Editor</span>
+                                                </button>
+                                            </div>
+                                        @empty
+                                            <div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
+                                                <p>
+                                                    No scenes currently assigned with {{ $selectedCharacter->name }} as
+                                                    the POV character.
+                                                </p>
+                                                <p class="mt-1 text-[11px] text-slate-400">
+                                                    Assign POV characters inside the Manuscript Editor sidebar.
+                                                </p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @else
+                        <div class="surface-card flex flex-col items-center justify-center p-12 text-center text-slate-500">
+                            <i class="fa-solid fa-address-card mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
+                            <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">
+                                No Character Selected
+                            </h4>
+                            <p class="mt-1 max-w-sm text-xs text-slate-400">
+                                Select a cast member from the roster on the left, or create a new character to develop
+                                their personality, internal motivations, and narrative arc.
+                            </p>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     @endif
 
-    {{-- TAB 6: PLOTS & STORYLINES --}}
+    {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
     @if ($activeTab === 'storylines')
         <div class="space-y-6">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
                 <div>
-                    <h2 class="font-display text-2xl font-bold">Plots & Parallel Storylines</h2>
-                    <p class="text-xs text-slate-500">
-                        Color-coded plot threads assigned across scenes to track narrative pacing.
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+                            <i class="fa-solid fa-diagram-project text-sm"></i>
+                        </span>
+                        <h2 class="font-display text-2xl font-bold">Plots & Parallel Storylines</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Color-coded narrative threads assigned across scenes to track parallel plots, subplots, and
+                        thematic progression.
                     </p>
                 </div>
                 <x-atoms.button
@@ -1432,37 +2204,252 @@
                 </x-atoms.button>
             </div>
 
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                @forelse ($storylines as $storyline)
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                @forelse ($storylines as $sLine)
                     <div
-                        class="surface-card space-y-3 border-t-4 p-5"
-                        style="border-top-color: {{ $storyline->color }}"
+                        class="surface-card flex flex-col justify-between border-t-4 p-5 transition hover:shadow-md"
+                        style="border-top-color: {{ $sLine->color }}"
                     >
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-display flex items-center gap-2 text-lg font-bold">
-                                <span
-                                    class="h-3 w-3 shrink-0 rounded-full"
-                                    style="background-color: {{ $storyline->color }}"
-                                ></span>
-                                <span class="truncate">{{ $storyline->title }}</span>
-                            </h3>
-                            <x-atoms.badge size="sm">{{ $storyline->scenes_count }} scenes</x-atoms.badge>
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
+                                    <span
+                                        class="h-3 w-3 shrink-0 rounded-full"
+                                        style="background-color: {{ $sLine->color }}"
+                                    ></span>
+                                    <span class="truncate">{{ $sLine->title }}</span>
+                                </h3>
+                                <div class="flex shrink-0 items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        wire:click="editStoryline({{ $sLine->id }})"
+                                        class="p-1 text-slate-400 hover:text-teal-600"
+                                        title="Edit Storyline"
+                                    >
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        wire:click="deleteStoryline({{ $sLine->id }})"
+                                        wire:confirm="Delete storyline '{{ $sLine->title }}'? Scenes will remain preserved."
+                                        class="p-1 text-slate-400 hover:text-rose-500"
+                                        title="Delete Storyline"
+                                    >
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                {{ $sLine->description ?: 'No plotline description entered.' }}
+                            </p>
+
+                            {{-- Connected Scenes Preview --}}
+                            <div class="space-y-1.5 border-t border-slate-100 pt-2 dark:divide-slate-800">
+                                <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                                    Connected Scenes ({{ $sLine->scenes_count }}):
+                                </span>
+                                <div class="max-h-36 space-y-1 overflow-y-auto">
+                                    @forelse ($sLine->scenes as $assignedScene)
+                                        <div
+                                            wire:click="selectScene({{ $assignedScene->id }})"
+                                            class="flex cursor-pointer items-center justify-between rounded-md bg-slate-50 p-1.5 text-xs hover:bg-teal-50 dark:bg-slate-900/60 dark:hover:bg-teal-950/40"
+                                        >
+                                            <span class="truncate font-medium text-slate-700 dark:text-slate-300">
+                                                {{ $assignedScene->title ?: 'Untitled Scene' }}
+                                            </span>
+                                            <span class="shrink-0 text-[10px] text-slate-400">
+                                                {{ $assignedScene->chapter->title ?? 'Chapter' }}
+                                            </span>
+                                        </div>
+                                    @empty
+                                        <p class="text-[11px] text-slate-400 italic">No scenes assigned yet.</p>
+                                    @endforelse
+                                </div>
+                            </div>
                         </div>
 
-                        <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                            {{ $storyline->description ?: 'No plotline description entered.' }}
-                        </p>
+                        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
+                            <span class="inline-flex items-center gap-1">
+                                <i class="fa-solid fa-clapperboard text-[10px]"></i>
+                                {{ $sLine->scenes_count }} {{ Str::plural('scene', $sLine->scenes_count) }}
+                            </span>
+                            <button
+                                type="button"
+                                wire:click="$set('activeTab', 'matrix')"
+                                class="font-medium text-teal-600 hover:underline dark:text-teal-400"
+                            >
+                                View in Matrix &rarr;
+                            </button>
+                        </div>
                     </div>
                 @empty
                     <div class="col-span-full">
                         <x-molecules.empty-state
                             title="No storylines created yet"
-                            description="Create parallel plot threads (e.g. main mystery, romance subplot, rival quest) to assign across scenes."
+                            description="Create parallel plot threads (e.g. main quest, romance subplot, political rivalry) to track across scenes."
                             icon="fa-diagram-project"
                         />
                     </div>
                 @endforelse
             </div>
+        </div>
+    @endif
+
+    {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
+    @if ($activeTab === 'matrix')
+        <div class="space-y-6">
+            <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+                            <i class="fa-solid fa-table-cells text-sm"></i>
+                        </span>
+                        <h2 class="font-display text-2xl font-bold">Character–Storyline Progression Matrix</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Cross-sectional overview mapping characters against parallel narrative storylines and tracking
+                        POV appearances.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('activeTab', 'characters')"
+                        variant="secondary"
+                        icon="fa-users"
+                    >
+                        Manage Characters
+                    </x-atoms.button>
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('activeTab', 'storylines')"
+                        variant="secondary"
+                        icon="fa-diagram-project"
+                    >
+                        Manage Storylines
+                    </x-atoms.button>
+                </div>
+            </div>
+
+            @if ($characters->isNotEmpty() && $storylines->isNotEmpty())
+                <div class="surface-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50/80 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
+                                    <th class="w-64 border-r border-slate-200 p-4 dark:border-slate-800">
+                                        Character / Role
+                                    </th>
+                                    @foreach ($storylines as $slHeader)
+                                        <th class="min-w-[220px] border-r border-slate-200 p-4 dark:border-slate-800">
+                                            <div class="flex items-center gap-2">
+                                                <span
+                                                    class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                                    style="background-color: {{ $slHeader->color }}"
+                                                ></span>
+                                                <span class="truncate">{{ $slHeader->title }}</span>
+                                            </div>
+                                            <span class="text-[10px] font-normal text-slate-400">
+                                                {{ $slHeader->scenes_count }} scenes in storyline
+                                            </span>
+                                        </th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs dark:divide-slate-800">
+                                @foreach ($matrixData as $mRow)
+                                    <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40">
+                                        {{-- Character Column --}}
+                                        <td class="border-r border-slate-200 bg-slate-50/30 p-4 align-top dark:border-slate-800 dark:bg-slate-900/20">
+                                            <div class="space-y-1">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                                        {{ $mRow['character']->name }}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="selectCharacter({{ $mRow['character']->id }})"
+                                                        class="text-[11px] text-teal-600 hover:text-teal-700"
+                                                        title="Inspect Character"
+                                                    >
+                                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                                    </button>
+                                                </div>
+                                                <p class="text-[11px] font-medium text-teal-700 dark:text-teal-400">
+                                                    {{ $mRow['character']->pivot->role ?: 'Cast Member' }}
+                                                </p>
+                                                <span class="inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                                                    {{ $mRow['character']->pivot->significance }}
+                                                </span>
+
+                                                @if ($mRow['character']->arcs->isNotEmpty())
+                                                    <div class="mt-2 border-t border-slate-200/60 pt-2 dark:border-slate-800">
+                                                        <span class="text-[10px] font-bold text-slate-400">Arc Stage:</span>
+                                                        <p class="text-[11px] text-slate-600 italic dark:text-slate-300">
+                                                            {{ $mRow['character']->arcs->last()->stage }}: {{ $mRow['character']->arcs->last()->title }}
+                                                        </p>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </td>
+
+                                        {{-- Storyline Intersection Cells --}}
+                                        @foreach ($storylines as $slCol)
+                                            @php
+                                                $cell = $mRow['storylines'][$slCol->id] ?? null;
+                                                $povScenes = $cell ? $cell['scenes'] : collect();
+                                            @endphp
+                                            <td class="border-r border-slate-200 p-4 align-top dark:border-slate-800">
+                                                @if ($povScenes->isNotEmpty())
+                                                    <div class="space-y-2">
+                                                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                                                            <i class="fa-solid fa-circle-check text-[10px]"></i>
+                                                            <span>{{ $povScenes->count() }} POV {{ Str::plural('Scene', $povScenes->count()) }}</span>
+                                                        </div>
+
+                                                        <div class="space-y-1">
+                                                            @foreach ($povScenes as $sc)
+                                                                <div
+                                                                    wire:click="selectScene({{ $sc->id }})"
+                                                                    class="cursor-pointer rounded bg-slate-100 px-2 py-1 text-[11px] hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-teal-950/60"
+                                                                >
+                                                                    <p class="truncate font-medium text-slate-800 dark:text-slate-200">
+                                                                        {{ $sc->title ?: 'Untitled Scene' }}
+                                                                    </p>
+                                                                    <p class="text-[9px] text-slate-400">
+                                                                        {{ $sc->chapter->title ?? '' }}
+                                                                    </p>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                    </div>
+                                                @else
+                                                    <div class="text-[11px] text-slate-300 italic dark:text-slate-700">
+                                                        No POV appearances
+                                                    </div>
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @else
+                <div class="surface-card p-12 text-center text-slate-500">
+                    <i class="fa-solid fa-table-cells mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
+                    <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">
+                        Matrix Requires Both Characters and Storylines
+                    </h4>
+                    <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">
+                        Add characters and storylines to this novel to generate a live progression matrix mapping
+                        character arcs against parallel plot threads.
+                    </p>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -1858,16 +2845,33 @@
                         class="field-input"
                         placeholder="Character Name"
                     />
+                    @error('newCharacterName')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
                 </div>
-                <div>
-                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Role</x-atoms.label>
-                    <select wire:model.defer="newCharacterRole" class="field-input text-xs">
-                        <option value="Protagonist">Protagonist</option>
-                        <option value="Antagonist">Antagonist</option>
-                        <option value="Supporting">Supporting Cast</option>
-                        <option value="Mentor">Mentor</option>
-                        <option value="Minor">Minor / Background</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Role</x-atoms.label>
+                        <input
+                            type="text"
+                            wire:model.defer="newCharacterRole"
+                            class="field-input text-xs"
+                            placeholder="e.g. Protagonist, Detective"
+                        />
+                        @error('newCharacterRole')
+                            <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Significance</x-atoms.label>
+                        <select wire:model.defer="newCharacterSignificance" class="field-input text-xs">
+                            <option value="Main">Main Cast</option>
+                            <option value="Supporting">Supporting</option>
+                            <option value="Minor">Minor</option>
+                            <option value="Background">Background</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
@@ -1884,6 +2888,121 @@
                         Cancel</x-atoms.button>
                     <x-atoms.button type="button" wire:click="createCharacter" variant="primary">
                         Save Character</x-atoms.button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL: LINK EXISTING FRANCHISE CHARACTER --}}
+    @if ($showAttachCharacterModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+            <div class="surface-panel w-full max-w-md space-y-4 p-6">
+                <h3 class="font-display text-xl font-bold">Link Franchise Character</h3>
+                <p class="text-xs text-slate-500">
+                    Include an existing character from your franchise universe without duplicating records.
+                </p>
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                        Franchise Character</x-atoms.label>
+                    <select wire:model="attachCharacterId" class="field-input text-xs">
+                        <option value="">Select a character...</option>
+                        @foreach ($franchiseCharacters as $fChar)
+                            <option value="{{ $fChar->id }}">
+                                {{ $fChar->name }} ({{ $fChar->full_name ?: 'No canon name' }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('attachCharacterId')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Role in Novel</x-atoms.label>
+                        <input
+                            type="text"
+                            wire:model.defer="attachCharacterRole"
+                            class="field-input text-xs"
+                            placeholder="e.g. Supporting, Mentor"
+                        />
+                    </div>
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Significance</x-atoms.label>
+                        <select wire:model.defer="attachCharacterSignificance" class="field-input text-xs">
+                            <option value="Main">Main Cast</option>
+                            <option value="Supporting">Supporting</option>
+                            <option value="Minor">Minor</option>
+                            <option value="Background">Background</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showAttachCharacterModal', false)"
+                        variant="secondary"
+                    >
+                        Cancel</x-atoms.button>
+                    <x-atoms.button type="button" wire:click="attachExistingCharacter" variant="primary">
+                        Link to Novel</x-atoms.button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL: EDIT STORYLINE --}}
+    @if ($showEditStorylineModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+            <div class="surface-panel w-full max-w-md space-y-4 p-6">
+                <h3 class="font-display text-xl font-bold">Edit Storyline</h3>
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Title</x-atoms.label>
+                    <input
+                        type="text"
+                        wire:model.defer="editStorylineTitle"
+                        class="field-input"
+                        placeholder="Storyline Title"
+                    />
+                    @error('editStorylineTitle')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Color Code</x-atoms.label>
+                    <div class="flex items-center gap-3">
+                        <input
+                            type="color"
+                            wire:model.defer="editStorylineColor"
+                            class="h-9 w-12 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5"
+                        />
+                        <input
+                            type="text"
+                            wire:model.defer="editStorylineColor"
+                            class="field-input text-xs"
+                            placeholder="#0d9488"
+                        />
+                    </div>
+                </div>
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Description</x-atoms.label>
+                    <textarea
+                        wire:model.defer="editStorylineDescription"
+                        rows="3"
+                        class="field-input text-xs"
+                        placeholder="Plot thread summary, stakes..."
+                    ></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showEditStorylineModal', false)"
+                        variant="secondary"
+                    >
+                        Cancel</x-atoms.button>
+                    <x-atoms.button type="button" wire:click="updateStoryline" variant="primary">
+                        Update Storyline</x-atoms.button>
                 </div>
             </div>
         </div>
