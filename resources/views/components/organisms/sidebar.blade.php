@@ -1,0 +1,77 @@
+@props([
+    'currentNav' => 'dashboard',
+    'navItems' => [],
+])
+
+<aside {{ $attributes->merge(['class' => 'workspace-sidebar flex flex-col justify-between p-4 sm:p-5 h-full']) }}>
+    <div class="space-y-6">
+        {{-- Brand / Workspace Identity --}}
+        <a href="{{ route('dashboard') }}" class="group flex items-center gap-3">
+            <img
+                src="{{ asset('images/novel-book-maker-logo.png') }}"
+                alt="Novel Book Maker"
+                class="h-10 w-10 rounded-xl border border-slate-200 bg-white p-1 shadow-xs transition group-hover:scale-105 dark:border-slate-800 dark:bg-slate-900"
+            />
+            <div class="min-w-0">
+                <span class="text-[10px] font-bold tracking-wider text-teal-700 uppercase dark:text-teal-400">Studio</span>
+                <h2 class="font-display truncate text-base font-bold text-slate-900 dark:text-slate-100">
+                    {{ config('app.name', 'Novel Book Maker') }}
+                </h2>
+            </div>
+        </a>
+
+        {{-- Primary Navigation --}}
+        <div>
+            <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Core Library</p>
+            <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" class="mt-2" />
+        </div>
+
+        {{-- Writing Shortcuts & Franchise Quick Access --}}
+        @php
+            $recentNovels = \App\Models\Novel::latest()->take(3)->get();
+        @endphp
+        @if ($recentNovels->isNotEmpty())
+            <div class="border-t border-slate-200/80 pt-2 dark:border-slate-800">
+                <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Recent Manuscripts</p>
+                <div class="mt-2 space-y-1">
+                    @foreach ($recentNovels as $recent)
+                        <a
+                            href="{{ route('novels.write', $recent) }}"
+                            class="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition hover:bg-slate-100/70 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}"
+                        >
+                            <span class="flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-feather-pointed text-[10px] opacity-70 group-hover:text-teal-600"></i>
+                                {{ $recent->title }}
+                            </span>
+                            <span class="text-[10px] opacity-60">Write</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    </div>
+
+    {{-- User Profile Card & Signout --}}
+    @auth
+        <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white/70 p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {{ auth()->user()->name }}
+                    </p>
+                    <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ auth()->user()->email }}</p>
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
+                        title="Logout"
+                    >
+                        <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    @endauth
+</aside>

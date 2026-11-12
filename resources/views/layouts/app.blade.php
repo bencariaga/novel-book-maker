@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,10 +10,14 @@
     </title>
     <link rel="icon" type="image/png" href="{{ asset('images/novel-book-maker-logo.png') }}" />
 
+    <script>
+        document.documentElement.classList.toggle('dark', localStorage.getItem('novel-theme') === 'dark');
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="h-full">
+<body class="h-full" x-data="{ mobileMenuOpen: false }">
     @php
         $currentNav = match (true) {
             request()->routeIs('dashboard') => 'dashboard',
@@ -31,108 +35,25 @@
             ['label' => 'Franchises', 'href' => route('dashboard'), 'icon' => 'fa-earth-americas', 'pattern' => 'franchises'],
             ['label' => 'Search', 'href' => route('search.index'), 'icon' => 'fa-magnifying-glass', 'pattern' => 'search'],
         ];
+
+        $pageTitle = $title ?? null;
     @endphp
 
-    <div class="min-h-full px-3 py-4 lg:px-6">
-        <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1600px] gap-4 xl:gap-6">
+    <div class="min-h-full px-2.5 py-3 sm:px-4 sm:py-4 lg:px-6">
+        <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1700px] gap-4 xl:gap-6">
+
+            {{-- DESKTOP PERSISTENT SIDEBAR --}}
             @auth
-                <aside class="workspace-sidebar hidden w-72 shrink-0 p-5 lg:flex lg:flex-col">
-                    <div class="flex items-center gap-3">
-                        <img
-                            src="{{ asset('images/novel-book-maker-logo.png') }}"
-                            alt="Novel Book Maker"
-                            class="h-11 w-11 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm"
-                        />
-                        <div>
-                            <p class="page-kicker">Workspace</p>
-                            <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Novel Book Maker</h2>
-                        </div>
-                    </div>
-
-                    <div class="mt-7">
-                        <p class="px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-slate-400 uppercase">
-                            Navigation
-                        </p>
-                        <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" class="mt-3" />
-                    </div>
-
-                    <div class="mt-auto rounded-2xl border border-slate-200 bg-white/65 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-                        <p class="text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">Signed in</p>
-                        <p class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            {{ auth()->user()->name }}
-                        </p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ auth()->user()->email }}</p>
-                    </div>
-                </aside>
+                <div class="hidden lg:block w-72 shrink-0">
+                    <x-organisms.sidebar :current-nav="$currentNav" :nav-items="$navItems" />
+                </div>
             @endauth
 
+            {{-- MAIN WORKSPACE REGION --}}
             <div class="flex min-w-0 flex-1 flex-col gap-4">
-                <header class="workspace-topbar p-4 lg:p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <img
-                                src="{{ asset('images/novel-book-maker-logo.png') }}"
-                                alt="Novel Book Maker"
-                                class="h-10 w-10 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm lg:hidden"
-                            />
-                            <div>
-                                <p class="page-kicker">Creative workspace</p>
-                                <h1 class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
-                                    {{ isset($title) ? $title : config('app.name', 'Novel Book Maker') }}
-                                </h1>
-                            </div>
-                        </div>
+                <x-organisms.topbar :title="$pageTitle" :breadcrumbs="$breadcrumbs ?? []" />
 
-                        <div class="flex items-center gap-2.5">
-                            <div class="header-crest" aria-hidden="true">
-                                <i class="fa-solid fa-book-open-reader text-[0.8rem]"></i>
-                            </div>
-
-                            <button
-                                type="button"
-                                class="theme-toggle theme-toggle-small"
-                                data-theme-toggle
-                                aria-label="Toggle dark mode"
-                                aria-pressed="false"
-                            >
-                                <span class="theme-toggle-track">
-                                    <span class="theme-toggle-indicator"></span>
-                                    <span
-                                        class="theme-toggle-option sun is-active"
-                                        data-theme-option="sun"
-                                        aria-hidden="true"
-                                    >
-                                        <i class="fa-solid fa-sun"></i>
-                                    </span>
-                                    <span class="theme-toggle-option moon" data-theme-option="moon" aria-hidden="true">
-                                        <i class="fa-solid fa-moon"></i>
-                                    </span>
-                                </span>
-                            </button>
-
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="ghost-button">Logout</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-                        @foreach ($navItems as $item)
-                            <a
-                                href="{{ $item['href'] }}"
-                                class="nav-link {{ $item['pattern'] === $currentNav ? 'nav-link-active' : '' }} whitespace-nowrap"
-                            >
-                                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                    <i class="fa-solid {{ $item['icon'] ?? 'fa-circle' }} text-xs"></i>
-                                </span>
-                                {{ $item['label'] }}
-                            </a>
-                        @endforeach
-                    </div>
-                </header>
-
-                <main class="workspace-main">
+                <main class="workspace-main flex-1">
                     @hasSection('content')
                         @yield('content')
                     @else
@@ -142,5 +63,74 @@
             </div>
         </div>
     </div>
+
+    {{-- MOBILE RESPONSIVE DRAWER / SIDEBAR OVERLAY --}}
+    @auth
+        <div
+            x-show="mobileMenuOpen"
+            x-cloak
+            class="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+        >
+            {{-- Backdrop blur --}}
+            <div
+                x-show="mobileMenuOpen"
+                x-transition:enter="transition-opacity ease-linear duration-200"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition-opacity ease-linear duration-200"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @click="mobileMenuOpen = false"
+                class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+            ></div>
+
+            {{-- Off-canvas Drawer Panel --}}
+            <div
+                x-show="mobileMenuOpen"
+                x-transition:enter="transition ease-in-out duration-300 transform"
+                x-transition:enter-start="-translate-x-full"
+                x-transition:enter-end="translate-x-0"
+                x-transition:leave="transition ease-in-out duration-300 transform"
+                x-transition:leave-start="translate-x-0"
+                x-transition:leave-end="-translate-x-full"
+                class="relative mr-16 flex w-full max-w-xs flex-1 flex-col bg-white p-4 shadow-xl dark:bg-slate-900"
+            >
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <img src="{{ asset('images/novel-book-maker-logo.png') }}" alt="Logo" class="h-8 w-8 rounded-lg" />
+                        <span class="font-display font-bold text-sm">Novel Book Maker</span>
+                    </div>
+                    <button
+                        type="button"
+                        @click="mobileMenuOpen = false"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 flex-1 overflow-y-auto">
+                    <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" />
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div class="text-xs">
+                            <p class="font-bold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</p>
+                            <p class="text-slate-400 truncate max-w-[180px]">{{ auth()->user()->email }}</p>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-xs text-rose-600 font-bold hover:underline">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endauth
 </body>
 </html>
