@@ -3,6 +3,12 @@
     x-data="{
         leftSidebarOpen: true,
         rightInspectorOpen: true,
+        collapsedChapters: {},
+        draggedSceneId: null,
+        draggedChapterId: null,
+        toggleChapter(id) {
+            this.collapsedChapters[id] = ! this.collapsedChapters[id];
+        },
     }"
 >
     @if (!$distractionFree)
@@ -158,6 +164,22 @@
                                     </button>
 
                                     <div class="flex shrink-0 items-center gap-1">
+                                        <button
+                                            type="button"
+                                            wire:click="moveChapter({{ $chapter->id }}, 'up')"
+                                            title="Move chapter up"
+                                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                                        >
+                                            <i class="fa-solid fa-chevron-up text-[9px]"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:click="moveChapter({{ $chapter->id }}, 'down')"
+                                            title="Move chapter down"
+                                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                                        >
+                                            <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                                        </button>
                                         <button
                                             type="button"
                                             wire:click="editChapter({{ $chapter->id }})"
@@ -466,77 +488,216 @@
         </div>
     @endif
 
-    {{-- TAB 2: CORKBOARD / INDEX CARDS --}}
+    {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}
     @if ($activeTab === 'corkboard')
         <div class="space-y-6">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            {{-- Toolbar: Filters, Search & Actions --}}
+            <div class="surface-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
                 <div>
                     <h2 class="font-display text-2xl font-bold">Corkboard / Index Cards</h2>
                     <p class="text-xs text-slate-500">
-                        Visual index cards for rapid scene drafting, plot planning, and status reviews.
+                        Visual index cards for rapid scene drafting, plot planning, and reordering.
                     </p>
                 </div>
 
-                <x-atoms.button
-                    type="button"
-                    wire:click="$set('showNewChapterModal', true)"
-                    variant="primary"
-                    icon="fa-plus"
-                >
-                    Add Chapter
-                </x-atoms.button>
+                {{-- Filters & Search Controls --}}
+                <div class="flex flex-wrap items-center gap-2.5">
+                    {{-- Search Input --}}
+                    <div class="relative w-44 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
+                        <input
+                            type="search"
+                            wire:model.live.debounce.300ms="outlineSearch"
+                            placeholder="Search cards..."
+                            class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                        />
+                    </div>
+
+                    {{-- Chapter Filter --}}
+                    <select wire:model.live="filterChapterId" class="field-input w-auto px-2.5 py-1.5 text-xs">
+                        <option value="">All Chapters</option>
+                        @foreach ($allChapters as $ch)
+                            <option value="{{ $ch->id }}">{{ $ch->title }}</option>
+                        @endforeach
+                    </select>
+
+                    {{-- Status Filter --}}
+                    <select wire:model.live="filterStatus" class="field-input w-auto px-2.5 py-1.5 text-xs">
+                        <option value="all">All Statuses</option>
+                        <option value="idea">Idea</option>
+                        <option value="outline">Outline</option>
+                        <option value="draft">Draft</option>
+                        <option value="revised">Revised</option>
+                        <option value="finished">Finished</option>
+                    </select>
+
+                    {{-- Storyline Filter --}}
+                    @if ($storylines->isNotEmpty())
+                        <select wire:model.live="filterStorylineId" class="field-input w-auto px-2.5 py-1.5 text-xs">
+                            <option value="">All Storylines</option>
+                            @foreach ($storylines as $sl)
+                                <option value="{{ $sl->id }}">{{ $sl->title }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showNewChapterModal', true)"
+                        variant="primary"
+                        icon="fa-plus"
+                    >
+                        New Chapter
+                    </x-atoms.button>
+                </div>
             </div>
 
-            @foreach ($chapters as $chapter)
-                <div class="surface-card space-y-4 p-5">
+            {{-- Chapters & Cards Grid --}}
+            @forelse ($chapters as $chapter)
+                <div
+                    class="surface-card space-y-4 p-5"
+                    @dragover.prevent
+                    @drop.prevent="
+                         if (draggedSceneId) {
+                             $wire.moveSceneToChapter(draggedSceneId, {{ $chapter->id }});
+                             draggedSceneId = null;
+                         }
+                     "
+                >
                     <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                         <div class="flex items-center gap-3">
                             <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-100 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
                                 {{ $loop->iteration }}
                             </span>
                             <h3 class="font-display text-lg font-bold">{{ $chapter->title }}</h3>
+                            <span class="text-xs text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
                         </div>
 
-                        <x-atoms.button
-                            type="button"
-                            wire:click="createScene({{ $chapter->id }})"
-                            variant="secondary"
-                            icon="fa-plus"
-                        >
-                            Add Card
-                        </x-atoms.button>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                wire:click="moveChapter({{ $chapter->id }}, 'up')"
+                                title="Move chapter up"
+                                class="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800"
+                            >
+                                <i class="fa-solid fa-arrow-up text-xs"></i>
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="moveChapter({{ $chapter->id }}, 'down')"
+                                title="Move chapter down"
+                                class="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800"
+                            >
+                                <i class="fa-solid fa-arrow-down text-xs"></i>
+                            </button>
+                            <x-atoms.button
+                                type="button"
+                                wire:click="createScene({{ $chapter->id }})"
+                                variant="secondary"
+                                icon="fa-plus"
+                            >
+                                Add Card
+                            </x-atoms.button>
+                        </div>
                     </div>
 
-                    {{-- Cards Grid --}}
+                    {{-- Cards Grid with Drag and Drop Support --}}
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         @forelse ($chapter->scenes as $scene)
                             <div
-                                wire:click="selectScene({{ $scene->id }}); setTab('editor');"
-                                class="group flex min-h-[190px] cursor-pointer flex-col justify-between rounded-xl border border-amber-200/90 bg-amber-50/50 p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md dark:border-amber-900/40 dark:bg-slate-900/80"
+                                draggable="true"
+                                @dragstart="draggedSceneId = {{ $scene->id }}"
+                                @dragend="draggedSceneId = null"
+                                class="group relative flex min-h-[220px] flex-col justify-between rounded-xl border border-amber-200/90 bg-amber-50/50 p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md dark:border-amber-900/40 dark:bg-slate-900/80"
                             >
                                 <div>
+                                    {{-- Drag handle & badges --}}
                                     <div class="mb-2 flex items-center justify-between gap-2">
-                                        <h4 class="truncate text-sm font-bold text-slate-800 group-hover:text-teal-600 dark:text-slate-100">
-                                            {{ $scene->title }}
-                                        </h4>
+                                        <div class="flex min-w-0 items-center gap-2">
+                                            <span
+                                                class="cursor-grab text-slate-300 transition group-hover:text-amber-500 active:cursor-grabbing"
+                                                title="Drag to reorder"
+                                            >
+                                                <i class="fa-solid fa-grip-vertical text-xs"></i>
+                                            </span>
+                                            <h4 class="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
+                                                {{ $scene->title }}
+                                            </h4>
+                                        </div>
                                         <x-atoms.badge :variant="$scene->status" size="sm">
                                             {{ $scene->status }}
                                         </x-atoms.badge>
                                     </div>
 
+                                    {{-- Storylines badges if assigned --}}
+                                    @if ($scene->storylines->isNotEmpty())
+                                        <div class="mb-2 flex flex-wrap gap-1">
+                                            @foreach ($scene->storylines as $sl)
+                                                <span
+                                                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold text-white"
+                                                    style="background-color: {{ $sl->color }}"
+                                                >
+                                                    {{ $sl->title }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    {{-- Summary --}}
                                     <p class="line-clamp-4 font-serif text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                                        {{ $scene->summary ?: 'No summary written yet. Click to inspect and write.' }}
+                                        {{ $scene->summary ?: 'No summary written yet. Click Edit Card to add notes.' }}
                                     </p>
                                 </div>
 
-                                <div class="mt-4 flex items-center justify-between border-t border-amber-200/70 pt-3 text-[11px] text-slate-500 dark:border-slate-800">
-                                    <span class="truncate">POV: {{ $scene->povCharacter?->name ?? 'None' }}</span>
-                                    <span class="shrink-0">{{ $scene->word_count ?: $this->calculateWordCount($scene->content ?? '') }} words</span>
+                                {{-- Card Footer & Quick Actions --}}
+                                <div class="mt-4 space-y-2 border-t border-amber-200/70 pt-3 dark:border-slate-800">
+                                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                        <span class="truncate">POV: {{ $scene->povCharacter?->name ?? 'None' }}</span>
+                                        <span class="shrink-0 font-medium">{{ $scene->word_count ?: $this->calculateWordCount($scene->content ?? '') }}w</span>
+                                    </div>
+
+                                    <div class="flex items-center justify-between gap-1 pt-1">
+                                        <div class="flex items-center gap-1">
+                                            <button
+                                                type="button"
+                                                wire:click="moveScene({{ $scene->id }}, 'up')"
+                                                title="Move left/up"
+                                                class="flex h-6 w-6 items-center justify-center rounded bg-amber-100/70 text-[10px] text-slate-600 hover:bg-amber-200 dark:bg-slate-800 dark:text-slate-300"
+                                            >
+                                                <i class="fa-solid fa-arrow-left"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                wire:click="moveScene({{ $scene->id }}, 'down')"
+                                                title="Move right/down"
+                                                class="flex h-6 w-6 items-center justify-center rounded bg-amber-100/70 text-[10px] text-slate-600 hover:bg-amber-200 dark:bg-slate-800 dark:text-slate-300"
+                                            >
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="flex items-center gap-1">
+                                            <button
+                                                type="button"
+                                                wire:click="openQuickEditCard({{ $scene->id }})"
+                                                class="px-1.5 py-0.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline dark:text-slate-300"
+                                            >
+                                                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                wire:click="selectScene({{ $scene->id }}); setTab('editor');"
+                                                class="px-1.5 py-0.5 text-xs font-bold text-teal-700 hover:text-teal-900 hover:underline dark:text-teal-400"
+                                            >
+                                                <i class="fa-solid fa-feather-pointed mr-1"></i> Write
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         @empty
                             <div class="col-span-full rounded-xl border-2 border-dashed border-slate-200 py-8 text-center dark:border-slate-800">
-                                <p class="text-xs text-slate-400">No scenes in this chapter yet.</p>
+                                <p class="text-xs text-slate-400">No scenes matching the current filter.</p>
                                 <button
                                     type="button"
                                     wire:click="createScene({{ $chapter->id }})"
@@ -548,50 +709,85 @@
                         @endforelse
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <x-molecules.empty-state
+                    title="No chapters found"
+                    description="Clear search or create a new chapter to begin organizing index cards."
+                    icon="fa-table-cells-large"
+                />
+            @endforelse
         </div>
     @endif
 
-    {{-- TAB 3: HIERARCHICAL OUTLINE --}}
+    {{-- TAB 3: HIERARCHICAL OUTLINE VIEW --}}
     @if ($activeTab === 'outline')
         <div class="surface-card space-y-6 p-5 sm:p-6">
+            {{-- Outline Toolbar --}}
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <h2 class="font-display text-2xl font-bold">Manuscript Outline</h2>
                     <p class="text-xs text-slate-500">
-                        Complete story structure table with status, word counts, and POV tracking.
+                        Complete story structure table with status, word counts, POV tracking, and hierarchy ordering.
                     </p>
                 </div>
 
-                <x-atoms.button
-                    type="button"
-                    wire:click="$set('showNewChapterModal', true)"
-                    variant="primary"
-                    icon="fa-plus"
-                >
-                    New Chapter
-                </x-atoms.button>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    {{-- Search Input --}}
+                    <div class="relative w-44 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
+                        <input
+                            type="search"
+                            wire:model.live.debounce.300ms="outlineSearch"
+                            placeholder="Filter outline..."
+                            class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100"
+                        />
+                    </div>
+
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showNewChapterModal', true)"
+                        variant="primary"
+                        icon="fa-plus"
+                    >
+                        New Chapter
+                    </x-atoms.button>
+                </div>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 tracking-wider text-slate-500 uppercase dark:bg-slate-800/60">
                         <tr>
-                            <th class="p-3">Item / Title</th>
+                            <th class="w-8 p-3">#</th>
+                            <th class="p-3">Title / Summary</th>
                             <th class="p-3">Status</th>
                             <th class="p-3">POV Character</th>
                             <th class="p-3">Location</th>
+                            <th class="p-3">Storylines</th>
                             <th class="p-3">Words</th>
                             <th class="p-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200 font-sans dark:divide-slate-800">
-                        @foreach ($chapters as $chapter)
+                        @forelse ($chapters as $chapter)
                             {{-- Chapter Header Row --}}
-                            <tr class="bg-slate-100/70 font-bold dark:bg-slate-900">
+                            <tr class="bg-slate-100/80 font-bold dark:bg-slate-900">
+                                <td class="p-3 text-slate-400">
+                                    <button
+                                        type="button"
+                                        @click="toggleChapter({{ $chapter->id }})"
+                                        class="text-slate-500 hover:text-teal-600"
+                                    >
+                                        <i
+                                            class="fa-solid text-[10px]"
+                                            :class="collapsedChapters[{{ $chapter->id }}] ? 'fa-chevron-right' : 'fa-chevron-down'"
+                                        ></i>
+                                    </button>
+                                </td>
                                 <td class="flex items-center gap-2 p-3">
                                     <i class="fa-regular fa-folder-open text-teal-600"></i>
-                                    {{ $chapter->title }}
+                                    <span>{{ $chapter->title }}</span>
+                                    <span class="text-[10px] font-normal text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
                                 </td>
                                 <td class="p-3">
                                     <x-atoms.badge
@@ -602,46 +798,76 @@
                                 </td>
                                 <td class="p-3 text-slate-400">—</td>
                                 <td class="p-3 text-slate-400">—</td>
+                                <td class="p-3 text-slate-400">—</td>
                                 <td class="p-3">
-                                    {{ $chapter->scenes->sum(fn ($s) => $s->word_count ?: $this->calculateWordCount($s->content ?? '')) }}
+                                    {{ $chapter->scenes->sum(fn ($s) => $s->word_count ?: $this->calculateWordCount($s->content ?? '')) }}w
                                 </td>
-                                <td class="p-3 text-right">
+                                <td class="space-x-2 p-3 text-right">
                                     <button
                                         type="button"
-                                        wire:click="createScene({{ $chapter->id }})"
-                                        class="mr-2 font-semibold text-teal-600 hover:underline"
+                                        wire:click="moveChapter({{ $chapter->id }}, 'up')"
+                                        title="Move up"
+                                        class="text-slate-400 hover:text-slate-700"
                                     >
-                                        + Scene
+                                        <i class="fa-solid fa-arrow-up text-[10px]"></i>
                                     </button>
                                     <button
                                         type="button"
-                                        wire:click="selectChapter({{ $chapter->id }}); setTab('editor');"
-                                        class="text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                                        wire:click="moveChapter({{ $chapter->id }}, 'down')"
+                                        title="Move down"
+                                        class="text-slate-400 hover:text-slate-700"
                                     >
-                                        Edit
+                                        <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        wire:click="editChapter({{ $chapter->id }})"
+                                        class="text-slate-600 hover:underline"
+                                    >
+                                        Rename
+                                    </button>
+                                    <button
+                                        type="button"
+                                        wire:click="createScene({{ $chapter->id }})"
+                                        class="font-semibold text-teal-600 hover:underline"
+                                    >
+                                        + Scene
                                     </button>
                                 </td>
                             </tr>
 
                             {{-- Scene Rows --}}
                             @foreach ($chapter->scenes as $scene)
-                                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                                    <td class="flex items-center gap-2 p-3 pl-8">
-                                        @if ($scene->storylines->first())
-                                            <span
-                                                class="h-2 w-2 shrink-0 rounded-full"
-                                                style="background-color: {{ $scene->storylines->first()->color }}"
-                                            ></span>
-                                        @else
-                                            <i class="fa-regular fa-file text-slate-400"></i>
+                                <tr
+                                    x-show="! collapsedChapters[{{ $chapter->id }}]"
+                                    class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
+                                >
+                                    <td class="p-3 pl-4 text-slate-400">
+                                        <span class="text-[10px]">{{ $loop->iteration }}</span>
+                                    </td>
+                                    <td class="p-3 pl-8">
+                                        <div class="flex items-center gap-2">
+                                            @if ($scene->storylines->first())
+                                                <span
+                                                    class="h-2 w-2 shrink-0 rounded-full"
+                                                    style="background-color: {{ $scene->storylines->first()->color }}"
+                                                ></span>
+                                            @else
+                                                <i class="fa-regular fa-file text-slate-400"></i>
+                                            @endif
+                                            <button
+                                                type="button"
+                                                wire:click="selectScene({{ $scene->id }}); setTab('editor');"
+                                                class="truncate font-medium hover:text-teal-600"
+                                            >
+                                                {{ $scene->title }}
+                                            </button>
+                                        </div>
+                                        @if ($scene->summary)
+                                            <p class="mt-0.5 line-clamp-1 pl-4 text-[11px] text-slate-500">
+                                                {{ $scene->summary }}
+                                            </p>
                                         @endif
-                                        <button
-                                            type="button"
-                                            wire:click="selectScene({{ $scene->id }}); setTab('editor');"
-                                            class="truncate font-medium hover:text-teal-600"
-                                        >
-                                            {{ $scene->title }}
-                                        </button>
                                     </td>
                                     <td class="p-3">
                                         <x-atoms.badge :variant="$scene->status" size="sm">
@@ -651,20 +877,58 @@
                                     <td class="p-3">{{ $scene->povCharacter?->name ?? '—' }}</td>
                                     <td class="p-3">{{ $scene->setting?->name ?? '—' }}</td>
                                     <td class="p-3">
-                                        {{ $scene->word_count ?: $this->calculateWordCount($scene->content ?? '') }}
+                                        @foreach ($scene->storylines as $sl)
+                                            <span
+                                                class="mr-1 inline-block h-2.5 w-2.5 rounded-full"
+                                                style="background-color: {{ $sl->color }}"
+                                                title="{{ $sl->title }}"
+                                            ></span>
+                                        @endforeach
                                     </td>
-                                    <td class="p-3 text-right">
+                                    <td class="p-3">
+                                        {{ $scene->word_count ?: $this->calculateWordCount($scene->content ?? '') }}w
+                                    </td>
+                                    <td class="space-x-2 p-3 text-right">
+                                        <button
+                                            type="button"
+                                            wire:click="moveScene({{ $scene->id }}, 'up')"
+                                            title="Move up"
+                                            class="text-slate-400 hover:text-slate-700"
+                                        >
+                                            <i class="fa-solid fa-arrow-up text-[10px]"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:click="moveScene({{ $scene->id }}, 'down')"
+                                            title="Move down"
+                                            class="text-slate-400 hover:text-slate-700"
+                                        >
+                                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:click="openQuickEditCard({{ $scene->id }})"
+                                            class="text-slate-600 hover:underline"
+                                        >
+                                            Edit
+                                        </button>
                                         <button
                                             type="button"
                                             wire:click="selectScene({{ $scene->id }}); setTab('editor');"
-                                            class="text-teal-600 hover:underline"
+                                            class="font-bold text-teal-600 hover:underline"
                                         >
-                                            Open in Editor
+                                            Write
                                         </button>
                                     </td>
                                 </tr>
                             @endforeach
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="8" class="p-6 text-center text-slate-400">
+                                    No outline records match your current filter.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -1093,6 +1357,70 @@
                     >
                         Run Importer
                     </x-atoms.button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL: QUICK EDIT CORKBOARD CARD --}}
+    @if ($showQuickEditCardModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+            <div class="surface-panel w-full max-w-lg space-y-4 p-6">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+                    <h3 class="font-display text-xl font-bold">Edit Index Card</h3>
+                    <x-atoms.badge :variant="$quickEditStatus" size="sm">{{ $quickEditStatus }}</x-atoms.badge>
+                </div>
+
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Scene Title</x-atoms.label>
+                    <input type="text" wire:model.defer="quickEditTitle" class="field-input" placeholder="Title..." />
+                    @error('quickEditTitle')
+                        <span class="text-xs font-bold text-rose-600">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Status</x-atoms.label>
+                        <select wire:model.defer="quickEditStatus" class="field-input py-2 text-xs">
+                            <option value="idea">Idea</option>
+                            <option value="outline">Outline</option>
+                            <option value="draft">Draft</option>
+                            <option value="revised">Revised</option>
+                            <option value="finished">Finished</option>
+                        </select>
+                    </div>
+                    <div>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Chapter Assignment</x-atoms.label>
+                        <select wire:model.defer="quickEditChapterId" class="field-input py-2 text-xs">
+                            @foreach ($allChapters as $ch)
+                                <option value="{{ $ch->id }}">{{ $ch->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                        Scene Summary / Index Card Notes</x-atoms.label>
+                    <textarea
+                        wire:model.defer="quickEditSummary"
+                        rows="4"
+                        class="field-input text-xs"
+                        placeholder="What happens in this scene..."
+                    ></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <x-atoms.button
+                        type="button"
+                        wire:click="$set('showQuickEditCardModal', false)"
+                        variant="secondary"
+                    >
+                        Cancel</x-atoms.button>
+                    <x-atoms.button type="button" wire:click="saveQuickEditCard" variant="primary">
+                        Save Changes</x-atoms.button>
                 </div>
             </div>
         </div>

@@ -107,6 +107,44 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals('Chapter 1: The Unmapped', $chapter->title);
     }
 
+    public function test_workspace_livewire_can_reorder_chapters(): void
+    {
+        $ch1 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'chapter-1',
+            'sort_order' => 1,
+        ]);
+
+        $ch2 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 2',
+            'slug' => 'chapter-2',
+            'sort_order' => 2,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('moveChapter', $ch1->id, 'down');
+
+        $ch1->refresh();
+        $ch2->refresh();
+
+        $this->assertEquals(2, $ch1->sort_order);
+        $this->assertEquals(1, $ch2->sort_order);
+
+        // Test batch reordering array
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('reorderChapters', [$ch1->id, $ch2->id]);
+
+        $ch1->refresh();
+        $ch2->refresh();
+
+        $this->assertEquals(1, $ch1->sort_order);
+        $this->assertEquals(2, $ch2->sort_order);
+    }
+
     public function test_workspace_livewire_can_save_editor_content(): void
     {
         $chapter = Chapter::create([
@@ -162,7 +200,6 @@ class NovelWorkspaceTest extends TestCase
             'sort_order' => 2,
         ]);
 
-        // Start at Scene A, type something without explicitly pressing save, then select Scene B
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('selectScene', $sceneA->id)
@@ -172,7 +209,6 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('editorTitle', 'Scene B')
             ->assertSet('editorContent', 'Initial text in B');
 
-        // Verify Scene A's content was preserved in database
         $sceneA->refresh();
         $this->assertEquals('Updated text in Scene A before switching', $sceneA->content);
         $this->assertEquals(7, $sceneA->word_count);
@@ -212,11 +248,10 @@ class NovelWorkspaceTest extends TestCase
             ->call('saveEditor');
 
         $scene->refresh();
-        // Foreign character should NOT be set because it does not belong to this novel
         $this->assertNull($scene->pov_character_id);
     }
 
-    public function test_can_reorder_scenes_within_chapter(): void
+    public function test_can_reorder_scenes_within_chapter_and_batch_reorder(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -246,6 +281,132 @@ class NovelWorkspaceTest extends TestCase
 
         $this->assertEquals(2, $scene1->sort_order);
         $this->assertEquals(1, $scene2->sort_order);
+
+        // Test batch reorder
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('reorderScenes', $chapter->id, [$scene1->id, $scene2->id]);
+
+        $scene1->refresh();
+        $scene2->refresh();
+
+        $this->assertEquals(1, $scene1->sort_order);
+        $this->assertEquals(2, $scene2->sort_order);
+    }
+
+    public function test_can_move_scene_across_chapters(): void
+    {
+        $ch1 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'ch-1',
+            'sort_order' => 1,
+        ]);
+
+        $ch2 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 2',
+            'slug' => 'ch-2',
+            'sort_order' => 2,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $ch1->id,
+            'title' => 'Relocated Scene',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('moveSceneToChapter', $scene->id, $ch2->id);
+
+        $scene->refresh();
+        $this->assertEquals($ch2->id, $scene->chapter_id);
+        $this->assertEquals(1, $scene->sort_order);
+    }
+
+    public function test_corkboard_quick_edit_card_updates_scene_data(): void
+    {
+        $ch1 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'ch-1',
+            'sort_order' => 1,
+        ]);
+
+        $ch2 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 2',
+            'slug' => 'ch-2',
+            'sort_order' => 2,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $ch1->id,
+            'title' => 'Original Card Title',
+            'summary' => 'Initial card summary',
+            'status' => 'idea',
+            'importance' => 1,
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('openQuickEditCard', $scene->id)
+            ->assertSet('quickEditTitle', 'Original Card Title')
+            ->assertSet('quickEditSummary', 'Initial card summary')
+            ->set('quickEditTitle', 'Updated Index Card Title')
+            ->set('quickEditSummary', 'New detailed synopsis for corkboard')
+            ->set('quickEditStatus', 'draft')
+            ->set('quickEditImportance', 3)
+            ->set('quickEditChapterId', $ch2->id)
+            ->call('saveQuickEditCard');
+
+        $scene->refresh();
+        $this->assertEquals('Updated Index Card Title', $scene->title);
+        $this->assertEquals('New detailed synopsis for corkboard', $scene->summary);
+        $this->assertEquals('draft', $scene->status);
+        $this->assertEquals(3, $scene->importance);
+        $this->assertEquals($ch2->id, $scene->chapter_id);
+    }
+
+    public function test_corkboard_and_outline_filters_do_not_mutate_data(): void
+    {
+        $ch = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'ch-1',
+            'sort_order' => 1,
+        ]);
+
+        Scene::create([
+            'chapter_id' => $ch->id,
+            'title' => 'Searchable Key Scene',
+            'summary' => 'Looking for the hidden library',
+            'status' => 'draft',
+            'sort_order' => 1,
+        ]);
+
+        Scene::create([
+            'chapter_id' => $ch->id,
+            'title' => 'Another Scene',
+            'summary' => 'Unrelated event',
+            'status' => 'finished',
+            'sort_order' => 2,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('outlineSearch', 'library')
+            ->assertSee('Searchable Key Scene')
+            ->assertDontSee('Another Scene')
+            ->set('filterStatus', 'finished')
+            ->set('outlineSearch', '')
+            ->assertSee('Another Scene')
+            ->assertDontSee('Searchable Key Scene');
+
+        // Verify total records in DB remain completely unchanged
+        $this->assertEquals(2, $ch->scenes()->count());
     }
 
     public function test_workspace_livewire_can_manage_storylines(): void
