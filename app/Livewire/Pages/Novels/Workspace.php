@@ -82,6 +82,9 @@ class Workspace extends Component
 
     public string $fullSynopsis = '';
 
+    // Active Premise Stage Sub-tab: 1 (Logline), 2 (Summary), 3 (Synopsis), 4 (Breakdown), 'all' (Overview)
+    public string $premiseStage = '1';
+
     // Modals & New Element State
     public bool $showNewChapterModal = false;
 
@@ -203,7 +206,16 @@ class Workspace extends Component
         if ($this->selectedSceneId || $this->selectedChapterId) {
             $this->saveEditor(quiet: true);
         }
+        if ($this->activeTab === 'premise') {
+            $this->autoSavePremise();
+        }
         $this->activeTab = $tab;
+    }
+
+    public function setPremiseStage(string $stage): void
+    {
+        $this->autoSavePremise();
+        $this->premiseStage = $stage;
     }
 
     public function toggleDistractionFree(): void
@@ -429,9 +441,22 @@ class Workspace extends Component
         $this->saveNotification = 'Book details updated';
     }
 
-    public function savePremise(): void
+    public function autoSavePremise(): void
+    {
+        $this->savePremise(quiet: true);
+    }
+
+    public function savePremise(bool $quiet = false): void
     {
         $this->authorize('update', $this->novel);
+        $this->saveStatus = 'saving';
+
+        $this->validate([
+            'premiseOneSentence' => 'nullable|string|max:10000',
+            'premiseOneParagraph' => 'nullable|string|max:50000',
+            'premiseOnePage' => 'nullable|string|max:1000000',
+            'fullSynopsis' => 'nullable|string|max:1000000',
+        ]);
 
         $this->novel->update([
             'premise_one_sentence' => $this->premiseOneSentence,
@@ -440,7 +465,11 @@ class Workspace extends Component
             'full_synopsis' => $this->fullSynopsis,
         ]);
 
-        $this->saveNotification = 'Premise & synopsis updated';
+        $this->saveStatus = 'saved';
+        $this->saveNotification = 'Premise updated at ' . now()->format('H:i:s');
+        if (!$quiet) {
+            $this->dispatch('content-saved');
+        }
     }
 
     public function createChapter(): void
@@ -935,12 +964,13 @@ class Workspace extends Component
             'children' => fn ($q) => $q->orderBy('sort_order'),
         ])->get();
 
-        // Also fetch all chapters with scenes eagerly loaded for filtering dropdowns and word counts
+        // Also fetch all chapters for filtering dropdowns and word counts
         $allChapters = $this->novel->chapters()
             ->whereNull('parent_id')
             ->with(['scenes'])
             ->orderBy('sort_order')
             ->get();
+
         $characters = $this->novel->characters()->orderBy('name')->get();
         $settings = $this->novel->settings()->orderBy('name')->get();
         $storylines = $this->novel->storylines()->withCount('scenes')->get();
@@ -960,6 +990,14 @@ class Workspace extends Component
         $currentSceneWordCount = $this->calculateWordCount($this->editorContent);
         $currentSceneCharCount = $this->calculateCharacterCount($this->editorContent);
 
+        // Word counts for premise stages
+        $premiseWords = [
+            'sentence' => $this->calculateWordCount($this->premiseOneSentence),
+            'paragraph' => $this->calculateWordCount($this->premiseOneParagraph),
+            'page' => $this->calculateWordCount($this->premiseOnePage),
+            'synopsis' => $this->calculateWordCount($this->fullSynopsis),
+        ];
+
         return view('livewire.pages.novels.workspace', [
             'chapters' => $chapters,
             'allChapters' => $allChapters,
@@ -970,6 +1008,7 @@ class Workspace extends Component
             'progressPercent' => $progressPercent,
             'currentSceneWordCount' => $currentSceneWordCount,
             'currentSceneCharCount' => $currentSceneCharCount,
+            'premiseWords' => $premiseWords,
         ]);
     }
 }

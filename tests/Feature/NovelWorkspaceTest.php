@@ -486,4 +486,92 @@ TEXT;
             'title' => 'Chapter 2: The Return',
         ]);
     }
+
+    public function test_workspace_livewire_can_save_all_premise_stages(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('premiseOneSentence', 'When an apprentice cartographer discovers a forged coastline, she must navigate uncharted reefs or let her civilization fall.')
+            ->set('premiseOneParagraph', 'A dedicated cartographer discovers anomalies in royal maps. She embarks on a dangerous ocean voyage with a rogue crew. At the outer barrier, they encounter ancient ruins. After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.')
+            ->set('premiseOnePage', 'The complete one-page synopsis detailing the 3-act narrative arc, character motives, turning points, and thematic resonance.')
+            ->set('fullSynopsis', 'Exhaustive master plot breakdown detailing character emotional journeys, lore rules, magic system constraints, and subplots.')
+            ->call('savePremise')
+            ->assertHasNoErrors();
+
+        $this->novel->refresh();
+        $this->assertStringContainsString('apprentice cartographer', $this->novel->premise_one_sentence);
+        $this->assertStringContainsString('dangerous ocean voyage', $this->novel->premise_one_paragraph);
+        $this->assertStringContainsString('one-page synopsis', $this->novel->premise_one_page);
+        $this->assertStringContainsString('Exhaustive master plot', $this->novel->full_synopsis);
+    }
+
+    public function test_workspace_livewire_auto_saves_premise_on_stage_switching(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('premiseOneSentence', 'Original logline before switching')
+            ->call('setPremiseStage', '2')
+            ->assertSet('premiseStage', '2')
+            ->assertHasNoErrors();
+
+        $this->novel->refresh();
+        $this->assertEquals('Original logline before switching', $this->novel->premise_one_sentence);
+    }
+
+    public function test_editing_earlier_premise_stage_does_not_overwrite_downstream_stages(): void
+    {
+        $this->novel->update([
+            'premise_one_sentence' => 'Initial sentence',
+            'premise_one_paragraph' => 'Initial paragraph',
+            'premise_one_page' => 'Initial one-page synopsis',
+            'full_synopsis' => 'Initial full breakdown',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('premiseOneSentence', 'Updated only the sentence hook')
+            ->call('autoSavePremise')
+            ->assertHasNoErrors();
+
+        $this->novel->refresh();
+        $this->assertEquals('Updated only the sentence hook', $this->novel->premise_one_sentence);
+        $this->assertEquals('Initial paragraph', $this->novel->premise_one_paragraph);
+        $this->assertEquals('Initial one-page synopsis', $this->novel->premise_one_page);
+        $this->assertEquals('Initial full breakdown', $this->novel->full_synopsis);
+    }
+
+    public function test_premise_updates_do_not_modify_existing_chapters_or_scenes(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Prologue',
+            'slug' => 'prologue',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Opening Scene',
+            'content' => 'Untouched scene manuscript text.',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('premiseOneSentence', 'A brand new premise')
+            ->call('savePremise');
+
+        $scene->refresh();
+        $chapter->refresh();
+
+        $this->assertEquals('Untouched scene manuscript text.', $scene->content);
+        $this->assertEquals('Prologue', $chapter->title);
+    }
+
+    public function test_unauthorized_user_cannot_access_or_update_novel_premise(): void
+    {
+        $this->actingAs($this->otherUser)
+            ->get(route('novels.write', $this->novel))
+            ->assertStatus(403);
+    }
 }
