@@ -16,7 +16,8 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('characters.index') }}" class="secondary-button"><i class="fa-solid fa-arrow-left"></i> All characters</a>
+                    <a href="{{ route('characters.index') }}" class="secondary-button"
+                        ><i class="fa-solid fa-arrow-left"></i> All characters</a>
                     <button type="button" class="primary-button"><i class="fa-solid fa-pen"></i> Edit</button>
                 </div>
             </div>
@@ -36,23 +37,35 @@
 
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Status</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->status?->value ?? 'unknown' }}</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">Status</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                                {{ $character->status?->value ?? 'unknown' }}
+                            </p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Alias</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->alias ?? 'No alias recorded' }}</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">Alias</p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                                {{ $character->alias ?? 'No alias recorded' }}
+                            </p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Full name</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->full_name ?? 'Not provided' }}</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
+                                Full name
+                            </p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                                {{ $character->full_name ?? 'Not provided' }}
+                            </p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Novel appearances</p>
-                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ $character->novels->count() }}</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
+                                Novel appearances
+                            </p>
+                            <p class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                                {{ $character->novels->count() }}
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -106,8 +119,12 @@
                         <div class="mt-5 space-y-3">
                             @foreach ($character->histories as $history)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $history->title ?? 'Timeline note' }}</p>
-                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $history->description }}</p>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                        {{ $history->title ?? 'Timeline note' }}
+                                    </p>
+                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                        {{ $history->description }}
+                                    </p>
                                 </div>
                             @endforeach
                         </div>
@@ -121,9 +138,13 @@
                             @foreach ($character->trivia as $fact)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
                                     @if ($fact->title)
-                                        <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $fact->title }}</p>
+                                        <p class="font-semibold text-slate-900 dark:text-slate-100">
+                                            {{ $fact->title }}
+                                        </p>
                                     @endif
-                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $fact->description }}</p>
+                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                        {{ $fact->description }}
+                                    </p>
                                 </div>
                             @endforeach
                         </div>
@@ -136,9 +157,13 @@
                         <div class="mt-5 space-y-3">
                             @foreach ($character->inspirationLinks as $link)
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
-                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $link->inspiration?->title ?? 'Referenced inspiration' }}</p>
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">
+                                        {{ $link->inspiration?->title ?? 'Referenced inspiration' }}
+                                    </p>
                                     @if ($link->description)
-                                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $link->description }}</p>
+                                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                            {{ $link->description }}
+                                        </p>
                                     @endif
                                 </div>
                             @endforeach
@@ -153,21 +178,21 @@
 
                     <div class="mt-5 space-y-4">
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Goals</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">Goals</p>
                             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
                                 {{ $character->goals->isNotEmpty() ? $character->goals->first()->description : 'No goals recorded yet.' }}
                             </p>
                         </div>
 
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Fears</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">Fears</p>
                             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
                                 {{ $character->fears->isNotEmpty() ? $character->fears->first()->description : 'No fears recorded yet.' }}
                             </p>
                         </div>
 
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Desires</p>
+                            <p class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">Desires</p>
                             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
                                 {{ $character->desires->isNotEmpty() ? $character->desires->first()->description : 'No desires recorded yet.' }}
                             </p>

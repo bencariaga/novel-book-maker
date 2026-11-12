@@ -14,7 +14,9 @@
 @endphp
 
 <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
-    @if($icon) <i class="fa-solid {{ $icon }} {{ $variant === 'ghost' ? 'w-4' : '' }}"></i> @endif
+    @if ($icon)
+        <i class="fa-solid {{ $icon }} {{ $variant === 'ghost' ? 'w-4' : '' }}"></i>
+    @endif
 
     <span>{{ $slot }}</span>
 </button>

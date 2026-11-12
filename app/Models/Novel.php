@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\NovelCharacter;
 
 class Novel extends Model
 {
@@ -44,6 +43,11 @@ class Novel extends Model
     public function novelCharacters(): HasMany
     {
         return $this->hasMany(NovelCharacter::class);
+    }
+
+    public function storylines(): HasMany
+    {
+        return $this->hasMany(Storyline::class)->orderBy('sort_order');
     }
 
     public function themes(): BelongsToMany

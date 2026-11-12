@@ -91,7 +91,7 @@ class Index extends Component
             ->with('franchise')
             ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('title'))
             ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw("CASE WHEN title LIKE ? THEN 0 ELSE 1 END", ["%{$baseQuery}%"]))
+            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', ["%{$baseQuery}%"]))
             ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('title'));
     }
 
@@ -107,7 +107,7 @@ class Index extends Component
             ->with('franchise')
             ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
             ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw("CASE WHEN name LIKE ? THEN 0 ELSE 1 END", ["%{$baseQuery}%"]))
+            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', ["%{$baseQuery}%"]))
             ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
     }
 
@@ -123,7 +123,7 @@ class Index extends Component
             ->with('franchise')
             ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
             ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw("CASE WHEN name LIKE ? THEN 0 ELSE 1 END", ["%{$baseQuery}%"]))
+            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', ["%{$baseQuery}%"]))
             ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
     }
 
@@ -137,7 +137,7 @@ class Index extends Component
             })
             ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
             ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw("CASE WHEN name LIKE ? THEN 0 ELSE 1 END", ["%{$baseQuery}%"]))
+            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', ["%{$baseQuery}%"]))
             ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
     }
 }

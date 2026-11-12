@@ -6,7 +6,6 @@ use App\Enums\CharacterTraitPolarity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\PersonalityTrait;
 
 class CharacterTrait extends Model
 {

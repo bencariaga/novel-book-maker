@@ -5,7 +5,8 @@
                 <p class="page-kicker">Research & discovery</p>
                 <h1 class="page-title mt-3">Search your story universe</h1>
                 <p class="mt-3 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-                    Jump quickly between novels, characters, settings, and worldbuilding references without leaving your writing flow.
+                    Jump quickly between novels, characters, settings, and worldbuilding references without leaving your
+                    writing flow.
                 </p>
             </div>
 
@@ -18,19 +19,19 @@
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="surface-card p-4">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Franchises</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Franchises</p>
             <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Browse</p>
         </div>
         <div class="surface-card p-4">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Novels</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Novels</p>
             <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Write</p>
         </div>
         <div class="surface-card p-4">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Characters</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Characters</p>
             <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Track</p>
         </div>
         <div class="surface-card p-4">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Settings</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Settings</p>
             <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Map</p>
         </div>
     </div>
@@ -38,21 +39,23 @@
     <div class="surface-card p-5">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
             <div class="flex-1">
-                <label for="search-query" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Search your franchise universe</label>
+                <label for="search-query" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    >Search your franchise universe</label>
                 <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"></i>
                     <input
                         id="search-query"
                         type="text"
                         wire:model.live.debounce.250ms="query"
                         placeholder="Search novels, characters, settings, and franchises..."
                         class="field-input pl-11 text-sm"
-                    >
+                    />
                 </div>
             </div>
 
             <div class="lg:w-56">
-                <label for="entity-filter" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Filter</label>
+                <label for="entity-filter" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    >Filter</label>
                 <select id="entity-filter" wire:model.live="entity" class="field-input text-sm">
                     <option value="all">All</option>
                     <option value="franchises">Franchises</option>
@@ -63,7 +66,8 @@
             </div>
 
             <div class="lg:w-56">
-                <label for="sort-filter" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Sort</label>
+                <label for="sort-filter" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    >Sort</label>
                 <select id="sort-filter" wire:model.live="sort" class="field-input text-sm">
                     <option value="relevance">Relevance</option>
                     <option value="name">Name</option>
@@ -78,7 +82,9 @@
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
                 <i class="fa-solid fa-book-open"></i>
             </div>
-            <h2 class="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-100">Start exploring your creative universe</h2>
+            <h2 class="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-100">
+                Start exploring your creative universe
+            </h2>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 Search for a character, a place, a story idea, or a franchise to jump back into the right context.
             </p>
@@ -96,18 +102,30 @@
                     <div class="surface-card p-4 hover:border-teal-200 dark:hover:border-teal-900/60">
                         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                             <div>
-                                <div class="mb-2 inline-flex rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                                <div class="mb-2 inline-flex rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold tracking-[0.14em] text-teal-700 uppercase dark:bg-teal-950/60 dark:text-teal-300">
                                     {{ class_basename($result::class) }}
                                 </div>
                                 <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
                                     @if ($result instanceof \App\Models\Franchise)
-                                        <a href="{{ '/franchises/' . $result->slug }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $result->name }}</a>
+                                        <a
+                                            href="{{ '/franchises/' . $result->slug }}"
+                                            class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                        >{{ $result->name }}</a>
                                     @elseif ($result instanceof \App\Models\Novel)
-                                        <a href="{{ '/novels/' . $result->slug }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $result->title }}</a>
+                                        <a
+                                            href="{{ '/novels/' . $result->slug }}"
+                                            class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                        >{{ $result->title }}</a>
                                     @elseif ($result instanceof \App\Models\Character)
-                                        <a href="{{ '/characters/' . $result->id }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $result->name }}</a>
+                                        <a
+                                            href="{{ '/characters/' . $result->id }}"
+                                            class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                        >{{ $result->name }}</a>
                                     @elseif ($result instanceof \App\Models\Setting)
-                                        <a href="{{ '/franchises/' . $result->franchise->slug . '/worldbuilding' }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $result->name }}</a>
+                                        <a
+                                            href="{{ '/franchises/' . $result->franchise->slug . '/worldbuilding' }}"
+                                            class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                        >{{ $result->name }}</a>
                                     @endif
                                 </h3>
                                 <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -132,21 +150,25 @@
                     </div>
                 @empty
                     <div class="surface-card p-8 text-center text-slate-600 dark:text-slate-300">
-                        No matching entries were found for “{{ $query }}”. Try another title, character name, or location.
+                        No matching entries were found for “{{ $query }}”. Try another title, character name, or
+                        location.
                     </div>
                 @endforelse
             </div>
 
-            <div class="mt-6">
-                {{ $results->links() }}
-            </div>
+            <div class="mt-6">{{ $results->links() }}</div>
         @else
             @foreach ($groups as $section => $items)
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-lg font-semibold capitalize text-slate-900 dark:text-slate-100">{{ $section }}</h2>
+                        <h2 class="text-lg font-semibold text-slate-900 capitalize dark:text-slate-100">
+                            {{ $section }}
+                        </h2>
                         @if ($items->isNotEmpty())
-                            <a href="{{ '/search?query=' . urlencode($query) . '&entity=' . urlencode($section) }}" class="text-sm font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200">View all</a>
+                            <a
+                                href="{{ '/search?query=' . urlencode($query) . '&entity=' . urlencode($section) }}"
+                                class="text-sm font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200"
+                            >View all</a>
                         @endif
                     </div>
 
@@ -156,13 +178,25 @@
                                 <div>
                                     <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">
                                         @if ($item instanceof \App\Models\Franchise)
-                                            <a href="{{ '/franchises/' . $item->slug }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $item->name }}</a>
+                                            <a
+                                                href="{{ '/franchises/' . $item->slug }}"
+                                                class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                            >{{ $item->name }}</a>
                                         @elseif ($item instanceof \App\Models\Novel)
-                                            <a href="{{ '/novels/' . $item->slug }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $item->title }}</a>
+                                            <a
+                                                href="{{ '/novels/' . $item->slug }}"
+                                                class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                            >{{ $item->title }}</a>
                                         @elseif ($item instanceof \App\Models\Character)
-                                            <a href="{{ '/characters/' . $item->id }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $item->name }}</a>
+                                            <a
+                                                href="{{ '/characters/' . $item->id }}"
+                                                class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                            >{{ $item->name }}</a>
                                         @elseif ($item instanceof \App\Models\Setting)
-                                            <a href="{{ '/franchises/' . $item->franchise->slug . '/worldbuilding' }}" class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300">{{ $item->name }}</a>
+                                            <a
+                                                href="{{ '/franchises/' . $item->franchise->slug . '/worldbuilding' }}"
+                                                class="text-slate-900 hover:text-teal-700 dark:text-slate-100 dark:hover:text-teal-300"
+                                            >{{ $item->name }}</a>
                                         @endif
                                     </h3>
                                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -177,7 +211,7 @@
                                         @endif
                                     </p>
                                 </div>
-                                <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                                <span class="text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase dark:text-slate-400">
                                     {{ class_basename($item::class) }}
                                 </span>
                             </div>

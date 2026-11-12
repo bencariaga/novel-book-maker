@@ -7,12 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Scene extends Model
 {
     use HasFactory;
-    use SoftDeletes;
 
     protected $guarded = [];
 
@@ -29,6 +27,11 @@ class Scene extends Model
     public function povCharacter(): BelongsTo
     {
         return $this->belongsTo(Character::class, 'pov_character_id');
+    }
+
+    public function storylines(): BelongsToMany
+    {
+        return $this->belongsToMany(Storyline::class, 'scene_storylines');
     }
 
     public function themes(): BelongsToMany

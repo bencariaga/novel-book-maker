@@ -6,6 +6,7 @@ use App\Http\Controllers\FranchiseController;
 use App\Http\Controllers\NovelController;
 use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
 use App\Livewire\Pages\Characters\Show as CharacterShowPage;
+use App\Livewire\Pages\Novels\Workspace as NovelWorkspacePage;
 use App\Livewire\Pages\Search\Index as SearchIndexPage;
 use Illuminate\Support\Facades\Route;
 
@@ -25,7 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/franchises/{franchise:slug}/worldbuilding', [FranchiseController::class, 'worldbuilding'])->name('franchises.worldbuilding');
     Route::get('/franchises/{franchise:slug}/story-planning', [FranchiseController::class, 'storyPlanning'])->name('franchises.story-planning');
     Route::get('/novels/{novel:slug}', [NovelController::class, 'show'])->name('novels.show');
-    Route::get('/novels/{novel:slug}/write', [NovelController::class, 'write'])->name('novels.write');
+    Route::get('/novels/{novel:slug}/write', NovelWorkspacePage::class)->name('novels.write');
     Route::get('/characters', CharacterIndexPage::class)->name('characters.index');
     Route::get('/characters/{character}', CharacterShowPage::class)->name('characters.show');
 });

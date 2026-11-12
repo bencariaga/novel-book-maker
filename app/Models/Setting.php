@@ -6,6 +6,8 @@ use App\Enums\SettingType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Setting extends Model
 {
@@ -27,22 +29,22 @@ class Setting extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
-    public function children(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    public function novels(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function novels(): BelongsToMany
     {
         return $this->belongsToMany(Novel::class, 'novel_settings');
     }
 
-    public function attributes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function attributes(): HasMany
     {
         return $this->hasMany(SettingAttribute::class);
     }
 
-    public function cultures(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function cultures(): BelongsToMany
     {
         return $this->belongsToMany(Culture::class, 'setting_cultures');
     }

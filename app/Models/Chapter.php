@@ -33,4 +33,9 @@ class Chapter extends Model
     {
         return $this->hasMany(Chapter::class, 'parent_id');
     }
+
+    public function scenes(): HasMany
+    {
+        return $this->hasMany(Scene::class)->orderBy('sort_order');
+    }
 }

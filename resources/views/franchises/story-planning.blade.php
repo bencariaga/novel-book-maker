@@ -18,7 +18,8 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('franchises.show', $franchise) }}" class="secondary-button"><i class="fa-solid fa-arrow-left"></i> Franchise</a>
+                    <a href="{{ route('franchises.show', $franchise) }}" class="secondary-button"
+                        ><i class="fa-solid fa-arrow-left"></i> Franchise</a>
                     <button type="button" class="primary-button"><i class="fa-solid fa-plus"></i> New plan</button>
                 </div>
             </div>
@@ -40,11 +41,15 @@
                         @foreach ($storyArcs as $storyArc)
                             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
                                 <div class="flex items-center justify-between gap-3">
-                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $storyArc->name }}</p>
-                                    <span class="text-[11px] uppercase tracking-[0.18em] text-slate-400">{{ $storyArc->novel?->title ?? 'Novel' }}</span>
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">
+                                        {{ $storyArc->name }}
+                                    </p>
+                                    <span class="text-[11px] tracking-[0.18em] text-slate-400 uppercase">{{ $storyArc->novel?->title ?? 'Novel' }}</span>
                                 </div>
                                 @if ($storyArc->description)
-                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $storyArc->description }}</p>
+                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                        {{ $storyArc->description }}
+                                    </p>
                                 @endif
                                 @if ($storyArc->characters->isNotEmpty())
                                     <div class="mt-3 flex flex-wrap gap-2">
@@ -74,11 +79,15 @@
                         @foreach ($plotPoints as $plotPoint)
                             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">
                                 <div class="flex items-center justify-between gap-3">
-                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ $plotPoint->title }}</p>
-                                    <span class="text-[11px] uppercase tracking-[0.18em] text-slate-400">{{ $plotPoint->plot_point_type }}</span>
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">
+                                        {{ $plotPoint->title }}
+                                    </p>
+                                    <span class="text-[11px] tracking-[0.18em] text-slate-400 uppercase">{{ $plotPoint->plot_point_type }}</span>
                                 </div>
                                 @if ($plotPoint->description)
-                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ $plotPoint->description }}</p>
+                                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                        {{ $plotPoint->description }}
+                                    </p>
                                 @endif
                             </div>
                         @endforeach

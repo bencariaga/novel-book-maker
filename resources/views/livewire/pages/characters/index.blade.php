@@ -15,7 +15,8 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('dashboard') }}" class="secondary-button"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="secondary-button"
+                        ><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
                     <button type="button" class="primary-button"><i class="fa-solid fa-plus"></i> New character</button>
                 </div>
             </div>
@@ -27,7 +28,9 @@
                     <span>Total</span>
                     <i class="fa-solid fa-user-group text-teal-700 dark:text-teal-400"></i>
                 </div>
-                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ $characters->count() }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                    {{ $characters->count() }}
+                </p>
             </div>
 
             <div class="surface-card p-5">
@@ -35,7 +38,9 @@
                     <span>Active</span>
                     <i class="fa-solid fa-circle-dot text-teal-700 dark:text-teal-400"></i>
                 </div>
-                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ $activeCharacters }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                    {{ $activeCharacters }}
+                </p>
             </div>
 
             <div class="surface-card p-5">
@@ -43,7 +48,9 @@
                     <span>Featured</span>
                     <i class="fa-solid fa-star text-teal-700 dark:text-teal-400"></i>
                 </div>
-                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ $featuredCharacters }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                    {{ $featuredCharacters }}
+                </p>
             </div>
 
             <div class="surface-card p-5">
@@ -51,7 +58,9 @@
                     <span>Franchises</span>
                     <i class="fa-solid fa-bookmark text-teal-700 dark:text-teal-400"></i>
                 </div>
-                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ $characters->pluck('franchise_id')->filter()->unique()->count() }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                    {{ $characters->pluck('franchise_id')->filter()->unique()->count() }}
+                </p>
             </div>
         </div>
 
@@ -59,14 +68,19 @@
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <p class="page-kicker">Cast</p>
-                    <h2 class="mt-2 font-display text-3xl font-semibold text-slate-900 dark:text-slate-100">Living characters</h2>
+                    <h2 class="font-display mt-2 text-3xl font-semibold text-slate-900 dark:text-slate-100">
+                        Living characters
+                    </h2>
                 </div>
                 <span class="text-sm text-slate-400">{{ $characters->count() }} entries</span>
             </div>
 
             <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 @forelse ($characters as $character)
-                    <a href="{{ route('characters.show', $character) }}" class="group surface-card p-5 hover:-translate-y-0.5 hover:border-teal-200 dark:hover:border-teal-700">
+                    <a
+                        href="{{ route('characters.show', $character) }}"
+                        class="group surface-card p-5 hover:-translate-y-0.5 hover:border-teal-200 dark:hover:border-teal-700"
+                    >
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3">
                                 <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-lg font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
@@ -74,8 +88,12 @@
                                 </span>
 
                                 <div class="min-w-0">
-                                    <h3 class="font-display text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ $character->name }}</h3>
-                                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $character->franchise?->name ?? 'Standalone' }}</p>
+                                    <h3 class="font-display text-2xl font-semibold text-slate-900 dark:text-slate-100">
+                                        {{ $character->name }}
+                                    </h3>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                                        {{ $character->franchise?->name ?? 'Standalone' }}
+                                    </p>
                                 </div>
                             </div>
 

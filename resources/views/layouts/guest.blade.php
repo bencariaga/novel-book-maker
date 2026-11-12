@@ -1,21 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-        <title>{{ isset($title) ? $title . ' | ' . config('app.name', 'Novel Book Maker') : config('app.name', 'Novel Book Maker') }}</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/novel-book-maker-logo.png') }}">
+    <title>
+        {{ isset($title) ? $title . ' | ' . config('app.name', 'Novel Book Maker') : config('app.name', 'Novel Book Maker') }}
+    </title>
+    <link rel="icon" type="image/png" href="{{ asset('images/novel-book-maker-logo.png') }}" />
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-    <body class="h-full bg-[#f6f3ee] text-slate-900 antialiased dark:bg-[#121518] dark:text-slate-100">
-        @hasSection('content')
-            @yield('content')
-        @else
-            {{ $slot ?? '' }}
-        @endif
-    </body>
+<body class="h-full bg-[#f6f3ee] text-slate-900 antialiased dark:bg-[#121518] dark:text-slate-100">
+    @hasSection('content')
+        @yield('content')
+    @else
+        {{ $slot ?? '' }}
+    @endif
+</body>
 </html>

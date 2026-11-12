@@ -1,7 +1,9 @@
 @props(['id', 'name', 'type' => 'text', 'label' => null, 'icon' => null, 'placeholder' => null, 'required' => false, 'value' => null, 'autocomplete' => null])
 
 <div>
-    @if($label) <x-atoms.label :for="$id">{{ $label }}</x-atoms.label> @endif
+    @if ($label)
+        <x-atoms.label :for="$id">{{ $label }}</x-atoms.label>
+    @endif
 
     <div class="relative mt-2 rounded-xl shadow-sm">
         @if ($icon)
@@ -10,7 +12,16 @@
             </div>
         @endif
 
-        <x-atoms.input :id="$id" :name="$name" :type="$type" :value="$value" :autocomplete="$autocomplete" :required="$required" :placeholder="$placeholder" :has-icon="filled($icon)" />
+        <x-atoms.input
+            :id="$id"
+            :name="$name"
+            :type="$type"
+            :value="$value"
+            :autocomplete="$autocomplete"
+            :required="$required"
+            :placeholder="$placeholder"
+            :has-icon="filled($icon)"
+        />
     </div>
 
     @error($name)
