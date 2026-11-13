@@ -7,36 +7,70 @@ use App\Models\Novel;
 class ExportService
 {
     /**
+     * Filter chapters and scenes according to user options.
+     */
+    protected function getFilteredChapters(Novel $novel, array $options = [])
+    {
+        $chapterQuery = $novel->chapters()
+            ->whereNull('parent_id')
+            ->orderBy('sort_order');
+
+        if (!empty($options['chapter_ids']) && is_array($options['chapter_ids'])) {
+            $chapterQuery->whereIn('id', $options['chapter_ids']);
+        }
+
+        $chapters = $chapterQuery->with([
+            'children' => fn ($cq) => $cq->orderBy('sort_order'),
+            'scenes' => fn ($sq) => $sq->orderBy('sort_order'),
+        ])->get();
+
+        if (!empty($options['scene_ids']) && is_array($options['scene_ids'])) {
+            foreach ($chapters as $chapter) {
+                $filteredScenes = $chapter->scenes->filter(fn ($s) => in_array($s->id, $options['scene_ids']));
+                $chapter->setRelation('scenes', $filteredScenes);
+            }
+        }
+
+        return $chapters;
+    }
+
+    /**
      * Export the novel manuscript to Markdown.
      */
     public function exportMarkdown(Novel $novel, array $options = []): string
     {
-        $novel->loadMissing([
-            'chapters' => fn ($q) => $q->whereNull('parent_id')->with(['children' => fn ($cq) => $cq->orderBy('sort_order'), 'scenes' => fn ($sq) => $sq->orderBy('sort_order')])->orderBy('sort_order'),
-        ]);
+        $chapters = $this->getFilteredChapters($novel, $options);
+        $output = '';
 
-        $output = '# ' . ($novel->title ?? 'Untitled Novel') . "\n";
-        if ($novel->subtitle) {
-            $output .= '### ' . $novel->subtitle . "\n";
-        }
-        if ($novel->author_name) {
-            $output .= '*By ' . $novel->author_name . "*\n\n";
-        }
-        $output .= "---\n\n";
+        if (!empty($options['include_title_page']) || !isset($options['include_title_page'])) {
+            $output .= '# ' . ($novel->title ?? 'Untitled Novel') . "\n";
+            if ($novel->subtitle) {
+                $output .= '### ' . $novel->subtitle . "\n";
+            }
+            if ($novel->author_name) {
+                $output .= '*By ' . $novel->author_name . "*\n\n";
+            }
+            $output .= "---\n\n";
 
-        if (!empty($options['include_summary']) && $novel->blurb) {
-            $output .= '> ' . $novel->blurb . "\n\n---\n\n";
+            if (!empty($options['include_summary']) && $novel->blurb) {
+                $output .= '> ' . $novel->blurb . "\n\n---\n\n";
+            }
         }
 
-        foreach ($novel->chapters as $chapter) {
-            $output .= '## ' . ($chapter->title ?? 'Untitled Chapter') . "\n\n";
+        $chapterIndex = 0;
+        foreach ($chapters as $chapter) {
+            $chapterIndex++;
+            $chapterNumPrefix = !empty($options['include_numbering']) ? "Chapter {$chapterIndex}: " : '';
+            $chapterTitle = $chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}";
+
+            $output .= "## {$chapterTitle}\n\n";
 
             if ($chapter->content) {
                 $output .= trim($chapter->content) . "\n\n";
             }
 
             // Scenes belonging directly to chapter
-            $scenes = $chapter->scenes()->orderBy('sort_order')->get();
+            $scenes = $chapter->scenes;
             if ($scenes->isNotEmpty()) {
                 foreach ($scenes as $scene) {
                     if (!empty($options['include_scene_titles']) && $scene->title) {
@@ -82,24 +116,32 @@ class ExportService
      */
     public function exportHtml(Novel $novel, array $options = []): string
     {
-        $novel->loadMissing([
-            'chapters' => fn ($q) => $q->whereNull('parent_id')->with(['children' => fn ($cq) => $cq->orderBy('sort_order'), 'scenes' => fn ($sq) => $sq->orderBy('sort_order')])->orderBy('sort_order'),
-        ]);
+        $chapters = $this->getFilteredChapters($novel, $options);
 
         $title = e($novel->title ?? 'Untitled Novel');
         $subtitle = e($novel->subtitle ?? '');
         $author = e($novel->author_name ?? 'Anonymous');
 
-        $body = "<header style='text-align: center; margin-bottom: 3rem;'>\n";
-        $body .= "  <h1 style='font-size: 2.4rem; margin-bottom: 0.5rem;'>{$title}</h1>\n";
-        if ($subtitle) {
-            $body .= "  <p style='font-size: 1.3rem; color: #555; margin-bottom: 0.5rem;'>{$subtitle}</p>\n";
+        $body = '';
+        if (!empty($options['include_title_page']) || !isset($options['include_title_page'])) {
+            $body .= "<header style='text-align: center; margin-bottom: 3rem;'>\n";
+            $body .= "  <h1 style='font-size: 2.4rem; margin-bottom: 0.5rem;'>{$title}</h1>\n";
+            if ($subtitle) {
+                $body .= "  <p style='font-size: 1.3rem; color: #555; margin-bottom: 0.5rem;'>{$subtitle}</p>\n";
+            }
+            $body .= "  <p style='font-style: italic; color: #777;'>By {$author}</p>\n";
+            if (!empty($options['include_summary']) && $novel->blurb) {
+                $body .= "  <blockquote style='margin: 1.5rem auto; font-style: italic; max-width: 600px; color: #555;'>" . nl2br(e($novel->blurb)) . "</blockquote>\n";
+            }
+            $body .= "</header>\n<hr style='border: 0; border-top: 1px solid #ccc; margin: 2rem 0;'>\n";
         }
-        $body .= "  <p style='font-style: italic; color: #777;'>By {$author}</p>\n";
-        $body .= "</header>\n<hr style='border: 0; border-top: 1px solid #ccc; margin: 2rem 0;'>\n";
 
-        foreach ($novel->chapters as $chapter) {
-            $chapterTitle = e($chapter->title ?? 'Untitled Chapter');
+        $chapterIndex = 0;
+        foreach ($chapters as $chapter) {
+            $chapterIndex++;
+            $chapterNumPrefix = !empty($options['include_numbering']) ? "Chapter {$chapterIndex}: " : '';
+            $chapterTitle = e($chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}");
+
             $body .= "<section style='margin-bottom: 2.5rem;'>\n";
             $body .= "  <h2 style='font-size: 1.8rem; margin-top: 2rem;'>{$chapterTitle}</h2>\n";
 
@@ -107,7 +149,7 @@ class ExportService
                 $body .= "  <div style='line-height: 1.8; margin-top: 1rem;'>" . nl2br(e($chapter->content)) . "</div>\n";
             }
 
-            $scenes = $chapter->scenes()->orderBy('sort_order')->get();
+            $scenes = $chapter->scenes;
             foreach ($scenes as $scene) {
                 if (!empty($options['include_scene_titles']) && $scene->title) {
                     $body .= "  <h3 style='font-size: 1.3rem; margin-top: 1.5rem;'>" . e($scene->title) . "</h3>\n";
@@ -161,19 +203,27 @@ HTML;
      */
     public function exportDocx(Novel $novel, array $options = []): string
     {
-        // Generates Microsoft Word 2003 XML format which natively opens cleanly in Word, LibreOffice, Pages
-        $novel->loadMissing([
-            'chapters' => fn ($q) => $q->whereNull('parent_id')->with(['children' => fn ($cq) => $cq->orderBy('sort_order'), 'scenes' => fn ($sq) => $sq->orderBy('sort_order')])->orderBy('sort_order'),
-        ]);
+        $chapters = $this->getFilteredChapters($novel, $options);
 
         $title = htmlspecialchars($novel->title ?? 'Untitled Novel', ENT_QUOTES | ENT_XML1, 'UTF-8');
         $author = htmlspecialchars($novel->author_name ?? 'Anonymous', ENT_QUOTES | ENT_XML1, 'UTF-8');
 
-        $paragraphs = "<w:p><w:pPr><w:pStyle w:val=\"Title\"/></w:pPr><w:r><w:t>{$title}</w:t></w:r></w:p>\n";
-        $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Subtitle\"/></w:pPr><w:r><w:t>By {$author}</w:t></w:r></w:p>\n";
+        $paragraphs = '';
+        if (!empty($options['include_title_page']) || !isset($options['include_title_page'])) {
+            $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Title\"/></w:pPr><w:r><w:t>{$title}</w:t></w:r></w:p>\n";
+            $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Subtitle\"/></w:pPr><w:r><w:t>By {$author}</w:t></w:r></w:p>\n";
+            if (!empty($options['include_summary']) && $novel->blurb) {
+                $blurb = htmlspecialchars($novel->blurb, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $paragraphs .= "<w:p><w:r><w:rPr><w:i/></w:rPr><w:t>{$blurb}</w:t></w:r></w:p>\n";
+            }
+        }
 
-        foreach ($novel->chapters as $chapter) {
-            $chTitle = htmlspecialchars($chapter->title ?? 'Untitled Chapter', ENT_QUOTES | ENT_XML1, 'UTF-8');
+        $chapterIndex = 0;
+        foreach ($chapters as $chapter) {
+            $chapterIndex++;
+            $chapterNumPrefix = !empty($options['include_numbering']) ? "Chapter {$chapterIndex}: " : '';
+            $chTitle = htmlspecialchars($chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}", ENT_QUOTES | ENT_XML1, 'UTF-8');
+
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr><w:r><w:t>{$chTitle}</w:t></w:r></w:p>\n";
 
             if ($chapter->content) {
@@ -186,7 +236,7 @@ HTML;
                 }
             }
 
-            $scenes = $chapter->scenes()->orderBy('sort_order')->get();
+            $scenes = $chapter->scenes;
             foreach ($scenes as $scene) {
                 if (!empty($options['include_scene_titles']) && $scene->title) {
                     $scTitle = htmlspecialchars($scene->title, ENT_QUOTES | ENT_XML1, 'UTF-8');
@@ -214,5 +264,130 @@ HTML;
   </w:body>
 </w:wordDocument>
 XML;
+    }
+
+    /**
+     * Export complete novel project data as structured, versioned array.
+     */
+    public function exportProjectData(Novel $novel): array
+    {
+        $novel->loadMissing([
+            'narrativeSettings',
+            'metadata',
+            'chapters' => fn ($q) => $q->orderBy('sort_order')->with([
+                'scenes' => fn ($sq) => $sq->orderBy('sort_order')->with([
+                    'storylines',
+                    'povCharacter',
+                    'setting',
+                    'event',
+                ]),
+            ]),
+            'storylines' => fn ($q) => $q->orderBy('sort_order'),
+            'plotPoints' => fn ($q) => $q->orderBy('sort_order'),
+            'storyArcs' => fn ($q) => $q->with('characters'),
+            'characters',
+            'settings',
+            'timelines' => fn ($q) => $q->with(['events' => fn ($eq) => $eq->with('event')]),
+            'themes',
+            'genres',
+        ]);
+
+        return [
+            'format_version' => '1.0',
+            'generator' => 'Novel Book Maker',
+            'exported_at' => now()->toIso8601String(),
+            'novel' => [
+                'title' => $novel->title,
+                'subtitle' => $novel->subtitle,
+                'author_name' => $novel->author_name,
+                'slug' => $novel->slug,
+                'blurb' => $novel->blurb,
+                'target_words' => $novel->target_words,
+                'status' => $novel->status,
+                'novel_type' => $novel->novel_type?->value ?? (string) $novel->novel_type,
+                // Premise stages
+                'premise_one_sentence' => $novel->premise_one_sentence,
+                'premise_one_paragraph' => $novel->premise_one_paragraph,
+                'premise_one_page' => $novel->premise_one_page,
+                'full_synopsis' => $novel->full_synopsis,
+            ],
+            'narrative_settings' => $novel->narrativeSettings ? [
+                'point_of_view' => $novel->narrativeSettings->point_of_view,
+                'narrative_person' => $novel->narrativeSettings->narrative_person,
+                'tense' => $novel->narrativeSettings->tense,
+                'narrative_style' => $novel->narrativeSettings->narrative_style,
+                'description' => $novel->narrativeSettings->description,
+            ] : null,
+            'metadata' => $novel->metadata->map(fn ($m) => [
+                'key' => $m->key,
+                'value' => $m->value,
+            ])->values()->all(),
+            'chapters' => $novel->chapters->map(fn ($c) => [
+                'title' => $c->title,
+                'content' => $c->content,
+                'summary' => $c->summary,
+                'sort_order' => $c->sort_order,
+                'status' => $c->status,
+                'scenes' => $c->scenes->map(fn ($s) => [
+                    'title' => $s->title,
+                    'content' => $s->content,
+                    'summary' => $s->summary,
+                    'notes' => $s->notes,
+                    'sort_order' => $s->sort_order,
+                    'target_words' => $s->target_words,
+                    'status' => $s->status,
+                    'pov_character_name' => $s->povCharacter?->name,
+                    'setting_name' => $s->setting?->name,
+                    'event_name' => $s->event?->name,
+                    'storyline_names' => $s->storylines->pluck('title')->all(),
+                ])->values()->all(),
+            ])->values()->all(),
+            'storylines' => $novel->storylines->map(fn ($sl) => [
+                'title' => $sl->title,
+                'color' => $sl->color,
+                'description' => $sl->description,
+                'sort_order' => $sl->sort_order,
+            ])->values()->all(),
+            'plot_points' => $novel->plotPoints->map(fn ($pp) => [
+                'plot_point_type' => $pp->plot_point_type,
+                'title' => $pp->title,
+                'description' => $pp->description,
+                'sort_order' => $pp->sort_order,
+            ])->values()->all(),
+            'characters' => $novel->characters->map(fn ($ch) => [
+                'name' => $ch->name,
+                'role' => $ch->pivot?->role ?? $ch->role ?? 'Supporting',
+                'significance' => $ch->pivot?->significance ?? 'major',
+                'description' => $ch->pivot?->description ?? $ch->summary ?? '',
+            ])->values()->all(),
+            'settings' => $novel->settings->map(fn ($st) => [
+                'name' => $st->name,
+                'setting_type' => $st->setting_type,
+                'description' => $st->description,
+            ])->values()->all(),
+            'timelines' => $novel->timelines->map(fn ($tl) => [
+                'name' => $tl->name,
+                'description' => $tl->description,
+                'scope' => $tl->scope ?? 'novel',
+                'events' => $tl->events->map(fn ($te) => [
+                    'event_name' => $te->event?->name,
+                    'event_description' => $te->event?->description,
+                    'date_label' => $te->date_label,
+                    'sort_order' => $te->sort_order,
+                    'importance' => $te->importance ?? 'normal',
+                    'notes' => $te->notes,
+                ])->values()->all(),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Export complete novel project as formatted JSON string.
+     */
+    public function exportProjectJson(Novel $novel): string
+    {
+        $data = $this->exportProjectData($novel);
+
+        return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 }

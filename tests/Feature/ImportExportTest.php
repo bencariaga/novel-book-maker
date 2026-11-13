@@ -1,0 +1,309 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Pages\Novels\Workspace;
+use App\Models\Chapter;
+use App\Models\Character;
+use App\Models\Event;
+use App\Models\Franchise;
+use App\Models\Novel;
+use App\Models\PlotPoint;
+use App\Models\Scene;
+use App\Models\Setting;
+use App\Models\Storyline;
+use App\Models\Timeline;
+use App\Models\TimelineEvent;
+use App\Models\User;
+use App\Services\ExportService;
+use App\Services\ImportService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ImportExportTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $user;
+
+    protected User $otherUser;
+
+    protected Franchise $franchise;
+
+    protected Novel $novel;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create();
+        $this->otherUser = User::factory()->create();
+
+        $this->franchise = Franchise::create([
+            'user_id' => $this->user->id,
+            'name' => 'The Starlight Saga',
+            'slug' => 'the-starlight-saga',
+        ]);
+
+        $this->novel = Novel::create([
+            'franchise_id' => $this->franchise->id,
+            'title' => 'Starlight Odyssey',
+            'subtitle' => 'Book 1 of the Saga',
+            'slug' => 'starlight-odyssey',
+            'author_name' => 'John Author',
+            'blurb' => 'A grand adventure across the distant galaxy.',
+            'target_words' => 50000,
+            'premise_one_sentence' => 'A lone captain discovers a forgotten hyperdrive.',
+            'premise_one_paragraph' => 'When Captain Ray finds an ancient engine, bounty hunters give chase.',
+            'premise_one_page' => 'Full one-page story outline here.',
+            'full_synopsis' => 'Comprehensive story breakdown.',
+        ]);
+    }
+
+    public function test_manuscript_export_with_custom_options(): void
+    {
+        $ch1 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Departure',
+            'slug' => 'departure',
+            'sort_order' => 1,
+        ]);
+        Scene::create([
+            'chapter_id' => $ch1->id,
+            'title' => 'The Shipyard',
+            'content' => 'Engines humming in the quiet bay.',
+            'sort_order' => 1,
+        ]);
+
+        $ch2 = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Deep Void',
+            'slug' => 'deep-void',
+            'sort_order' => 2,
+        ]);
+        Scene::create([
+            'chapter_id' => $ch2->id,
+            'title' => 'Hyperspace',
+            'content' => 'Stars streaking into azure ribbons.',
+            'sort_order' => 1,
+        ]);
+
+        $exportService = app(ExportService::class);
+
+        // 1. Markdown with numbering and summary
+        $md = $exportService->exportMarkdown($this->novel, [
+            'include_numbering' => true,
+            'include_summary' => true,
+            'include_scene_titles' => true,
+        ]);
+
+        $this->assertStringContainsString('# Starlight Odyssey', $md);
+        $this->assertStringContainsString('## Chapter 1: Departure', $md);
+        $this->assertStringContainsString('### The Shipyard', $md);
+        $this->assertStringContainsString('Engines humming in the quiet bay.', $md);
+        $this->assertStringContainsString('## Chapter 2: Deep Void', $md);
+
+        // 2. Filtered chapters (only ch2)
+        $filteredMd = $exportService->exportMarkdown($this->novel, [
+            'chapter_ids' => [$ch2->id],
+        ]);
+        $this->assertStringNotContainsString('Departure', $filteredMd);
+        $this->assertStringContainsString('Deep Void', $filteredMd);
+
+        // 3. Plain text
+        $plain = $exportService->exportPlainText($this->novel, ['include_numbering' => true]);
+        $this->assertStringContainsString('Chapter 1: Departure', $plain);
+        $this->assertStringContainsString('Engines humming in the quiet bay.', $plain);
+
+        // 4. HTML
+        $html = $exportService->exportHtml($this->novel, ['include_numbering' => true]);
+        $this->assertStringContainsString('Chapter 1: Departure</h2>', $html);
+
+        // 5. DOCX Word XML
+        $docx = $exportService->exportDocx($this->novel, ['include_numbering' => true]);
+        $this->assertStringContainsString('Chapter 1: Departure', $docx);
+    }
+
+    public function test_manuscript_import_preview_and_commit(): void
+    {
+        $rawText = <<<'TEXT'
+# Chapter One: The Awakening
+The solar storm battered the station hulls.
+
+* * *
+Commander Vance wiped the condensation from his helmet.
+
+## Chapter Two: Distress Signal
+An eerie beacon chimed in the darkness.
+TEXT;
+
+        $importService = app(ImportService::class);
+
+        // Preview without DB write
+        $preview = $importService->previewContent($rawText, 'manuscript.txt');
+        $this->assertEquals('manuscript.txt', $preview['filename']);
+        $this->assertEquals(2, $preview['chapter_count']);
+        $this->assertGreaterThanOrEqual(2, $preview['scene_count']);
+        $this->assertDatabaseMissing('chapters', ['title' => 'Chapter One: The Awakening']);
+
+        // Livewire UI action - Analyze and preview
+        $file = UploadedFile::fake()->createWithContent('novel.md', $rawText);
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('importFile', $file)
+            ->call('analyzeManuscriptFile')
+            ->assertHasNoErrors();
+
+        $this->assertNotNull($component->get('manuscriptPreview'));
+        $this->assertEquals(2, $component->get('manuscriptPreview')['chapter_count']);
+
+        // Commit import
+        $component->call('commitManuscriptImport')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One: The Awakening',
+        ]);
+        $this->assertDatabaseHas('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter Two: Distress Signal',
+        ]);
+    }
+
+    public function test_complete_project_export_and_restoration(): void
+    {
+        // Set up rich novel data
+        $ch = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Prologue',
+            'slug' => 'prologue',
+            'sort_order' => 1,
+        ]);
+
+        $char = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Ray Vance',
+        ]);
+        $this->novel->characters()->attach($char->id, ['role' => 'Protagonist', 'significance' => 'primary']);
+
+        $setting = Setting::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Astra Station',
+            'setting_type' => 'Building',
+            'slug' => 'astra-station',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Main Quest',
+            'color' => '#f59e0b',
+            'sort_order' => 1,
+        ]);
+
+        $event = Event::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Station Evacuation',
+            'slug' => 'station-evacuation',
+        ]);
+
+        $timeline = Timeline::create([
+            'franchise_id' => $this->franchise->id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Mission Timeline',
+        ]);
+        TimelineEvent::create([
+            'timeline_id' => $timeline->id,
+            'event_id' => $event->id,
+            'date_label' => 'Standard Year 3042',
+            'sort_order' => 1,
+            'importance' => 'major',
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $ch->id,
+            'title' => 'Red Alert',
+            'content' => 'Sirens wailed across Sector 4.',
+            'sort_order' => 1,
+            'pov_character_id' => $char->id,
+            'setting_id' => $setting->id,
+            'event_id' => $event->id,
+        ]);
+        $scene->storylines()->attach($storyline->id);
+
+        PlotPoint::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Inciting Incident',
+            'plot_point_type' => 'Major Plot Point',
+            'sort_order' => 1,
+        ]);
+
+        // 1. Export project JSON
+        $exportService = app(ExportService::class);
+        $projectJson = $exportService->exportProjectJson($this->novel);
+        $this->assertJson($projectJson);
+
+        $data = json_decode($projectJson, true);
+        $this->assertEquals('1.0', $data['format_version']);
+        $this->assertEquals('Starlight Odyssey', $data['novel']['title']);
+        $this->assertCount(1, $data['chapters']);
+        $this->assertCount(1, $data['characters']);
+        $this->assertCount(1, $data['storylines']);
+        $this->assertCount(1, $data['timelines']);
+
+        // 2. Validate and Restore into a fresh novel
+        $targetNovel = Novel::create([
+            'franchise_id' => $this->franchise->id,
+            'title' => 'Restored Novel Copy',
+            'slug' => 'restored-novel-copy',
+            'author_name' => 'Restorer',
+        ]);
+
+        $importService = app(ImportService::class);
+        $validation = $importService->validateProjectJson($projectJson);
+        $this->assertTrue($validation['valid']);
+        $this->assertEquals(1, $validation['chapter_count']);
+        $this->assertEquals(1, $validation['scene_count']);
+
+        $result = $importService->importProject($targetNovel, $validation['data'], ['mode' => 'merge']);
+        $this->assertEquals(1, $result['chapters_imported']);
+        $this->assertEquals(1, $result['scenes_imported']);
+
+        // Verify restored novel has chapters and scenes
+        $this->assertDatabaseHas('chapters', [
+            'novel_id' => $targetNovel->id,
+            'title' => 'Prologue',
+        ]);
+
+        $restoredScene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $targetNovel->id))->first();
+        $this->assertNotNull($restoredScene);
+        $this->assertEquals('Red Alert', $restoredScene->title);
+        $this->assertEquals($char->id, $restoredScene->pov_character_id);
+        $this->assertEquals($setting->id, $restoredScene->setting_id);
+        $this->assertEquals($event->id, $restoredScene->event_id);
+    }
+
+    public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
+    {
+        $otherFranchise = Franchise::create([
+            'user_id' => $this->otherUser->id,
+            'name' => 'Alien Worlds',
+            'slug' => 'alien-worlds',
+        ]);
+
+        $otherNovel = Novel::create([
+            'franchise_id' => $otherFranchise->id,
+            'title' => 'Secret Book',
+            'slug' => 'secret-book',
+            'author_name' => 'Other Author',
+        ]);
+
+        // Attempting to access other user's novel workspace gives 403
+        $this->actingAs($this->user)
+            ->get(route('novels.write', $otherNovel))
+            ->assertStatus(403);
+    }
+}

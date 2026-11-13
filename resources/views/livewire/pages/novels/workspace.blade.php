@@ -2937,7 +2937,8 @@
                         <h2 class="font-display text-2xl font-bold">Timeline & Chronology Sequencer</h2>
                     </div>
                     <p class="mt-1 text-xs text-slate-500">
-                        Order in-universe historical milestones, story arcs, and scene events chronologically, separate from manuscript reading order.
+                        Order in-universe historical milestones, story arcs, and scene events chronologically, separate
+                        from manuscript reading order.
                     </p>
                 </div>
 
@@ -2976,7 +2977,7 @@
             </div>
 
             {{-- Timeline Bar: Selector & Scope Filter --}}
-            <div class="surface-card p-4 space-y-3">
+            <div class="surface-card space-y-3 p-4">
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     {{-- Timeline Selector Pills --}}
                     <div class="flex flex-wrap items-center gap-2">
@@ -3017,12 +3018,12 @@
                     {{-- Search & Importance Filter Controls --}}
                     <div class="flex items-center gap-2">
                         <div class="relative min-w-[160px]">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
+                            <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
                             <input
                                 type="text"
                                 wire:model.live.debounce.300ms="timelineSearch"
                                 placeholder="Search events..."
-                                class="field-input pl-8 py-1 text-xs"
+                                class="field-input py-1 pl-8 text-xs"
                             />
                         </div>
 
@@ -3057,7 +3058,7 @@
                             <button
                                 type="button"
                                 wire:click="$set('showEditTimelineModal', true)"
-                                class="text-slate-400 hover:text-teal-600 text-xs"
+                                class="text-xs text-slate-400 hover:text-teal-600"
                             >
                                 <i class="fa-solid fa-pen mr-1 text-[10px]"></i>Edit Timeline
                             </button>
@@ -3065,7 +3066,7 @@
                                 type="button"
                                 wire:click="deleteTimeline({{ $selectedTimeline->id }})"
                                 wire:confirm="Delete this timeline? Events and manuscript scenes will remain preserved."
-                                class="text-slate-400 hover:text-rose-500 text-xs"
+                                class="text-xs text-slate-400 hover:text-rose-500"
                             >
                                 <i class="fa-solid fa-trash-can mr-1 text-[10px]"></i>Delete
                             </button>
@@ -3078,7 +3079,7 @@
             @if ($selectedTimeline)
                 <div class="space-y-4">
                     {{-- Visual Chronological Axis & Event Cards --}}
-                    <div class="relative pl-6 before:absolute before:bottom-0 before:left-2.5 before:top-3 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800 space-y-6">
+                    <div class="relative space-y-6 pl-6 before:absolute before:top-3 before:bottom-0 before:left-2.5 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
                         @forelse ($timelineEvents as $tEvent)
                             @php
                                 $badgeColor = match ($tEvent->importance) {
@@ -3092,16 +3093,16 @@
                                 };
                             @endphp
 
-                            <div class="relative group">
+                            <div class="group relative">
                                 {{-- Chronology Node Dot --}}
-                                <div class="absolute -left-[27px] top-4.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-600 dark:border-slate-950"></div>
+                                <div class="absolute top-4.5 -left-[27px] h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-600 dark:border-slate-950"></div>
 
                                 {{-- Event Card --}}
                                 <div class="surface-card {{ $cardBorder }} p-4.5 space-y-3 transition hover:shadow-md">
                                     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                                         <div class="space-y-1">
-                                            <div class="flex items-center gap-2 flex-wrap">
-                                                <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold tracking-wide font-mono bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                                                     <i class="fa-regular fa-calendar mr-1.5 text-[10px] text-teal-600"></i>
                                                     {{ $tEvent->date_label }}
                                                 </span>
@@ -3127,7 +3128,7 @@
                                         </div>
 
                                         {{-- Actions & Ordering --}}
-                                        <div class="flex items-center gap-1 shrink-0">
+                                        <div class="flex shrink-0 items-center gap-1">
                                             <button
                                                 type="button"
                                                 wire:click="moveTimelineEvent({{ $tEvent->id }}, 'up')"
@@ -3193,7 +3194,7 @@
                                                 <span>{{ $tEvent->scene->chapter->title ?? 'Chapter' }}: {{ $tEvent->scene->title ?: 'Scene' }} &rarr;</span>
                                             </button>
                                         @else
-                                            <span class="text-[11px] italic text-slate-400">Historical lore event (no scene)</span>
+                                            <span class="text-[11px] text-slate-400 italic">Historical lore event (no scene)</span>
                                         @endif
                                     </div>
                                 </div>
@@ -3201,9 +3202,12 @@
                         @empty
                             <div class="surface-card p-12 text-center text-slate-500">
                                 <i class="fa-solid fa-timeline mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
-                                <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Events in this Timeline</h4>
-                                <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                                    Click "Add Event" to record historical turning points, battles, or pivotal moments, or link existing canon events.
+                                <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">
+                                    No Events in this Timeline
+                                </h4>
+                                <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">
+                                    Click "Add Event" to record historical turning points, battles, or pivotal moments,
+                                    or link existing canon events.
                                 </p>
                             </div>
                         @endforelse
@@ -3212,12 +3216,19 @@
             @else
                 <div class="surface-card p-12 text-center text-slate-500">
                     <i class="fa-solid fa-clock-rotate-left mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
-                    <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Timeline Created Yet</h4>
-                    <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">
+                    <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">
+                        No Timeline Created Yet
+                    </h4>
+                    <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">
                         Create a timeline to organize your fictional history, major story beats, and scene chronology.
                     </p>
                     <div class="mt-4">
-                        <x-atoms.button type="button" wire:click="$set('showNewTimelineModal', true)" variant="primary" icon="fa-plus">
+                        <x-atoms.button
+                            type="button"
+                            wire:click="$set('showNewTimelineModal', true)"
+                            variant="primary"
+                            icon="fa-plus"
+                        >
                             Create First Timeline
                         </x-atoms.button>
                     </div>
@@ -3295,56 +3306,123 @@
 
     {{-- TAB 9: IMPORT / EXPORT ENGINE --}}
     @if ($activeTab === 'export')
-        <div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
-            {{-- EXPORT CARD --}}
-            <div class="surface-card space-y-6 p-5 sm:p-6">
-                <div>
-                    <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
-                        <i class="fa-solid fa-file-export text-teal-600"></i> Export Manuscript
-                    </h2>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Compile and download your completed manuscript in standard publishing formats.
-                    </p>
-                </div>
+        <div class="space-y-6">
+            {{-- TOP ROW: MANUSCRIPT EXPORT & IMPORT --}}
+            <div class="grid gap-6 lg:grid-cols-2">
+                {{-- EXPORT MANUSCRIPT CARD --}}
+                <div class="surface-card flex flex-col justify-between space-y-6 p-5 sm:p-6">
+                    <div class="space-y-4">
+                        <div>
+                            <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
+                                <i class="fa-solid fa-file-export text-teal-600"></i> Export Manuscript
+                            </h2>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Compile and download your manuscript in standard publishing and text formats.
+                            </p>
+                        </div>
 
-                <div class="space-y-4">
-                    <div>
-                        <x-atoms.label class="mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
-                            Export Format</x-atoms.label>
-                        <div class="grid grid-cols-2 gap-3">
-                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900">
-                                <input
-                                    type="radio"
-                                    wire:model.live="exportFormat"
-                                    value="markdown"
-                                    class="text-teal-600"
-                                />
-                                <span class="text-xs font-bold">Markdown (.md)</span>
+                        <div>
+                            <x-atoms.label class="mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                Format</x-atoms.label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'markdown' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportFormat"
+                                        value="markdown"
+                                        class="text-teal-600"
+                                    />
+                                    <span class="text-xs font-bold">Markdown (.md)</span>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'txt' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportFormat"
+                                        value="txt"
+                                        class="text-teal-600"
+                                    />
+                                    <span class="text-xs font-bold">Plain Text (.txt)</span>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'html' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportFormat"
+                                        value="html"
+                                        class="text-teal-600"
+                                    />
+                                    <span class="text-xs font-bold">HTML Book (.html)</span>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'docx' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportFormat"
+                                        value="docx"
+                                        class="text-teal-600"
+                                    />
+                                    <span class="text-xs font-bold">MS Word (.doc)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <x-atoms.label class="mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                Scope</x-atoms.label>
+                            <div class="flex gap-4 text-xs">
+                                <label class="flex cursor-pointer items-center gap-2">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportScope"
+                                        value="all"
+                                        class="text-teal-600"
+                                    />
+                                    <span>Entire Manuscript</span>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2">
+                                    <input
+                                        type="radio"
+                                        wire:model.live="exportScope"
+                                        value="selected"
+                                        class="text-teal-600"
+                                    />
+                                    <span>Select Chapters</span>
+                                </label>
+                            </div>
+
+                            @if ($exportScope === 'selected')
+                                <div class="mt-3 max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                                    @foreach ($allChapters as $ch)
+                                        <label class="flex cursor-pointer items-center gap-2 text-xs">
+                                            <input
+                                                type="checkbox"
+                                                wire:model.live="exportChapterIds"
+                                                value="{{ $ch->id }}"
+                                                class="rounded text-teal-600"
+                                            />
+                                            <span>{{ $ch->title }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+                            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                <x-atoms.checkbox wire:model.live="exportIncludeTitlePage" />
+                                Include title page & author header
                             </label>
-                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900">
-                                <input type="radio" wire:model.live="exportFormat" value="txt" class="text-teal-600" />
-                                <span class="text-xs font-bold">Plain Text (.txt)</span>
+                            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                <x-atoms.checkbox wire:model.live="exportIncludeTitles" />
+                                Include individual scene titles as sub-headings
                             </label>
-                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900">
-                                <input type="radio" wire:model.live="exportFormat" value="html" class="text-teal-600" />
-                                <span class="text-xs font-bold">HTML Book (.html)</span>
+                            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                <x-atoms.checkbox wire:model.live="exportIncludeNumbering" />
+                                Auto-prefix chapter numbers (Chapter 1, Chapter 2...)
                             </label>
-                            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900">
-                                <input type="radio" wire:model.live="exportFormat" value="docx" class="text-teal-600" />
-                                <span class="text-xs font-bold">MS Word (.doc)</span>
+                            <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                <x-atoms.checkbox wire:model.live="exportIncludeSummary" />
+                                Include novel blurb / synopsis
                             </label>
                         </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                            <x-atoms.checkbox wire:model.live="exportIncludeTitles" />
-                            Include individual scene titles as sub-headings
-                        </label>
-                        <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-                            <x-atoms.checkbox wire:model.live="exportIncludeSummary" />
-                            Include novel blurb / synopsis header
-                        </label>
                     </div>
 
                     <x-atoms.button
@@ -3354,45 +3432,278 @@
                         icon="fa-download"
                         full="true"
                     >
-                        Download Export
+                        Download Manuscript
                     </x-atoms.button>
+                </div>
+
+                {{-- IMPORT MANUSCRIPT CARD --}}
+                <div class="surface-card flex flex-col justify-between space-y-6 p-5 sm:p-6">
+                    <div class="space-y-4">
+                        <div>
+                            <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
+                                <i class="fa-solid fa-file-import text-teal-600"></i> Import Manuscript
+                            </h2>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Import chapters and scenes from existing Markdown (.md) or Text (.txt) documents.
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border-2 border-dashed border-slate-300 p-5 text-center dark:border-slate-700">
+                            <input type="file" wire:model="importFile" accept=".txt,.md" class="text-xs" />
+                            <p class="mt-2 text-xs text-slate-400">
+                                Automatically detects <code class="font-mono"># Chapter</code> headings and
+                                <code class="font-mono">* * *</code> scene breaks.
+                            </p>
+                        </div>
+
+                        @error('importFile')
+                            <span class="text-xs font-bold text-rose-600">{{ $message }}</span>
+                        @enderror
+
+                        @if ($manuscriptPreview)
+                            <div class="space-y-3 rounded-xl border border-teal-200 bg-teal-50/50 p-4 dark:border-teal-900/50 dark:bg-teal-950/20">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-bold text-teal-800 dark:text-teal-300">
+                                        Extraction Preview
+                                    </h4>
+                                    <span class="text-[11px] text-slate-500">{{ $manuscriptPreview['filename'] }}</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-teal-600">
+                                            {{ $manuscriptPreview['chapter_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Chapters</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-teal-600">
+                                            {{ $manuscriptPreview['scene_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Scenes</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-teal-600">
+                                            {{ number_format($manuscriptPreview['total_words']) }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Words</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                                        Import Strategy</x-atoms.label>
+                                    <div class="flex gap-4 text-xs">
+                                        <label class="flex cursor-pointer items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                wire:model.live="importMode"
+                                                value="append"
+                                                class="text-teal-600"
+                                            />
+                                            <span>Append to existing novel</span>
+                                        </label>
+                                        <label class="flex cursor-pointer items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                wire:model.live="importMode"
+                                                value="replace"
+                                                class="text-rose-600"
+                                            />
+                                            <span class="font-semibold text-rose-600 dark:text-rose-400">Replace existing chapters</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2">
+                                    <x-atoms.button
+                                        type="button"
+                                        wire:click="commitManuscriptImport"
+                                        variant="primary"
+                                        size="sm"
+                                        icon="fa-check"
+                                    >
+                                        Confirm & Import
+                                    </x-atoms.button>
+                                    <x-atoms.button
+                                        type="button"
+                                        wire:click="cancelManuscriptImport"
+                                        variant="secondary"
+                                        size="sm"
+                                    >
+                                        Cancel
+                                    </x-atoms.button>
+                                </div>
+                            </div>
+                        @else
+                            <x-atoms.button
+                                type="button"
+                                wire:click="analyzeManuscriptFile"
+                                wire:loading.attr="disabled"
+                                variant="secondary"
+                                icon="fa-magnifying-glass"
+                                full="true"
+                            >
+                                Analyze & Preview File
+                            </x-atoms.button>
+                        @endif
+                    </div>
                 </div>
             </div>
 
-            {{-- IMPORT CARD --}}
-            <div class="surface-card space-y-6 p-5 sm:p-6">
-                <div>
-                    <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
-                        <i class="fa-solid fa-file-import text-teal-600"></i> Import Manuscript
-                    </h2>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Import chapters and scenes from existing Markdown (.md) or Text (.txt) files.
-                    </p>
-                </div>
+            {{-- BOTTOM ROW: COMPLETE PROJECT BACKUP & RESTORE --}}
+            <div class="grid gap-6 lg:grid-cols-2">
+                {{-- PROJECT BACKUP CARD --}}
+                <div class="surface-card flex flex-col justify-between space-y-6 p-5 sm:p-6">
+                    <div class="space-y-4">
+                        <div>
+                            <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
+                                <i class="fa-solid fa-box-archive text-indigo-600"></i> Project Backup & Archive
+                            </h2>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Export a complete, standalone JSON backup containing your novel, chapters, scenes,
+                                characters, worldbuilding, storylines, and chronological timelines.
+                            </p>
+                        </div>
 
-                <div class="space-y-4">
-                    <div class="rounded-xl border-2 border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
-                        <input type="file" wire:model="importFile" accept=".txt,.md" class="text-xs" />
-                        <p class="mt-2 text-xs text-slate-400">
-                            Recognizes <code class="font-mono"># Chapter</code> headings and
-                            <code class="font-mono">* * *</code> scene dividers automatically.
-                        </p>
+                        <div class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 text-xs text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-indigo-200">
+                            <ul class="list-inside list-disc space-y-1 text-slate-600 dark:text-slate-300">
+                                <li>Preserves all 4 stages of story premise & synopses.</li>
+                                <li>Maintains exact chapter & scene ordering and associations.</li>
+                                <li>Includes character development profiles and novel-specific roles.</li>
+                                <li>Preserves worldbuilding settings, storylines, and timeline chronologies.</li>
+                                <li>Safe from credential or cross-user data leakage.</li>
+                            </ul>
+                        </div>
                     </div>
-
-                    @error('importFile')
-                        <span class="text-xs font-bold text-rose-600">{{ $message }}</span>
-                    @enderror
 
                     <x-atoms.button
                         type="button"
-                        wire:click="handleImport"
-                        wire:loading.attr="disabled"
-                        variant="secondary"
-                        icon="fa-upload"
+                        wire:click="handleProjectExport"
+                        variant="primary"
+                        icon="fa-download"
                         full="true"
                     >
-                        Run Importer
+                        Export Project Archive (.json)
                     </x-atoms.button>
+                </div>
+
+                {{-- PROJECT RESTORE CARD --}}
+                <div class="surface-card flex flex-col justify-between space-y-6 p-5 sm:p-6">
+                    <div class="space-y-4">
+                        <div>
+                            <h2 class="font-display flex items-center gap-2 text-2xl font-bold">
+                                <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Restore Project Archive
+                            </h2>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Restore a previously exported Novel Book Maker project archive (.json) without data
+                                corruption.
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border-2 border-dashed border-slate-300 p-5 text-center dark:border-slate-700">
+                            <input type="file" wire:model="projectImportFile" accept=".json" class="text-xs" />
+                            <p class="mt-2 text-xs text-slate-400">
+                                Accepts standard <code class="font-mono">*-project-backup.json</code> files.
+                            </p>
+                        </div>
+
+                        @error('projectImportFile')
+                            <span class="text-xs font-bold text-rose-600">{{ $message }}</span>
+                        @enderror
+
+                        @if ($projectPreview)
+                            <div class="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-bold text-indigo-900 dark:text-indigo-300">
+                                        Archive Inspection
+                                    </h4>
+                                    <span class="text-[11px] font-bold text-slate-500">{{ $projectPreview['title'] }}</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-indigo-600">
+                                            {{ $projectPreview['chapter_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Chapters</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-indigo-600">
+                                            {{ $projectPreview['scene_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Scenes</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-indigo-600">
+                                            {{ $projectPreview['character_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Characters</div>
+                                    </div>
+                                    <div class="rounded-lg bg-white p-2 shadow-xs dark:bg-slate-800">
+                                        <div class="font-bold text-indigo-600">
+                                            {{ $projectPreview['timeline_count'] }}
+                                        </div>
+                                        <div class="text-[10px] text-slate-400 uppercase">Timelines</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                                        Restoration Mode</x-atoms.label>
+                                    <div class="flex gap-4 text-xs">
+                                        <label class="flex cursor-pointer items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                wire:model.live="projectImportMode"
+                                                value="merge"
+                                                class="text-teal-600"
+                                            />
+                                            <span>Merge into current novel</span>
+                                        </label>
+                                        <label class="flex cursor-pointer items-center gap-2">
+                                            <input
+                                                type="radio"
+                                                wire:model.live="projectImportMode"
+                                                value="replace"
+                                                class="text-rose-600"
+                                            />
+                                            <span class="font-semibold text-rose-600 dark:text-rose-400">Clean replacement</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2">
+                                    <x-atoms.button
+                                        type="button"
+                                        wire:click="commitProjectImport"
+                                        variant="primary"
+                                        size="sm"
+                                        icon="fa-check"
+                                    >
+                                        Confirm & Restore
+                                    </x-atoms.button>
+                                    <x-atoms.button
+                                        type="button"
+                                        wire:click="cancelProjectImport"
+                                        variant="secondary"
+                                        size="sm"
+                                    >
+                                        Cancel
+                                    </x-atoms.button>
+                                </div>
+                            </div>
+                        @else
+                            <x-atoms.button
+                                type="button"
+                                wire:click="analyzeProjectFile"
+                                wire:loading.attr="disabled"
+                                variant="secondary"
+                                icon="fa-magnifying-glass"
+                                full="true"
+                            >
+                                Inspect Archive File
+                            </x-atoms.button>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
@@ -3898,7 +4209,9 @@
                         class="field-input"
                         placeholder="e.g. Master Novel Chronology, Great Imperial Wars"
                     />
-                    @error('newTimelineName') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    @error('newTimelineName')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Scope</x-atoms.label>
@@ -3933,12 +4246,10 @@
                 <h3 class="font-display text-xl font-bold">Edit Timeline</h3>
                 <div>
                     <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Timeline Name</x-atoms.label>
-                    <input
-                        type="text"
-                        wire:model.defer="editTimelineName"
-                        class="field-input"
-                    />
-                    @error('editTimelineName') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    <input type="text" wire:model.defer="editTimelineName" class="field-input" />
+                    @error('editTimelineName')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Description</x-atoms.label>
@@ -3961,22 +4272,26 @@
     {{-- MODAL: NEW TIMELINE EVENT --}}
     @if ($showNewEventModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-            <div class="surface-panel w-full max-w-lg space-y-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div class="surface-panel max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto p-6">
                 <h3 class="font-display text-xl font-bold">Add Event to Timeline</h3>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Event Title</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Event Title</x-atoms.label>
                         <input
                             type="text"
                             wire:model.defer="newEventTitle"
                             class="field-input text-xs"
                             placeholder="e.g. The Treaty of Ironspire, Discovery of the Sunken Glyph"
                         />
-                        @error('newEventTitle') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                        @error('newEventTitle')
+                            <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Date / Time Label</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Date / Time Label</x-atoms.label>
                         <input
                             type="text"
                             wire:model.defer="newEventDateLabel"
@@ -3986,7 +4301,8 @@
                     </div>
 
                     <div>
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Importance</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Importance</x-atoms.label>
                         <select wire:model.defer="newEventImportance" class="field-input text-xs">
                             <option value="major">Major Milestone</option>
                             <option value="normal">Normal Beat</option>
@@ -3995,7 +4311,8 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Description / Narrative Impact</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Description / Narrative Impact</x-atoms.label>
                         <textarea
                             wire:model.defer="newEventDescription"
                             rows="3"
@@ -4006,7 +4323,8 @@
 
                     {{-- Manuscript Integrations --}}
                     <div>
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Associated Scene (Optional)</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Associated Scene (Optional)</x-atoms.label>
                         <select wire:model.defer="newEventSceneId" class="field-input text-xs">
                             <option value="">None (Historical / Lore only)</option>
                             @foreach ($novel->chapters as $ch)
@@ -4020,7 +4338,8 @@
                     </div>
 
                     <div>
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Associated Storyline (Optional)</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Associated Storyline (Optional)</x-atoms.label>
                         <select wire:model.defer="newEventStorylineId" class="field-input text-xs">
                             <option value="">None</option>
                             @foreach ($storylines as $sl)
@@ -4030,7 +4349,8 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Location / Setting (Optional)</x-atoms.label>
+                        <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                            Location / Setting (Optional)</x-atoms.label>
                         <select wire:model.defer="newEventSettingId" class="field-input text-xs">
                             <option value="">None</option>
                             @foreach ($settings as $st)
@@ -4066,10 +4386,13 @@
                             <option value="{{ $fe->id }}">{{ $fe->name }}</option>
                         @endforeach
                     </select>
-                    @error('attachEventId') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    @error('attachEventId')
+                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
-                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">Date / Time Position</x-atoms.label>
+                    <x-atoms.label class="mb-1 text-xs font-bold text-slate-500 uppercase">
+                        Date / Time Position</x-atoms.label>
                     <input
                         type="text"
                         wire:model.defer="attachEventDateLabel"

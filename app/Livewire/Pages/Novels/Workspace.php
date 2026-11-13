@@ -324,15 +324,33 @@ class Workspace extends Component
 
     public string $outlineSearch = '';
 
-    // Import file property
+    // Import / Export properties
     public $importFile = null;
 
-    // Export options
+    public string $importMode = 'append'; // 'append' or 'replace'
+
+    public ?array $manuscriptPreview = null;
+
     public string $exportFormat = 'markdown';
+
+    public string $exportScope = 'all'; // 'all' or 'selected'
+
+    public array $exportChapterIds = [];
 
     public bool $exportIncludeTitles = true;
 
     public bool $exportIncludeSummary = true;
+
+    public bool $exportIncludeNumbering = false;
+
+    public bool $exportIncludeTitlePage = true;
+
+    // Project Backup & Restore properties
+    public $projectImportFile = null;
+
+    public ?array $projectPreview = null;
+
+    public string $projectImportMode = 'merge'; // 'merge' or 'replace'
 
     // Full screen distraction-free mode
     public bool $distractionFree = false;
@@ -1578,6 +1596,11 @@ class Workspace extends Component
 
     public function handleImport(): void
     {
+        $this->analyzeManuscriptFile();
+    }
+
+    public function analyzeManuscriptFile(): void
+    {
         $this->authorize('update', $this->novel);
 
         $this->validate([
@@ -1585,13 +1608,99 @@ class Workspace extends Component
         ]);
 
         $content = file_get_contents($this->importFile->getRealPath());
-        $service = app(ImportService::class);
-        $result = $service->importContent($this->novel, $content);
+        $filename = $this->importFile->getClientOriginalName();
 
-        $this->saveNotification = "Imported {$result['chapters_created']} chapters and {$result['scenes_created']} scenes.";
+        $service = app(ImportService::class);
+        $this->manuscriptPreview = $service->previewContent($content, $filename);
+    }
+
+    public function commitManuscriptImport(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->importFile) {
+            return;
+        }
+
+        $content = file_get_contents($this->importFile->getRealPath());
+        $service = app(ImportService::class);
+        $result = $service->importContent($this->novel, $content, [
+            'mode' => $this->importMode,
+        ]);
+
+        $this->saveNotification = "Successfully imported {$result['chapters_created']} chapters and {$result['scenes_created']} scenes.";
         $this->importFile = null;
+        $this->manuscriptPreview = null;
         $this->initializeDefaultSelection();
         $this->activeTab = 'editor';
+    }
+
+    public function cancelManuscriptImport(): void
+    {
+        $this->importFile = null;
+        $this->manuscriptPreview = null;
+    }
+
+    public function analyzeProjectFile(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'projectImportFile' => 'required|file|max:20480', // 20MB
+        ]);
+
+        $content = file_get_contents($this->projectImportFile->getRealPath());
+        $service = app(ImportService::class);
+        $validation = $service->validateProjectJson($content);
+
+        if (!$validation['valid']) {
+            $this->addError('projectImportFile', $validation['error']);
+            $this->projectPreview = null;
+
+            return;
+        }
+
+        $this->projectPreview = $validation;
+    }
+
+    public function commitProjectImport(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->projectPreview || empty($this->projectPreview['data'])) {
+            return;
+        }
+
+        $service = app(ImportService::class);
+        $result = $service->importProject($this->novel, $this->projectPreview['data'], [
+            'mode' => $this->projectImportMode,
+        ]);
+
+        $this->saveNotification = "Project restored: {$result['chapters_imported']} chapters, {$result['scenes_imported']} scenes, {$result['characters_imported']} characters.";
+        $this->projectImportFile = null;
+        $this->projectPreview = null;
+        $this->initializeDefaultSelection();
+        $this->activeTab = 'editor';
+    }
+
+    public function cancelProjectImport(): void
+    {
+        $this->projectImportFile = null;
+        $this->projectPreview = null;
+    }
+
+    public function handleProjectExport(): StreamedResponse
+    {
+        $this->authorize('view', $this->novel);
+
+        $service = app(ExportService::class);
+        $safeTitle = Str::slug($this->novel->title ?: 'project');
+
+        return response()->streamDownload(
+            fn () => print ($service->exportProjectJson($this->novel)),
+            "{$safeTitle}-project-backup.json",
+            ['Content-Type' => 'application/json'],
+        );
     }
 
     // Phase 4F: Timeline & Chronology Sequencer Methods
@@ -1836,6 +1945,9 @@ class Workspace extends Component
         $options = [
             'include_scene_titles' => $this->exportIncludeTitles,
             'include_summary' => $this->exportIncludeSummary,
+            'include_numbering' => $this->exportIncludeNumbering,
+            'include_title_page' => $this->exportIncludeTitlePage,
+            'chapter_ids' => $this->exportScope === 'selected' ? $this->exportChapterIds : null,
         ];
 
         $safeTitle = Str::slug($this->novel->title ?: 'manuscript');
