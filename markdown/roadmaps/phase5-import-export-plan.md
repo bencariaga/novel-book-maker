@@ -1,6 +1,7 @@
 # Phase 5 — Import & Export Engine Implementation Plan
 
 ## 1. Baseline & Current Architecture Audit
+
 - **Manuscript Export:** Currently exports all chapters/scenes to MD, TXT, HTML, and Word XML (`exportDocx()`).
   - *Gaps to fulfill:* Selective export (all chapters vs selected chapters vs selected scenes), chapter numbering option, title page & document metadata options, real `.docx` packaging or clean standard formatting.
 - **Manuscript Import:** Currently imports TXT/MD files, splitting on headings and `* * *`.
@@ -27,6 +28,7 @@
     4. **Project Restore / Import:** Upload Project JSON, Schema validation & Preview card, Confirmation with conflict resolution strategy.
 
 ## 2. Implementation Steps
+
 1. Enhance `ExportService`:
    - Support selective chapters (`chapter_ids`) and scenes (`scene_ids`).
    - Add options: `chapter_numbering`, `include_title_page`, `include_metadata`.
@@ -54,4 +56,3 @@
    - Run `php artisan test` (100% pass).
    - Run `npm run build` (clean Vite asset build).
    - Run `.\vendor\bin\pint.bat`.
-

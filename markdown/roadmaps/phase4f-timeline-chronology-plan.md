@@ -1,7 +1,7 @@
 # Phase 4F — Timeline & Chronology Sequencer Roadmap
 
-**Target Project:** `C:\code-projects\novel-book-maker`  
-**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8  
+**Target Project:** `C:\code-projects\novel-book-maker`
+**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8
 **Baseline Test Status:** 34 tests passing, 125 assertions (100% clean baseline).
 
 ---
@@ -9,6 +9,7 @@
 ## 1. Existing Architecture & Relationships Audit
 
 ### A. Core Models & Tables Verified
+
 1. **`Timeline` (`timelines`)**
    - Belongs to `Franchise` (`franchise_id`).
    - Enhanced with `novel_id` (nullable, foreign key to `novels`), and `scope` (`'novel'` or `'franchise'`).
@@ -36,12 +37,14 @@
 
 ## 2. Identified Capabilities & Scope Decisions
 
-### What Exists:
+### What Exists
+
 - Complete database schema and Eloquent models for timelines, timeline events, franchise events, event-characters, and event-locations.
 - Safe, non-destructive migration `2026_11_13_003614_enhance_timelines_and_events_for_novel_chronology` connecting timelines to novels, timeline events to scenes & storylines, and scenes to events.
 - All 34 existing automated tests continue passing with zero regressions.
 
-### What Is Missing for Phase 4F:
+### What Is Missing for Phase 4F
+
 1. **Timeline Workspace Tab (`timeline`):**
    - Dedicated tab in the Novel Workspace tab bar with icon `fa-timeline` / `fa-clock-rotate-left`.
    - Responsive chronological view (visual interactive timeline axis + detailed card sequencer).
@@ -110,4 +113,3 @@
    - `php artisan test`
    - `npm run build`
    - `.\vendor\bin\pint.bat`
-

@@ -1,7 +1,7 @@
 # Intermission Codebase Stabilization Report
 
-**Project:** Novel Book Maker  
-**Date:** 2026-11-13  
+**Project:** Novel Book Maker
+**Date:** 2026-11-13
 **Scope:** Stabilization only; no new application features or database migrations.
 
 ## 1. Executive summary
@@ -82,19 +82,19 @@ No files were deleted. No existing database records, `.env`, or unrelated user c
 
 ## 9. Final verification
 
-| Check | Result |
-|---|---|
-| `php artisan test` | Passed: 48 tests, 199 assertions |
-| `vendor/bin/pint --test` | Passed |
-| `php -l` on all modified PHP/config/test files | Passed |
-| `git diff --check` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan about` | Passed |
-| `php artisan route:list` | Passed: 30 routes |
-| `npm run build` | Passed; runtime-resolution warning for the public background image remains |
-| Prettier check | Not clean: 35 existing Blade formatting findings; the modified templates follow Pint's Blade formatter because the two formatters disagree |
-| Mago lint/analyze | Findings and Laravel-resolution limitation documented above |
+| Check                                          | Result                                                                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `php artisan test`                             | Passed: 48 tests, 199 assertions                                                                                                           |
+| `vendor/bin/pint --test`                       | Passed                                                                                                                                     |
+| `php -l` on all modified PHP/config/test files | Passed                                                                                                                                     |
+| `git diff --check`                             | Passed                                                                                                                                     |
+| `composer validate --no-check-publish`         | Passed                                                                                                                                     |
+| `composer audit --locked`                      | Passed: no advisories                                                                                                                      |
+| `php artisan about`                            | Passed                                                                                                                                     |
+| `php artisan route:list`                       | Passed: 30 routes                                                                                                                          |
+| `npm run build`                                | Passed; runtime-resolution warning for the public background image remains                                                                 |
+| Prettier check                                 | Not clean: 35 existing Blade formatting findings; the modified templates follow Pint's Blade formatter because the two formatters disagree |
+| Mago lint/analyze                              | Findings and Laravel-resolution limitation documented above                                                                                |
 
 No browser-level or visual interaction testing was run. HTTP/Livewire rendering and access behavior are covered by the feature tests.
 

@@ -1,7 +1,7 @@
 # Phase 4E — Worldbuilding Wiki & Setting Manager Roadmap
 
-**Target Project:** `C:\code-projects\novel-book-maker`  
-**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8  
+**Target Project:** `C:\code-projects\novel-book-maker`
+**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8
 **Baseline Test Status:** 30 tests passing, 105 assertions (100% clean baseline).
 
 ---
@@ -9,6 +9,7 @@
 ## 1. Existing Architecture & Relationships Audit
 
 ### A. Core Models & Tables Verified
+
 1. **`Setting` (`settings`)**
    - Belongs to `Franchise` (`franchise_id`).
    - Self-referencing parent-child hierarchy: `parent_id` (belongs to `Setting`, has many `children`).
@@ -40,13 +41,15 @@
 
 ## 2. Identified Capabilities & Missing Elements
 
-### What Exists:
+### What Exists
+
 - Complete database schema and Eloquent models for settings, novel-setting pivot, setting attributes, setting cultures, species, languages, religions, organizations, items, technologies, and magic systems.
 - Existing scene-to-setting assignment in Manuscript Editor (`editorSettingId` mapped to `scenes.setting_id`).
 - Franchise-level worldbuilding view (`/franchises/{franchise}/worldbuilding`).
 - Rudimentary read-only display in Novel Workspace Tab 7 (`$activeTab === 'world'`).
 
-### What Is Missing for Phase 4E:
+### What Is Missing for Phase 4E
+
 1. **Interactive In-Workspace Worldbuilding Hub:**
    - Unified dashboard and explorer within Tab 7 (`world`) of the Novel Workspace.
    - Categorized entity selector: `Locations / Settings`, `Cultures`, `Species`, `Languages`, `Religions`, `Organizations`, `Items`, `Technologies`, `Magic Systems`.
@@ -117,4 +120,3 @@
    - Execute `php artisan test`.
    - Execute `npm run build`.
    - Execute `.\vendor\bin\pint.bat`.
-

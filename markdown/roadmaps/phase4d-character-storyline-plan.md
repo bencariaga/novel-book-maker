@@ -1,8 +1,8 @@
 # Phase 4D — Character Development & Storyline Integration Roadmap
 
-**Target Project:** `C:\code-projects\novel-book-maker`  
-**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8  
-**Reference Application:** Manuskript (`C:\code-projects\manuskript`)  
+**Target Project:** `C:\code-projects\novel-book-maker`
+**Stack:** Laravel 13, Livewire 4, PHP 8.3+, Tailwind CSS 4, Alpine.js, Vite 8
+**Reference Application:** Manuskript (`C:\code-projects\manuskript`)
 **Baseline Test Status:** 23 tests passing, 76 assertions (100% clean baseline).
 
 ---
@@ -10,6 +10,7 @@
 ## 1. Existing Architecture & Relationships Audit
 
 ### A. Core Models & Tables Verified
+
 1. **`Character` (`characters`)**
    - Belongs to `Franchise` (`franchise_id`).
    - Fields: `name`, `full_name`, `alias`, `summary`, `cover_photo`, `status` (enum: `active`, `inactive`, `deceased`, `unknown`).
@@ -48,13 +49,15 @@
 
 ## 2. Existing Functionality vs Missing Functionality
 
-### What Exists:
+### What Exists
+
 - Full database schemas and relationships exist for characters, novel-character pivot, motivations (goals, fears, desires, values, strengths, flaws), arcs, personalities, relationships, storylines, scenes, and POV connections.
 - Basic Character index and show pages outside the novel workspace (`/characters`, `/characters/{character}`).
 - Rudimentary "Add Character" modal in Workspace that merely attaches or creates a character with name and role.
 - Basic Storyline creation modal in Workspace and color pill assignment in Manuscript Editor.
 
-### What is Missing for Phase 4D:
+### What is Missing for Phase 4D
+
 1. **Interactive In-Workspace Character Inspector / Development Suite:**
    - Selecting a character in the Novel Workspace to view and edit multidimensional profile data directly without leaving the workspace.
    - Managing character personality (`overview`, `temperament`, `mannerisms`).
@@ -86,6 +89,7 @@
 ## 4. UI Architecture & Navigation
 
 In `Workspace.php` and `workspace.blade.php`:
+
 - **Workspace Tabs:**
   - `editor`: Manuscript Editor (retains POV character & storyline selectors).
   - `corkboard`: Visual Corkboard.
@@ -133,4 +137,3 @@ In `Workspace.php` and `workspace.blade.php`:
    - `php artisan test`
    - `.\vendor\bin\pint.bat`
    - `npm run build`
-

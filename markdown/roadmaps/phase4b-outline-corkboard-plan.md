@@ -1,13 +1,14 @@
 # Phase 4B: Outline & Corkboard Discovery Audit, Plan, and Acceptance Criteria
 
-**Date:** November 2026  
+**Date:** November 2026
 **Scope:** Outline & Corkboard Unified Manuscript Planning, Chapter & Scene Reordering, Cross-Chapter Movement, Card Editing, Filtering & Search, Editor Synchronization.
 
 ---
 
 ## 1. Audit Findings (Current Baseline)
 
-### Existing Database State & Capabilities:
+### Existing Database State & Capabilities
+
 1. **Ordering Columns:**
    - `chapters` has `sort_order` (unsigned integer, default 0, indexed with `novel_id`).
    - `scenes` has `sort_order` (integer, default 0, indexed with `chapter_id`).
@@ -30,24 +31,28 @@
 
 ## 2. Technical Decisions & Implementation Strategy
 
-### A. Drag-and-Drop & Accessibility:
+### A. Drag-and-Drop & Accessibility
+
 - Leverage native HTML5 Drag and Drop attributes (`draggable="true"`, `@dragstart`, `@dragover.prevent`, `@drop`) combined with Alpine.js and Livewire calls (`$wire.reorderScenes(...)`, `$wire.moveSceneToChapter(...)`).
 - This avoids adding external npm packages like SortableJS while remaining 100% lightweight, standard, reactive, and fully compatible with Livewire 4.
 - Provide accessible alternatives on each card and outline row: direct up/down nudge buttons and quick chapter transfer dropdown.
 
-### B. Security & Multi-Tenant Authorization:
+### B. Security & Multi-Tenant Authorization
+
 - Every reordering method must resolve models strictly through `$this->novel->chapters()` and ensure scenes belong to `$this->novel`.
 - Cross-novel IDs in arrays or destination parameters will be rejected with an immediate exception or early return.
 - Multi-row updates run inside `DB::transaction()` to ensure atomicity.
 
-### C. Corkboard Inline Quick-Edit:
+### C. Corkboard Inline Quick-Edit
+
 - Support inline card editing for:
   - Scene title
   - Scene summary
   - Scene status
 - Card editing saves directly to the existing `Scene` record and reflects immediately in the Outline and Manuscript Editor.
 
-### D. Filtering & Search:
+### D. Filtering & Search
+
 - Add non-destructive client/server filters to Corkboard and Outline:
   - `$filterChapterId`: show only scenes for a specific chapter or all.
   - `$filterStatus`: filter by `idea`, `outline`, `draft`, `revised`, `finished`.
@@ -67,4 +72,3 @@
 7. Authorization strictly blocks cross-novel or unauthorized manipulations.
 8. Automated tests verify chapter reordering, scene reordering, cross-chapter movement, and filtering.
 9. Vite builds cleanly and Pint formatting passes.
-

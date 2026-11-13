@@ -1,13 +1,14 @@
 # Phase 4A: Manuscript Editor Audit, Plan, and Acceptance Criteria
 
-**Date:** November 2026  
+**Date:** November 2026
 **Scope:** Core Manuscript Editor, Chapter and Scene Management, Scene Selection & Auto-saving, Word & Character Counting, Scene Inspector & Continuity Metadata, Authorization & Boundary Validation.
 
 ---
 
 ## 1. Audit Findings (Current State)
 
-### What Works:
+### What Works
+
 1. **Model Schema & Relationships:**
    - `Chapter` has `novel_id`, `parent_id`, `title`, `slug`, `summary`, `content`, `sort_order`, `is_visible`, `status`, `notes`.
    - `Scene` has `chapter_id`, `setting_id`, `pov_character_id`, `title`, `summary`, `content`, `notes`, `word_count`, `target_words`, `status`, `importance`, `sort_order`.
@@ -19,7 +20,8 @@
    - 3-column layout exists in `resources/views/livewire/pages/novels/workspace.blade.php`.
    - Tab switching (`$activeTab = 'editor'`) supports Editor, Cards, Outline, etc.
 
-### Identified Gaps & Vulnerabilities to Address in Phase 4A:
+### Identified Gaps & Vulnerabilities to Address in Phase 4A
+
 1. **Unsaved Content Discarding on Scene/Chapter Switching:**
    - In `Workspace::selectScene($sceneId)` and `selectChapter($chapterId)`, when switching between scenes, the previously active unsaved buffer is not committed or validated before replacing component properties with the newly selected scene's data. If user typed without blurring or before debounce fires, changes could be lost.
 2. **Lack of Chapter & Scene Renaming / Editing in Structure Panel:**
@@ -41,6 +43,7 @@
 ## 2. Implementation Scope (Backend-First, Frontend-Second)
 
 ### Step 1: Backend Hardening in `Workspace.php`
+
 - **Robust Auto-save & Flush:**
   - Before switching scene (`selectScene`), flush any pending dirty content of the currently active scene if valid.
   - Implement `$saveState` property: `'idle'`, `'saving'`, `'saved'`, `'error'`.
@@ -59,6 +62,7 @@
   - `deleteSelectedChapter(int $chapterId)` (with DB transaction)
 
 ### Step 2: Frontend Polish in `workspace.blade.php`
+
 - Structure panel:
   - Add chapter rename and scene rename quick action.
   - Show active scene indicator clearly.
@@ -73,9 +77,9 @@
   - Validation error feedback.
 
 ### Step 3: Comprehensive Automated Tests
+
 - Test ownership verification: user A cannot edit user B's scene or chapter.
 - Test cross-novel relationship injection prevention (cannot attach character/location from novel B to scene in novel A).
 - Test switching scenes saves pending content automatically.
 - Test chapter and scene deletion transactions.
 - Test word and character count calculations.
-
