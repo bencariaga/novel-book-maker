@@ -50,6 +50,11 @@ class Novel extends Model
         return $this->hasMany(Storyline::class)->orderBy('sort_order');
     }
 
+    public function timelines(): HasMany
+    {
+        return $this->hasMany(Timeline::class);
+    }
+
     public function themes(): BelongsToMany
     {
         return $this->belongsToMany(Theme::class, 'novel_themes');

@@ -10,6 +10,8 @@ class TimelineEvent extends Model
 {
     use HasFactory;
 
+    public $timestamps = false;
+
     protected $guarded = [];
 
     protected $casts = [
@@ -19,6 +21,21 @@ class TimelineEvent extends Model
     public function timeline(): BelongsTo
     {
         return $this->belongsTo(Timeline::class);
+    }
+
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class);
+    }
+
+    public function scene(): BelongsTo
+    {
+        return $this->belongsTo(Scene::class);
+    }
+
+    public function storyline(): BelongsTo
+    {
+        return $this->belongsTo(Storyline::class);
     }
 
     public function setting(): BelongsTo

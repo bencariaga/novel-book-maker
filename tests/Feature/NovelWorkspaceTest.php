@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
 use App\Models\Character;
+use App\Models\Event;
 use App\Models\Franchise;
 use App\Models\Item;
 use App\Models\MagicSystem;
@@ -12,6 +13,8 @@ use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
 use App\Models\Storyline;
+use App\Models\Timeline;
+use App\Models\TimelineEvent;
 use App\Models\User;
 use App\Services\ExportService;
 use App\Services\ImportService;
@@ -971,5 +974,225 @@ TEXT;
         $this->actingAs($this->otherUser)
             ->get(route('novels.write', $this->novel))
             ->assertStatus(403);
+    }
+
+    public function test_timeline_tab_renders_and_can_create_novel_and_franchise_timelines(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'timeline')
+            ->assertSee('Timelines')
+            ->set('newTimelineName', 'Novel Main Plot Chronology')
+            ->set('newTimelineDescription', 'Chronology of key events in Book 1')
+            ->set('newTimelineScope', 'novel')
+            ->call('createTimeline')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('timelines', [
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Novel Main Plot Chronology',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newTimelineName', 'Ancient Franchise History')
+            ->set('newTimelineDescription', 'Era of the First Kings')
+            ->set('newTimelineScope', 'franchise')
+            ->call('createTimeline')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('timelines', [
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => null,
+            'name' => 'Ancient Franchise History',
+        ]);
+    }
+
+    public function test_timeline_event_creation_and_scene_linking(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Discovery of the Relic',
+            'sort_order' => 1,
+        ]);
+
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Main Chronology',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectTimeline', $timeline->id)
+            ->set('newEventTitle', 'The Relic Unearthed')
+            ->set('newEventDescription', 'Miners uncover ancient stone.')
+            ->set('newEventDateLabel', 'Day 12 of Harvest')
+            ->set('newEventImportance', 'major')
+            ->set('newEventSceneId', $scene->id)
+            ->call('createTimelineEvent')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('events', [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'The Relic Unearthed',
+        ]);
+
+        $event = Event::where('name', 'The Relic Unearthed')->first();
+
+        $this->assertDatabaseHas('timeline_events', [
+            'timeline_id' => $timeline->id,
+            'event_id' => $event->id,
+            'scene_id' => $scene->id,
+            'date_label' => 'Day 12 of Harvest',
+            'importance' => 'major',
+            'sort_order' => 1,
+        ]);
+
+        $scene->refresh();
+        $this->assertEquals($event->id, $scene->event_id);
+    }
+
+    public function test_timeline_event_reordering_preserves_non_linear_manuscript_order(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One: Flashback',
+            'slug' => 'chapter-one-flashback',
+            'sort_order' => 1,
+        ]);
+
+        $scene1 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 1: Present Day Investigation',
+            'sort_order' => 1,
+        ]);
+
+        $scene2 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 2: Ten Years Earlier',
+            'sort_order' => 2,
+        ]);
+
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Chronology',
+        ]);
+
+        $eventA = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'Event A: Present Day Discovery',
+        ]);
+
+        $eventB = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'Event B: The Past Incident',
+        ]);
+
+        $te1 = TimelineEvent::create([
+            'timeline_id' => $timeline->id,
+            'event_id' => $eventA->id,
+            'scene_id' => $scene1->id,
+            'date_label' => 'Year 10',
+            'sort_order' => 1,
+        ]);
+
+        $te2 = TimelineEvent::create([
+            'timeline_id' => $timeline->id,
+            'event_id' => $eventB->id,
+            'scene_id' => $scene2->id,
+            'date_label' => 'Year 0',
+            'sort_order' => 2,
+        ]);
+
+        // Move Event B (te2) up to sort_order 1 because Year 0 is chronologically earlier
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectTimeline', $timeline->id)
+            ->call('moveTimelineEvent', $te2->id, 'up')
+            ->assertHasNoErrors();
+
+        $te2->refresh();
+        $te1->refresh();
+
+        $this->assertEquals(1, $te2->sort_order);
+        $this->assertEquals(2, $te1->sort_order);
+
+        // Verify that scene reading order in the chapter was completely untouched
+        $scene1->refresh();
+        $scene2->refresh();
+        $this->assertEquals(1, $scene1->sort_order);
+        $this->assertEquals(2, $scene2->sort_order);
+    }
+
+    public function test_editor_can_link_and_persist_historical_event_to_scene(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Opening Scene',
+            'sort_order' => 1,
+            'content' => 'Sample scene content',
+        ]);
+
+        $event = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'The Great Siege',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->set('editorEventId', $event->id)
+            ->call('saveEditor')
+            ->assertHasNoErrors();
+
+        $scene->refresh();
+        $this->assertEquals($event->id, $scene->event_id);
+    }
+
+    public function test_unauthorized_user_cannot_modify_or_delete_another_users_timeline(): void
+    {
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Secret Chronology',
+        ]);
+
+        $otherFranchise = Franchise::create([
+            'user_id' => $this->otherUser->id,
+            'name' => 'Other Universe',
+            'slug' => 'other-universe',
+        ]);
+
+        $otherNovel = Novel::create([
+            'franchise_id' => $otherFranchise->id,
+            'title' => 'Other Book',
+            'slug' => 'other-book',
+            'author_name' => 'Jane Doe',
+        ]);
+
+        Livewire::actingAs($this->otherUser)
+            ->test(Workspace::class, ['novel' => $otherNovel])
+            ->call('deleteTimeline', $timeline->id)
+            ->assertStatus(404);
+
+        $this->assertDatabaseHas('timelines', [
+            'id' => $timeline->id,
+        ]);
     }
 }

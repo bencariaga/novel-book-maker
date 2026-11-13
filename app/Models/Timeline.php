@@ -20,8 +20,13 @@ class Timeline extends Model
         return $this->belongsTo(Franchise::class);
     }
 
+    public function novel(): BelongsTo
+    {
+        return $this->belongsTo(Novel::class);
+    }
+
     public function events(): HasMany
     {
-        return $this->hasMany(TimelineEvent::class);
+        return $this->hasMany(TimelineEvent::class)->orderBy('sort_order');
     }
 }

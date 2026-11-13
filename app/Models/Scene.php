@@ -29,6 +29,16 @@ class Scene extends Model
         return $this->belongsTo(Character::class, 'pov_character_id');
     }
 
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class);
+    }
+
+    public function timelineEvents(): HasMany
+    {
+        return $this->hasMany(TimelineEvent::class);
+    }
+
     public function storylines(): BelongsToMany
     {
         return $this->belongsToMany(Storyline::class, 'scene_storylines');

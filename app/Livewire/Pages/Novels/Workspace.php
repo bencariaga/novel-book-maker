@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Novels;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Culture;
+use App\Models\Event;
 use App\Models\Item;
 use App\Models\Language;
 use App\Models\MagicSystem;
@@ -16,6 +17,7 @@ use App\Models\Setting;
 use App\Models\Species;
 use App\Models\Storyline;
 use App\Models\Technology;
+use App\Models\Timeline;
 use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -60,6 +62,8 @@ class Workspace extends Component
     public ?int $editorPovCharacterId = null;
 
     public ?int $editorSettingId = null;
+
+    public ?int $editorEventId = null;
 
     public array $editorStorylineIds = [];
 
@@ -244,6 +248,58 @@ class Workspace extends Component
 
     public string $newWorldEntityDescription = '';
 
+    // Phase 4F: Timeline & Chronology Sequencer State
+    public ?int $selectedTimelineId = null;
+
+    public string $timelineScope = 'novel'; // 'novel' or 'franchise'
+
+    public string $timelineSearch = '';
+
+    public string $timelineImportanceFilter = 'all'; // 'all', 'major', 'normal', 'minor'
+
+    public string $timelineSortDirection = 'asc'; // 'asc' or 'desc'
+
+    // Timeline modal fields
+    public bool $showNewTimelineModal = false;
+
+    public string $newTimelineName = '';
+
+    public string $newTimelineDescription = '';
+
+    public string $newTimelineScope = 'novel';
+
+    public bool $showEditTimelineModal = false;
+
+    public string $editTimelineName = '';
+
+    public string $editTimelineDescription = '';
+
+    // Timeline event modal fields
+    public bool $showNewEventModal = false;
+
+    public string $newEventTitle = '';
+
+    public string $newEventDateLabel = '';
+
+    public string $newEventDescription = '';
+
+    public string $newEventImportance = 'normal'; // 'major', 'normal', 'minor'
+
+    public ?int $newEventSceneId = null;
+
+    public ?int $newEventStorylineId = null;
+
+    public ?int $newEventSettingId = null;
+
+    public array $newEventCharacterIds = [];
+
+    // Attach existing event modal
+    public bool $showAttachEventModal = false;
+
+    public ?int $attachEventId = null;
+
+    public string $attachEventDateLabel = '';
+
     // Corkboard & Outline Quick-Edit Card Modal
     public bool $showQuickEditCardModal = false;
 
@@ -377,6 +433,7 @@ class Workspace extends Component
         $this->editorImportance = 1;
         $this->editorPovCharacterId = null;
         $this->editorSettingId = null;
+        $this->editorEventId = null;
         $this->editorStorylineIds = [];
         $this->editorTargetWords = null;
         $this->saveStatus = 'saved';
@@ -413,6 +470,7 @@ class Workspace extends Component
         $this->editorImportance = $scene->importance ?? 1;
         $this->editorPovCharacterId = $scene->pov_character_id;
         $this->editorSettingId = $scene->setting_id;
+        $this->editorEventId = $scene->event_id;
         $this->editorStorylineIds = $scene->storylines->pluck('id')->all();
         $this->editorTargetWords = $scene->target_words;
         $this->saveStatus = 'saved';
@@ -445,6 +503,7 @@ class Workspace extends Component
                 'editorImportance' => 'required|integer|between:1,5',
                 'editorPovCharacterId' => 'nullable|integer',
                 'editorSettingId' => 'nullable|integer',
+                'editorEventId' => 'nullable|integer',
                 'editorStorylineIds' => 'nullable|array',
                 'editorTargetWords' => 'nullable|integer|min:0',
             ]);
@@ -466,6 +525,14 @@ class Workspace extends Component
                 }
             }
 
+            $eventId = null;
+            if ($this->editorEventId) {
+                $validEvent = Event::where('franchise_id', $this->novel->franchise_id)->where('id', $this->editorEventId)->exists();
+                if ($validEvent) {
+                    $eventId = $this->editorEventId;
+                }
+            }
+
             $validStorylineIds = [];
             if (!empty($this->editorStorylineIds)) {
                 $validStorylineIds = $this->novel->storylines()
@@ -476,7 +543,7 @@ class Workspace extends Component
 
             $wordCount = $this->calculateWordCount($this->editorContent);
 
-            DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $validStorylineIds) {
+            DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $eventId, $validStorylineIds) {
                 $scene->update([
                     'title' => $this->editorTitle,
                     'content' => $this->editorContent,
@@ -486,6 +553,7 @@ class Workspace extends Component
                     'importance' => $this->editorImportance,
                     'pov_character_id' => $povId,
                     'setting_id' => $settingId,
+                    'event_id' => $eventId,
                     'target_words' => $this->editorTargetWords ?: null,
                     'word_count' => $wordCount,
                 ]);
@@ -1526,6 +1594,240 @@ class Workspace extends Component
         $this->activeTab = 'editor';
     }
 
+    // Phase 4F: Timeline & Chronology Sequencer Methods
+    public function selectTimeline(int $timelineId): void
+    {
+        $this->authorize('view', $this->novel);
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($timelineId);
+        $this->selectedTimelineId = $timeline->id;
+        $this->editTimelineName = $timeline->name;
+        $this->editTimelineDescription = $timeline->description ?? '';
+    }
+
+    public function setTimelineScope(string $scope): void
+    {
+        $this->timelineScope = in_array($scope, ['novel', 'franchise']) ? $scope : 'novel';
+    }
+
+    public function createTimeline(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'newTimelineName' => 'required|string|max:255',
+            'newTimelineScope' => 'required|in:novel,franchise',
+        ]);
+
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->newTimelineScope === 'novel' ? $this->novel->id : null,
+            'name' => $this->newTimelineName,
+            'slug' => Str::slug($this->newTimelineName),
+            'description' => $this->newTimelineDescription,
+            'scope' => $this->newTimelineScope,
+        ]);
+
+        $this->showNewTimelineModal = false;
+        $this->newTimelineName = '';
+        $this->newTimelineDescription = '';
+        $this->selectedTimelineId = $timeline->id;
+        $this->saveNotification = "Timeline '{$timeline->name}' created.";
+    }
+
+    public function updateTimeline(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedTimelineId) {
+            return;
+        }
+
+        $this->validate([
+            'editTimelineName' => 'required|string|max:255',
+        ]);
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
+        $timeline->update([
+            'name' => $this->editTimelineName,
+            'description' => $this->editTimelineDescription,
+        ]);
+
+        $this->showEditTimelineModal = false;
+        $this->saveNotification = "Timeline '{$timeline->name}' updated.";
+    }
+
+    public function deleteTimeline(int $timelineId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($timelineId);
+        $timeline->delete();
+
+        if ($this->selectedTimelineId === $timelineId) {
+            $this->selectedTimelineId = null;
+        }
+
+        $this->saveNotification = 'Timeline deleted.';
+    }
+
+    public function createTimelineEvent(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedTimelineId) {
+            return;
+        }
+
+        $this->validate([
+            'newEventTitle' => 'required|string|max:255',
+            'newEventDateLabel' => 'nullable|string|max:100',
+            'newEventImportance' => 'required|in:major,normal,minor',
+            'newEventSceneId' => 'nullable|integer',
+            'newEventStorylineId' => 'nullable|integer',
+            'newEventSettingId' => 'nullable|integer',
+        ]);
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
+
+        // 1. Create canonical Event under franchise
+        $event = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => $this->newEventTitle,
+            'slug' => Str::slug($this->newEventTitle),
+            'description' => $this->newEventDescription,
+        ]);
+
+        // Attach characters if selected
+        if (!empty($this->newEventCharacterIds)) {
+            $validCharIds = Character::where('franchise_id', $this->novel->franchise_id)
+                ->whereIn('id', $this->newEventCharacterIds)
+                ->pluck('id');
+            $event->characters()->sync($validCharIds);
+        }
+
+        // Attach setting/location if selected
+        if ($this->newEventSettingId) {
+            $validSetting = Setting::where('franchise_id', $this->novel->franchise_id)->find($this->newEventSettingId);
+            if ($validSetting) {
+                $event->locations()->sync([$validSetting->id]);
+            }
+        }
+
+        // Calculate next sort_order
+        $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
+
+        // 2. Create timeline_event entry
+        $timeline->events()->create([
+            'event_id' => $event->id,
+            'date_label' => $this->newEventDateLabel ?: 'Unspecified date',
+            'sort_order' => $maxOrder + 1,
+            'scene_id' => $this->newEventSceneId,
+            'storyline_id' => $this->newEventStorylineId,
+            'importance' => $this->newEventImportance,
+            'notes' => $this->newEventDescription,
+        ]);
+
+        // If scene selected, associate scene's event_id
+        if ($this->newEventSceneId) {
+            $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))->find($this->newEventSceneId);
+            if ($scene) {
+                $scene->update(['event_id' => $event->id]);
+            }
+        }
+
+        $this->showNewEventModal = false;
+        $this->newEventTitle = '';
+        $this->newEventDateLabel = '';
+        $this->newEventDescription = '';
+        $this->newEventImportance = 'normal';
+        $this->newEventSceneId = null;
+        $this->newEventStorylineId = null;
+        $this->newEventSettingId = null;
+        $this->newEventCharacterIds = [];
+        $this->saveNotification = "Event '{$event->name}' added to chronology.";
+    }
+
+    public function attachExistingEvent(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedTimelineId) {
+            return;
+        }
+
+        $this->validate([
+            'attachEventId' => 'required|integer',
+            'attachEventDateLabel' => 'nullable|string|max:100',
+        ]);
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
+        $event = Event::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->attachEventId);
+
+        $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
+
+        $timeline->events()->create([
+            'event_id' => $event->id,
+            'date_label' => $this->attachEventDateLabel ?: 'Unspecified date',
+            'sort_order' => $maxOrder + 1,
+            'importance' => 'normal',
+        ]);
+
+        $this->showAttachEventModal = false;
+        $this->attachEventId = null;
+        $this->attachEventDateLabel = '';
+        $this->saveNotification = "Event '{$event->name}' linked to timeline.";
+    }
+
+    public function deleteTimelineEvent(int $timelineEventId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedTimelineId) {
+            return;
+        }
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
+        $timelineEvent = $timeline->events()->findOrFail($timelineEventId);
+        $timelineEvent->delete();
+
+        $this->saveNotification = 'Event unlinked from timeline.';
+    }
+
+    public function moveTimelineEvent(int $timelineEventId, string $direction): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedTimelineId) {
+            return;
+        }
+
+        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
+        $events = $timeline->events()->orderBy('sort_order')->get();
+        $targetIndex = $events->search(fn ($e) => $e->id === $timelineEventId);
+
+        if ($targetIndex === false) {
+            return;
+        }
+
+        $swapIndex = $direction === 'up' ? $targetIndex - 1 : $targetIndex + 1;
+        if ($swapIndex < 0 || $swapIndex >= $events->count()) {
+            return;
+        }
+
+        $current = $events[$targetIndex];
+        $swap = $events[$swapIndex];
+
+        $currentOrder = $current->sort_order;
+        $swapOrder = $swap->sort_order;
+
+        if ($currentOrder === $swapOrder) {
+            $swapOrder = $direction === 'up' ? $currentOrder - 1 : $currentOrder + 1;
+        }
+
+        $current->update(['sort_order' => $swapOrder]);
+        $swap->update(['sort_order' => $currentOrder]);
+    }
+
     public function handleExport(): StreamedResponse
     {
         $this->authorize('view', $this->novel);
@@ -1749,6 +2051,59 @@ class Workspace extends Component
             'magic_systems' => $magicSystems->count(),
         ];
 
+        // Phase 4F: Timeline & Chronology Queries
+        $timelinesQuery = Timeline::where('franchise_id', $franchiseId)
+            ->where(function ($q) {
+                $q->where('novel_id', $this->novel->id)
+                    ->orWhereNull('novel_id')
+                    ->orWhere('scope', 'franchise');
+            });
+
+        if ($this->timelineScope === 'novel') {
+            $timelinesQuery->where('novel_id', $this->novel->id);
+        } elseif ($this->timelineScope === 'franchise') {
+            $timelinesQuery->where(fn ($q) => $q->whereNull('novel_id')->orWhere('scope', 'franchise'));
+        }
+
+        $timelines = $timelinesQuery->withCount('events')->orderBy('name')->get();
+
+        // Default to first timeline if not selected
+        if (!$this->selectedTimelineId && $timelines->isNotEmpty()) {
+            $this->selectedTimelineId = $timelines->first()->id;
+        }
+
+        $selectedTimeline = null;
+        $timelineEvents = collect();
+
+        if ($this->selectedTimelineId) {
+            $selectedTimeline = Timeline::where('franchise_id', $franchiseId)
+                ->withCount('events')
+                ->find($this->selectedTimelineId);
+
+            if ($selectedTimeline) {
+                $eventsQuery = $selectedTimeline->events()
+                    ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
+
+                if ($this->timelineImportanceFilter !== 'all') {
+                    $eventsQuery->where('importance', $this->timelineImportanceFilter);
+                }
+
+                if (!empty($this->timelineSearch)) {
+                    $tTerm = '%' . trim($this->timelineSearch) . '%';
+                    $eventsQuery->where(function ($q) use ($tTerm) {
+                        $q->where('date_label', 'like', $tTerm)
+                            ->orWhere('notes', 'like', $tTerm)
+                            ->orWhereHas('event', fn ($sub) => $sub->where('name', 'like', $tTerm)->orWhere('description', 'like', $tTerm));
+                    });
+                }
+
+                $timelineEvents = $eventsQuery->orderBy('sort_order', $this->timelineSortDirection)->get();
+            }
+        }
+
+        // Canonical events in franchise for linking
+        $franchiseEvents = Event::where('franchise_id', $franchiseId)->orderBy('name')->get();
+
         // Calculate comprehensive project word count
         $totalWords = $allChapters->sum(function ($chapter) {
             $chapterDirectWords = $this->calculateWordCount($chapter->content ?? '');
@@ -1801,6 +2156,10 @@ class Workspace extends Component
             'technologies' => $technologies,
             'magicSystems' => $magicSystems,
             'worldCounts' => $worldCounts,
+            'timelines' => $timelines,
+            'selectedTimeline' => $selectedTimeline,
+            'timelineEvents' => $timelineEvents,
+            'franchiseEvents' => $franchiseEvents,
             'storylines' => $storylines,
             'matrixData' => $matrixData,
             'totalWords' => $totalWords,
