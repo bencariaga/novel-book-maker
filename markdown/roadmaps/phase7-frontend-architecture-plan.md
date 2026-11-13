@@ -250,6 +250,15 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 - `vendor\bin\pint.bat --test`: passed.
 - `git diff --check`: passed.
 
+### Third safe extraction — editor structure sidebar
+
+- Added `components/organisms/workspace/editor-structure.blade.php` to isolate the chapter/scene tree, chapter creation button, and scene reorder controls from the root workspace view.
+- Replaced the inlined editor structure `aside` block in `livewire/pages/novels/workspace.blade.php` with a single component call while preserving the same `wire:*` action names, `x-show` state, selection styling, and tab-scoped data contract.
+- This preserves the public Livewire API and keeps the extraction focused on a cohesive presentation chunk rather than moving application logic out of the component.
+- `php artisan test --filter=NovelWorkspaceTest`: passed, 39 tests / 172 assertions.
+- `vendor\bin\pint.bat --test`: passed.
+- `git diff --check`: passed.
+
 ### Confirmed action audit details
 
 - The “New novel” CTA is a section jump rather than a creation action; change it to “Browse novels”.
