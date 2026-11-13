@@ -1,5 +1,3 @@
-import '@fortawesome/fontawesome-free/css/all.min.css';
-
 const theme = localStorage.getItem('novel-theme') || 'light';
 document.documentElement.classList.toggle('dark', theme === 'dark');
 

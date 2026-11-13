@@ -18,7 +18,9 @@ use App\Models\TimelineEvent;
 use App\Models\User;
 use App\Services\ExportService;
 use App\Services\ImportService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -61,7 +63,55 @@ class NovelWorkspaceTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('novels.write', $this->novel))
             ->assertStatus(200)
-            ->assertSee('The City Beneath Glass');
+            ->assertSee('The City Beneath Glass')
+            ->assertSee('id="structure-panel"', false)
+            ->assertSee('id="scene-inspector-panel"', false)
+            ->assertSee('aria-controls="structure-panel"', false)
+            ->assertSee('aria-controls="scene-inspector-panel"', false)
+            ->assertSee(':aria-expanded="leftSidebarOpen"', false)
+            ->assertSee(':aria-expanded="rightInspectorOpen"', false)
+            ->assertSee('aria-live="polite"', false)
+            ->assertSee('aria-pressed="true"', false);
+    }
+
+    public function test_authenticated_layout_has_accessible_livewire_navigation(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('href="#main-content"', false)
+            ->assertSee('wire:navigate', false)
+            ->assertSee('aria-label="Primary navigation"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('id="mobile-navigation-dialog"', false)
+            ->assertSee('aria-controls="mobile-navigation-dialog"', false)
+            ->assertSee(':aria-expanded="mobileMenuOpen"', false)
+            ->assertSee('x-trap.inert.noscroll="mobileMenuOpen"', false)
+            ->assertSee('@keydown.escape.window="mobileMenuOpen = false"', false);
+    }
+
+    public function test_workspace_loads_worldbuilding_datasets_only_when_needed(): void
+    {
+        $queriedTables = [];
+
+        DB::listen(function (QueryExecuted $query) use (&$queriedTables): void {
+            if (preg_match('/\b(?:from|join)\s+["`]?([a-z0-9_]+)/i', $query->sql, $matches) === 1) {
+                $queriedTables[] = strtolower($matches[1]);
+            }
+        });
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        foreach (['cultures', 'species', 'languages', 'religions', 'organizations', 'items', 'technologies', 'magic_systems', 'timelines'] as $table) {
+            $this->assertNotContains($table, $queriedTables);
+        }
+
+        $queriedTables = [];
+        $component->call('setTab', 'world')->assertSet('activeTab', 'world');
+
+        $this->assertContains('cultures', $queriedTables);
+        $this->assertContains('magic_systems', $queriedTables);
     }
 
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void

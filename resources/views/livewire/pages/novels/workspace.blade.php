@@ -1,8 +1,8 @@
 <div
     class="workspace-page-container min-h-screen text-slate-800 dark:text-slate-100 {{ $distractionFree ? 'bg-white dark:bg-slate-950 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto' : 'space-y-4 sm:space-y-6' }}"
     x-data="{
-        leftSidebarOpen: true,
-        rightInspectorOpen: true,
+        leftSidebarOpen: window.matchMedia('(min-width: 1024px)').matches,
+        rightInspectorOpen: window.matchMedia('(min-width: 1024px)').matches,
         collapsedChapters: {},
         draggedSceneId: null,
         draggedChapterId: null,
@@ -68,6 +68,9 @@
 
                 {{-- Save status indicator --}}
                 <div
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
                     class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border {{
                         match ($saveStatus) {
                             'saving' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
@@ -121,6 +124,7 @@
                 <button
                     type="button"
                     wire:click="setTab('{{ $tab['id'] }}')"
+                    aria-pressed="{{ $activeTab === $tab['id'] ? 'true' : 'false' }}"
                     class="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all duration-150 {{ $activeTab === $tab['id'] ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
                 >
                     <i class="fa-solid {{ $tab['icon'] }} text-xs"></i>
@@ -132,10 +136,49 @@
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
     @if ($activeTab === 'editor')
-        <div class="grid gap-4 sm:gap-6 {{ $distractionFree ? '' : 'lg:grid-cols-[280px_minmax(0,1fr)_320px]' }}">
+        @if (!$distractionFree)
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-slate-500">Writing workspace panels</p>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        @click="leftSidebarOpen = ! leftSidebarOpen"
+                        :aria-expanded="leftSidebarOpen"
+                        aria-controls="structure-panel"
+                        aria-label="Toggle structure panel"
+                        class="secondary-button px-3 py-2 text-xs"
+                    >
+                        <i class="fa-solid fa-folder-tree" aria-hidden="true"></i>
+                        Structure
+                    </button>
+                    <button
+                        type="button"
+                        @click="rightInspectorOpen = ! rightInspectorOpen"
+                        :aria-expanded="rightInspectorOpen"
+                        aria-controls="scene-inspector-panel"
+                        aria-label="Toggle scene inspector panel"
+                        class="secondary-button px-3 py-2 text-xs"
+                    >
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        Inspector
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        <div
+            class="{{ $distractionFree ? 'grid' : 'workspace-editor-grid grid' }} gap-4 sm:gap-6"
+            :data-left-sidebar-open="leftSidebarOpen ? 'true' : 'false'"
+            :data-right-inspector-open="rightInspectorOpen ? 'true' : 'false'"
+        >
             {{-- LEFT TREE STRUCTURE --}}
             @if (!$distractionFree)
-                <aside class="surface-card space-y-4 self-start p-4">
+                <aside
+                    id="structure-panel"
+                    x-show="leftSidebarOpen"
+                    x-cloak
+                    class="surface-card space-y-4 self-start p-4"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-folder-tree text-xs text-teal-600"></i>
@@ -260,7 +303,7 @@
             @endif
 
             {{-- CENTER WRITING SURFACE --}}
-            <main class="space-y-4">
+            <section class="space-y-4">
                 <div class="surface-card p-5 sm:p-7">
                     @if ($distractionFree)
                         <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
@@ -336,11 +379,11 @@
                         </span>
                     </div>
                 </div>
-            </main>
+            </section>
 
             {{-- RIGHT CONTEXTUAL INSPECTOR --}}
             @if (!$distractionFree)
-                <aside class="space-y-4 self-start">
+                <aside id="scene-inspector-panel" x-show="rightInspectorOpen" x-cloak class="space-y-4 self-start">
                     <div class="surface-card space-y-4 p-4">
                         <div class="flex items-center gap-2 border-b border-slate-200/80 pb-3 dark:border-slate-800">
                             <i class="fa-solid fa-sliders text-xs text-teal-600"></i>

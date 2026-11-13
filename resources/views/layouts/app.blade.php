@@ -40,6 +40,12 @@
     @endphp
 
     <div class="min-h-full px-2.5 py-3 sm:px-4 sm:py-4 lg:px-6">
+        <a
+            href="#main-content"
+            class="sr-only z-[60] rounded-lg bg-white px-4 py-2 font-semibold text-slate-900 shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 dark:bg-slate-900 dark:text-white"
+        >
+            Skip to main content
+        </a>
         <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1700px] gap-4 xl:gap-6">
             {{-- DESKTOP PERSISTENT SIDEBAR --}}
             @auth
@@ -52,7 +58,7 @@
             <div class="flex min-w-0 flex-1 flex-col gap-4">
                 <x-organisms.topbar :title="$pageTitle" :breadcrumbs="$breadcrumbs ?? []" />
 
-                <main class="workspace-main flex-1">
+                <main id="main-content" class="workspace-main flex-1" tabindex="-1">
                     @hasSection('content')
                         @yield('content')
                     @else
@@ -64,11 +70,14 @@
         {{-- MOBILE RESPONSIVE DRAWER / SIDEBAR OVERLAY --}}
         @auth
             <div
+                id="mobile-navigation-dialog"
                 x-show="mobileMenuOpen"
                 x-cloak
                 class="fixed inset-0 z-50 flex lg:hidden"
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby="mobile-navigation-title"
+                @keydown.escape.window="mobileMenuOpen = false"
             >
                 {{-- Backdrop blur --}}
                 <div
@@ -86,6 +95,7 @@
                 {{-- Off-canvas Drawer Panel --}}
                 <div
                     x-show="mobileMenuOpen"
+                    x-trap.inert.noscroll="mobileMenuOpen"
                     x-transition:enter="transition ease-in-out duration-300 transform"
                     x-transition:enter-start="-translate-x-full"
                     x-transition:enter-end="translate-x-0"
@@ -102,13 +112,15 @@
                                 class="h-8 w-8 rounded-lg"
                             />
                             <span class="font-display text-sm font-bold">Novel Book Maker</span>
+                            <span id="mobile-navigation-title" class="sr-only">Main navigation</span>
                         </div>
                         <button
                             type="button"
                             @click="mobileMenuOpen = false"
+                            aria-label="Close navigation menu"
                             class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
-                            <i class="fa-solid fa-xmark text-sm"></i>
+                            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                         </button>
                     </div>
 

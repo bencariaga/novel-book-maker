@@ -9,10 +9,12 @@
         <button
             type="button"
             @click="mobileMenuOpen = ! mobileMenuOpen"
+            aria-controls="mobile-navigation-dialog"
+            :aria-expanded="mobileMenuOpen"
             class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
             aria-label="Toggle navigation menu"
         >
-            <i class="fa-solid fa-bars text-sm"></i>
+            <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
         </button>
 
         <div>
@@ -36,10 +38,11 @@
         {{-- Mobile Search Icon Link --}}
         <a
             href="{{ route('search.index') }}"
+            wire:navigate
             class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:text-teal-700 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
-            title="Search"
+            aria-label="Search"
         >
-            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
         </a>
 
         {{-- Dark / Light Mode Switcher --}}

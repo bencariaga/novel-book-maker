@@ -6,7 +6,7 @@
 <aside {{ $attributes->merge(['class' => 'workspace-sidebar flex flex-col justify-between p-4 sm:p-5 h-full']) }}>
     <div class="space-y-6">
         {{-- Brand / Workspace Identity --}}
-        <a href="{{ route('dashboard') }}" class="group flex items-center gap-3">
+        <a href="{{ route('dashboard') }}" wire:navigate class="group flex items-center gap-3">
             <img
                 src="{{ asset('images/novel-book-maker-logo.png') }}"
                 alt="Novel Book Maker"
@@ -43,6 +43,7 @@
                     @foreach ($recentNovels as $recent)
                         <a
                             href="{{ route('novels.write', $recent) }}"
+                            wire:navigate
                             class="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition hover:bg-slate-100/70 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}"
                         >
                             <span class="flex items-center gap-2 truncate">

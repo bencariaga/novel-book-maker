@@ -1978,83 +1978,87 @@ class Workspace extends Component
 
     public function render()
     {
-        // Chapters query with hierarchical ordering
-        $chaptersQuery = $this->novel->chapters()
-            ->whereNull('parent_id')
-            ->orderBy('sort_order');
+        $chapterTabs = ['editor', 'outline', 'corkboard'];
+        $needsChapterScenes = in_array($this->activeTab, $chapterTabs, true)
+            || ($this->activeTab === 'characters' && $this->selectedCharacterId !== null);
+        $chapters = collect();
 
-        // Apply chapter filter if set
-        if ($this->filterChapterId) {
-            $chaptersQuery->where('id', $this->filterChapterId);
+        if ($needsChapterScenes) {
+            $chaptersQuery = $this->novel->chapters()
+                ->whereNull('parent_id')
+                ->orderBy('sort_order');
+
+            if ($this->filterChapterId) {
+                $chaptersQuery->where('id', $this->filterChapterId);
+            }
+
+            $chapters = $chaptersQuery->with([
+                'scenes' => function ($q) {
+                    if ($this->filterStatus && $this->filterStatus !== 'all') {
+                        $q->where('status', $this->filterStatus);
+                    }
+
+                    if ($this->filterStorylineId) {
+                        $q->whereHas('storylines', fn ($sq) => $sq->where('storylines.id', $this->filterStorylineId));
+                    }
+
+                    if (!empty($this->outlineSearch)) {
+                        $term = '%' . trim($this->outlineSearch) . '%';
+                        $q->where(function ($sub) use ($term) {
+                            $sub->where('title', 'like', $term)
+                                ->orWhere('summary', 'like', $term);
+                        });
+                    }
+
+                    $q->with(['povCharacter', 'setting', 'storylines'])->orderBy('sort_order');
+                },
+                'children' => fn ($q) => $q->orderBy('sort_order'),
+            ])->get();
         }
 
-        $chapters = $chaptersQuery->with([
-            'scenes' => function ($q) {
-                // Apply status filter
-                if ($this->filterStatus && $this->filterStatus !== 'all') {
-                    $q->where('status', $this->filterStatus);
-                }
+        $needsChapterOptions = in_array($this->activeTab, ['corkboard', 'export'], true)
+            || $this->showQuickEditCardModal;
+        $allChapters = $needsChapterOptions
+            ? $this->novel->chapters()
+                ->whereNull('parent_id')
+                ->select(['id', 'novel_id', 'title', 'sort_order'])
+                ->orderBy('sort_order')
+                ->get()
+            : collect();
 
-                // Apply storyline filter
-                if ($this->filterStorylineId) {
-                    $q->whereHas('storylines', fn ($sq) => $sq->where('storylines.id', $this->filterStorylineId));
-                }
-
-                // Apply search query
-                if (!empty($this->outlineSearch)) {
-                    $term = '%' . trim($this->outlineSearch) . '%';
-                    $q->where(function ($sub) use ($term) {
-                        $sub->where('title', 'like', $term)
-                            ->orWhere('summary', 'like', $term);
-                    });
-                }
-
-                $q->with(['povCharacter', 'setting', 'storylines'])->orderBy('sort_order');
-            },
-            'children' => fn ($q) => $q->orderBy('sort_order'),
-        ])->get();
-
-        // Also fetch all chapters for filtering dropdowns and word counts
-        $allChapters = $this->novel->chapters()
+        $wordCountChapters = $this->novel->chapters()
             ->whereNull('parent_id')
-            ->with(['scenes'])
+            ->select(['id', 'content'])
+            ->with(['scenes' => fn ($q) => $q->select(['id', 'chapter_id', 'content', 'word_count'])])
             ->orderBy('sort_order')
             ->get();
 
-        // Filter characters if search/filter applied
-        $charactersQuery = $this->novel->characters();
-
-        if ($this->characterSignificanceFilter && $this->characterSignificanceFilter !== 'all') {
-            $charactersQuery->wherePivot('significance', $this->characterSignificanceFilter);
-        }
-
-        if (!empty($this->characterSearch)) {
-            $cTerm = '%' . trim($this->characterSearch) . '%';
-            $charactersQuery->where(function ($q) use ($cTerm) {
-                $q->where('name', 'like', $cTerm)
-                    ->orWhere('full_name', 'like', $cTerm)
-                    ->orWhere('alias', 'like', $cTerm);
-            });
-        }
-
-        $characters = $charactersQuery->with([
-            'profile',
-            'personality',
-            'arcs',
-            'goals',
-            'desires',
-            'fears',
-            'values',
-            'strengths',
-            'flaws',
-            'relationships.relatedCharacter',
-        ])->orderBy('name')->get();
-
-        // Selected Character for deep inspector
+        $characters = collect();
         $selectedCharacter = null;
-        if ($this->selectedCharacterId) {
-            $selectedCharacter = $characters->firstWhere('id', $this->selectedCharacterId)
-                ?: $this->novel->characters()->with([
+
+        if ($this->activeTab === 'editor') {
+            $characters = $this->novel->characters()
+                ->select(['characters.id', 'characters.name'])
+                ->orderBy('name')
+                ->get();
+        } elseif (in_array($this->activeTab, ['characters', 'matrix'], true)) {
+            $charactersQuery = $this->novel->characters();
+
+            if ($this->characterSignificanceFilter && $this->characterSignificanceFilter !== 'all') {
+                $charactersQuery->wherePivot('significance', $this->characterSignificanceFilter);
+            }
+
+            if (!empty($this->characterSearch)) {
+                $cTerm = '%' . trim($this->characterSearch) . '%';
+                $charactersQuery->where(function ($q) use ($cTerm) {
+                    $q->where('name', 'like', $cTerm)
+                        ->orWhere('full_name', 'like', $cTerm)
+                        ->orWhere('alias', 'like', $cTerm);
+                });
+            }
+
+            $characterRelations = $this->activeTab === 'characters'
+                ? [
                     'profile',
                     'personality',
                     'arcs',
@@ -2065,159 +2069,217 @@ class Workspace extends Component
                     'strengths',
                     'flaws',
                     'relationships.relatedCharacter',
-                ])->find($this->selectedCharacterId);
+                ]
+                : ['arcs'];
+
+            $characters = $charactersQuery
+                ->with($characterRelations)
+                ->orderBy('name')
+                ->get();
+
+            if ($this->activeTab === 'characters' && $this->selectedCharacterId) {
+                $selectedCharacter = $characters->firstWhere('id', $this->selectedCharacterId)
+                    ?: $this->novel->characters()->with($characterRelations)->find($this->selectedCharacterId);
+            }
         }
 
-        // Available franchise characters that can be attached to this novel
-        $franchiseCharacters = Character::where('franchise_id', $this->novel->franchise_id)
-            ->whereNotIn('id', $this->novel->characters()->pluck('characters.id'))
-            ->orderBy('name')
-            ->get();
+        $franchiseCharacters = $this->activeTab === 'characters' || $this->showAttachCharacterModal
+            ? Character::where('franchise_id', $this->novel->franchise_id)
+                ->whereNotIn('id', $this->novel->characters()->pluck('characters.id'))
+                ->orderBy('name')
+                ->get()
+            : collect();
 
-        // Storylines with scene counts and associated scenes
-        $storylines = $this->novel->storylines()
-            ->with(['scenes' => fn ($q) => $q->with('chapter')->orderBy('sort_order')])
-            ->withCount('scenes')
-            ->orderBy('sort_order')
-            ->get();
+        $needsDetailedStorylines = in_array($this->activeTab, ['storylines', 'matrix'], true)
+            || $this->showNewEventModal;
+        $needsStorylines = in_array($this->activeTab, ['editor', 'corkboard', 'outline', 'storylines', 'matrix'], true)
+            || $this->showNewEventModal;
+        $storylines = collect();
 
-        // Character-Storyline Matrix: mapping each character to each storyline with POV scenes & active arcs
-        $matrixData = [];
-        foreach ($characters as $char) {
-            $charMatrix = [
-                'character' => $char,
-                'storylines' => [],
-            ];
+        if ($needsStorylines) {
+            $storylinesQuery = $this->novel->storylines();
 
-            foreach ($storylines as $sLine) {
-                // Find scenes belonging to this storyline where this character is POV
-                $povScenes = $sLine->scenes->where('pov_character_id', $char->id);
-
-                $charMatrix['storylines'][$sLine->id] = [
-                    'storyline' => $sLine,
-                    'pov_scenes_count' => $povScenes->count(),
-                    'scenes' => $povScenes,
-                ];
+            if ($needsDetailedStorylines) {
+                $storylinesQuery
+                    ->with(['scenes' => fn ($q) => $q->with('chapter')->orderBy('sort_order')])
+                    ->withCount('scenes');
             }
 
-            $matrixData[] = $charMatrix;
+            $storylines = $storylinesQuery->orderBy('sort_order')->get();
         }
 
-        // Phase 4E: Worldbuilding Encyclopedia Queries
+        $matrixData = [];
+        if ($this->activeTab === 'matrix') {
+            // Character-Storyline Matrix: map POV scenes by character and storyline.
+            foreach ($characters as $char) {
+                $charMatrix = [
+                    'character' => $char,
+                    'storylines' => [],
+                ];
+
+                foreach ($storylines as $sLine) {
+                    $povScenes = $sLine->scenes->where('pov_character_id', $char->id);
+
+                    $charMatrix['storylines'][$sLine->id] = [
+                        'storyline' => $sLine,
+                        'pov_scenes_count' => $povScenes->count(),
+                        'scenes' => $povScenes,
+                    ];
+                }
+
+                $matrixData[] = $charMatrix;
+            }
+        }
+
         $franchiseId = $this->novel->franchise_id;
         $wTerm = '%' . trim($this->worldSearch) . '%';
 
-        // Settings query
-        $settingsQuery = $this->novel->settings()->with(['parent', 'children', 'attributes', 'cultures']);
-        if (!empty($this->worldSearch)) {
-            $settingsQuery->where('name', 'like', $wTerm);
+        $needsDetailedSettings = $this->activeTab === 'world'
+            || $this->showNewSettingModal
+            || $this->showNewEventModal;
+        $needsSettings = in_array($this->activeTab, ['editor', 'world'], true)
+            || $this->showNewSettingModal
+            || $this->showNewEventModal;
+        $settings = collect();
+
+        if ($needsSettings) {
+            $settingsQuery = $this->novel->settings();
+
+            if ($needsDetailedSettings) {
+                $settingsQuery->with(['parent', 'children', 'attributes', 'cultures']);
+            }
+
+            if (!empty($this->worldSearch)) {
+                $settingsQuery->where('name', 'like', $wTerm);
+            }
+
+            $settings = $settingsQuery->orderBy('name')->get();
         }
-        $settings = $settingsQuery->orderBy('name')->get();
 
-        // Franchise settings available to link
-        $franchiseSettings = Setting::where('franchise_id', $franchiseId)
-            ->whereNotIn('id', $this->novel->settings()->pluck('settings.id'))
-            ->orderBy('name')
-            ->get();
+        $franchiseSettings = $this->activeTab === 'world' || $this->showAttachSettingModal
+            ? Setting::where('franchise_id', $franchiseId)
+                ->whereNotIn('id', $this->novel->settings()->pluck('settings.id'))
+                ->orderBy('name')
+                ->get()
+            : collect();
 
-        // Selected setting object with full hierarchy, attributes, and connected scenes
         $selectedSetting = null;
-        if ($this->selectedSettingId) {
+        if ($this->activeTab === 'world' && $this->selectedSettingId) {
             $selectedSetting = Setting::where('franchise_id', $franchiseId)
                 ->with(['parent', 'children', 'attributes', 'cultures'])
                 ->find($this->selectedSettingId);
         }
 
-        // Scene counts per setting in this novel
-        $scenesGroupedBySetting = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->whereNotNull('setting_id')
-            ->with('chapter')
-            ->get()
-            ->groupBy('setting_id');
+        $scenesGroupedBySetting = $this->activeTab === 'world'
+            ? Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+                ->whereNotNull('setting_id')
+                ->with('chapter')
+                ->get()
+                ->groupBy('setting_id')
+            : collect();
 
-        // Other worldbuilding categories
-        $worldQuery = fn ($modelClass) => $modelClass::where('franchise_id', $franchiseId)
-            ->when(!empty($this->worldSearch), fn ($q) => $q->where('name', 'like', $wTerm))
-            ->orderBy('name')
-            ->get();
-
-        $cultures = $worldQuery(Culture::class);
-        $species = $worldQuery(Species::class);
-        $languages = $worldQuery(Language::class);
-        $religions = $worldQuery(Religion::class);
-        $organizations = $worldQuery(Organization::class);
-        $items = $worldQuery(Item::class);
-        $technologies = $worldQuery(Technology::class);
-        $magicSystems = $worldQuery(MagicSystem::class);
-
-        // Counts for tabs
+        $cultures = collect();
+        $species = collect();
+        $languages = collect();
+        $religions = collect();
+        $organizations = collect();
+        $items = collect();
+        $technologies = collect();
+        $magicSystems = collect();
         $worldCounts = [
-            'settings' => $settings->count(),
-            'cultures' => $cultures->count(),
-            'species' => $species->count(),
-            'languages' => $languages->count(),
-            'religions' => $religions->count(),
-            'organizations' => $organizations->count(),
-            'items' => $items->count(),
-            'technologies' => $technologies->count(),
-            'magic_systems' => $magicSystems->count(),
+            'settings' => 0,
+            'cultures' => 0,
+            'species' => 0,
+            'languages' => 0,
+            'religions' => 0,
+            'organizations' => 0,
+            'items' => 0,
+            'technologies' => 0,
+            'magic_systems' => 0,
         ];
 
-        // Phase 4F: Timeline & Chronology Queries
-        $timelinesQuery = Timeline::where('franchise_id', $franchiseId)
-            ->where(function ($q) {
-                $q->where('novel_id', $this->novel->id)
-                    ->orWhereNull('novel_id')
-                    ->orWhere('scope', 'franchise');
-            });
+        if ($this->activeTab === 'world') {
+            $worldQuery = fn ($modelClass) => $modelClass::where('franchise_id', $franchiseId)
+                ->when(!empty($this->worldSearch), fn ($q) => $q->where('name', 'like', $wTerm))
+                ->orderBy('name')
+                ->get();
 
-        if ($this->timelineScope === 'novel') {
-            $timelinesQuery->where('novel_id', $this->novel->id);
-        } elseif ($this->timelineScope === 'franchise') {
-            $timelinesQuery->where(fn ($q) => $q->whereNull('novel_id')->orWhere('scope', 'franchise'));
+            $cultures = $worldQuery(Culture::class);
+            $species = $worldQuery(Species::class);
+            $languages = $worldQuery(Language::class);
+            $religions = $worldQuery(Religion::class);
+            $organizations = $worldQuery(Organization::class);
+            $items = $worldQuery(Item::class);
+            $technologies = $worldQuery(Technology::class);
+            $magicSystems = $worldQuery(MagicSystem::class);
+            $worldCounts = [
+                'settings' => $settings->count(),
+                'cultures' => $cultures->count(),
+                'species' => $species->count(),
+                'languages' => $languages->count(),
+                'religions' => $religions->count(),
+                'organizations' => $organizations->count(),
+                'items' => $items->count(),
+                'technologies' => $technologies->count(),
+                'magic_systems' => $magicSystems->count(),
+            ];
         }
 
-        $timelines = $timelinesQuery->withCount('events')->orderBy('name')->get();
-
-        // Default to first timeline if not selected
-        if (!$this->selectedTimelineId && $timelines->isNotEmpty()) {
-            $this->selectedTimelineId = $timelines->first()->id;
-        }
-
+        $timelines = collect();
         $selectedTimeline = null;
         $timelineEvents = collect();
+        if ($this->activeTab === 'timeline') {
+            $timelinesQuery = Timeline::where('franchise_id', $franchiseId)
+                ->where(function ($q) {
+                    $q->where('novel_id', $this->novel->id)
+                        ->orWhereNull('novel_id')
+                        ->orWhere('scope', 'franchise');
+                });
 
-        if ($this->selectedTimelineId) {
-            $selectedTimeline = Timeline::where('franchise_id', $franchiseId)
-                ->withCount('events')
-                ->find($this->selectedTimelineId);
+            if ($this->timelineScope === 'novel') {
+                $timelinesQuery->where('novel_id', $this->novel->id);
+            } elseif ($this->timelineScope === 'franchise') {
+                $timelinesQuery->where(fn ($q) => $q->whereNull('novel_id')->orWhere('scope', 'franchise'));
+            }
 
-            if ($selectedTimeline) {
-                $eventsQuery = $selectedTimeline->events()
-                    ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
+            $timelines = $timelinesQuery->withCount('events')->orderBy('name')->get();
 
-                if ($this->timelineImportanceFilter !== 'all') {
-                    $eventsQuery->where('importance', $this->timelineImportanceFilter);
+            if (!$this->selectedTimelineId && $timelines->isNotEmpty()) {
+                $this->selectedTimelineId = $timelines->first()->id;
+            }
+
+            if ($this->selectedTimelineId) {
+                $selectedTimeline = Timeline::where('franchise_id', $franchiseId)
+                    ->withCount('events')
+                    ->find($this->selectedTimelineId);
+
+                if ($selectedTimeline) {
+                    $eventsQuery = $selectedTimeline->events()
+                        ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
+
+                    if ($this->timelineImportanceFilter !== 'all') {
+                        $eventsQuery->where('importance', $this->timelineImportanceFilter);
+                    }
+
+                    if (!empty($this->timelineSearch)) {
+                        $tTerm = '%' . trim($this->timelineSearch) . '%';
+                        $eventsQuery->where(function ($q) use ($tTerm) {
+                            $q->where('date_label', 'like', $tTerm)
+                                ->orWhere('notes', 'like', $tTerm)
+                                ->orWhereHas('event', fn ($sub) => $sub->where('name', 'like', $tTerm)->orWhere('description', 'like', $tTerm));
+                        });
+                    }
+
+                    $timelineEvents = $eventsQuery->orderBy('sort_order', $this->timelineSortDirection)->get();
                 }
-
-                if (!empty($this->timelineSearch)) {
-                    $tTerm = '%' . trim($this->timelineSearch) . '%';
-                    $eventsQuery->where(function ($q) use ($tTerm) {
-                        $q->where('date_label', 'like', $tTerm)
-                            ->orWhere('notes', 'like', $tTerm)
-                            ->orWhereHas('event', fn ($sub) => $sub->where('name', 'like', $tTerm)->orWhere('description', 'like', $tTerm));
-                    });
-                }
-
-                $timelineEvents = $eventsQuery->orderBy('sort_order', $this->timelineSortDirection)->get();
             }
         }
 
-        // Canonical events in franchise for linking
-        $franchiseEvents = Event::where('franchise_id', $franchiseId)->orderBy('name')->get();
+        $franchiseEvents = in_array($this->activeTab, ['editor', 'timeline'], true) || $this->showAttachEventModal
+            ? Event::where('franchise_id', $franchiseId)->orderBy('name')->get()
+            : collect();
 
-        // Calculate comprehensive project word count
-        $totalWords = $allChapters->sum(function ($chapter) {
+        $totalWords = $wordCountChapters->sum(function ($chapter) {
             $chapterDirectWords = $this->calculateWordCount($chapter->content ?? '');
             $scenesWords = $chapter->scenes->sum(fn ($s) => $s->word_count ?: $this->calculateWordCount($s->content ?? ''));
 
