@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Franchise;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class FranchiseController extends Controller
 {
     public function show(Franchise $franchise): View
     {
+        Gate::authorize('view', $franchise);
+
         $franchise->load(['novels' => fn ($query) => $query->withCount('chapters')->latest()]);
 
         return view('franchises.show', compact('franchise'));
@@ -16,10 +19,7 @@ class FranchiseController extends Controller
 
     public function worldbuilding(Franchise $franchise): View
     {
-        abort_unless(
-            auth()->check() && auth()->user()->franchises()->whereKey($franchise->id)->exists(),
-            403,
-        );
+        Gate::authorize('view', $franchise);
 
         $franchise->load([
             'settings' => fn ($query) => $query->orderBy('name'),
@@ -39,10 +39,7 @@ class FranchiseController extends Controller
 
     public function storyPlanning(Franchise $franchise): View
     {
-        abort_unless(
-            auth()->check() && auth()->user()->franchises()->whereKey($franchise->id)->exists(),
-            403,
-        );
+        Gate::authorize('view', $franchise);
 
         $franchise->load([
             'novels.storyArcs.characters' => fn ($query) => $query->orderBy('name'),

@@ -11,11 +11,6 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-        //
-    }
-
     public function boot(): void
     {
         $this->configureModels();
@@ -26,7 +21,6 @@ class AppServiceProvider extends ServiceProvider
     private function configureModels(): void
     {
         Model::shouldBeStrict(!app()->isProduction());
-        Model::unguard();
     }
 
     private function configureDatabase(): void

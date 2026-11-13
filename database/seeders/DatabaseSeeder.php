@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,10 +23,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::query()->updateOrCreate(['email' => 'test@example.com'], [
-            'name' => 'Test User',
-            'password' => 'password',
-        ]);
+        $seedPassword = config('app.demo_user_password');
+        $user = User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => $seedPassword ?: Str::random(40),
+            ],
+        );
+        $user->name = 'Test User';
+
+        if (is_string($seedPassword) && $seedPassword !== '') {
+            $user->password = $seedPassword;
+        }
+
+        $user->save();
 
         $franchise = Franchise::query()->updateOrCreate(
             ['user_id' => $user->id, 'slug' => 'the-lantern-archives'],

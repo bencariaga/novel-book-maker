@@ -28,7 +28,13 @@
 
         {{-- Writing Shortcuts & Franchise Quick Access --}}
         @php
-            $recentNovels = \App\Models\Novel::latest()->take(3)->get();
+            $recentNovels = \App\Models\Novel::query()
+                ->where(fn ($query) => $query
+                    ->whereNull('franchise_id')
+                    ->orWhereHas('franchise', fn ($franchiseQuery) => $franchiseQuery->where('user_id', auth()->id())))
+                ->latest()
+                ->take(3)
+                ->get();
         @endphp
         @if ($recentNovels->isNotEmpty())
             <div class="border-t border-slate-200/80 pt-2 dark:border-slate-800">

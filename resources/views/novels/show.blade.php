@@ -23,10 +23,14 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ route('dashboard') }}" class="secondary-button"
-                        ><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
-                    <a href="{{ route('novels.write', $novel) }}" class="primary-button"
-                        ><i class="fa-solid fa-pen"></i> Continue writing</a>
+                    <a href="{{ route('dashboard') }}" class="secondary-button">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Dashboard
+                    </a>
+                    <a href="{{ route('novels.write', $novel) }}" class="primary-button">
+                        <i class="fa-solid fa-pen"></i>
+                        Continue writing
+                    </a>
                 </div>
             </div>
         </section>
@@ -61,18 +65,14 @@
                     @forelse ($novel->chapters as $chapter)
                         <article class="surface-card p-5">
                             <div class="flex items-start gap-4">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-sm font-bold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                                    {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
-                                </span>
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-sm font-bold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <h3 class="font-display text-2xl font-semibold text-slate-900 dark:text-slate-100">
                                             {{ $chapter->title }}
                                         </h3>
-                                        <span class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
-                                            {{ $chapter->children->count() }} scenes
-                                        </span>
+                                        <span class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">{{ $chapter->scenes->count() }} scenes</span>
                                     </div>
 
                                     @if ($chapter->summary)
@@ -87,14 +87,12 @@
                                         </p>
                                     @endif
 
-                                    @if ($chapter->children->isNotEmpty())
+                                    @if ($chapter->scenes->isNotEmpty())
                                         <div class="mt-4 space-y-2 border-l-2 border-slate-200 pl-4 dark:border-slate-700">
-                                            @foreach ($chapter->children as $scene)
+                                            @foreach ($chapter->scenes as $scene)
                                                 <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/80">
                                                     <span class="truncate text-sm font-medium text-slate-700 dark:text-slate-200">{{ $scene->title }}</span>
-                                                    <span class="shrink-0 text-[11px] text-slate-400">
-                                                        {{ $scene->povCharacter?->name ? 'POV: ' . $scene->povCharacter->name : 'Unassigned POV' }}
-                                                    </span>
+                                                    <span class="shrink-0 text-[11px] text-slate-400">{{ $scene->povCharacter?->name ? 'POV: ' . $scene->povCharacter->name : 'Unassigned POV' }}</span>
                                                 </div>
                                             @endforeach
                                         </div>

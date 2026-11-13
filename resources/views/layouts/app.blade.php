@@ -61,73 +61,78 @@
                 </main>
             </div>
         </div>
-    </div>
-
-    {{-- MOBILE RESPONSIVE DRAWER / SIDEBAR OVERLAY --}}
-    @auth
-        <div x-show="mobileMenuOpen" x-cloak class="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
-            {{-- Backdrop blur --}}
+        {{-- MOBILE RESPONSIVE DRAWER / SIDEBAR OVERLAY --}}
+        @auth
             <div
                 x-show="mobileMenuOpen"
-                x-transition:enter="transition-opacity ease-linear duration-200"
-                x-transition:enter-start="opacity-0"
-                x-transition:enter-end="opacity-100"
-                x-transition:leave="transition-opacity ease-linear duration-200"
-                x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                @click="mobileMenuOpen = false"
-                class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
-            ></div>
-
-            {{-- Off-canvas Drawer Panel --}}
-            <div
-                x-show="mobileMenuOpen"
-                x-transition:enter="transition ease-in-out duration-300 transform"
-                x-transition:enter-start="-translate-x-full"
-                x-transition:enter-end="translate-x-0"
-                x-transition:leave="transition ease-in-out duration-300 transform"
-                x-transition:leave-start="translate-x-0"
-                x-transition:leave-end="-translate-x-full"
-                class="relative mr-16 flex w-full max-w-xs flex-1 flex-col bg-white p-4 shadow-xl dark:bg-slate-900"
+                x-cloak
+                class="fixed inset-0 z-50 flex lg:hidden"
+                role="dialog"
+                aria-modal="true"
             >
-                <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
-                    <div class="flex items-center gap-2">
-                        <img
-                            src="{{ asset('images/novel-book-maker-logo.png') }}"
-                            alt="Logo"
-                            class="h-8 w-8 rounded-lg"
-                        />
-                        <span class="font-display text-sm font-bold">Novel Book Maker</span>
-                    </div>
-                    <button
-                        type="button"
-                        @click="mobileMenuOpen = false"
-                        class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    >
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
+                {{-- Backdrop blur --}}
+                <div
+                    x-show="mobileMenuOpen"
+                    x-transition:enter="transition-opacity ease-linear duration-200"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    x-transition:leave="transition-opacity ease-linear duration-200"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    @click="mobileMenuOpen = false"
+                    class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+                ></div>
 
-                <div class="mt-4 flex-1 overflow-y-auto">
-                    <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" />
-                </div>
-
-                <div class="border-t border-slate-200 pt-4 dark:border-slate-800">
-                    <div class="flex items-center justify-between">
-                        <div class="text-xs">
-                            <p class="font-bold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</p>
-                            <p class="max-w-[180px] truncate text-slate-400">{{ auth()->user()->email }}</p>
+                {{-- Off-canvas Drawer Panel --}}
+                <div
+                    x-show="mobileMenuOpen"
+                    x-transition:enter="transition ease-in-out duration-300 transform"
+                    x-transition:enter-start="-translate-x-full"
+                    x-transition:enter-end="translate-x-0"
+                    x-transition:leave="transition ease-in-out duration-300 transform"
+                    x-transition:leave-start="translate-x-0"
+                    x-transition:leave-end="-translate-x-full"
+                    class="relative mr-16 flex w-full max-w-xs flex-1 flex-col bg-white p-4 shadow-xl dark:bg-slate-900"
+                >
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <img
+                                src="{{ asset('images/novel-book-maker-logo.png') }}"
+                                alt="Logo"
+                                class="h-8 w-8 rounded-lg"
+                            />
+                            <span class="font-display text-sm font-bold">Novel Book Maker</span>
                         </div>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="text-xs font-bold text-rose-600 hover:underline">
-                                Logout
-                            </button>
-                        </form>
+                        <button
+                            type="button"
+                            @click="mobileMenuOpen = false"
+                            class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 flex-1 overflow-y-auto">
+                        <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" />
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-4 dark:border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</p>
+                                <p class="max-w-[180px] truncate text-slate-400">{{ auth()->user()->email }}</p>
+                            </div>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="text-xs font-bold text-rose-600 hover:underline">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    @endauth
+        @endauth
+    </div>
 </body>
 </html>

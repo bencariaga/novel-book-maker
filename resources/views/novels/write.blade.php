@@ -34,10 +34,13 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('novels.show', $novel) }}" class="secondary-button"
-                        ><i class="fa-solid fa-eye"></i> Overview</a>
+                    <a href="{{ route('novels.show', $novel) }}" class="secondary-button">
+                        <i class="fa-solid fa-eye"></i>
+                        Overview
+                    </a>
                     <button type="button" class="primary-button">
-                        <i class="fa-solid fa-floppy-disk"></i> Save draft
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save draft
                     </button>
                 </div>
             </div>
@@ -75,9 +78,9 @@
                                 </button>
                             </div>
 
-                            @if ($chapter->children->isNotEmpty())
+                            @if ($chapter->scenes->isNotEmpty())
                                 <div class="mt-3 space-y-2 border-l-2 border-slate-200 pl-3 dark:border-slate-700">
-                                    @foreach ($chapter->children as $scene)
+                                    @foreach ($chapter->scenes as $scene)
                                         <div class="flex items-center justify-between gap-3 rounded-xl bg-white px-2.5 py-2 dark:bg-slate-900">
                                             <div class="min-w-0">
                                                 <p class="truncate text-sm font-medium text-slate-700 dark:text-slate-200">
