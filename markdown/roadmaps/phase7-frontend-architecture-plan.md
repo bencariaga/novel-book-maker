@@ -259,6 +259,17 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 - `vendor\bin\pint.bat --test`: passed.
 - `git diff --check`: passed.
 
+### Fourth safe extraction — chapter/scene query preparation
+
+- Created `app/Livewire/Pages/Novels/Workspace/Queries/ChapterSceneQuery.php` to encapsulate the chapter tree and chapter-option queries previously embedded in `Workspace::render()`.
+- Kept the unconditional word-count query in `Workspace` unchanged, preserving the current total-word and progress behavior.
+- Preserved the existing active-tab conditions: chapter/scene tree data loads for the editor, outline, corkboard, or selected-character character context; chapter option data loads for corkboard/export or quick-edit modal states.
+- Added a focused regression in `tests/Feature/NovelWorkspaceTest.php` covering the tab-scoped chapter/scene query contract.
+- `php artisan test --filter=NovelWorkspaceTest`: passed, 40 tests / 178 assertions.
+- `php artisan test`: passed, 52 tests / 239 assertions.
+- `vendor\bin\pint.bat --test`: passed.
+- `git diff --check`: passed.
+
 ### Confirmed action audit details
 
 - The “New novel” CTA is a section jump rather than a creation action; change it to “Browse novels”.
@@ -269,8 +280,8 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 
 | Command | Result |
 | --- | --- |
-| `php artisan test` | Passed: 50 tests / 229 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 38 tests / 168 assertions |
+| `php artisan test` | Passed: 52 tests / 239 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 40 tests / 178 assertions |
 | `vendor\bin\pint.bat --test` | Passed |
 | `php artisan route:list -vv` | Passed: same 30 routes; no route changes |
 | `composer validate --no-check-publish` | Passed |

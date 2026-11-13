@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
+use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
@@ -151,6 +152,34 @@ class NovelWorkspaceTest extends TestCase
         $component->set('activeTab', 'matrix')->assertSet('activeTab', 'matrix');
         $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'storylines')));
         $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'scene_storylines')));
+    }
+
+    public function test_workspace_chapter_scene_query_only_loads_for_relevant_tabs(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'A Quiet Clue',
+            'sort_order' => 1,
+        ]);
+
+        $query = app(ChapterSceneQuery::class);
+
+        $this->assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, '', null));
+
+        $editorChapters = $query->chaptersForWorkspace($this->novel, 'editor', null, 'all', null, '', null);
+        $this->assertCount(1, $editorChapters);
+        $this->assertCount(1, $editorChapters->first()->scenes);
+        $this->assertSame('A Quiet Clue', $editorChapters->first()->scenes->first()->title);
+
+        $this->assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
+        $this->assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
     }
 
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void

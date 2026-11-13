@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Novels;
 
+use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Models\Chapter;
 use App\Models\Character;
@@ -1978,53 +1979,23 @@ class Workspace extends Component
 
     public function render()
     {
-        $chapterTabs = ['editor', 'outline', 'corkboard'];
-        $needsChapterScenes = in_array($this->activeTab, $chapterTabs, true)
-            || ($this->activeTab === 'characters' && $this->selectedCharacterId !== null);
-        $chapters = collect();
+        $chapterSceneQuery = app(ChapterSceneQuery::class);
 
-        if ($needsChapterScenes) {
-            $chaptersQuery = $this->novel->chapters()
-                ->whereNull('parent_id')
-                ->orderBy('sort_order');
+        $chapters = $chapterSceneQuery->chaptersForWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->filterChapterId,
+            $this->filterStatus,
+            $this->filterStorylineId,
+            $this->outlineSearch,
+            $this->selectedCharacterId,
+        );
 
-            if ($this->filterChapterId) {
-                $chaptersQuery->where('id', $this->filterChapterId);
-            }
-
-            $chapters = $chaptersQuery->with([
-                'scenes' => function ($q) {
-                    if ($this->filterStatus && $this->filterStatus !== 'all') {
-                        $q->where('status', $this->filterStatus);
-                    }
-
-                    if ($this->filterStorylineId) {
-                        $q->whereHas('storylines', fn ($sq) => $sq->where('storylines.id', $this->filterStorylineId));
-                    }
-
-                    if (!empty($this->outlineSearch)) {
-                        $term = '%' . trim($this->outlineSearch) . '%';
-                        $q->where(function ($sub) use ($term) {
-                            $sub->where('title', 'like', $term)
-                                ->orWhere('summary', 'like', $term);
-                        });
-                    }
-
-                    $q->with(['povCharacter', 'setting', 'storylines'])->orderBy('sort_order');
-                },
-                'children' => fn ($q) => $q->orderBy('sort_order'),
-            ])->get();
-        }
-
-        $needsChapterOptions = in_array($this->activeTab, ['corkboard', 'export'], true)
-            || $this->showQuickEditCardModal;
-        $allChapters = $needsChapterOptions
-            ? $this->novel->chapters()
-                ->whereNull('parent_id')
-                ->select(['id', 'novel_id', 'title', 'sort_order'])
-                ->orderBy('sort_order')
-                ->get()
-            : collect();
+        $allChapters = $chapterSceneQuery->chapterOptionsForWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->showQuickEditCardModal,
+        );
 
         $wordCountChapters = $this->novel->chapters()
             ->whereNull('parent_id')
