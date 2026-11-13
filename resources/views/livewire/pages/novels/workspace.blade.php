@@ -102,36 +102,7 @@
             </div>
         </header>
 
-        {{-- MANUSKRIPT-INSPIRED WORKSPACE TABS --}}
-        <div class="surface-card flex scrollbar-none gap-1 overflow-x-auto p-1.5">
-            @php
-                $tabs = [
-                    ['id' => 'editor', 'label' => 'Editor (Redaction)', 'icon' => 'fa-feather-pointed'],
-                    ['id' => 'corkboard', 'label' => 'Corkboard / Cards', 'icon' => 'fa-table-cells-large'],
-                    ['id' => 'outline', 'label' => 'Outline', 'icon' => 'fa-list-tree'],
-                    ['id' => 'premise', 'label' => 'Premise & Synopsis', 'icon' => 'fa-lightbulb'],
-                    ['id' => 'characters', 'label' => 'Characters', 'icon' => 'fa-users'],
-                    ['id' => 'storylines', 'label' => 'Plots & Storylines', 'icon' => 'fa-diagram-project'],
-                    ['id' => 'matrix', 'label' => 'Progression Matrix', 'icon' => 'fa-table-cells'],
-                    ['id' => 'timeline', 'label' => 'Timeline & Chronology', 'icon' => 'fa-clock-rotate-left'],
-                    ['id' => 'world', 'label' => 'World & Settings', 'icon' => 'fa-earth-americas'],
-                    ['id' => 'infos', 'label' => 'Metadata & Goals', 'icon' => 'fa-book-open'],
-                    ['id' => 'export', 'label' => 'Import / Export', 'icon' => 'fa-file-export'],
-                ];
-            @endphp
-
-            @foreach ($tabs as $tab)
-                <button
-                    type="button"
-                    wire:click="setTab('{{ $tab['id'] }}')"
-                    aria-pressed="{{ $activeTab === $tab['id'] ? 'true' : 'false' }}"
-                    class="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all duration-150 {{ $activeTab === $tab['id'] ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}"
-                >
-                    <i class="fa-solid {{ $tab['icon'] }} text-xs"></i>
-                    <span>{{ $tab['label'] }}</span>
-                </button>
-            @endforeach
-        </div>
+        <x-organisms.workspace.navigation :active-tab="$activeTab" />
     @endif
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
@@ -2236,120 +2207,7 @@
 
     {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
     @if ($activeTab === 'storylines')
-        <div class="space-y-6">
-            <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-                            <i class="fa-solid fa-diagram-project text-sm"></i>
-                        </span>
-                        <h2 class="font-display text-2xl font-bold">Plots & Parallel Storylines</h2>
-                    </div>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Color-coded narrative threads assigned across scenes to track parallel plots, subplots, and
-                        thematic progression.
-                    </p>
-                </div>
-                <x-atoms.button
-                    type="button"
-                    wire:click="$set('showNewStorylineModal', true)"
-                    variant="primary"
-                    icon="fa-plus"
-                >
-                    New Storyline
-                </x-atoms.button>
-            </div>
-
-            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                @forelse ($storylines as $sLine)
-                    <div
-                        class="surface-card flex flex-col justify-between border-t-4 p-5 transition hover:shadow-md"
-                        style="border-top-color: {{ $sLine->color }}"
-                    >
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <h3 class="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
-                                    <span
-                                        class="h-3 w-3 shrink-0 rounded-full"
-                                        style="background-color: {{ $sLine->color }}"
-                                    ></span>
-                                    <span class="truncate">{{ $sLine->title }}</span>
-                                </h3>
-                                <div class="flex shrink-0 items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        wire:click="editStoryline({{ $sLine->id }})"
-                                        class="p-1 text-slate-400 hover:text-teal-600"
-                                        title="Edit Storyline"
-                                    >
-                                        <i class="fa-solid fa-pen text-xs"></i>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        wire:click="deleteStoryline({{ $sLine->id }})"
-                                        wire:confirm="Delete storyline '{{ $sLine->title }}'? Scenes will remain preserved."
-                                        class="p-1 text-slate-400 hover:text-rose-500"
-                                        title="Delete Storyline"
-                                    >
-                                        <i class="fa-solid fa-trash-can text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                                {{ $sLine->description ?: 'No plotline description entered.' }}
-                            </p>
-
-                            {{-- Connected Scenes Preview --}}
-                            <div class="space-y-1.5 border-t border-slate-100 pt-2 dark:divide-slate-800">
-                                <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Connected Scenes ({{ $sLine->scenes_count }}):
-                                </span>
-                                <div class="max-h-36 space-y-1 overflow-y-auto">
-                                    @forelse ($sLine->scenes as $assignedScene)
-                                        <div
-                                            wire:click="selectScene({{ $assignedScene->id }})"
-                                            class="flex cursor-pointer items-center justify-between rounded-md bg-slate-50 p-1.5 text-xs hover:bg-teal-50 dark:bg-slate-900/60 dark:hover:bg-teal-950/40"
-                                        >
-                                            <span class="truncate font-medium text-slate-700 dark:text-slate-300">
-                                                {{ $assignedScene->title ?: 'Untitled Scene' }}
-                                            </span>
-                                            <span class="shrink-0 text-[10px] text-slate-400">
-                                                {{ $assignedScene->chapter->title ?? 'Chapter' }}
-                                            </span>
-                                        </div>
-                                    @empty
-                                        <p class="text-[11px] text-slate-400 italic">No scenes assigned yet.</p>
-                                    @endforelse
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
-                            <span class="inline-flex items-center gap-1">
-                                <i class="fa-solid fa-clapperboard text-[10px]"></i>
-                                {{ $sLine->scenes_count }} {{ Str::plural('scene', $sLine->scenes_count) }}
-                            </span>
-                            <button
-                                type="button"
-                                wire:click="$set('activeTab', 'matrix')"
-                                class="font-medium text-teal-600 hover:underline dark:text-teal-400"
-                            >
-                                View in Matrix &rarr;
-                            </button>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-span-full">
-                        <x-molecules.empty-state
-                            title="No storylines created yet"
-                            description="Create parallel plot threads (e.g. main quest, romance subplot, political rivalry) to track across scenes."
-                            icon="fa-diagram-project"
-                        />
-                    </div>
-                @endforelse
-            </div>
-        </div>
+        <x-organisms.workspace.storylines :storylines="$storylines" />
     @endif
 
     {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
@@ -2509,7 +2367,7 @@
         </div>
     @endif
 
-    {{-- TAB 7: WORLD & SETTINGS (OVERHAULED WORLDBUILDING WIKI & SETTING MANAGER) --}}
+    {{-- TAB 8: WORLD & SETTINGS (OVERHAULED WORLDBUILDING WIKI & SETTING MANAGER) --}}
     @if ($activeTab === 'world')
         <div class="space-y-6">
             {{-- Header Actions --}}
@@ -2968,6 +2826,7 @@
     @endif
 
     {{-- TAB: TIMELINE & CHRONOLOGY SEQUENCER --}}
+    {{-- TAB 9: TIMELINE & CHRONOLOGY --}}
     @if ($activeTab === 'timeline')
         <div class="space-y-6">
             {{-- Header Actions --}}
@@ -3280,7 +3139,7 @@
         </div>
     @endif
 
-    {{-- TAB 8: METADATA & GOALS --}}
+    {{-- TAB 10: METADATA & GOALS --}}
     @if ($activeTab === 'infos')
         <div class="surface-card mx-auto max-w-3xl space-y-6 p-5 sm:p-7">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -3347,7 +3206,7 @@
         </div>
     @endif
 
-    {{-- TAB 9: IMPORT / EXPORT ENGINE --}}
+    {{-- TAB 11: IMPORT / EXPORT ENGINE --}}
     @if ($activeTab === 'export')
         <div class="space-y-6">
             {{-- TOP ROW: MANUSCRIPT EXPORT & IMPORT --}}

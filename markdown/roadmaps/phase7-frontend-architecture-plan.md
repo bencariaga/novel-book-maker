@@ -1,0 +1,289 @@
+# Phase 7 — Frontend Architecture, Product UX, and Route Integrity
+
+**Status:** In progress  
+**Audit baseline:** 2026-11-13  
+**Starting commit:** `b3b5805` (`Modernize frontend`)
+
+## Mission and safeguards
+
+Improve the existing Laravel 13 + Livewire 4 + Blade + Alpine + Tailwind frontend incrementally. Preserve all working product behavior, import/export semantics, authorization, and data. Do not introduce another frontend framework or dependencies, and do not change the database schema as part of this phase.
+
+The Phase 6 work is committed at the starting commit and the worktree was clean before Phase 7 edits. Preserve its skip link, mobile navigation focus trap, responsive editor panels, save announcements, and tab-scoped `Workspace::render()` queries.
+
+The two screenshots referenced as primary design references were not available in the repository or current interaction payload during this audit. Treat the described editorial/library design as direction, not as evidence of tested visual parity.
+
+## Current architecture
+
+The application separates PHP route controllers, Livewire full-page pages, Eloquent models/policies/services, and Blade presentation. There is no client-side SPA framework and no TypeScript source.
+
+```text
+app/
+  Http/Controllers/              Auth, dashboard, franchise, novel
+  Livewire/Pages/                Login, characters, novel workspace, search
+  Models/                        Domain records and relationships
+  Policies/                      Ownership and resource authorization
+  Services/                      Domain services, including import/export
+resources/
+  css/app.css                    Tailwind 4 entry point, tokens, shared component styles
+  js/app.js                      Small theme/navigation bootstrap
+  views/
+    components/
+      atoms/                      Input, button, badge, checkbox, label, icon, etc.
+      molecules/                  Input groups, breadcrumbs, search, empty state, stats, nav
+      organisms/                  Login form, page header, sidebar, topbar
+      templates/                  Authenticated/guest component composition
+      layouts/                    Component-based layout primitives
+    layouts/                      `@extends` application and guest layouts
+    livewire/pages/               Login, character, workspace, and search screens
+    pages/                        Dashboard and login screens
+    novels/                       Novel overview and legacy write view
+    franchises/                   Franchise overview, planning, and worldbuilding views
+tests/
+  Feature/                        Import/export, workspace, stabilization regressions
+  Unit/
+routes/web.php                    Browser routes
+```
+
+The app currently has two valid Blade composition styles: inheritance through `resources/views/layouts/` and component composition through `components/templates/` and `components/layouts/`. Keep these distinct until their call sites are mapped; do not rename or delete layout files based on names alone.
+
+### Existing component conventions
+
+- Anonymous Blade components use `<x-atoms.*>`, `<x-molecules.*>`, `<x-organisms.*>`, and `<x-templates.*>`, with `@props`, attribute merging, and slots.
+- The components directory is already divided by Atomic Design level, but page views still contain many one-off cards, forms, and large domain-specific sections.
+- Reuse atoms and molecules for repeated primitives. Extract a one-use organism only when it has a clear domain responsibility and makes its caller materially easier to follow.
+- Keep Livewire actions and authorization in the owning Livewire class/controller. Keep queries out of presentation components.
+
+## Workspace audit
+
+`resources/views/livewire/pages/novels/workspace.blade.php` is **4,455 lines** at baseline. It has one Livewire root and currently contains tab navigation, all workspace areas, and all modal markup. `app/Livewire/Pages/Novels/Workspace.php` is **1,833 lines**, owns the state/actions, authorizes access and writes, and supplies view data.
+
+### Actual sections and boundaries
+
+| Lines at baseline | Area | Main responsibilities |
+| --- | --- | --- |
+| 1–136 | Workspace chrome | Novel header, progress/word count, save status, focus toggle, overview link, 11 tabs |
+| 137–547 | Editor | Chapter/scene navigator, writing canvas/autosave, inspector |
+| 548–778 | Corkboard | Scene cards, filtering, card editing |
+| 779–991 | Outline | Hierarchical outline and search/status/storyline filters |
+| 992–1407 | Premise | Premise stages, synopsis and story development |
+| 1408–2236 | Characters | Character selection and six profile/planning subtabs |
+| 2237–2354 | Storylines | Novel storyline management |
+| 2355–2511 | Matrix | Character/storyline progression matrix |
+| 2512–2970 | Worldbuilding | Settings and encyclopedia categories |
+| 2971–3282 | Timeline | Timeline selection, chronology, events |
+| 3283–3349 | Metadata | Novel metadata and goals |
+| 3350–3754 | Import/export | Manuscript import/export and project backup/restore |
+| 3755–4455 | Dialogs | Quick edit, chapter, storyline, character, setting, timeline, event dialogs |
+
+The tab labels and view conditions agree on 11 areas. Several old Blade comments have stale/duplicate numbering (worldbuilding is marked “TAB 7”, and later comments omit timeline); correct them as part of the relevant extraction, not as a product behavior change.
+
+### Recommended component boundaries
+
+Extract a cohesive workspace organism at a time under `resources/views/components/organisms/workspace/`. Initial boundaries:
+
+1. Workspace header and tab navigation (small first extraction; explicit properties for the novel, progress/save state, distraction-free state, and active tab).
+2. Editor shell split into chapter navigator, writing canvas, and inspector only if each can receive a small, explicit data contract without moving state/actions.
+3. Independent corkboard, outline, premise, storyline, matrix, timeline, metadata, worldbuilding, and import/export organisms as their own extraction increments.
+4. Dialogs as a small number of cohesive groups only after checking Alpine state, forms, labels, and all Livewire action/target directives.
+
+Do not create a new Livewire component per section. Preserve the existing root, all `wire:*` behavior, `x-data`/event state, modal behavior, editor debouncing, selected chapter/scene, and URL-backed tabs. Keep inactive-tab datasets empty as already implemented.
+
+## Route inventory and disposition
+
+`php artisan route:list -vv` reports 30 routes. Thirteen are application routes; the other seventeen are Laravel/Livewire/Debugbar, local storage, and health endpoints. The latter are framework or development/runtime support routes, not application navigation destinations.
+
+All 13 application routes are **Keep** at audit baseline; no route removal or authorization relaxation is justified.
+
+| Route | Method / URI | Destination and middleware / authorization | Purpose and reachable entry point |
+| --- | --- | --- | --- |
+| *(unnamed)* | GET `/` | Inline closure; web middleware | Guest landing/login entry; redirects signed-in users to dashboard. |
+| `login` | GET `/login` | `AuthController::showLogin`; `guest` | Login screen; root/guest entry. |
+| `login.store` | POST `/login` | `AuthController::login`; `guest` | Validates credentials, establishes session; login form. |
+| `logout` | POST `/logout` | `AuthController::logout`; `auth` | Invalidates authenticated session; sidebar/mobile logout forms. |
+| `dashboard` | GET `/dashboard` | `DashboardController`; `auth` | User-specific library and statistics; login redirect/sidebar. |
+| `search.index` | GET `/search` | Livewire `Search\Index`; `auth` | Search the signed-in user’s story universe; sidebar/topbar/search form. |
+| `franchises.show` | GET `/franchises/{franchise:slug}` | `FranchiseController::show`; `auth` + franchise view policy | Franchise overview; dashboard franchise cards. |
+| `franchises.worldbuilding` | GET `/franchises/{franchise:slug}/worldbuilding` | `FranchiseController::worldbuilding`; `auth` + franchise view policy | Read franchise encyclopedia; franchise overview. |
+| `franchises.story-planning` | GET `/franchises/{franchise:slug}/story-planning` | `FranchiseController::storyPlanning`; `auth` + franchise view policy | Read franchise story planning; franchise overview. |
+| `novels.show` | GET `/novels/{novel:slug}` | `NovelController::show`; `auth` + novel view policy | Novel overview; dashboard/franchise novel cards. |
+| `novels.write` | GET `/novels/{novel:slug}/write` | Livewire `Novels\Workspace`; `auth`, mount checks `view`, mutations check `update` | Writing and planning workspace; novel overview/recent manuscript links. |
+| `characters.index` | GET `/characters` | Livewire `Characters\Index`; `auth`, query scoped to user franchises | Character directory; sidebar. |
+| `characters.show` | GET `/characters/{character}` | Livewire `Characters\Show`; `auth` + explicit franchise ownership check | Character profile; directory/workspace links. |
+
+The active write route points to `Workspace`, not the separate `NovelController::write` method. Treat that method as potentially legacy only after searching direct/named references and tests; no removal is approved by this audit.
+
+## Navigation and action findings
+
+Evidence comes from the registered routes, the route/action audit, and rendered-view source; browser clicks have not yet been exercised.
+
+- **Misleading dashboard CTA:** “New novel” points to `#novels`, which only scrolls to the existing list; no novel-creation route/form is registered. Change the copy to “Browse novels” and keep its anchor. Do not invent a creation workflow in this phase without a separately scoped product decision.
+- **Franchises navigation:** the sidebar’s “Franchises” item targets the dashboard root rather than the franchise list. The dashboard already renders the user’s franchise list; anchor that section and point the item there.
+- **Inactive controls in read-only pages:** franchise story planning (“New plan”), franchise worldbuilding (“New record”), character directory (“New character”), and character detail (“Edit”) render ordinary buttons without an action. Either remove those misleading controls or present an honest disabled state with an adjacent explanation; do not claim a save/create workflow exists.
+- **Empty-state promise:** the franchise overview says “Start a new book” despite there being no create-novel workflow. Replace that promise with an accurate empty state.
+- **Search result links:** results use manually assembled URL paths rather than named routes. They appear to match current URI shapes, but should be converted to route helpers and eligible internal navigation in the route-integrity workstream.
+- **Coverage gaps from the route audit:** no focused route/workflow tests were found for search, franchise planning/worldbuilding, character detail, login POST/logout, or guest redirects for all authenticated routes. Existing stabilization, workspace, and import/export tests cover important neighboring workflows and ownership boundaries.
+
+No route was found to reference a nonexistent named route. Retain all registered app routes unless a later complete reference audit proves otherwise.
+
+## Visual, accessibility, and responsive baseline
+
+- Existing CSS already defines warm neutral/light and navy/dark theme tokens, serif display typography, sans-serif body typography, teal brand colors, common surfaces, and reduced-motion handling.
+- Login already uses the local `public/images/book-shelves.png` background, a theme toggle, email/password fields, CSRF, validation-compatible inputs, and a working remember-me form field. Validate image contrast, form feedback, and small-screen fit before redesigning it.
+- The shared application layout already has the Phase 6 skip link, main-content landmark, mobile drawer label, Escape close, and Alpine focus trap. Phase 6 also added active navigation semantics and collapsible workspace panels.
+- The character detail page currently nests a `<main>` inside the authenticated layout’s `<main>`. Replace the inner landmark with a suitable section/container and add a focused regression.
+- No browser/Playwright tool was exposed by tool search in this session. The supplied screenshots were also unavailable. No claim of visual, viewport, keyboard, history, or console verification is made.
+
+## Performance and tooling findings
+
+- Phase 6 query-scoped `Workspace::render()` and its tab-query regression are present in commit `b3b5805`; preserve them.
+- Header word counts still require chapter/scene content to remain accurate. Do not “optimize” away that behavior without a focused query/behavior test.
+- `resources/js/app.js` is small. At baseline the Vite build emits 0.77 kB JS and 175.61 kB CSS (38.68 kB CSS gzip); the existing `/images/book-shelves.png` build-time resolution warning remains and the referenced asset exists in `public/images`.
+- There are Composer scripts for setup/test and npm scripts only for Vite `build`/`dev`; no JavaScript test or browser automation script is configured.
+- The test suite is PHPUnit/Feature-oriented. `vendor/bin/pint.bat --test` is the available PHP formatting gate. Prettier/Blade disagreement is documented in Phase 6; do not run a repository-wide formatter.
+
+## Baseline checks (before Phase 7 edits)
+
+Worktree status: clean at `b3b5805`; `git diff --check` passed.
+
+| Command | Actual baseline result |
+| --- | --- |
+| `php artisan about` | Passed; Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8 |
+| `php artisan route:list -vv` | Passed; 30 total routes |
+| `php artisan test` | Passed; 50 tests, 229 assertions |
+| `vendor\bin\pint.bat --test` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed; no security advisories |
+| `npm run build` | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
+| `git diff --check` | Passed |
+
+## Prioritized implementation plan
+
+### 7A — Audit and roadmap
+
+**Status:** Complete for source inventory, route/action review, and baseline.
+
+- Record actual structure, routes, workspace boundaries, baseline checks, confirmed UX/action findings, and limitations here.
+- Preserve Phase 6 implementation and document no browser/screenshot availability.
+
+### 7B — Atomic Design architecture
+
+**Status:** In progress
+
+- Keep the existing atom/molecule/organism/template directories.
+- Extract only stable repeated or cohesive domain sections; document property/slot contracts.
+- Map unused/duplicate layout/view files before considering removal; no cleanup by filename alone.
+
+### 7C — Workspace decomposition
+
+**Status:** In progress
+
+- Extract the workspace tab navigation first, verify the existing Livewire root and tab behavior, then proceed one independent section at a time.
+- Extract the editor only with small, explicit props and unchanged state/action ownership.
+- Continue subsequent areas only after tests pass and the roadmap records each result.
+
+### 7D — Visual and UX consistency
+
+**Status:** In progress for the extracted storyline section; remaining pages pending
+
+- Correct the nested main landmark and confirmed misleading/no-op controls.
+- Review/login, shell, dashboard, novel, franchise, character, and search page consistency using existing theme tokens.
+- Validate light/dark, empty/error/loading states and responsive behavior; no placeholder statistics.
+
+### 7E — Route and action integrity
+
+**Status:** Pending implementation; audit complete
+
+- Correct the dashboard CTA and franchises anchor.
+- Resolve each confirmed inert control without inventing backend workflows.
+- Add focused route/authorization/workflow tests for gaps. Keep all routes until a full reference audit justifies a disposition change.
+
+### 7F — SPA-like navigation and performance
+
+**Status:** Pending
+
+- Add `wire:navigate` only to eligible same-origin GET links; leave anchors, forms, downloads, external links, and special targets alone.
+- Check JavaScript initialization against Livewire navigation lifecycle before adding listeners.
+- Preserve tab-scoped render data and verify query behavior.
+
+### 7G — Accessibility, responsiveness, and browser verification
+
+**Status:** Blocked for browser verification; automated/HTTP verification remains available.
+
+- Run all feasible HTTP/Livewire tests and static checks.
+- If browser tooling remains unavailable, publish a manual checklist for desktop (1920×1080, 1366×768), tablet (768 px), and mobile (390 px), including keyboard, history, theme, focus restoration, overflow, and console checks.
+
+### 7H — Other verified issues
+
+**Status:** Pending
+
+- Fix only issues evidenced during the above workstreams; defer database, dependency, broad authorization, or backend product changes for separate approval.
+
+## Acceptance criteria and risks
+
+- Existing features, ownership policies, import/export semantics, and Phase 6 query scoping remain intact.
+- Each extraction preserves the single Livewire root, all action/model directives, modal behavior, keyboard interaction, and empty/error/validation states.
+- Components have meaningful responsibilities and small explicit APIs; no arbitrary component fragmentation or line-count target.
+- Registered app routes and visible controls have documented purposes and honest behavior; no route is removed without reference and test checks.
+- Baseline suite, Pint, Composer validation/audit, Vite build, routes, and diff checks pass after changes. Browser verification is either performed with available tooling or explicitly deferred with manual steps.
+
+## Progress log
+
+### First safe extraction — workspace navigation
+
+- Added `components/organisms/workspace/navigation.blade.php` with an explicit `activeTab` property. It owns only the 11-button workspace section selector; Livewire `setTab`, `aria-pressed`, and active styling remain intact.
+- Replaced the inline navigation in `livewire/pages/novels/workspace.blade.php` with `<x-organisms.workspace.navigation>`. The main workspace root and all tab content remain in place.
+- The control group now has a programmatic label; decorative icons are hidden from assistive technology.
+- `php artisan test --filter=NovelWorkspaceTest`: passed, 38 tests / 168 assertions.
+- `vendor\bin\pint.bat --test`: passed.
+- `git diff --check`: passed.
+- This was only the first extraction; a separate storyline section has since been extracted as documented below.
+
+### Second safe extraction — storyline planning
+
+- Added `components/organisms/workspace/storylines.blade.php` with one explicit `storylines` collection property and replaced the inline storyline tab body with the organism.
+- Preserved Livewire create/edit/delete/scene-selection/matrix actions and existing modal ownership in `Workspace`.
+- Converted the clickable scene-preview `div` into a native button and gave icon-only edit/delete controls explicit accessible names.
+- Corrected stale workspace tab comments and added the previously missing Timeline section comment. The actual 11 tabs and URL-backed state are unchanged.
+- The workspace view is now 4,314 lines (down 141 lines, about 3.2%, from its measured 4,455-line baseline). This is an incremental start, not a completed decomposition.
+- `php artisan test --filter=NovelWorkspaceTest`: passed, 38 tests / 168 assertions.
+- `php artisan test`: passed, 50 tests / 229 assertions.
+- `vendor\bin\pint.bat --test`: passed.
+- `git diff --check`: passed.
+
+### Confirmed action audit details
+
+- The “New novel” CTA is a section jump rather than a creation action; change it to “Browse novels”.
+- “New plan”, “New record”, “New character”, and character “Edit” controls are plain buttons with no handler. Remove them or explicitly mark them unavailable with an explanation; do not imply a feature that is not implemented.
+- Search results for settings navigate to the general worldbuilding list rather than identifying the selected setting. Clarify the action or provide a focused destination without adding a route prematurely.
+
+## Verification after the current implementation increment
+
+| Command | Result |
+| --- | --- |
+| `php artisan test` | Passed: 50 tests / 229 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 38 tests / 168 assertions |
+| `vendor\bin\pint.bat --test` | Passed |
+| `php artisan route:list -vv` | Passed: same 30 routes; no route changes |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `npm run build` | Passed; 0.77 kB JS and 176.05 kB CSS (38.79 kB gzip) |
+| `git diff --check` | Passed |
+
+The Vite build still emits the baseline warning that `/images/book-shelves.png` is resolved at runtime; the referenced public image exists. No new build warning was observed.
+
+## Files changed in this increment
+
+- Created `resources/views/components/organisms/workspace/navigation.blade.php`.
+- Created `resources/views/components/organisms/workspace/storylines.blade.php`.
+- Updated `resources/views/livewire/pages/novels/workspace.blade.php` to compose those organisms and correct stale section labels.
+- Created this Phase 7 roadmap/audit report.
+
+No routes, backend actions, database schema, existing records, dependencies, or Phase 6 files outside the workspace view were changed.
+
+## Exact continuation point
+
+Phase 7 is not complete. Continue with the outline and corkboard organisms, then the editor/navigator/inspector split with explicit props and existing autosave/selection tests. After each extraction, validate the active-tab dataset and Livewire action paths. Then address the nested `<main>`, confirmed misleading/inert controls, search-result destinations, and internal-link navigation in their planned workstreams. Keep the route inventory dispositions at **Keep** unless a separate reference audit proves otherwise.
+
+## Remaining manual browser checklist
+
+When browser tooling becomes available, verify light and dark themes at 1920×1080, 1366×768, 768 px, and 390 px; check horizontal overflow, drawer open/close and focus restoration, tab and panel keyboard activation, editor autosave/selection, browser back/forward and page title, navigation initialization after repeated visits, dialog Escape behavior, and the browser console.
