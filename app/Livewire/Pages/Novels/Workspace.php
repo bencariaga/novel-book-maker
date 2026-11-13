@@ -4,9 +4,18 @@ namespace App\Livewire\Pages\Novels;
 
 use App\Models\Chapter;
 use App\Models\Character;
+use App\Models\Culture;
+use App\Models\Item;
+use App\Models\Language;
+use App\Models\MagicSystem;
 use App\Models\Novel;
+use App\Models\Organization;
+use App\Models\Religion;
 use App\Models\Scene;
+use App\Models\Setting;
+use App\Models\Species;
 use App\Models\Storyline;
+use App\Models\Technology;
 use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -197,6 +206,43 @@ class Workspace extends Component
     public string $attachCharacterRole = 'Supporting';
 
     public string $attachCharacterSignificance = 'Supporting';
+
+    // Phase 4E: Worldbuilding Wiki & Setting Manager State
+    public string $worldCategory = 'settings'; // settings, cultures, species, languages, religions, organizations, items, technologies, magic_systems
+
+    public ?int $selectedSettingId = null;
+
+    public string $worldSearch = '';
+
+    // Setting management fields
+    public bool $showNewSettingModal = false;
+
+    public string $settingName = '';
+
+    public string $settingType = 'City';
+
+    public ?int $settingParentId = null;
+
+    public string $settingSummary = '';
+
+    public string $settingDescription = '';
+
+    public bool $showAttachSettingModal = false;
+
+    public ?int $attachSettingId = null;
+
+    public string $newAttributeName = '';
+
+    public string $newAttributeValue = '';
+
+    // Worldbuilding entity modal (cultures, species, items, etc.)
+    public bool $showNewWorldEntityModal = false;
+
+    public string $newWorldEntityType = 'culture'; // culture, species, language, religion, organization, item, technology, magic_system
+
+    public string $newWorldEntityName = '';
+
+    public string $newWorldEntityDescription = '';
 
     // Corkboard & Outline Quick-Edit Card Modal
     public bool $showQuickEditCardModal = false;
@@ -1259,6 +1305,209 @@ class Workspace extends Component
         }
     }
 
+    // Phase 4E: Worldbuilding & Setting Manager Methods
+    public function setWorldCategory(string $category): void
+    {
+        $validCategories = ['settings', 'cultures', 'species', 'languages', 'religions', 'organizations', 'items', 'technologies', 'magic_systems'];
+        $this->worldCategory = in_array($category, $validCategories) ? $category : 'settings';
+    }
+
+    public function selectSetting(int $settingId): void
+    {
+        $this->authorize('view', $this->novel);
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($settingId);
+        $this->selectedSettingId = $setting->id;
+
+        $this->settingName = $setting->name ?? '';
+        $this->settingType = is_object($setting->setting_type) ? $setting->setting_type->value : ($setting->setting_type ?? 'City');
+        $this->settingParentId = $setting->parent_id;
+        $this->settingSummary = $setting->summary ?? '';
+        $this->settingDescription = $setting->description ?? '';
+    }
+
+    public function createSetting(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'settingName' => 'required|string|max:255',
+            'settingType' => 'required|string',
+            'settingParentId' => 'nullable|integer',
+        ]);
+
+        $setting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'parent_id' => $this->settingParentId,
+            'name' => $this->settingName,
+            'slug' => Str::slug($this->settingName),
+            'setting_type' => $this->settingType,
+            'summary' => $this->settingSummary,
+            'description' => $this->settingDescription,
+        ]);
+
+        $this->novel->settings()->syncWithoutDetaching([$setting->id]);
+
+        $this->showNewSettingModal = false;
+        $this->settingName = '';
+        $this->settingSummary = '';
+        $this->settingDescription = '';
+        $this->settingParentId = null;
+        $this->selectSetting($setting->id);
+        $this->saveNotification = "Setting '{$setting->name}' created and linked.";
+    }
+
+    public function updateSetting(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedSettingId) {
+            return;
+        }
+
+        $this->validate([
+            'settingName' => 'required|string|max:255',
+            'settingType' => 'required|string',
+            'settingParentId' => 'nullable|integer|different:selectedSettingId',
+        ]);
+
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
+        $setting->update([
+            'name' => $this->settingName,
+            'setting_type' => $this->settingType,
+            'parent_id' => $this->settingParentId,
+            'summary' => $this->settingSummary,
+            'description' => $this->settingDescription,
+        ]);
+
+        $this->saveNotification = "Setting '{$setting->name}' updated.";
+    }
+
+    public function deleteSetting(int $settingId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($settingId);
+        $setting->delete();
+
+        if ($this->selectedSettingId === $settingId) {
+            $this->selectedSettingId = null;
+        }
+    }
+
+    public function attachExistingSetting(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'attachSettingId' => 'required|integer',
+        ]);
+
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->attachSettingId);
+        $this->novel->settings()->syncWithoutDetaching([$setting->id]);
+
+        $this->showAttachSettingModal = false;
+        $this->attachSettingId = null;
+        $this->selectSetting($setting->id);
+    }
+
+    public function detachSetting(int $settingId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->novel->settings()->detach($settingId);
+
+        if ($this->selectedSettingId === $settingId) {
+            $this->selectedSettingId = null;
+        }
+    }
+
+    public function addSettingAttribute(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedSettingId) {
+            return;
+        }
+
+        $this->validate([
+            'newAttributeName' => 'required|string|max:255',
+            'newAttributeValue' => 'nullable|string',
+        ]);
+
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
+        $setting->attributes()->create([
+            'attribute_name' => $this->newAttributeName,
+            'attribute_value' => $this->newAttributeValue,
+        ]);
+
+        $this->newAttributeName = '';
+        $this->newAttributeValue = '';
+    }
+
+    public function deleteSettingAttribute(int $attrId): void
+    {
+        $this->authorize('update', $this->novel);
+
+        if (!$this->selectedSettingId) {
+            return;
+        }
+
+        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
+        $setting->attributes()->whereKey($attrId)->delete();
+    }
+
+    public function createWorldEntity(): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $this->validate([
+            'newWorldEntityType' => 'required|in:culture,species,language,religion,organization,item,technology,magic_system',
+            'newWorldEntityName' => 'required|string|max:255',
+        ]);
+
+        $data = [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => $this->newWorldEntityName,
+            'slug' => Str::slug($this->newWorldEntityName),
+            'description' => $this->newWorldEntityDescription,
+        ];
+
+        match ($this->newWorldEntityType) {
+            'culture' => Culture::create($data),
+            'species' => Species::create($data),
+            'language' => Language::create($data),
+            'religion' => Religion::create($data),
+            'organization' => Organization::create($data),
+            'item' => Item::create($data),
+            'technology' => Technology::create($data),
+            'magic_system' => MagicSystem::create($data),
+        };
+
+        $this->showNewWorldEntityModal = false;
+        $this->newWorldEntityName = '';
+        $this->newWorldEntityDescription = '';
+        $this->saveNotification = 'New encyclopedic entity recorded.';
+    }
+
+    public function deleteWorldEntity(string $category, int $id): void
+    {
+        $this->authorize('update', $this->novel);
+
+        $franchiseId = $this->novel->franchise_id;
+
+        match ($category) {
+            'culture' => Culture::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'species' => Species::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'language' => Language::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'religion' => Religion::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'organization' => Organization::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'item' => Item::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'technology' => Technology::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'magic_system' => MagicSystem::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            default => null,
+        };
+    }
+
     public function handleImport(): void
     {
         $this->authorize('update', $this->novel);
@@ -1440,7 +1689,65 @@ class Workspace extends Component
             $matrixData[] = $charMatrix;
         }
 
-        $settings = $this->novel->settings()->orderBy('name')->get();
+        // Phase 4E: Worldbuilding Encyclopedia Queries
+        $franchiseId = $this->novel->franchise_id;
+        $wTerm = '%' . trim($this->worldSearch) . '%';
+
+        // Settings query
+        $settingsQuery = $this->novel->settings()->with(['parent', 'children', 'attributes', 'cultures']);
+        if (!empty($this->worldSearch)) {
+            $settingsQuery->where('name', 'like', $wTerm);
+        }
+        $settings = $settingsQuery->orderBy('name')->get();
+
+        // Franchise settings available to link
+        $franchiseSettings = Setting::where('franchise_id', $franchiseId)
+            ->whereNotIn('id', $this->novel->settings()->pluck('settings.id'))
+            ->orderBy('name')
+            ->get();
+
+        // Selected setting object with full hierarchy, attributes, and connected scenes
+        $selectedSetting = null;
+        if ($this->selectedSettingId) {
+            $selectedSetting = Setting::where('franchise_id', $franchiseId)
+                ->with(['parent', 'children', 'attributes', 'cultures'])
+                ->find($this->selectedSettingId);
+        }
+
+        // Scene counts per setting in this novel
+        $scenesGroupedBySetting = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+            ->whereNotNull('setting_id')
+            ->with('chapter')
+            ->get()
+            ->groupBy('setting_id');
+
+        // Other worldbuilding categories
+        $worldQuery = fn ($modelClass) => $modelClass::where('franchise_id', $franchiseId)
+            ->when(!empty($this->worldSearch), fn ($q) => $q->where('name', 'like', $wTerm))
+            ->orderBy('name')
+            ->get();
+
+        $cultures = $worldQuery(Culture::class);
+        $species = $worldQuery(Species::class);
+        $languages = $worldQuery(Language::class);
+        $religions = $worldQuery(Religion::class);
+        $organizations = $worldQuery(Organization::class);
+        $items = $worldQuery(Item::class);
+        $technologies = $worldQuery(Technology::class);
+        $magicSystems = $worldQuery(MagicSystem::class);
+
+        // Counts for tabs
+        $worldCounts = [
+            'settings' => $settings->count(),
+            'cultures' => $cultures->count(),
+            'species' => $species->count(),
+            'languages' => $languages->count(),
+            'religions' => $religions->count(),
+            'organizations' => $organizations->count(),
+            'items' => $items->count(),
+            'technologies' => $technologies->count(),
+            'magic_systems' => $magicSystems->count(),
+        ];
 
         // Calculate comprehensive project word count
         $totalWords = $allChapters->sum(function ($chapter) {
@@ -1482,6 +1789,18 @@ class Workspace extends Component
             'selectedCharacter' => $selectedCharacter,
             'franchiseCharacters' => $franchiseCharacters,
             'settings' => $settings,
+            'franchiseSettings' => $franchiseSettings,
+            'selectedSetting' => $selectedSetting,
+            'scenesGroupedBySetting' => $scenesGroupedBySetting,
+            'cultures' => $cultures,
+            'species' => $species,
+            'languages' => $languages,
+            'religions' => $religions,
+            'organizations' => $organizations,
+            'items' => $items,
+            'technologies' => $technologies,
+            'magicSystems' => $magicSystems,
+            'worldCounts' => $worldCounts,
             'storylines' => $storylines,
             'matrixData' => $matrixData,
             'totalWords' => $totalWords,

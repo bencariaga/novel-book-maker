@@ -6,8 +6,11 @@ use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Franchise;
+use App\Models\Item;
+use App\Models\MagicSystem;
 use App\Models\Novel;
 use App\Models\Scene;
+use App\Models\Setting;
 use App\Models\Storyline;
 use App\Models\User;
 use App\Services\ExportService;
@@ -821,5 +824,152 @@ TEXT;
 
         $storyline->refresh();
         $this->assertEquals('The Guild Coup', $storyline->title);
+    }
+
+    public function test_workspace_livewire_can_create_and_manage_settings(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('settingName', 'Solas Archipelago')
+            ->set('settingType', 'Region')
+            ->set('settingSummary', 'A chain of volcanic reef islands shrouded in sea fog.')
+            ->set('settingDescription', 'Home to independent pirate conclaves and forgotten sunken shrines.')
+            ->call('createSetting')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('settings', [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Solas Archipelago',
+            'setting_type' => 'Region',
+        ]);
+
+        $setting = Setting::where('name', 'Solas Archipelago')->first();
+        $this->assertNotNull($setting);
+
+        // Verify linked to novel
+        $this->assertDatabaseHas('novel_settings', [
+            'novel_id' => $this->novel->id,
+            'setting_id' => $setting->id,
+        ]);
+
+        // Add setting attribute
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectSetting', $setting->id)
+            ->set('newAttributeName', 'Climate')
+            ->set('newAttributeValue', 'Tropical Monsoon')
+            ->call('addSettingAttribute')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('setting_attributes', [
+            'setting_id' => $setting->id,
+            'attribute_name' => 'Climate',
+            'attribute_value' => 'Tropical Monsoon',
+        ]);
+
+        // Edit setting
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectSetting', $setting->id)
+            ->set('settingName', 'The Solas Archipelago Realm')
+            ->call('updateSetting')
+            ->assertHasNoErrors();
+
+        $setting->refresh();
+        $this->assertEquals('The Solas Archipelago Realm', $setting->name);
+    }
+
+    public function test_workspace_livewire_can_link_and_unlink_franchise_settings(): void
+    {
+        $franchiseSetting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Old Capital of Vael',
+            'slug' => 'old-capital-of-vael',
+            'setting_type' => 'City',
+        ]);
+
+        // Link existing
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('attachSettingId', $franchiseSetting->id)
+            ->call('attachExistingSetting')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('novel_settings', [
+            'novel_id' => $this->novel->id,
+            'setting_id' => $franchiseSetting->id,
+        ]);
+
+        // Unlink setting from novel (does not delete canonical setting)
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('detachSetting', $franchiseSetting->id)
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('novel_settings', [
+            'novel_id' => $this->novel->id,
+            'setting_id' => $franchiseSetting->id,
+        ]);
+
+        $this->assertDatabaseHas('settings', [
+            'id' => $franchiseSetting->id,
+            'name' => 'Old Capital of Vael',
+        ]);
+    }
+
+    public function test_workspace_livewire_can_create_and_delete_worldbuilding_encyclopedia_entities(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newWorldEntityType', 'magic_system')
+            ->set('newWorldEntityName', 'Tide Weaving')
+            ->set('newWorldEntityDescription', 'Manipulation of lunar currents and hydrokinetic resonance.')
+            ->call('createWorldEntity')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('magic_systems', [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Tide Weaving',
+        ]);
+
+        $magic = MagicSystem::where('name', 'Tide Weaving')->first();
+
+        // Create an Item
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newWorldEntityType', 'item')
+            ->set('newWorldEntityName', 'Astrolabe of the Sunken King')
+            ->set('newWorldEntityDescription', 'Brass navigation artifact.')
+            ->call('createWorldEntity')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('items', [
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Astrolabe of the Sunken King',
+        ]);
+
+        // Delete world entity
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('deleteWorldEntity', 'magic_system', $magic->id)
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('magic_systems', [
+            'id' => $magic->id,
+        ]);
+    }
+
+    public function test_unauthorized_user_cannot_modify_worldbuilding(): void
+    {
+        $setting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Forbidden Citadel',
+            'slug' => 'forbidden-citadel',
+            'setting_type' => 'Building',
+        ]);
+
+        $this->actingAs($this->otherUser)
+            ->get(route('novels.write', $this->novel))
+            ->assertStatus(403);
     }
 }
