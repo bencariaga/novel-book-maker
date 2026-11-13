@@ -18,6 +18,9 @@ class Storyline extends Model
         return $this->belongsTo(Novel::class);
     }
 
+    /**
+     * @return BelongsToMany<Scene, $this>
+     */
     public function scenes(): BelongsToMany
     {
         return $this->belongsToMany(Scene::class, 'scene_storylines');

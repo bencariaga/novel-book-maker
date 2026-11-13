@@ -287,3 +287,85 @@ Phase 7 is not complete. Continue with the outline and corkboard organisms, then
 ## Remaining manual browser checklist
 
 When browser tooling becomes available, verify light and dark themes at 1920×1080, 1366×768, 768 px, and 390 px; check horizontal overflow, drawer open/close and focus restoration, tab and panel keyboard activation, editor autosave/selection, browser back/forward and page title, navigation initialization after repeated visits, dialog Escape behavior, and the browser console.
+
+## Workspace component continuation preflight
+
+This records the actual state before beginning the PHP component refactor; the earlier audit baseline above is historical and remains unchanged.
+
+| Item | Continuation baseline |
+| --- | --- |
+| Branch / commit | `main`, `32b67585b3da946f5e46a7fd2ebe91deaf1600cd` (`Modernize frontend`) |
+| Worktree | Clean; no staged, unstaged, or untracked changes |
+| `Workspace.php` | 2,346 lines |
+| Framework | Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8 |
+| Full tests | Passed: 50 tests, 229 assertions |
+| Pint | Passed |
+| Routes | Passed: 30 total routes |
+| Composer validation / audit | Passed; no security advisories |
+| Vite build | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
+| `git diff --check` | Passed |
+
+### Responsibility map
+
+- **Public state:** the `Novel` model; URL-backed active tab; chapter/scene selection and editor fields; book metadata and four premise fields; character selection, filters, profile/motivation/arc/relationship forms; storyline fields; setting/world-category/search fields; timeline/event fields and filters; chapter/scene quick-edit and outline filters; import/export inputs and previews; modal visibility/form state; distraction-free and save-announcement state. No private/protected component properties and no computed properties were found.
+- **Lifecycle and state transitions:** `mount()` assigns and authorizes the novel, loads metadata, and initializes the first chapter/scene. Tab and selection changes flush editor content; premise stage changes save premise content. `populateChapterState()` and `populateSceneState()` are protected state-population helpers.
+- **Public action groups:** initialization/tab/editor actions (including autosave and content counts); book metadata and premise; chapter/scene CRUD, ordering, movement, and quick edit; storyline CRUD; character/profile/relationship actions; setting and encyclopedia actions; manuscript/project import and export; timeline/event CRUD, linking, and ordering. These public method signatures are Livewire contracts and remain in the component.
+- **Authorization/validation/writes:** component actions authorize novel view/update, validate Livewire form state, scope records through the novel/franchise, validate linked-record ownership, and perform persistence. These checks stay in the component unless a later extraction has an explicit, tested contract.
+- **Queries and view preparation:** `render()` conditionally loads chapter/scene, character, storyline, setting/worldbuilding, timeline, and event datasets based on active tab and modal state; it builds matrix rows and word/progress/premise counts. Word-count chapters are currently queried on every render and this behavior is preserved.
+- **External integrations:** `ImportService` and `ExportService` own manuscript/project formats; the Livewire actions authorize and coordinate their results.
+- **Behavioral risks:** preserve the 11 tab names and URL state, the editor debounce and quiet-save paths, scene/chapter selection, the matrix's POV-scene mapping, modal-triggered datasets, query scoping, ownership, and the existing Phase 6 UI behavior.
+
+### Existing regression coverage inspected
+
+- `NovelWorkspaceTest` covers workspace rendering and ownership; conditional worldbuilding queries; chapter/scene create, reorder, move, select, and editor save; dirty editor saves on scene switching; corkboard quick edit and outline filters; storyline/matrix rendering; character/profile data; settings/worldbuilding; timelines/events; premise saves; and several authorization boundaries.
+- `ImportExportTest` covers manuscript preview/commit, manuscript formats, project backup/restore, and unauthorized access.
+- There is no dedicated test enumerating all 11 URL-backed tab values or testing browser debounce timing. Existing Livewire tests exercise the main server-side save and selection behavior.
+
+### Diagnostics and first extraction decision
+
+- **Unused `Storyline` import:** the pre-refactor `Workspace.php` imported this model without a class reference.
+- **`stdClass::scenes()` report:** inspected the `scenes()` call sites and their Eloquent relationship pipelines (`Novel::chapters()->first()`, `Scene::chapter`, `Chapter::scenes()`, and `Storyline::scenes()`). The relationship methods did not specify related-model generics, which could explain a language-server inference loss. No PHP Language Server diagnostics tool was available in this session.
+- The `render()` inference warning cannot be queried through the available tools. Its current implementation is still large; reduce complexity incrementally rather than suppressing it or claiming that warning is resolved.
+- First PHP extraction: move the tab/modal-scoped storyline query and character/storyline matrix preparation into a focused query class with explicit inputs and typed Eloquent collections. Keep authorization, Livewire state, public actions, and Blade contracts in `Workspace`. The existing matrix behavior test protects its output; add query-scoping coverage for inactive tabs.
+
+### Continuation baseline commands
+
+- `php artisan about`: passed; Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8.
+- `php artisan test`: passed, 50 tests / 229 assertions.
+- `vendor\bin\pint.bat --test`: passed.
+- `php artisan route:list -vv`: passed, 30 routes.
+- `composer validate --no-check-publish`: passed.
+- `composer audit --locked`: passed; no advisories.
+- `npm run build`: passed; existing background-image resolution warning noted above.
+- `git diff --check`: passed.
+
+### First PHP extraction — storyline matrix data
+
+- Added `app/Livewire/Pages/Novels/Workspace/Queries/StorylineMatrixQuery.php`. Its explicit inputs are the novel, active tab, new-event-modal visibility, and already-loaded character collection; its typed output is the storyline collection and matrix data used by the existing Blade view.
+- The query class owns the existing tab/modal conditions, eager loading and scene count for the storyline/matrix tabs, and character-to-storyline POV scene mapping. `Workspace::render()` now coordinates this call and passes through the same `storylines` and `matrixData` view variables.
+- Removed the genuinely unused `Storyline` import from `Workspace.php`. No public properties, Livewire actions/signatures, authorization, validation, URL state, event dispatches, persistence, view contracts, schema, routes, or dependencies changed.
+- Added `test_workspace_loads_storyline_scene_data_only_for_relevant_tabs()` to verify that the premise tab does not query storyline data and that the matrix tab loads storyline and scene-storyline data. The existing matrix rendering regression remains in place.
+- The extraction preserves the prior query conditions, including loading storyline data when the new-event modal is open. No query semantics or performance behavior were intentionally changed. `Workspace.php` is now 2,314 lines.
+
+### Diagnostics after source refactor
+
+- **Unused `Storyline` import:** resolved; the import was not referenced in `Workspace.php` and was removed.
+- **`stdClass::scenes()` report:** the relevant call paths use Eloquent results: `Novel::chapters()->first()`, `Scene::chapter`, `Chapter::scenes()`, and `Storyline::scenes()`. Their relation declarations previously omitted model generics, so added accurate `HasMany<Chapter, $this>`, `BelongsTo<Chapter, $this>`, `HasMany<Scene, $this>`, and `BelongsToMany<Scene, $this>` PHPDoc return types. The extracted matrix query also documents its `Storyline`/`Scene` collection contract. Runtime behavior is unchanged. The PHP Language Server diagnostic view was unavailable, so an editor diagnostic cannot be confirmed as cleared.
+- **`render()` type-inference limitation:** not confirmed as resolved. Query and matrix preparation moved out of `render()`, but the method remains large; no PHP Language Server diagnostic tool was available to re-check the warning.
+
+### Verification after first PHP extraction
+
+| Command | Result |
+| --- | --- |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 39 tests / 172 assertions |
+| `php artisan test` | Passed: 51 tests / 233 assertions (baseline: 50 / 229) |
+| `vendor\bin\pint.bat --test` | Passed |
+| `php artisan route:list -vv` | Passed: 30 routes |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `npm run build` | Passed; same existing `/images/book-shelves.png` warning |
+| `git diff --check` and `php -l` on changed PHP files | Passed |
+
+### Exact next step
+
+Continue the PHP refactor with one tab-scoped query group from `render()` (chapter/scene preparation is the next candidate). Keep its explicit tab/filter inputs and existing conditional query behavior, add a focused regression before moving it, and do not alter the unconditional word-count query. Re-check the PHP diagnostics if Language Server tooling becomes available. Once the component's query/view preparation is stable, resume Blade decomposition with the outline, then corkboard, then editor/navigator/inspector; afterward continue the confirmed route/action workstream. Phase 7 remains in progress.

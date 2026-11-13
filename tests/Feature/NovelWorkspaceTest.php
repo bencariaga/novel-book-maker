@@ -114,6 +114,45 @@ class NovelWorkspaceTest extends TestCase
         $this->assertContains('magic_systems', $queriedTables);
     }
 
+    public function test_workspace_loads_storyline_scene_data_only_for_relevant_tabs(): void
+    {
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Hidden Motive',
+            'sort_order' => 1,
+        ]);
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'A Quiet Clue',
+            'sort_order' => 1,
+        ]);
+        $scene->storylines()->attach($storyline->id);
+
+        $queries = [];
+
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        $queries = [];
+        $component->set('activeTab', 'premise');
+        $this->assertFalse(collect($queries)->contains(fn ($sql) => str_contains($sql, 'storylines')));
+
+        $queries = [];
+        $component->set('activeTab', 'matrix')->assertSet('activeTab', 'matrix');
+        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'storylines')));
+        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'scene_storylines')));
+    }
+
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
     {
         $this->actingAs($this->otherUser)

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Novels;
 
+use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Culture;
@@ -15,7 +16,6 @@ use App\Models\Religion;
 use App\Models\Scene;
 use App\Models\Setting;
 use App\Models\Species;
-use App\Models\Storyline;
 use App\Models\Technology;
 use App\Models\Timeline;
 use App\Services\ExportService;
@@ -2090,46 +2090,14 @@ class Workspace extends Component
                 ->get()
             : collect();
 
-        $needsDetailedStorylines = in_array($this->activeTab, ['storylines', 'matrix'], true)
-            || $this->showNewEventModal;
-        $needsStorylines = in_array($this->activeTab, ['editor', 'corkboard', 'outline', 'storylines', 'matrix'], true)
-            || $this->showNewEventModal;
-        $storylines = collect();
-
-        if ($needsStorylines) {
-            $storylinesQuery = $this->novel->storylines();
-
-            if ($needsDetailedStorylines) {
-                $storylinesQuery
-                    ->with(['scenes' => fn ($q) => $q->with('chapter')->orderBy('sort_order')])
-                    ->withCount('scenes');
-            }
-
-            $storylines = $storylinesQuery->orderBy('sort_order')->get();
-        }
-
-        $matrixData = [];
-        if ($this->activeTab === 'matrix') {
-            // Character-Storyline Matrix: map POV scenes by character and storyline.
-            foreach ($characters as $char) {
-                $charMatrix = [
-                    'character' => $char,
-                    'storylines' => [],
-                ];
-
-                foreach ($storylines as $sLine) {
-                    $povScenes = $sLine->scenes->where('pov_character_id', $char->id);
-
-                    $charMatrix['storylines'][$sLine->id] = [
-                        'storyline' => $sLine,
-                        'pov_scenes_count' => $povScenes->count(),
-                        'scenes' => $povScenes,
-                    ];
-                }
-
-                $matrixData[] = $charMatrix;
-            }
-        }
+        $storylineData = app(StorylineMatrixQuery::class)->forWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->showNewEventModal,
+            $characters,
+        );
+        $storylines = $storylineData['storylines'];
+        $matrixData = $storylineData['matrixData'];
 
         $franchiseId = $this->novel->franchise_id;
         $wTerm = '%' . trim($this->worldSearch) . '%';

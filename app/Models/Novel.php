@@ -28,6 +28,9 @@ class Novel extends Model
         return $this->belongsTo(Franchise::class);
     }
 
+    /**
+     * @return HasMany<Chapter, $this>
+     */
     public function chapters(): HasMany
     {
         return $this->hasMany(Chapter::class);

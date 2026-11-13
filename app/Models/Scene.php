@@ -14,6 +14,9 @@ class Scene extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return BelongsTo<Chapter, $this>
+     */
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);
