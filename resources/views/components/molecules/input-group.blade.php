@@ -1,4 +1,4 @@
-@props(['id', 'name', 'type' => 'text', 'label' => null, 'icon' => null, 'placeholder' => null, 'required' => false, 'value' => null, 'autocomplete' => null])
+@props(['id', 'name', 'type' => 'text', 'label' => null, 'icon' => null, 'placeholder' => null, 'required' => false, 'value' => null, 'autocomplete' => null, 'autofocus' => false])
 
 <div>
     @if ($label)
@@ -20,6 +20,7 @@
             :autocomplete="$autocomplete"
             :required="$required"
             :placeholder="$placeholder"
+            :autofocus="$autofocus"
             :has-icon="filled($icon)"
         />
     </div>

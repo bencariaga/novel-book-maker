@@ -64,13 +64,5 @@
             </span>
         </button>
 
-        @auth
-            <form action="{{ route('logout') }}" method="POST" class="hidden sm:inline-block">
-                @csrf
-                <button type="submit" class="ghost-button px-3 py-1.5 text-xs">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
-                </button>
-            </form>
-        @endauth
     </div>
 </header>

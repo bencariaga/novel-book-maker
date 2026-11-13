@@ -10,6 +10,8 @@ use App\Models\Scene;
 use App\Models\User;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class StabilizationRegressionTest extends TestCase
@@ -136,6 +138,37 @@ class StabilizationRegressionTest extends TestCase
             ->assertSee('Standalone Novel')
             ->assertDontSee('Other Franchise')
             ->assertDontSee('Other Novel');
+    }
+
+    public function test_users_can_request_and_complete_a_password_reset(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'alice@example.com',
+            'password' => 'old-password',
+        ]);
+
+        $this->from(route('login'))
+            ->post(route('password.email'), ['email' => $user->email])
+            ->assertRedirect(route('login'));
+
+        $token = Password::broker()->createToken($user);
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->assertOk();
+
+        $this->from(route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->post(route('password.update'), [
+                'token' => $token,
+                'email' => $user->email,
+                'password' => 'new-password-123',
+                'password_confirmation' => 'new-password-123',
+            ])
+            ->assertRedirect(route('login'));
+
+        $this->assertTrue(Auth::attempt([
+            'email' => $user->email,
+            'password' => 'new-password-123',
+        ]));
     }
 
     public function test_user_mass_assignment_rules_are_not_globally_disabled(): void

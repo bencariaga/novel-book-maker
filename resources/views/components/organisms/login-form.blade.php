@@ -15,6 +15,7 @@
                 :placeholder="$field['placeholder']"
                 :required="$field['required']"
                 :value="$field['value']"
+                :autofocus="$field['autofocus'] ?? false"
             />
         @endforeach
 
@@ -27,7 +28,19 @@
                 </x-atoms.label>
             </div>
 
-            <div class="text-[9px] font-semibold tracking-[0.15em] text-slate-400 uppercase">Secure workspace</div>
+            <a
+                href="{{ route('password.request') }}"
+                class="text-[11px] font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200"
+            >
+                Forgot password?
+            </a>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+            <div class="inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.15em] text-slate-500 uppercase dark:text-slate-400">
+                <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                <span>Secure Workspace</span>
+            </div>
         </div>
 
         <div class="pt-1">

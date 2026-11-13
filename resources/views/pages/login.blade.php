@@ -1,7 +1,7 @@
 @php
     $fields = [
-        ['id' => 'email', 'name' => 'email', 'type' => 'email', 'label' => 'Email Address', 'icon' => 'fa-envelope', 'autocomplete' => 'email', 'placeholder' => 'test@example.com', 'required' => true, 'value' => old('email')],
-        ['id' => 'password', 'name' => 'password', 'type' => 'password', 'label' => 'Password', 'icon' => 'fa-lock', 'autocomplete' => 'current-password', 'placeholder' => 'Your password', 'required' => true, 'value' => null],
+        ['id' => 'email', 'name' => 'email', 'type' => 'email', 'label' => 'Email Address', 'icon' => 'fa-envelope', 'autocomplete' => 'email', 'placeholder' => 'you@example.com', 'required' => true, 'value' => old('email'), 'autofocus' => true],
+        ['id' => 'password', 'name' => 'password', 'type' => 'password', 'label' => 'Password', 'icon' => 'fa-lock', 'autocomplete' => 'current-password', 'placeholder' => 'Enter your password', 'required' => true, 'value' => null, 'autofocus' => false],
     ];
 @endphp
 
@@ -38,6 +38,12 @@
             <div class="login-pill py-1.5 text-xs">Writing</div>
             <div class="login-pill py-1.5 text-xs">Research</div>
         </div>
+
+        @if (session('status'))
+            <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-900/80 dark:bg-emerald-950/60 dark:text-emerald-300">
+                {{ session('status') }}
+            </div>
+        @endif
 
         <x-organisms.login-form :fields="$fields" />
     </div>
