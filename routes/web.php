@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('pages.login'));
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
-    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
-    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::middleware('guest')->controller(AuthController::class)->group(function () {
+    Route::get('/login', 'showLogin')->name('login');
+    Route::post('/login', 'login')->name('login.store');
+    Route::get('/forgot-password', 'showForgotPassword')->name('password.request');
+    Route::post('/forgot-password', 'sendResetLink')->name('password.email');
+    Route::get('/reset-password/{token}', 'showResetPassword')->name('password.reset');
+    Route::post('/reset-password', 'resetPassword')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -26,11 +26,20 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/search', SearchIndexPage::class)->name('search.index');
-    Route::get('/franchises/{franchise:slug}', [FranchiseController::class, 'show'])->name('franchises.show');
-    Route::get('/franchises/{franchise:slug}/worldbuilding', [FranchiseController::class, 'worldbuilding'])->name('franchises.worldbuilding');
-    Route::get('/franchises/{franchise:slug}/story-planning', [FranchiseController::class, 'storyPlanning'])->name('franchises.story-planning');
-    Route::get('/novels/{novel:slug}', [NovelController::class, 'show'])->name('novels.show');
-    Route::get('/novels/{novel:slug}/write', NovelWorkspacePage::class)->name('novels.write');
-    Route::get('/characters', CharacterIndexPage::class)->name('characters.index');
-    Route::get('/characters/{character}', CharacterShowPage::class)->name('characters.show');
+
+    Route::prefix('franchises/{franchise:slug}')->name('franchises.')->controller(FranchiseController::class)->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::get('/story-planning', 'storyPlanning')->name('story-planning');
+        Route::get('/worldbuilding', 'worldbuilding')->name('worldbuilding');
+    });
+
+    Route::prefix('novels/{novel:slug}')->name('novels.')->group(function () {
+        Route::get('/', [NovelController::class, 'show'])->name('show');
+        Route::get('/write', NovelWorkspacePage::class)->name('write');
+    });
+
+    Route::prefix('characters')->name('characters.')->group(function () {
+        Route::get('/', CharacterIndexPage::class)->name('index');
+        Route::get('/{character}', CharacterShowPage::class)->name('show');
+    });
 });

@@ -37,7 +37,7 @@
                 ->get();
         @endphp
         @if ($recentNovels->isNotEmpty())
-            <div class="border-t border-slate-200/80 pt-2 dark:border-slate-800">
+            <div class="border-t border-slate-200/80 pt-3 dark:border-slate-800">
                 <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Recent Manuscripts</p>
                 <div class="mt-2 space-y-1">
                     @foreach ($recentNovels as $recent)
@@ -50,7 +50,7 @@
                                 <i class="fa-solid fa-feather-pointed text-[10px] opacity-70 group-hover:text-teal-600"></i>
                                 {{ $recent->title }}
                             </span>
-                            <span class="text-[10px] opacity-60">Write</span>
+                            <span class="text-[10px] font-semibold text-teal-700 opacity-80 dark:text-teal-400">Write</span>
                         </a>
                     @endforeach
                 </div>
@@ -61,19 +61,20 @@
     {{-- User Profile Card & Signout --}}
     @auth
         <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white/70 p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900/60">
-            <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
                     <p class="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                         {{ auth()->user()->name }}
                     </p>
                     <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ auth()->user()->email }}</p>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST" class="shrink-0">
                     @csrf
                     <button
                         type="submit"
                         class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                         title="Logout"
+                        aria-label="Log out"
                     >
                         <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
                     </button>

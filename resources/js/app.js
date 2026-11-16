@@ -1,8 +1,14 @@
-const theme = localStorage.getItem('novel-theme') || 'light';
-document.documentElement.classList.toggle('dark', theme === 'dark');
+const getPreferredTheme = () => {
+    const saved = localStorage.getItem('novel-theme');
+    if (saved === 'dark' || saved === 'light') {
+        return saved;
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
 
-const updateThemeToggleState = () => {
-    const isDark = document.documentElement.classList.contains('dark');
+const applyTheme = (theme) => {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
 
     document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
         toggle.setAttribute('aria-pressed', String(isDark));
@@ -17,13 +23,29 @@ const updateThemeToggleState = () => {
     });
 };
 
-updateThemeToggleState();
+// Initial sync
+applyTheme(getPreferredTheme());
 
+// Click event listener
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-theme-toggle]');
     if (!toggle) return;
 
-    const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('novel-theme', isDark ? 'dark' : 'light');
-    updateThemeToggleState();
+    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    localStorage.setItem('novel-theme', newTheme);
+    applyTheme(newTheme);
+});
+
+// Sync on system theme change if no explicit choice saved
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem('novel-theme')) {
+        applyTheme(e.matches ? 'dark' : 'light');
+    }
+});
+
+// Livewire navigate sync
+document.addEventListener('livewire:navigated', () => {
+    applyTheme(getPreferredTheme());
 });

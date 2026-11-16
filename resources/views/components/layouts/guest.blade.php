@@ -10,6 +10,15 @@
     </title>
     <link rel="icon" type="image/png" href="{{ asset('images/novel-book-maker-logo.png') }}" />
 
+    <script>
+        (function() {
+            const saved = localStorage.getItem('novel-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved === 'dark' || (!saved && prefersDark);
+            document.documentElement.classList.toggle('dark', isDark);
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

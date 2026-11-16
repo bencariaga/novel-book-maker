@@ -46,23 +46,6 @@
         </a>
 
         {{-- Dark / Light Mode Switcher --}}
-        <button
-            type="button"
-            class="theme-toggle theme-toggle-small"
-            data-theme-toggle
-            aria-label="Toggle dark mode"
-            aria-pressed="false"
-        >
-            <span class="theme-toggle-track">
-                <span class="theme-toggle-indicator"></span>
-                <span class="theme-toggle-option sun is-active" data-theme-option="sun" aria-hidden="true">
-                    <i class="fa-solid fa-sun"></i>
-                </span>
-                <span class="theme-toggle-option moon" data-theme-option="moon" aria-hidden="true">
-                    <i class="fa-solid fa-moon"></i>
-                </span>
-            </span>
-        </button>
-
+        <x-atoms.theme-toggle small />
     </div>
 </header>
