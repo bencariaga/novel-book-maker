@@ -49,3 +49,32 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 document.addEventListener('livewire:navigated', () => {
     applyTheme(getPreferredTheme());
 });
+
+// Livewire Navigation Progress Bar
+let progressTimeout = null;
+
+document.addEventListener('livewire:navigating', () => {
+    const bar = document.getElementById('nprogress-bar');
+    if (bar) {
+        bar.style.opacity = '1';
+        bar.style.width = '25%';
+        clearTimeout(progressTimeout);
+        progressTimeout = setTimeout(() => {
+            if (bar) bar.style.width = '70%';
+        }, 150);
+    }
+});
+
+document.addEventListener('livewire:navigated', () => {
+    const bar = document.getElementById('nprogress-bar');
+    if (bar) {
+        bar.style.width = '100%';
+        clearTimeout(progressTimeout);
+        setTimeout(() => {
+            bar.style.opacity = '0';
+            setTimeout(() => {
+                bar.style.width = '0%';
+            }, 250);
+        }, 200);
+    }
+});

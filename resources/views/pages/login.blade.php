@@ -55,5 +55,12 @@
         @endif
 
         <x-organisms.login-form :fields="$fields" />
+
+        <div class="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+            Don't have an account yet?
+            <a href="{{ route('register') }}" class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">
+                Create an account
+            </a>
+        </div>
     </div>
 </x-templates.auth-layout>

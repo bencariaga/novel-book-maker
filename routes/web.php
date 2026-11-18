@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FranchiseController;
 use App\Http\Controllers\NovelController;
+use App\Http\Controllers\ProfileController;
 use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
 use App\Livewire\Pages\Characters\Show as CharacterShowPage;
 use App\Livewire\Pages\Novels\Workspace as NovelWorkspacePage;
@@ -15,6 +16,8 @@ Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
     Route::post('/login', 'login')->name('login.store');
+    Route::get('/register', 'showRegister')->name('register');
+    Route::post('/register', 'register')->name('register.store');
     Route::get('/forgot-password', 'showForgotPassword')->name('password.request');
     Route::post('/forgot-password', 'sendResetLink')->name('password.email');
     Route::get('/reset-password/{token}', 'showResetPassword')->name('password.reset');
@@ -27,17 +30,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/search', SearchIndexPage::class)->name('search.index');
 
+    // Profile Management
+    Route::prefix('profile')->name('profile.')->controller(ProfileController::class)->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::put('/', 'update')->name('update');
+        Route::put('/password', 'updatePassword')->name('password');
+    });
+
+    // Novels Library & Workspace
+    Route::get('/novels', [NovelController::class, 'index'])->name('novels.index');
+    Route::prefix('novels/{novel:slug}')->name('novels.')->group(function () {
+        Route::get('/', [NovelController::class, 'show'])->name('show');
+        Route::get('/write', NovelWorkspacePage::class)->name('write');
+    });
+
+    // Franchises Library & Worldbuilding
+    Route::get('/franchises', [FranchiseController::class, 'index'])->name('franchises.index');
     Route::prefix('franchises/{franchise:slug}')->name('franchises.')->controller(FranchiseController::class)->group(function () {
         Route::get('/', 'show')->name('show');
         Route::get('/story-planning', 'storyPlanning')->name('story-planning');
         Route::get('/worldbuilding', 'worldbuilding')->name('worldbuilding');
     });
 
-    Route::prefix('novels/{novel:slug}')->name('novels.')->group(function () {
-        Route::get('/', [NovelController::class, 'show'])->name('show');
-        Route::get('/write', NovelWorkspacePage::class)->name('write');
-    });
-
+    // Characters Bible
     Route::prefix('characters')->name('characters.')->group(function () {
         Route::get('/', CharacterIndexPage::class)->name('index');
         Route::get('/{character}', CharacterShowPage::class)->name('show');

@@ -1,0 +1,430 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Franchise;
+use App\Models\Novel;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Tests\TestCase;
+
+class Phase2AuthenticationAndNavigationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_registration_screen_can_be_rendered(): void
+    {
+        $response = $this->get(route('register'));
+
+        $response->assertOk()
+            ->assertSee('Create your account')
+            ->assertSee('Already have an account?');
+    }
+
+    public function test_new_users_can_register_and_are_automatically_authenticated(): void
+    {
+        $response = $this->post(route('register.store'), [
+            'name' => 'Jane Austen',
+            'email' => 'jane@example.com',
+            'password' => 'Pride&Prejudice123',
+            'password_confirmation' => 'Pride&Prejudice123',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'name' => 'Jane Austen',
+            'email' => 'jane@example.com',
+        ]);
+
+        $user = User::where('email', 'jane@example.com')->first();
+        $this->assertTrue(Hash::check('Pride&Prejudice123', $user->password));
+    }
+
+    public function test_registration_requires_valid_data(): void
+    {
+        $response = $this->post(route('register.store'), [
+            'name' => '',
+            'email' => 'invalid-email',
+            'password' => 'short',
+            'password_confirmation' => 'mismatch',
+        ]);
+
+        $response->assertSessionHasErrors(['name', 'email', 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_registration_rejects_duplicate_email(): void
+    {
+        User::factory()->create([
+            'email' => 'existing@example.com',
+        ]);
+
+        $response = $this->post(route('register.store'), [
+            'name' => 'Duplicate User',
+            'email' => 'existing@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertGuest();
+    }
+
+    public function test_login_with_remember_me_sets_remember_cookie(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'remember@example.com',
+            'password' => Hash::make('Secret123!'),
+        ]);
+
+        $response = $this->post(route('login.store'), [
+            'email' => 'remember@example.com',
+            'password' => 'Secret123!',
+            'remember' => 'on',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard'));
+
+        $cookieFound = false;
+        foreach ($response->headers->getCookies() as $cookie) {
+            if (str_starts_with($cookie->getName(), 'remember_web_')) {
+                $cookieFound = true;
+                break;
+            }
+        }
+
+        $this->assertTrue($cookieFound, 'Remember web cookie was not set when Remember Me was checked.');
+    }
+
+    public function test_login_without_remember_me_does_not_set_remember_cookie(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'noremember@example.com',
+            'password' => Hash::make('Secret123!'),
+        ]);
+
+        $response = $this->post(route('login.store'), [
+            'email' => 'noremember@example.com',
+            'password' => 'Secret123!',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard'));
+
+        $cookieFound = false;
+        foreach ($response->headers->getCookies() as $cookie) {
+            if (str_starts_with($cookie->getName(), 'remember_web_')) {
+                $cookieFound = true;
+                break;
+            }
+        }
+
+        $this->assertFalse($cookieFound, 'Remember web cookie was unexpectedly set when Remember Me was omitted.');
+    }
+
+    public function test_logout_invalidates_session_and_clears_auth(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('logout'));
+
+        $this->assertGuest();
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_password_can_be_reset_with_valid_token(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'author@example.com',
+            'password' => Hash::make('OldPassword123!'),
+        ]);
+
+        $token = Password::createToken($user);
+
+        $response = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]));
+        $response->assertOk()
+            ->assertSee('Set a new password');
+
+        $updateResponse = $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'NewPassword123!',
+            'password_confirmation' => 'NewPassword123!',
+        ]);
+
+        $updateResponse->assertRedirect(route('login'));
+        $this->assertTrue(Hash::check('NewPassword123!', $user->fresh()->password));
+    }
+
+    public function test_password_reset_fails_with_invalid_token(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'author@example.com',
+            'password' => Hash::make('OldPassword123!'),
+        ]);
+
+        $response = $this->post(route('password.update'), [
+            'token' => 'invalid-token-value',
+            'email' => $user->email,
+            'password' => 'NewPassword123!',
+            'password_confirmation' => 'NewPassword123!',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()->password));
+    }
+
+    public function test_profile_page_requires_authentication(): void
+    {
+        $response = $this->get(route('profile.edit'));
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_authenticated_user_can_view_profile_page(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Virginia Woolf',
+            'email' => 'virginia@example.com',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('profile.edit'));
+
+        $response->assertOk()
+            ->assertSee('Author Profile')
+            ->assertSee('Virginia Woolf')
+            ->assertSee('virginia@example.com');
+    }
+
+    public function test_user_can_update_profile_details(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Old Name',
+            'email' => 'old@example.com',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profile.update'), [
+            'name' => 'Updated Name',
+            'email' => 'updated@example.com',
+        ]);
+
+        $response->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('status', 'Profile information updated successfully.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => 'Updated Name',
+            'email' => 'updated@example.com',
+        ]);
+    }
+
+    public function test_profile_email_update_rejects_duplicate_email(): void
+    {
+        $user1 = User::factory()->create(['email' => 'first@example.com']);
+        $user2 = User::factory()->create(['email' => 'second@example.com']);
+
+        $response = $this->actingAs($user2)->put(route('profile.update'), [
+            'name' => 'Second User',
+            'email' => 'first@example.com',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertEquals('second@example.com', $user2->fresh()->email);
+    }
+
+    public function test_user_can_update_password_with_correct_current_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('CurrentSecret123!'),
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profile.password'), [
+            'current_password' => 'CurrentSecret123!',
+            'password' => 'BrandNewPassword123!',
+            'password_confirmation' => 'BrandNewPassword123!',
+        ]);
+
+        $response->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('status', 'Password changed successfully.');
+
+        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()->password));
+    }
+
+    public function test_profile_password_update_fails_with_incorrect_current_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('CurrentSecret123!'),
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profile.password'), [
+            'current_password' => 'WrongPassword123!',
+            'password' => 'BrandNewPassword123!',
+            'password_confirmation' => 'BrandNewPassword123!',
+        ]);
+
+        $response->assertSessionHasErrors(['current_password']);
+        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()->password));
+    }
+
+    public function test_profile_password_update_fails_with_mismatched_confirmation(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('CurrentSecret123!'),
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profile.password'), [
+            'current_password' => 'CurrentSecret123!',
+            'password' => 'BrandNewPassword123!',
+            'password_confirmation' => 'DifferentPassword123!',
+        ]);
+
+        $response->assertSessionHasErrors(['password']);
+        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()->password));
+    }
+
+    public function test_novels_index_renders_standalone_and_authorized_franchise_novels(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $userFranchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'User Franchise',
+            'slug' => 'user-franchise',
+        ]);
+
+        $otherFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Other Franchise',
+            'slug' => 'other-franchise',
+        ]);
+
+        $userNovel = Novel::create([
+            'franchise_id' => $userFranchise->id,
+            'title' => 'My Personal Opus',
+            'slug' => 'my-personal-opus',
+            'author_name' => 'User Author',
+        ]);
+
+        $standaloneNovel = Novel::create([
+            'franchise_id' => null,
+            'title' => 'Standalone Masterpiece',
+            'slug' => 'standalone-masterpiece',
+            'author_name' => 'Anon Author',
+        ]);
+
+        $forbiddenNovel = Novel::create([
+            'franchise_id' => $otherFranchise->id,
+            'title' => 'Forbidden Realm',
+            'slug' => 'forbidden-realm',
+            'author_name' => 'Other Author',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('novels.index'));
+
+        $response->assertOk()
+            ->assertSee('My Personal Opus')
+            ->assertSee('Standalone Masterpiece')
+            ->assertDontSee('Forbidden Realm');
+    }
+
+    public function test_franchises_index_renders_only_authenticated_users_franchises(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $myFranchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'My Cosmic Chronicles',
+            'slug' => 'my-cosmic-chronicles',
+        ]);
+
+        $otherFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Hidden Galactic Empire',
+            'slug' => 'hidden-galactic-empire',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('franchises.index'));
+
+        $response->assertOk()
+            ->assertSee('My Cosmic Chronicles')
+            ->assertDontSee('Hidden Galactic Empire');
+    }
+
+    public function test_novel_show_resolves_via_slug_and_enforces_authorization(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $userFranchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'Epic Stories',
+            'slug' => 'epic-stories',
+        ]);
+
+        $otherFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Private Vault',
+            'slug' => 'private-vault',
+        ]);
+
+        $userNovel = Novel::create([
+            'franchise_id' => $userFranchise->id,
+            'title' => 'The Grand Odyssey',
+            'slug' => 'the-grand-odyssey',
+            'author_name' => 'Traveler',
+        ]);
+
+        $otherNovel = Novel::create([
+            'franchise_id' => $otherFranchise->id,
+            'title' => 'Private Diary',
+            'slug' => 'private-diary',
+            'author_name' => 'Secret',
+        ]);
+
+        // Authorized user can view their novel via slug
+        $this->actingAs($user)
+            ->get(route('novels.show', $userNovel))
+            ->assertOk()
+            ->assertSee('The Grand Odyssey');
+
+        // Unauthorized user cannot view other user's novel
+        $this->actingAs($user)
+            ->get(route('novels.show', $otherNovel))
+            ->assertForbidden();
+    }
+
+    public function test_franchise_show_resolves_via_slug_and_enforces_authorization(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $myFranchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'Kingdom of Light',
+            'slug' => 'kingdom-of-light',
+        ]);
+
+        $otherFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Kingdom of Shadows',
+            'slug' => 'kingdom-of-shadows',
+        ]);
+
+        // Authorized access via slug
+        $this->actingAs($user)
+            ->get(route('franchises.show', $myFranchise))
+            ->assertOk()
+            ->assertSee('Kingdom of Light');
+
+        // Unauthorized access forbidden
+        $this->actingAs($user)
+            ->get(route('franchises.show', $otherFranchise))
+            ->assertForbidden();
+    }
+}

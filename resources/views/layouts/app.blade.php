@@ -35,16 +35,18 @@
 
             $navItems = [
                 ['label' => 'Dashboard', 'href' => route('dashboard'), 'icon' => 'fa-house', 'pattern' => 'dashboard'],
-                ['label' => 'Novels', 'href' => route('dashboard') . '#novels', 'icon' => 'fa-book-open', 'pattern' => 'novels'],
-                ['label' => 'Characters', 'href' => route('characters.index'), 'icon' => 'fa-user-group', 'pattern' => 'characters'],
-                ['label' => 'Franchises', 'href' => route('dashboard'), 'icon' => 'fa-earth-americas', 'pattern' => 'franchises'],
-                ['label' => 'Search', 'href' => route('search.index'), 'icon' => 'fa-magnifying-glass', 'pattern' => 'search'],
+                ['label' => 'Novels', 'href' => route('novels.index'), 'icon' => 'fa-book-open', 'pattern' => 'novels*'],
+                ['label' => 'Characters', 'href' => route('characters.index'), 'icon' => 'fa-user-group', 'pattern' => 'characters*'],
+                ['label' => 'Franchises', 'href' => route('franchises.index'), 'icon' => 'fa-earth-americas', 'pattern' => 'franchises*'],
+                ['label' => 'Search', 'href' => route('search.index'), 'icon' => 'fa-magnifying-glass', 'pattern' => 'search*'],
             ];
 
             $pageTitle = $title ?? null;
         @endphp
 
         <div class="min-h-full px-2.5 py-3 sm:px-4 sm:py-4 lg:px-6">
+            <div id="nprogress-bar" aria-hidden="true"></div>
+            <x-atoms.toast />
             <a
                 href="#main-content"
                 class="sr-only z-[60] rounded-lg bg-white px-4 py-2 font-semibold text-slate-900 shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 dark:bg-slate-900 dark:text-white"
@@ -135,10 +137,10 @@
 
                         <div class="border-t border-slate-200 pt-4 dark:border-slate-800">
                             <div class="flex items-center justify-between">
-                                <div class="text-xs">
-                                    <p class="font-bold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</p>
+                                <a href="{{ route('profile.edit') }}" class="group block text-xs hover:opacity-80">
+                                    <p class="font-bold text-slate-800 group-hover:text-primary-600 dark:text-slate-200 dark:group-hover:text-primary-400">{{ auth()->user()->name }}</p>
                                     <p class="max-w-[180px] truncate text-slate-400">{{ auth()->user()->email }}</p>
-                                </div>
+                                </a>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" class="text-xs font-bold text-rose-600 hover:underline">

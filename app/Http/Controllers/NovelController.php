@@ -8,6 +8,19 @@ use Illuminate\View\View;
 
 class NovelController extends Controller
 {
+    public function index(): View
+    {
+        $franchiseIds = auth()->user()->franchises()->pluck('id')->all();
+
+        $novels = Novel::query()
+            ->where(fn ($query) => $query->whereNull('franchise_id')->orWhereIn('franchise_id', $franchiseIds))
+            ->with(['franchise', 'chapters'])
+            ->latest()
+            ->get();
+
+        return view('novels.index', compact('novels'));
+    }
+
     public function show(Novel $novel): View
     {
         Gate::authorize('view', $novel);

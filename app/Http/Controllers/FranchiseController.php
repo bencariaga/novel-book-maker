@@ -8,6 +8,16 @@ use Illuminate\View\View;
 
 class FranchiseController extends Controller
 {
+    public function index(): View
+    {
+        $franchises = auth()->user()->franchises()
+            ->withCount('novels')
+            ->latest()
+            ->get();
+
+        return view('franchises.index', compact('franchises'));
+    }
+
     public function show(Franchise $franchise): View
     {
         Gate::authorize('view', $franchise);

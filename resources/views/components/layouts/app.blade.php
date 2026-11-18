@@ -21,6 +21,8 @@
     </head>
 
     <body class="min-h-screen font-sans text-slate-900 antialiased dark:text-slate-100">
+        <div id="nprogress-bar" aria-hidden="true"></div>
+        <x-atoms.toast />
         {{ $slot }}
     </body>
 </html>
