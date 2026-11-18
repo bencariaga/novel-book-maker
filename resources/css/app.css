@@ -88,7 +88,9 @@
         background: linear-gradient(90deg, #0a7d82, #2dd4bf);
         z-index: 99999;
         pointer-events: none;
-        transition: width 200ms ease, opacity 250ms ease;
+        transition:
+            width 200ms ease,
+            opacity 250ms ease;
         opacity: 0;
     }
 
@@ -234,7 +236,9 @@
         opacity: 0.4;
         font-size: 0.72rem;
         color: rgba(51, 65, 85, 0.8);
-        transition: opacity 200ms ease, color 200ms ease;
+        transition:
+            opacity 200ms ease,
+            color 200ms ease;
     }
 
     .theme-toggle-small .theme-toggle-option {
@@ -264,10 +268,10 @@
     }
 
     .login-card {
-        border-radius: 2rem;
+        border-radius: 1.5rem;
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 245, 238, 0.9));
         border: 1px solid rgba(255, 255, 255, 0.6);
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
         backdrop-filter: blur(20px);
     }
 
@@ -427,7 +431,22 @@
     }
 
     .field-input {
-        @apply block w-full rounded-xl border-0 bg-slate-100/70 py-3 text-slate-900 ring-1 ring-slate-200/90 transition ring-inset placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-700 focus:ring-inset dark:bg-slate-900/80 dark:text-slate-100 dark:ring-slate-700/80 dark:focus:bg-slate-950 dark:focus:ring-teal-500;
+        @apply block w-full rounded-xl border-0 bg-slate-100/70 px-3.5 py-2.5 text-slate-900 ring-1 ring-slate-300 transition ring-inset placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-700 focus:ring-inset dark:bg-slate-900/80 dark:text-slate-100 dark:ring-slate-600/80 dark:focus:bg-slate-950 dark:focus:ring-teal-400;
+    }
+
+    select.field-input {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.65rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25em 1.25em;
+        padding-right: 2.25rem;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        appearance: none;
+    }
+
+    .dark select.field-input {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
     }
 
     .nav-link {

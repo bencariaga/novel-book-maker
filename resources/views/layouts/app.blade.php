@@ -26,19 +26,19 @@
         @php
             $currentNav = match (true) {
                 request()->routeIs('dashboard') => 'dashboard',
-                request()->routeIs('novels.*') => 'novels',
+                request()->routeIs('search.*') || request()->routeIs('search.index') => 'search',
                 request()->routeIs('franchises.*') => 'franchises',
+                request()->routeIs('novels.*') => 'novels',
                 request()->routeIs('characters.*') => 'characters',
-                request()->routeIs('search.index') => 'search',
                 default => 'dashboard',
             };
 
             $navItems = [
                 ['label' => 'Dashboard', 'href' => route('dashboard'), 'icon' => 'fa-house', 'pattern' => 'dashboard'],
-                ['label' => 'Novels', 'href' => route('novels.index'), 'icon' => 'fa-book-open', 'pattern' => 'novels*'],
-                ['label' => 'Characters', 'href' => route('characters.index'), 'icon' => 'fa-user-group', 'pattern' => 'characters*'],
-                ['label' => 'Franchises', 'href' => route('franchises.index'), 'icon' => 'fa-earth-americas', 'pattern' => 'franchises*'],
-                ['label' => 'Search', 'href' => route('search.index'), 'icon' => 'fa-magnifying-glass', 'pattern' => 'search*'],
+                ['label' => 'Search', 'href' => route('search.index'), 'icon' => 'fa-magnifying-glass', 'pattern' => 'search'],
+                ['label' => 'Franchises', 'href' => route('franchises.index'), 'icon' => 'fa-earth-americas', 'pattern' => 'franchises'],
+                ['label' => 'Novels', 'href' => route('novels.index'), 'icon' => 'fa-book-open', 'pattern' => 'novels'],
+                ['label' => 'Characters', 'href' => route('characters.index'), 'icon' => 'fa-user-group', 'pattern' => 'characters'],
             ];
 
             $pageTitle = $title ?? null;

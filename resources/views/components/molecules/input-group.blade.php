@@ -44,6 +44,7 @@
                 @click="showPassword = !showPassword"
                 class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 focus:outline-none dark:hover:text-slate-200"
                 :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-pressed="showPassword ? 'true' : 'false'"
             >
                 <i class="fa-solid text-xs" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
             </button>

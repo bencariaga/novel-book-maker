@@ -364,6 +364,7 @@ class Workspace extends Component
     public function mount(Novel $novel): void
     {
         $this->novel = $novel;
+        $this->novel->loadMissing(['characters', 'chapters.scenes']);
         $this->authorize('view', $novel);
 
         $this->loadNovelInfo();

@@ -1,10 +1,10 @@
 @props(['activeTab' => 'editor'])
 
-<div class="surface-card flex scrollbar-none gap-1 overflow-x-auto p-1.5" role="group" aria-label="Workspace sections">
+<div class="surface-card flex flex-wrap gap-1 p-1.5" role="group" aria-label="Workspace sections">
     @foreach ([
         ['id' => 'editor', 'label' => 'Editor (Redaction)', 'icon' => 'fa-feather-pointed'],
         ['id' => 'corkboard', 'label' => 'Corkboard / Cards', 'icon' => 'fa-table-cells-large'],
-        ['id' => 'outline', 'label' => 'Outline', 'icon' => 'fa-list-tree'],
+        ['id' => 'outline', 'label' => 'Outline', 'icon' => 'fa-list-ul'],
         ['id' => 'premise', 'label' => 'Premise & Synopsis', 'icon' => 'fa-lightbulb'],
         ['id' => 'characters', 'label' => 'Characters', 'icon' => 'fa-users'],
         ['id' => 'storylines', 'label' => 'Plots & Storylines', 'icon' => 'fa-diagram-project'],

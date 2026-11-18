@@ -1,6 +1,6 @@
 <x-templates.auth-layout>
-    <div class="surface-panel login-card mx-auto w-full p-6 sm:p-8 lg:p-10">
-        <x-molecules.brand-header class="mb-5 justify-center" />
+    <div class="surface-panel login-card mx-auto w-full p-5 sm:p-7 lg:p-8">
+        <x-molecules.brand-header class="mb-4 justify-center" />
 
         <div class="text-center">
             <p class="page-kicker login-page-kicker">Create your account</p>

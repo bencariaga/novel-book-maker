@@ -1,6 +1,6 @@
 <x-templates.auth-layout>
-    <div class="surface-panel login-card mx-auto w-full p-6 sm:p-8 lg:p-10">
-        <x-molecules.brand-header class="mb-5 justify-center" />
+    <div class="surface-panel login-card mx-auto w-full p-5 sm:p-7 lg:p-8">
+        <x-molecules.brand-header class="mb-4 justify-center" />
 
         <div class="text-center">
             <p class="page-kicker login-page-kicker">Password recovery</p>
@@ -8,7 +8,7 @@
                 Reset your access
             </h2>
             <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-300">
-                Enter the email address tied to your workspace and we will send a secure reset link.
+                Enter your account email and choose a new password for your workspace.
             </p>
         </div>
 
@@ -35,9 +35,31 @@
                 autofocus
             />
 
+            <x-molecules.input-group
+                id="password"
+                name="password"
+                type="password"
+                label="New password"
+                icon="fa-lock"
+                autocomplete="new-password"
+                placeholder="Enter new password"
+                required
+            />
+
+            <x-molecules.input-group
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+                label="Confirm new password"
+                icon="fa-lock"
+                autocomplete="new-password"
+                placeholder="Repeat new password"
+                required
+            />
+
             <div class="pt-2">
-                <x-atoms.button type="submit" variant="primary" icon="fa-paper-plane" :full="true">
-                    Send reset link
+                <x-atoms.button type="submit" variant="primary" icon="fa-key" :full="true">
+                    Update Password
                 </x-atoms.button>
             </div>
         </form>

@@ -11,6 +11,21 @@
         },
     }"
 >
+    {{-- SAVING LOADING OVERLAY --}}
+    <div
+        wire:loading
+        wire:target="saveEditor, saveBookInfo, savePremise, saveQuickEditCard, saveCharacterIdentity, saveCharacterPersonality"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs transition-opacity"
+        style="display: none;"
+    >
+        <div class="flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-white/95 px-5 py-3.5 shadow-2xl dark:bg-slate-900/95">
+            <i class="fa-solid fa-circle-notch fa-spin text-lg text-teal-600 dark:text-teal-400"></i>
+            <div>
+                <p class="text-xs font-bold text-slate-900 dark:text-slate-100">Saving manuscript...</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Persisting changes securely</p>
+            </div>
+        </div>
+    </div>
     @if (!$distractionFree)
         {{-- TOP WORKSPACE STATUS BAR & GOAL PROGRESS --}}
         <header class="surface-panel flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
@@ -186,11 +201,36 @@
                         </div>
 
                         <div class="flex shrink-0 items-center gap-2">
+                            {{-- Undo and Redo Controls --}}
+                            <div class="flex items-center gap-1 border-r border-slate-200/80 pr-2 mr-1 dark:border-slate-800">
+                                <button
+                                    type="button"
+                                    @click="undo()"
+                                    :disabled="!canUndo"
+                                    title="Undo (Ctrl+Z)"
+                                    aria-label="Undo"
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                >
+                                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="redo()"
+                                    :disabled="!canRedo"
+                                    title="Redo (Ctrl+Y)"
+                                    aria-label="Redo"
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                >
+                                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                                </button>
+                            </div>
+
                             <x-atoms.badge :variant="$editorStatus" size="sm"> {{ $editorStatus }} </x-atoms.badge>
 
                             <x-atoms.button
                                 type="button"
                                 wire:click="saveEditor"
+                                wire:loading.attr="disabled"
                                 variant="primary"
                                 icon="fa-floppy-disk"
                             >
@@ -199,10 +239,44 @@
                         </div>
                     </div>
 
-                    {{-- Writing Surface Textarea with reliable debounced auto-save --}}
-                    <div class="relative">
+                    {{-- Writing Surface Textarea with reliable debounced auto-save & client-side undo/redo history --}}
+                    <div
+                        class="relative"
+                        x-data="{
+                            history: [$wire.entangle('editorContent').live],
+                            historyIndex: 0,
+                            isUpdating: false,
+                            get canUndo() { return this.historyIndex > 0; },
+                            get canRedo() { return this.historyIndex < this.history.length - 1; },
+                            record(content) {
+                                if (this.isUpdating) return;
+                                if (this.history[this.historyIndex] === content) return;
+                                this.history = this.history.slice(0, this.historyIndex + 1);
+                                this.history.push(content);
+                                if (this.history.length > 50) this.history.shift();
+                                else this.historyIndex++;
+                            },
+                            undo() {
+                                if (!this.canUndo) return;
+                                this.isUpdating = true;
+                                this.historyIndex--;
+                                $wire.set('editorContent', this.history[this.historyIndex]);
+                                this.$nextTick(() => { this.isUpdating = false; });
+                            },
+                            redo() {
+                                if (!this.canRedo) return;
+                                this.isUpdating = true;
+                                this.historyIndex++;
+                                $wire.set('editorContent', this.history[this.historyIndex]);
+                                this.$nextTick(() => { this.isUpdating = false; });
+                            }
+                        }"
+                        @keydown.window.ctrl.z.prevent="if ($event.target.tagName === 'TEXTAREA') undo()"
+                        @keydown.window.ctrl.y.prevent="if ($event.target.tagName === 'TEXTAREA') redo()"
+                    >
                         <textarea
                             wire:model.live.debounce.800ms="editorContent"
+                            @input="record($event.target.value)"
                             rows="22"
                             placeholder="Begin writing your narrative here..."
                             class="w-full resize-y rounded-2xl border-0 bg-white/95 p-5 font-serif text-base leading-relaxed text-slate-800 shadow-inner ring-1 ring-slate-200/80 focus:ring-2 focus:ring-teal-700 focus:outline-none sm:p-7 sm:text-lg dark:bg-slate-900/95 dark:text-slate-100 dark:ring-slate-800"
@@ -1208,9 +1282,9 @@
                                                 {{ $character->role ?? 'Role unspecified' }}
                                             </p>
                                         </div>
-                                        @if ($character->importance)
+                                        @if ($character->pivot?->significance)
                                             <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                                                {{ ucfirst($character->importance) }}
+                                                {{ ucfirst($character->pivot->significance) }}
                                             </span>
                                         @endif
                                     </div>
