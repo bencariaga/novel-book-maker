@@ -102,6 +102,15 @@
                                     >
                                         <i class="fa-solid fa-chevron-down"></i>
                                     </button>
+                                    <button
+                                        type="button"
+                                        wire:click.stop="deleteSelectedScene({{ $scene->id }})"
+                                        wire:confirm="Are you sure you want to delete this scene?"
+                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 hover:text-rose-400"
+                                        title="Delete scene"
+                                    >
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
                                 </div>
                             </div>
                         @endforeach

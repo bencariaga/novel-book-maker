@@ -1,5 +1,10 @@
+const getCookieTheme = () => {
+    const match = document.cookie.match(/(?:^|;\s*)novel-theme=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : null;
+};
+
 const getPreferredTheme = () => {
-    const saved = localStorage.getItem('novel-theme');
+    const saved = localStorage.getItem('novel-theme') || getCookieTheme();
     if (saved === 'dark' || saved === 'light') {
         return saved;
     }
@@ -9,6 +14,9 @@ const getPreferredTheme = () => {
 const applyTheme = (theme) => {
     const isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
+
+    // Keep cookie synchronized (1 year expiry, SameSite=Lax)
+    document.cookie = `novel-theme=${theme};path=/;max-age=31536000;SameSite=Lax`;
 
     document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
         toggle.setAttribute('aria-pressed', String(isDark));

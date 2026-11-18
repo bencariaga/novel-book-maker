@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full {{ request()->cookie('novel-theme') === 'dark' ? 'dark' : '' }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,10 +10,14 @@
 
         <script>
             (function() {
-                const saved = localStorage.getItem('novel-theme');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const isDark = saved === 'dark' || (!saved && prefersDark);
-                document.documentElement.classList.toggle('dark', isDark);
+                try {
+                    const cookieMatch = document.cookie.match(/(?:^|;\s*)novel-theme=([^;]*)/);
+                    const cookieTheme = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
+                    const saved = localStorage.getItem('novel-theme') || cookieTheme;
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    const isDark = saved === 'dark' || (!saved && prefersDark);
+                    document.documentElement.classList.toggle('dark', isDark);
+                } catch (e) {}
             })();
         </script>
 

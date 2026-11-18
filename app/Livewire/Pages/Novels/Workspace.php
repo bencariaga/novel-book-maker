@@ -1005,15 +1005,47 @@ class Workspace extends Component
             ->find($sceneId);
 
         if (!$scene) {
+            $this->saveNotification = 'Scene not found or already deleted.';
+            $this->dispatch('toast', message: 'Scene not found or already deleted.', type: 'warning');
+
             return;
         }
 
+        $chapterId = $scene->chapter_id;
+        $sceneTitle = $scene->title ?: 'Untitled Scene';
+
         DB::transaction(function () use ($scene) {
             $scene->storylines()->detach();
+            $scene->themes()->detach();
             $scene->delete();
         });
 
-        $this->initializeDefaultSelection();
+        // Close quick-edit modal if it was editing this deleted scene
+        if ($this->quickEditSceneId === $sceneId) {
+            $this->showQuickEditCardModal = false;
+            $this->quickEditSceneId = null;
+        }
+
+        // If the active editor is viewing this deleted scene, transition selection gracefully
+        if ($this->selectedSceneId === $sceneId) {
+            $nextScene = Scene::where('chapter_id', $chapterId)
+                ->orderBy('sort_order')
+                ->first();
+
+            if ($nextScene) {
+                $this->populateSceneState($nextScene);
+            } else {
+                $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+                if ($chapter) {
+                    $this->populateChapterState($chapter);
+                } else {
+                    $this->initializeDefaultSelection();
+                }
+            }
+        }
+
+        $this->saveNotification = "Scene '{$sceneTitle}' deleted.";
+        $this->dispatch('toast', message: "Scene '{$sceneTitle}' deleted successfully.", type: 'success');
     }
 
     public function deleteSelectedChapter(int $chapterId): void
@@ -2003,12 +2035,7 @@ class Workspace extends Component
             $this->showQuickEditCardModal,
         );
 
-        $wordCountChapters = $this->novel->chapters()
-            ->whereNull('parent_id')
-            ->select(['id', 'content'])
-            ->with(['scenes' => fn ($q) => $q->select(['id', 'chapter_id', 'content', 'word_count'])])
-            ->orderBy('sort_order')
-            ->get();
+        $wordCountChapters = $this->novel->chapters;
 
         $characters = collect();
         $selectedCharacter = null;
@@ -2062,7 +2089,7 @@ class Workspace extends Component
 
         $franchiseCharacters = $this->activeTab === 'characters' || $this->showAttachCharacterModal
             ? Character::where('franchise_id', $this->novel->franchise_id)
-                ->whereNotIn('id', $this->novel->characters()->pluck('characters.id'))
+                ->whereNotIn('id', $this->novel->characters->pluck('id'))
                 ->orderBy('name')
                 ->get()
             : collect();
@@ -2103,7 +2130,7 @@ class Workspace extends Component
 
         $franchiseSettings = $this->activeTab === 'world' || $this->showAttachSettingModal
             ? Setting::where('franchise_id', $franchiseId)
-                ->whereNotIn('id', $this->novel->settings()->pluck('settings.id'))
+                ->whereNotIn('id', $settings->pluck('id'))
                 ->orderBy('name')
                 ->get()
             : collect();

@@ -294,4 +294,88 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         $forgotPasswordResponse->assertOk();
         $forgotPasswordResponse->assertSee('livewire', false);
     }
+
+    public function test_authorized_user_can_delete_scene(): void
+    {
+        $user = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'Solaris',
+            'slug' => 'solaris',
+        ]);
+        $novel = Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'Starfall',
+            'slug' => 'starfall',
+            'author_name' => 'Eliza Valen',
+        ]);
+        $chapter = Chapter::create([
+            'novel_id' => $novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+        ]);
+        $scene1 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 1',
+            'sort_order' => 1,
+        ]);
+        $scene2 = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 2',
+            'sort_order' => 2,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Workspace::class, ['novel' => $novel])
+            ->call('deleteSelectedScene', $scene1->id)
+            ->assertSet('selectedSceneId', $scene2->id);
+
+        $this->assertDatabaseMissing('scenes', ['id' => $scene1->id]);
+        $this->assertDatabaseHas('scenes', ['id' => $scene2->id]);
+        $this->assertDatabaseHas('chapters', ['id' => $chapter->id]);
+    }
+
+    public function test_unauthorized_user_cannot_delete_scene(): void
+    {
+        $owner = User::factory()->create();
+        $attacker = User::factory()->create();
+
+        $franchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Solaris',
+            'slug' => 'solaris',
+        ]);
+        $novel = Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'Starfall',
+            'slug' => 'starfall',
+            'author_name' => 'Eliza Valen',
+        ]);
+        $chapter = Chapter::create([
+            'novel_id' => $novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Sensitive Scene',
+        ]);
+
+        Livewire::actingAs($attacker)
+            ->test(Workspace::class, ['novel' => $novel])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('scenes', ['id' => $scene->id]);
+    }
+
+    public function test_dark_mode_initial_html_renders_dark_class_when_cookie_is_present(): void
+    {
+        $response = $this->withUnencryptedCookie('novel-theme', 'dark')->get(route('login'));
+        $response->assertOk();
+        $response->assertSee('class="h-full dark"', false);
+
+        $lightResponse = $this->withUnencryptedCookie('novel-theme', 'light')->get(route('login'));
+        $lightResponse->assertOk();
+        $lightResponse->assertDontSee('class="h-full dark"', false);
+    }
 }

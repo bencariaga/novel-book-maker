@@ -671,6 +671,15 @@
                                             >
                                                 <i class="fa-solid fa-feather-pointed mr-1"></i> Write
                                             </button>
+                                            <button
+                                                type="button"
+                                                wire:click="deleteSelectedScene({{ $scene->id }})"
+                                                wire:confirm="Are you sure you want to delete this scene card?"
+                                                class="px-1.5 py-0.5 text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline dark:text-rose-400"
+                                                title="Delete scene card"
+                                            >
+                                                <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -895,6 +904,15 @@
                                             class="font-bold text-teal-600 hover:underline"
                                         >
                                             Write
+                                        </button>
+                                        <button
+                                            type="button"
+                                            wire:click="deleteSelectedScene({{ $scene->id }})"
+                                            wire:confirm="Are you sure you want to delete this scene?"
+                                            class="font-bold text-rose-600 hover:underline"
+                                            title="Delete scene"
+                                        >
+                                            Delete
                                         </button>
                                     </td>
                                 </tr>
@@ -3613,15 +3631,25 @@
                     ></textarea>
                 </div>
 
-                <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
-                    <x-atoms.button
+                <div class="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <button
                         type="button"
-                        wire:click="$set('showQuickEditCardModal', false)"
-                        variant="secondary"
+                        wire:click="deleteSelectedScene({{ $quickEditSceneId }})"
+                        wire:confirm="Are you sure you want to delete this scene?"
+                        class="text-xs font-semibold text-rose-600 transition hover:text-rose-800 dark:text-rose-400"
                     >
-                        Cancel</x-atoms.button>
-                    <x-atoms.button type="button" wire:click="saveQuickEditCard" variant="primary">
-                        Save Changes</x-atoms.button>
+                        <i class="fa-regular fa-trash-can mr-1"></i> Delete Scene
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <x-atoms.button
+                            type="button"
+                            wire:click="$set('showQuickEditCardModal', false)"
+                            variant="secondary"
+                        >
+                            Cancel</x-atoms.button>
+                        <x-atoms.button type="button" wire:click="saveQuickEditCard" variant="primary">
+                            Save Changes</x-atoms.button>
+                    </div>
                 </div>
             </div>
         </div>
