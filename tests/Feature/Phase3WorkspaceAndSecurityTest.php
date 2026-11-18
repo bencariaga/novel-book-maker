@@ -231,4 +231,67 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             ->test(Workspace::class, ['novel' => $novel])
             ->assertForbidden();
     }
+
+    public function test_workspace_tabs_render_without_lazy_loading_violation(): void
+    {
+        $user = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'Chronicles of Valen',
+            'slug' => 'chronicles-of-valen',
+        ]);
+        $novel = Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'The Shadow King',
+            'slug' => 'the-shadow-king',
+            'author_name' => 'Eliza Valen',
+        ]);
+
+        $character = Character::create([
+            'franchise_id' => $franchise->id,
+            'name' => 'Valen Protagonist',
+        ]);
+        $novel->characters()->attach($character->id, ['significance' => 'Major']);
+
+        $chapter = Chapter::create([
+            'novel_id' => $novel->id,
+            'title' => 'Prologue',
+            'slug' => 'prologue',
+            'sort_order' => 1,
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Opening Gambit',
+            'sort_order' => 1,
+            'status' => 'draft',
+            'importance' => 1,
+            'pov_character_id' => $character->id,
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test(Workspace::class, ['novel' => $novel]);
+
+        $tabs = ['editor', 'corkboard', 'outline', 'premise', 'characters', 'storylines', 'matrix', 'timeline', 'world', 'infos', 'export'];
+
+        foreach ($tabs as $tab) {
+            $component->call('setTab', $tab)
+                ->assertOk();
+        }
+    }
+
+    public function test_login_and_auth_pages_inject_livewire_assets_and_alpine(): void
+    {
+        $response = $this->get(route('login'));
+        $response->assertOk();
+        $response->assertSee('livewire', false);
+
+        $registerResponse = $this->get(route('register'));
+        $registerResponse->assertOk();
+        $registerResponse->assertSee('livewire', false);
+
+        $forgotPasswordResponse = $this->get(route('password.request'));
+        $forgotPasswordResponse->assertOk();
+        $forgotPasswordResponse->assertSee('livewire', false);
+    }
 }

@@ -13,12 +13,12 @@
 >
     {{-- SAVING LOADING OVERLAY --}}
     <div
-        wire:loading
+        wire:loading.flex
         wire:target="saveEditor, saveBookInfo, savePremise, saveQuickEditCard, saveCharacterIdentity, saveCharacterPersonality"
         class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs transition-opacity"
         style="display: none;"
     >
-        <div class="flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-white/95 px-5 py-3.5 shadow-2xl dark:bg-slate-900/95">
+        <div class="flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-white/95 px-5 py-3.5 shadow-2xl dark:border-teal-500/30 dark:bg-slate-900/95">
             <i class="fa-solid fa-circle-notch fa-spin text-lg text-teal-600 dark:text-teal-400"></i>
             <div>
                 <p class="text-xs font-bold text-slate-900 dark:text-slate-100">Saving manuscript...</p>

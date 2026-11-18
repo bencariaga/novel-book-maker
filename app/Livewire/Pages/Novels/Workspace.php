@@ -1980,6 +1980,11 @@ class Workspace extends Component
 
     public function render()
     {
+        $this->novel->loadMissing([
+            'characters',
+            'chapters' => fn ($q) => $q->whereNull('parent_id')->orderBy('sort_order')->with('scenes'),
+        ]);
+
         $chapterSceneQuery = app(ChapterSceneQuery::class);
 
         $chapters = $chapterSceneQuery->chaptersForWorkspace(
