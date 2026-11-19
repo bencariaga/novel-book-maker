@@ -7,7 +7,7 @@
     class="theme-toggle {{ $small ? 'theme-toggle-small' : '' }}"
     data-theme-toggle
     aria-label="Switch theme mode"
-    aria-pressed="false"
+    aria-pressed="{{ request()->cookie('novel-theme') === 'dark' ? 'true' : 'false' }}"
     {{ $attributes }}
 >
     <span class="theme-toggle-track">

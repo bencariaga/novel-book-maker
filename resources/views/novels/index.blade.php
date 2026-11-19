@@ -20,10 +20,24 @@
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Dashboard</span>
                     </a>
-                    <a href="{{ route('dashboard') }}#novels" wire:navigate class="primary-button">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>New novel</span>
-                    </a>
+                    <details class="relative">
+                        <summary class="primary-button cursor-pointer list-none">
+                            <i class="fa-solid fa-plus"></i><span>New novel</span>
+                        </summary>
+                        <form method="POST" action="{{ route('novels.store') }}" class="absolute right-0 z-20 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            @csrf
+                            <label class="text-xs font-bold text-slate-500" for="new-novel-title">Title</label>
+                            <input id="new-novel-title" name="title" required maxlength="255" class="field-input mt-1.5" value="{{ old('title') }}" />
+                            <label class="mt-3 block text-xs font-bold text-slate-500" for="new-novel-franchise">Franchise</label>
+                            <select id="new-novel-franchise" name="franchise_id" class="field-input mt-1.5">
+                                <option value="">Standalone novel</option>
+                                @foreach (auth()->user()->franchises()->orderBy('name')->get(['id','name']) as $franchise)
+                                    <option value="{{ $franchise->id }}">{{ $franchise->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="primary-button mt-3 w-full">Create and open workspace</button>
+                        </form>
+                    </details>
                 </div>
             </div>
         </header>

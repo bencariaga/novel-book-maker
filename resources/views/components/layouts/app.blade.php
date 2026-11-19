@@ -22,6 +22,7 @@
         </script>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
 
     <body class="min-h-screen font-sans text-slate-900 antialiased dark:text-slate-100">
@@ -29,4 +30,5 @@
         <x-atoms.toast />
         {{ $slot }}
     </body>
+    @livewireScripts
 </html>

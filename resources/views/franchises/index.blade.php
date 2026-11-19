@@ -20,6 +20,19 @@
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Dashboard</span>
                     </a>
+                    <details class="relative">
+                        <summary class="primary-button cursor-pointer list-none">
+                            <i class="fa-solid fa-plus"></i><span>New franchise</span>
+                        </summary>
+                        <form method="POST" action="{{ route('franchises.store') }}" class="absolute right-0 z-20 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                            @csrf
+                            <label class="text-xs font-bold text-slate-500" for="new-franchise-name">Name</label>
+                            <input id="new-franchise-name" name="name" required maxlength="255" class="field-input mt-1.5" value="{{ old('name') }}" />
+                            <label class="mt-3 block text-xs font-bold text-slate-500" for="new-franchise-description">Description</label>
+                            <textarea id="new-franchise-description" name="description" rows="3" maxlength="4000" class="field-input mt-1.5"></textarea>
+                            <button type="submit" class="primary-button mt-3 w-full">Create franchise</button>
+                        </form>
+                    </details>
                 </div>
             </div>
         </header>

@@ -220,7 +220,17 @@
         box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
     }
 
+    :root.dark .theme-toggle .theme-toggle-indicator {
+        transform: translateY(-50%) translateX(2.1rem);
+        background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+        box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
+    }
+
     .theme-toggle-small.is-dark .theme-toggle-indicator {
+        transform: translateY(-50%) translateX(1.8rem);
+    }
+
+    :root.dark .theme-toggle-small .theme-toggle-indicator {
         transform: translateY(-50%) translateX(1.8rem);
     }
 
@@ -264,6 +274,15 @@
     }
 
     .dark .theme-toggle-option.is-active {
+        color: #ffffff;
+    }
+
+    :root.dark .theme-toggle-option[data-theme-option="sun"] {
+        opacity: 0;
+    }
+
+    :root.dark .theme-toggle-option[data-theme-option="moon"] {
+        opacity: 1;
         color: #ffffff;
     }
 

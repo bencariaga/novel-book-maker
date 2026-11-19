@@ -24,6 +24,7 @@
         </script>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
 
     <body class="h-full" x-data="{ mobileMenuOpen: false }">
@@ -158,4 +159,5 @@
             @endauth
         </div>
     </body>
+    @livewireScripts
 </html>

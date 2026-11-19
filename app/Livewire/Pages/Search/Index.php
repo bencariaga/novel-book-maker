@@ -82,7 +82,7 @@ class Index extends Component
     private function searchNovels(array $franchiseIds, string $baseQuery): Builder
     {
         return Novel::query()
-            ->whereIn('franchise_id', $franchiseIds)
+            ->where(fn (Builder $query) => $query->whereNull('franchise_id')->orWhereIn('franchise_id', $franchiseIds))
             ->where(function (Builder $query) use ($baseQuery) {
                 $query->where('title', 'like', "%{$baseQuery}%")
                     ->orWhere('subtitle', 'like', "%{$baseQuery}%")

@@ -7,4 +7,8 @@
     "mago.executablePath": "C:\\Users\\Benhur\\.mago-lsp\\mago.exe",
     "mago.configPath": "C:\\code-projects\\novel-book-maker\\mago.toml",
     "mago.workspace": "C:\\code-projects\\novel-book-maker"
+    ,
+    "phpsab.executablePathCS": "C:\\code-projects\\novel-book-maker\\vendor\\bin\\phpcs.bat",
+    "phpsab.executablePathCBF": "C:\\code-projects\\novel-book-maker\\vendor\\bin\\phpcbf.bat",
+    "phpsab.autoRulesetSearch": true
 }

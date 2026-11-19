@@ -17,10 +17,42 @@
                 <div class="flex items-center gap-3">
                     <a href="{{ route('dashboard') }}" class="secondary-button"
                         ><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
-                    <button type="button" class="primary-button"><i class="fa-solid fa-plus"></i> New character</button>
+                    <button type="button" wire:click="$set('showCreateForm', true)" class="primary-button">
+                        <i class="fa-solid fa-plus"></i> New character
+                    </button>
                 </div>
             </div>
         </header>
+
+        @if ($showCreateForm)
+            <section class="surface-card p-5 sm:p-6">
+                <div class="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
+                    <div>
+                        <label for="character-name" class="text-xs font-bold text-slate-500 dark:text-slate-400">Name</label>
+                        <input id="character-name" type="text" wire:model="name" class="field-input mt-1.5" placeholder="Character name" />
+                        @error('name') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="character-franchise" class="text-xs font-bold text-slate-500 dark:text-slate-400">Franchise</label>
+                        <select id="character-franchise" wire:model="franchiseId" class="field-input mt-1.5">
+                            <option value="">Select franchise</option>
+                            @foreach (auth()->user()->franchises()->orderBy('name')->get(['id', 'name']) as $franchise)
+                                <option value="{{ $franchise->id }}">{{ $franchise->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('franchiseId') <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="character-summary" class="text-xs font-bold text-slate-500 dark:text-slate-400">Summary</label>
+                        <input id="character-summary" type="text" wire:model="summary" class="field-input mt-1.5" placeholder="Optional summary" />
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" wire:click="createCharacter" class="primary-button">Create</button>
+                        <button type="button" wire:click="$set('showCreateForm', false)" class="secondary-button">Cancel</button>
+                    </div>
+                </div>
+            </section>
+        @endif
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="surface-card p-5">

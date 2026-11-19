@@ -39,6 +39,8 @@ Route::middleware('auth')->group(function () {
 
     // Novels Library & Workspace
     Route::get('/novels', [NovelController::class, 'index'])->name('novels.index');
+    Route::post('/novels', [NovelController::class, 'store'])->name('novels.store');
+    Route::delete('/novels/{novel:slug}', [NovelController::class, 'destroy'])->name('novels.destroy');
     Route::prefix('novels/{novel:slug}')->name('novels.')->group(function () {
         Route::get('/', [NovelController::class, 'show'])->name('show');
         Route::get('/write', NovelWorkspacePage::class)->name('write');
@@ -46,6 +48,8 @@ Route::middleware('auth')->group(function () {
 
     // Franchises Library & Worldbuilding
     Route::get('/franchises', [FranchiseController::class, 'index'])->name('franchises.index');
+    Route::post('/franchises', [FranchiseController::class, 'store'])->name('franchises.store');
+    Route::delete('/franchises/{franchise:slug}', [FranchiseController::class, 'destroy'])->name('franchises.destroy');
     Route::prefix('franchises/{franchise:slug}')->name('franchises.')->controller(FranchiseController::class)->group(function () {
         Route::get('/', 'show')->name('show');
         Route::get('/story-planning', 'storyPlanning')->name('story-planning');

@@ -306,14 +306,24 @@
 
             {{-- RIGHT CONTEXTUAL INSPECTOR --}}
             @if (!$distractionFree)
-                <aside id="scene-inspector-panel" x-show="rightInspectorOpen" x-cloak class="space-y-4 self-start">
-                    <div class="surface-card space-y-4 p-4">
-                        <div class="flex items-center gap-2 border-b border-slate-200/80 pb-3 dark:border-slate-800">
-                            <i class="fa-solid fa-sliders text-xs text-teal-600"></i>
-                            <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                                Scene Inspector
-                            </h2>
-                        </div>
+                <aside id="scene-inspector-panel" x-show="rightInspectorOpen" x-cloak class="self-start lg:sticky lg:top-4">
+                    <div class="surface-card overflow-hidden">
+                        <header class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/40">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-900 dark:bg-teal-950/60 dark:text-teal-300">
+                                    <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100">Scene Inspector</h2>
+                                    <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                                        {{ $selectedSceneId ? 'Scene details' : 'Chapter details' }}
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="chip text-[9px]">{{ ucfirst($editorStatus) }}</span>
+                        </header>
+
+                        <div class="max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto p-4">
 
                         {{-- Status & Importance --}}
                         <div class="grid grid-cols-2 gap-3">
@@ -462,6 +472,7 @@
                                 </button>
                             </div>
                         @endif
+                        </div>
                     </div>
                 </aside>
             @endif

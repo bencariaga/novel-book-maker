@@ -45,7 +45,7 @@
                     [
                         'label' => 'Active novels',
                         'value' => number_format($stats['active']),
-                        'icon' => 'fa-sparkles',
+                        'icon' => 'fa-book-open',
                     ],
                 ];
             @endphp
