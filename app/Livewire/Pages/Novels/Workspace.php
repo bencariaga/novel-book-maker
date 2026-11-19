@@ -24,11 +24,13 @@ use App\Services\ImportService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 #[Layout('layouts.app')]
 class Workspace extends Component
@@ -361,6 +363,8 @@ class Workspace extends Component
 
     public string $saveNotification = '';
 
+    public int $editorRevision = 0;
+
     public function mount(Novel $novel): void
     {
         $this->novel = $novel;
@@ -427,9 +431,11 @@ class Workspace extends Component
 
     public function selectChapter(int $chapterId): void
     {
-        // Flush active editor state if any
+        $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            $this->saveEditor(quiet: true);
+            if (!$this->saveEditor(quiet: true, revision: $revision)) {
+                return;
+            }
         }
 
         $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
@@ -442,6 +448,7 @@ class Workspace extends Component
 
     protected function populateChapterState(Chapter $chapter): void
     {
+        $this->editorRevision++;
         $this->selectedChapterId = $chapter->id;
         $this->selectedSceneId = null;
 
@@ -461,9 +468,11 @@ class Workspace extends Component
 
     public function selectScene(int $sceneId): void
     {
-        // Flush active editor state before changing selection to prevent losing work
+        $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            $this->saveEditor(quiet: true);
+            if (!$this->saveEditor(quiet: true, revision: $revision)) {
+                return;
+            }
         }
 
         $scene = Scene::with('storylines')
@@ -479,6 +488,7 @@ class Workspace extends Component
 
     protected function populateSceneState(Scene $scene): void
     {
+        $this->editorRevision++;
         $this->selectedSceneId = $scene->id;
         $this->selectedChapterId = $scene->chapter_id;
 
@@ -501,9 +511,14 @@ class Workspace extends Component
         $this->saveEditor(quiet: true);
     }
 
-    public function saveEditor(bool $quiet = false): void
+    public function saveEditor(bool $quiet = false, ?int $revision = null): bool
     {
         $this->authorize('update', $this->novel);
+
+        if ($revision !== null && $revision !== $this->editorRevision) {
+            return false;
+        }
+
         $this->saveStatus = 'saving';
 
         if ($this->selectedSceneId) {
@@ -512,8 +527,9 @@ class Workspace extends Component
 
             if (!$scene) {
                 $this->saveStatus = 'error';
+                $this->saveNotification = 'Scene not found or was deleted.';
 
-                return;
+                return false;
             }
 
             // Validate scene properties
@@ -529,64 +545,68 @@ class Workspace extends Component
             ]);
 
             // Validate relational ownership boundaries
-            $povId = null;
-            if ($this->editorPovCharacterId) {
-                $validPov = $this->novel->characters()->where('characters.id', $this->editorPovCharacterId)->exists();
-                if ($validPov) {
-                    $povId = $this->editorPovCharacterId;
-                }
-            }
-
-            $settingId = null;
-            if ($this->editorSettingId) {
-                $validSetting = $this->novel->settings()->where('settings.id', $this->editorSettingId)->exists();
-                if ($validSetting) {
-                    $settingId = $this->editorSettingId;
-                }
-            }
-
-            $eventId = null;
-            if ($this->editorEventId) {
-                $validEvent = Event::where('franchise_id', $this->novel->franchise_id)->where('id', $this->editorEventId)->exists();
-                if ($validEvent) {
-                    $eventId = $this->editorEventId;
-                }
-            }
-
-            $validStorylineIds = [];
-            if (!empty($this->editorStorylineIds)) {
-                $validStorylineIds = $this->novel->storylines()
-                    ->whereIn('id', $this->editorStorylineIds)
-                    ->pluck('id')
-                    ->all();
+            try {
+                $povId = $this->validatePovCharacter();
+                $settingId = $this->validateSetting();
+                $eventId = $this->validateTimelineEvent();
+                $validStorylineIds = $this->validateStorylines();
+            } catch (ValidationException $exception) {
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Fix the highlighted editor fields.';
+                throw $exception;
             }
 
             $wordCount = $this->calculateWordCount($this->editorContent);
 
-            DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $eventId, $validStorylineIds) {
-                $scene->update([
-                    'title' => $this->editorTitle,
-                    'content' => $this->editorContent,
-                    'summary' => $this->editorSummary,
-                    'notes' => $this->editorNotes,
-                    'status' => $this->editorStatus,
-                    'importance' => $this->editorImportance,
-                    'pov_character_id' => $povId,
-                    'setting_id' => $settingId,
-                    'event_id' => $eventId,
-                    'target_words' => $this->editorTargetWords ?: null,
-                    'word_count' => $wordCount,
-                ]);
+            try {
+                DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $eventId, $validStorylineIds) {
+                    $freshScene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+                        ->whereKey($scene->id)
+                        ->lockForUpdate()
+                        ->first();
 
-                $scene->storylines()->sync($validStorylineIds);
-            });
+                    if (!$freshScene) {
+                        throw ValidationException::withMessages([
+                            'editorTitle' => 'The scene was deleted before it could be saved.',
+                        ]);
+                    }
+
+                    $freshScene->update([
+                        'title' => $this->editorTitle,
+                        'content' => $this->editorContent,
+                        'summary' => $this->editorSummary,
+                        'notes' => $this->editorNotes,
+                        'status' => $this->editorStatus,
+                        'importance' => $this->editorImportance,
+                        'pov_character_id' => $povId,
+                        'setting_id' => $settingId,
+                        'event_id' => $eventId,
+                        'target_words' => $this->editorTargetWords ?: null,
+                        'word_count' => $wordCount,
+                    ]);
+
+                    $freshScene->storylines()->sync($validStorylineIds);
+                });
+            } catch (ValidationException $exception) {
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Fix the highlighted editor fields.';
+                throw $exception;
+            } catch (Throwable $exception) {
+                report($exception);
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Save failed. Please try again.';
+                $this->dispatch('toast', message: 'Save failed. Please try again.', type: 'error');
+
+                return false;
+            }
         } elseif ($this->selectedChapterId) {
             $chapter = Chapter::where('novel_id', $this->novel->id)->find($this->selectedChapterId);
 
             if (!$chapter) {
                 $this->saveStatus = 'error';
+                $this->saveNotification = 'Chapter not found or was deleted.';
 
-                return;
+                return false;
             }
 
             $this->validate([
@@ -594,13 +614,39 @@ class Workspace extends Component
                 'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
             ]);
 
-            $chapter->update([
-                'title' => $this->editorTitle,
-                'content' => $this->editorContent,
-                'summary' => $this->editorSummary,
-                'notes' => $this->editorNotes,
-                'status' => $this->editorStatus,
-            ]);
+            try {
+                DB::transaction(function () use ($chapter) {
+                    $freshChapter = Chapter::whereKey($chapter->id)
+                        ->where('novel_id', $this->novel->id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$freshChapter) {
+                        throw ValidationException::withMessages([
+                            'editorTitle' => 'The chapter was deleted before it could be saved.',
+                        ]);
+                    }
+
+                    $freshChapter->update([
+                        'title' => $this->editorTitle,
+                        'content' => $this->editorContent,
+                        'summary' => $this->editorSummary,
+                        'notes' => $this->editorNotes,
+                        'status' => $this->editorStatus,
+                    ]);
+                });
+            } catch (ValidationException $exception) {
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Fix the highlighted editor fields.';
+                throw $exception;
+            } catch (Throwable $exception) {
+                report($exception);
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Save failed. Please try again.';
+                $this->dispatch('toast', message: 'Save failed. Please try again.', type: 'error');
+
+                return false;
+            }
         }
 
         $this->saveStatus = 'saved';
@@ -608,6 +654,85 @@ class Workspace extends Component
         if (!$quiet) {
             $this->dispatch('content-saved');
         }
+
+        return true;
+    }
+
+    protected function validatePovCharacter(): ?int
+    {
+        if (!$this->editorPovCharacterId) {
+            return null;
+        }
+
+        $exists = $this->novel->characters()
+            ->whereKey($this->editorPovCharacterId)
+            ->exists();
+
+        if (!$exists) {
+            throw ValidationException::withMessages([
+                'editorPovCharacterId' => 'The selected POV character is not attached to this novel.',
+            ]);
+        }
+
+        return $this->editorPovCharacterId;
+    }
+
+    protected function validateSetting(): ?int
+    {
+        if (!$this->editorSettingId) {
+            return null;
+        }
+
+        $exists = $this->novel->settings()
+            ->whereKey($this->editorSettingId)
+            ->exists();
+
+        if (!$exists) {
+            throw ValidationException::withMessages([
+                'editorSettingId' => 'The selected setting is not attached to this novel.',
+            ]);
+        }
+
+        return $this->editorSettingId;
+    }
+
+    protected function validateTimelineEvent(): ?int
+    {
+        if (!$this->editorEventId) {
+            return null;
+        }
+
+        $exists = Event::where('franchise_id', $this->novel->franchise_id)
+            ->whereKey($this->editorEventId)
+            ->exists();
+
+        if (!$exists) {
+            throw ValidationException::withMessages([
+                'editorEventId' => 'The selected timeline event is not in this novel franchise.',
+            ]);
+        }
+
+        return $this->editorEventId;
+    }
+
+    protected function validateStorylines(): array
+    {
+        if (empty($this->editorStorylineIds)) {
+            return [];
+        }
+
+        $validIds = $this->novel->storylines()
+            ->whereIn('id', $this->editorStorylineIds)
+            ->pluck('id')
+            ->all();
+
+        if (count(array_unique($this->editorStorylineIds)) !== count($validIds)) {
+            throw ValidationException::withMessages([
+                'editorStorylineIds' => 'One or more selected storylines are not in this novel.',
+            ]);
+        }
+
+        return $validIds;
     }
 
     public function calculateWordCount(?string $text): int

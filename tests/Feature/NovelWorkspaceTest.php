@@ -339,6 +339,103 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals(7, $sceneA->word_count);
     }
 
+    public function test_switching_chapters_saves_pending_scene_content_before_selection_changes(): void
+    {
+        $chapterA = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter A',
+            'slug' => 'chapter-a',
+            'sort_order' => 1,
+        ]);
+        $chapterB = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter B',
+            'slug' => 'chapter-b',
+            'sort_order' => 2,
+        ]);
+
+        $sceneA = Scene::create([
+            'chapter_id' => $chapterA->id,
+            'title' => 'Scene A',
+            'content' => 'Initial scene A',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $sceneA->id)
+            ->set('editorContent', 'Saved before changing chapter')
+            ->call('selectChapter', $chapterB->id)
+            ->assertSet('selectedChapterId', $chapterB->id)
+            ->assertSet('selectedSceneId', null)
+            ->assertSet('editorTitle', 'Chapter B');
+
+        $sceneA->refresh();
+        $this->assertSame('Saved before changing chapter', $sceneA->content);
+    }
+
+    public function test_stale_editor_revision_cannot_save_after_selection_changes(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $sceneA = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene A',
+            'content' => 'Original A',
+            'sort_order' => 1,
+        ]);
+        $sceneB = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene B',
+            'content' => 'Original B',
+            'sort_order' => 2,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $sceneA->id)
+            ->set('editorContent', 'Do not save')
+            ->call('selectScene', $sceneB->id)
+            ->call('saveEditor', false, 1)
+            ->assertSet('editorContent', 'Original B');
+
+        $sceneA->refresh();
+        $sceneB->refresh();
+        $this->assertSame('Do not save', $sceneA->content);
+        $this->assertSame('Original B', $sceneB->content);
+    }
+
+    public function test_deleted_scene_reference_reports_save_error(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Soon Deleted',
+            'content' => 'Original',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id);
+
+        $scene->delete();
+
+        $component->set('editorContent', 'Unsaved deleted scene')
+            ->call('saveEditor')
+            ->assertSet('saveStatus', 'error')
+            ->assertSet('saveNotification', 'Scene not found or was deleted.');
+    }
+
     public function test_cannot_attach_foreign_character_or_storyline_to_scene(): void
     {
         $otherFranchise = Franchise::create([
@@ -370,7 +467,8 @@ class NovelWorkspaceTest extends TestCase
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('selectScene', $scene->id)
             ->set('editorPovCharacterId', $foreignCharacter->id)
-            ->call('saveEditor');
+            ->call('saveEditor')
+            ->assertHasErrors(['editorPovCharacterId']);
 
         $scene->refresh();
         $this->assertNull($scene->pov_character_id);
