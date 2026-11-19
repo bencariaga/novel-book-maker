@@ -27,7 +27,15 @@
                 <div class="flex items-center gap-3">
                     <a href="{{ route('franchises.show', $franchise) }}" class="secondary-button"
                         ><i class="fa-solid fa-arrow-left"></i> Franchise</a>
-                    <button type="button" class="primary-button"><i class="fa-solid fa-plus"></i> New record</button>
+                    @if ($franchise->novels->isNotEmpty())
+                        <a href="{{ route('novels.write', $franchise->novels->sortBy('title')->first()) }}?tab=world" wire:navigate class="primary-button">
+                            <i class="fa-solid fa-layer-group"></i> Manage worldbuilding
+                        </a>
+                    @else
+                        <a href="{{ route('novels.index') }}" wire:navigate class="secondary-button">
+                            <i class="fa-solid fa-plus"></i> Create a novel first
+                        </a>
+                    @endif
                 </div>
             </div>
         </header>

@@ -3,7 +3,6 @@
 namespace App\Livewire\Pages\Characters;
 
 use App\Models\Character;
-use Illuminate\Support\Str;
 use Livewire\Component;
 
 class Index extends Component
@@ -21,12 +20,12 @@ class Index extends Component
             'franchiseId' => ['required', 'integer'],
         ]);
 
-        $franchise = auth()->user()->franchises()->findOrFail($validated['franchiseId']);
+        $franchise = auth()->user()->franchises()->find($validated['franchiseId']);
+        abort_unless($franchise, 403);
 
         Character::create([
             'franchise_id' => $franchise->id,
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']).'-'.uniqid(),
             'summary' => $validated['summary'] ?: null,
             'status' => 'active',
         ]);

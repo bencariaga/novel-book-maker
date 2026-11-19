@@ -20,9 +20,10 @@ class NovelController extends Controller
             'franchise_id' => ['nullable', 'integer'],
         ]);
 
-        $franchiseId = $validated['franchise_id'] ?: null;
+        $franchiseId = $validated['franchise_id'] ?? null;
         if ($franchiseId) {
-            $franchise = auth()->user()->franchises()->findOrFail($franchiseId);
+            $franchise = auth()->user()->franchises()->find($franchiseId);
+            abort_unless($franchise, 403);
             Gate::authorize('update', $franchise);
         }
 

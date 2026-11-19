@@ -16,7 +16,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="#novels" class="primary-button">
+                    <a href="{{ route('novels.index') }}" wire:navigate class="primary-button">
                         <i class="fa-solid fa-plus"></i>
                         <span>New novel</span>
                     </a>

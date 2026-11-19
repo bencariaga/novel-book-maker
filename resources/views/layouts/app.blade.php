@@ -158,6 +158,6 @@
                 </div>
             @endauth
         </div>
+        @livewireScripts
     </body>
-    @livewireScripts
 </html>

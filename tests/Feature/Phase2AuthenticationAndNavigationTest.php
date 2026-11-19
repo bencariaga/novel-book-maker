@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use App\Livewire\Pages\Characters\Index as CharacterIndex;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class Phase2AuthenticationAndNavigationTest extends TestCase
@@ -397,6 +399,80 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $this->actingAs($user)
             ->get(route('novels.show', $otherNovel))
             ->assertForbidden();
+    }
+
+    public function test_authenticated_user_can_create_standalone_novel(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('novels.store'), [
+            'title' => 'The Brass Horizon',
+            'blurb' => 'A story of distant stars.',
+        ]);
+
+        $novel = Novel::where('title', 'The Brass Horizon')->first();
+
+        $this->assertNotNull($novel);
+        $response->assertRedirect(route('novels.write', $novel));
+        $this->assertNull($novel->franchise_id);
+    }
+
+    public function test_authenticated_user_cannot_create_novel_in_another_users_franchise(): void
+    {
+        $owner = User::factory()->create();
+        $attacker = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Private Universe',
+            'slug' => 'private-universe',
+        ]);
+
+        $this->actingAs($attacker)->post(route('novels.store'), [
+            'title' => 'Stolen Manuscript',
+            'franchise_id' => $franchise->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('novels', ['title' => 'Stolen Manuscript']);
+    }
+
+    public function test_authenticated_user_can_create_and_character_creation_is_owned_by_franchise(): void
+    {
+        $user = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'The Lantern Archive',
+            'slug' => 'the-lantern-archive',
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(CharacterIndex::class)
+            ->set('showCreateForm', true)
+            ->set('name', 'Mara Vale')
+            ->set('summary', 'Cartographer and reluctant heroine.')
+            ->set('franchiseId', $franchise->id)
+            ->call('createCharacter')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('characters', [
+            'franchise_id' => $franchise->id,
+            'name' => 'Mara Vale',
+        ]);
+    }
+
+    public function test_authenticated_user_can_create_franchise(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('franchises.store'), [
+            'name' => 'The Astral Chronicles',
+            'description' => 'A connected set of interstellar novels.',
+        ]);
+
+        $franchise = Franchise::where('name', 'The Astral Chronicles')->first();
+
+        $this->assertNotNull($franchise);
+        $this->assertSame($user->id, $franchise->user_id);
+        $response->assertRedirect(route('franchises.show', $franchise));
     }
 
     public function test_franchise_show_resolves_via_slug_and_enforces_authorization(): void
