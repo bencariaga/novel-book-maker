@@ -1,4 +1,4 @@
-@props(['chapters', 'selectedChapterId', 'selectedSceneId'])
+@props(['chapters', 'selectedChapterId', 'selectedSceneId', 'editorRevision' => 0])
 
 <aside id="structure-panel" x-show="leftSidebarOpen" x-cloak class="surface-card space-y-4 self-start p-4">
     <div class="flex items-center justify-between">
@@ -9,7 +9,7 @@
         <button
             type="button"
             wire:click="$set('showNewChapterModal', true)"
-            class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-700 transition hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-700  hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
         >
             + Chapter
         </button>
@@ -17,11 +17,12 @@
 
     <div class="max-h-[72vh] space-y-2.5 overflow-y-auto pr-1">
         @forelse ($chapters as $chapter)
-            <div class="rounded-xl border {{ $selectedChapterId === $chapter->id && !$selectedSceneId ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/40' : 'border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/60' }} p-2.5 transition">
+            <div class="rounded-xl border {{ $selectedChapterId === $chapter->id && !$selectedSceneId ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/40' : 'border-slate-200/90 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/60' }} p-2.5 ">
                 <div class="flex items-center justify-between gap-1.5">
                     <button
                         type="button"
-                        wire:click="selectChapter({{ $chapter->id }})"
+                        wire:click="selectChapter({{ $chapter->id }}, {{ $editorRevision }})"
+                        @if ($selectedChapterId === $chapter->id && !$selectedSceneId) aria-current="true" @endif
                         class="flex flex-1 items-center gap-2 truncate text-left text-xs font-bold hover:text-teal-600"
                     >
                         <i class="fa-regular fa-folder text-teal-600"></i>
@@ -55,7 +56,7 @@
                         </button>
                         <button
                             type="button"
-                            wire:click="createScene({{ $chapter->id }})"
+                            wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
                             title="Add scene"
                             class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-teal-700 dark:hover:bg-slate-800"
                         >
@@ -67,10 +68,11 @@
                 @if ($chapter->scenes->isNotEmpty())
                     <div class="mt-2 space-y-1 border-l-2 border-slate-200 pl-2.5 dark:border-slate-700">
                         @foreach ($chapter->scenes as $scene)
-                            <div class="group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg text-xs transition {{ $selectedSceneId === $scene->id ? 'bg-teal-700 text-white font-bold' : 'hover:bg-slate-200/70 text-slate-700 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                            <div class="group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg text-xs  {{ $selectedSceneId === $scene->id ? 'bg-teal-700 text-white font-bold' : 'hover:bg-slate-200/70 text-slate-700 dark:text-slate-300 dark:hover:bg-slate-800' }}">
                                 <button
                                     type="button"
-                                    wire:click="selectScene({{ $scene->id }})"
+                                    wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }})"
+                                    @if ($selectedSceneId === $scene->id) aria-current="true" @endif
                                     class="flex flex-1 items-center gap-1.5 truncate text-left"
                                 >
                                     @if ($scene->storylines->first())

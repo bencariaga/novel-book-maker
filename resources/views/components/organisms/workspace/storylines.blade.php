@@ -1,4 +1,4 @@
-@props(['storylines'])
+@props(['storylines', 'editorRevision' => 0])
 
 <section class="space-y-6">
     <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
@@ -22,7 +22,7 @@
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         @forelse ($storylines as $sLine)
             <article
-                class="surface-card flex flex-col justify-between border-t-4 p-5 transition hover:shadow-md"
+                class="surface-card flex flex-col justify-between border-t-4 p-5  hover:shadow-md"
                 style="border-top-color: {{ $sLine->color }}"
             >
                 <div class="space-y-3">
@@ -68,7 +68,7 @@
                             @forelse ($sLine->scenes as $assignedScene)
                                 <button
                                     type="button"
-                                    wire:click="selectScene({{ $assignedScene->id }})"
+                                    wire:click="selectScene({{ $assignedScene->id }}, {{ $editorRevision }})"
                                     class="flex w-full cursor-pointer items-center justify-between rounded-md bg-slate-50 p-1.5 text-left text-xs hover:bg-teal-50 dark:bg-slate-900/60 dark:hover:bg-teal-950/40"
                                 >
                                     <span class="truncate font-medium text-slate-700 dark:text-slate-300">

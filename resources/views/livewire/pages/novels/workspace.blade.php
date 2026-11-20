@@ -15,11 +15,11 @@
     <div
         wire:loading.flex
         wire:target="saveEditor, saveBookInfo, savePremise, saveQuickEditCard, saveCharacterIdentity, saveCharacterPersonality"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs transition-opacity"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs"
         style="display: none;"
     >
         <div class="flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-white/95 px-5 py-3.5 shadow-2xl dark:border-teal-500/30 dark:bg-slate-900/95">
-            <i class="fa-solid fa-circle-notch fa-spin text-lg text-teal-600 dark:text-teal-400"></i>
+            <i class="fa-solid fa-floppy-disk text-lg text-teal-600 dark:text-teal-400"></i>
             <div>
                 <p class="text-xs font-bold text-slate-900 dark:text-slate-100">Saving manuscript...</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">Persisting changes securely</p>
@@ -32,7 +32,7 @@
             <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                 <a
                     href="{{ route('dashboard') }}"
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-950 dark:hover:text-teal-400"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600  hover:bg-teal-50 hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-950 dark:hover:text-teal-400"
                     title="Return to Dashboard"
                 >
                     <i class="fa-solid fa-arrow-left text-sm"></i>
@@ -61,7 +61,7 @@
                         <svg class="h-8 w-8 -rotate-90" viewBox="0 0 36 36">
                             <path class="text-slate-200 dark:text-slate-800" stroke-width="3.2" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                             <path
-                                class="text-teal-600 transition-all duration-500 ease-out dark:text-teal-400"
+                                class="text-teal-600 dark:text-teal-400"
                                 stroke-dasharray="{{ $progressPercent }}, 100"
                                 stroke-width="3.2"
                                 stroke-linecap="round"
@@ -90,16 +90,20 @@
                         match ($saveStatus) {
                             'saving' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
                             'error' => 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+                            'unsaved' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
                             default => 'border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
                         }
                     }}"
                 >
                     @if ($saveStatus === 'saving')
-                        <i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i>
+                        <i class="fa-solid fa-floppy-disk text-[10px]"></i>
                         <span>Saving...</span>
                     @elseif ($saveStatus === 'error')
                         <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
                         <span>Save Error</span>
+                    @elseif ($saveStatus === 'unsaved')
+                        <i class="fa-regular fa-circle text-[10px]"></i>
+                        <span>{{ $saveNotification ?: 'Unsaved changes' }}</span>
                     @else
                         <i class="fa-solid fa-check text-[10px]"></i>
                         <span>{{ $saveNotification ?: 'All changes saved' }}</span>
@@ -117,7 +121,7 @@
             </div>
         </header>
 
-        <x-organisms.workspace.navigation :active-tab="$activeTab" />
+        <x-organisms.workspace.navigation :active-tab="$activeTab" :editor-revision="$editorRevision" />
     @endif
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
@@ -163,12 +167,46 @@
                     :chapters="$chapters"
                     :selected-chapter-id="$selectedChapterId"
                     :selected-scene-id="$selectedSceneId"
+                    :editor-revision="$editorRevision"
                 />
             @endif
 
             {{-- CENTER WRITING SURFACE --}}
             <section class="space-y-4">
-                <div class="surface-card p-5 sm:p-7">
+                <div
+                    class="surface-card p-5 sm:p-7"
+                    x-data="{
+                        history: [$wire.editorContent],
+                        historyIndex: 0,
+                        isUpdating: false,
+                        get canUndo() { return this.historyIndex > 0; },
+                        get canRedo() { return this.historyIndex < this.history.length - 1; },
+                        record(content) {
+                            if (this.isUpdating) return;
+                            if (this.history[this.historyIndex] === content) return;
+                            this.history = this.history.slice(0, this.historyIndex + 1);
+                            this.history.push(content);
+                            if (this.history.length > 50) this.history.shift();
+                            else this.historyIndex++;
+                        },
+                        undo() {
+                            if (!this.canUndo) return;
+                            this.isUpdating = true;
+                            this.historyIndex--;
+                            $wire.set('editorContent', this.history[this.historyIndex]);
+                            this.$nextTick(() => { this.isUpdating = false; });
+                        },
+                        redo() {
+                            if (!this.canRedo) return;
+                            this.isUpdating = true;
+                            this.historyIndex++;
+                            $wire.set('editorContent', this.history[this.historyIndex]);
+                            this.$nextTick(() => { this.isUpdating = false; });
+                        }
+                    }"
+                    @keydown.window.ctrl.z.prevent="if ($event.target.tagName === 'TEXTAREA') undo()"
+                    @keydown.window.ctrl.y.prevent="if ($event.target.tagName === 'TEXTAREA') redo()"
+                >
                     @if ($distractionFree)
                         <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                             <x-atoms.button
@@ -192,7 +230,7 @@
                             <input
                                 type="text"
                                 wire:model.live.debounce.500ms="editorTitle"
-                                placeholder="Scene or Chapter Title..."
+                                placeholder="{{ $selectedSceneId ? 'Scene title...' : 'Chapter title...' }}"
                                 class="font-display w-full border-0 bg-transparent p-0 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:ring-0 sm:text-3xl dark:text-slate-100 dark:placeholder:text-slate-600"
                             />
                             @error('editorTitle')
@@ -209,7 +247,7 @@
                                     :disabled="!canUndo"
                                     title="Undo (Ctrl+Z)"
                                     aria-label="Undo"
-                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     <i class="fa-solid fa-rotate-left text-xs"></i>
                                 </button>
@@ -219,7 +257,7 @@
                                     :disabled="!canRedo"
                                     title="Redo (Ctrl+Y)"
                                     aria-label="Redo"
-                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     <i class="fa-solid fa-rotate-right text-xs"></i>
                                 </button>
@@ -229,7 +267,7 @@
 
                             <x-atoms.button
                                 type="button"
-                                wire:click="saveEditor"
+                                wire:click="saveEditor(false, {{ $editorRevision }})"
                                 wire:loading.attr="disabled"
                                 variant="primary"
                                 icon="fa-floppy-disk"
@@ -240,40 +278,7 @@
                     </div>
 
                     {{-- Writing Surface Textarea with reliable debounced auto-save & client-side undo/redo history --}}
-                    <div
-                        class="relative"
-                        x-data="{
-                            history: [$wire.entangle('editorContent').live],
-                            historyIndex: 0,
-                            isUpdating: false,
-                            get canUndo() { return this.historyIndex > 0; },
-                            get canRedo() { return this.historyIndex < this.history.length - 1; },
-                            record(content) {
-                                if (this.isUpdating) return;
-                                if (this.history[this.historyIndex] === content) return;
-                                this.history = this.history.slice(0, this.historyIndex + 1);
-                                this.history.push(content);
-                                if (this.history.length > 50) this.history.shift();
-                                else this.historyIndex++;
-                            },
-                            undo() {
-                                if (!this.canUndo) return;
-                                this.isUpdating = true;
-                                this.historyIndex--;
-                                $wire.set('editorContent', this.history[this.historyIndex]);
-                                this.$nextTick(() => { this.isUpdating = false; });
-                            },
-                            redo() {
-                                if (!this.canRedo) return;
-                                this.isUpdating = true;
-                                this.historyIndex++;
-                                $wire.set('editorContent', this.history[this.historyIndex]);
-                                this.$nextTick(() => { this.isUpdating = false; });
-                            }
-                        }"
-                        @keydown.window.ctrl.z.prevent="if ($event.target.tagName === 'TEXTAREA') undo()"
-                        @keydown.window.ctrl.y.prevent="if ($event.target.tagName === 'TEXTAREA') redo()"
-                    >
+                    <div class="relative">
                         <textarea
                             wire:model.live.debounce.800ms="editorContent"
                             @input="record($event.target.value)"
@@ -283,11 +288,46 @@
                         ></textarea>
                     </div>
 
+                    @if ($selectedSceneId && $selectedChapter)
+                        <section class="mt-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/50 dark:bg-amber-950/20" aria-labelledby="chapter-manuscript-heading">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h3 id="chapter-manuscript-heading" class="text-xs font-bold text-slate-800 dark:text-slate-100">
+                                        Chapter-level manuscript
+                                    </h3>
+                                    <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                        Stored separately from this scene.
+                                        @if (filled($selectedChapter->content))
+                                            {{ number_format($this->calculateWordCount($selectedChapter->content)) }} words
+                                        @else
+                                            No chapter text yet.
+                                        @endif
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    wire:click="selectChapter({{ $selectedChapter->id }}, {{ $editorRevision }})"
+                                    class="secondary-button px-3 py-2 text-xs"
+                                >
+                                    Edit chapter text
+                                </button>
+                            </div>
+                            @if (filled($selectedChapter->content))
+                                <details open class="mt-3 border-t border-amber-200 pt-3 dark:border-amber-900/50">
+                                    <summary class="cursor-pointer text-xs font-semibold text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:text-slate-300">
+                                        Chapter text
+                                    </summary>
+                                    <p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">{{ $selectedChapter->content }}</p>
+                                </details>
+                            @endif
+                        </section>
+                    @endif
+
                     {{-- Metrics and word goal footer --}}
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                         <div class="flex items-center gap-3">
                             <span
-                                >Scene Words:
+                                >{{ $selectedSceneId ? 'Scene' : 'Chapter' }} Words:
                                 <strong
                                     class="text-slate-700 dark:text-slate-200"
                                     >{{ $currentSceneWordCount }}</strong
@@ -298,7 +338,7 @@
                             @endif
                         </div>
                         <span class="flex items-center gap-1.5 text-teal-600 dark:text-teal-400">
-                            <i class="fa-solid fa-bolt text-[11px]"></i> Live persistence active
+                            <i class="fa-solid fa-circle-info text-[11px]" aria-hidden="true"></i> Saves on click or section switch
                         </span>
                     </div>
                 </div>
@@ -325,78 +365,63 @@
 
                         <div class="max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto p-4">
 
-                        {{-- Status & Importance --}}
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Status</x-atoms.label>
-                                <select wire:model.live="editorStatus" class="field-input py-2 text-xs">
-                                    <option value="idea">Idea</option>
-                                    <option value="outline">Outline</option>
-                                    <option value="draft">Draft</option>
-                                    <option value="revised">Revised</option>
-                                    <option value="finished">Finished</option>
-                                </select>
-                            </div>
-                            <div>
-                                <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Importance</x-atoms.label>
-                                <select wire:model.live="editorImportance" class="field-input py-2 text-xs">
-                                    <option value="1">1 - Minor</option>
-                                    <option value="2">2 - Supporting</option>
-                                    <option value="3">3 - Standard</option>
-                                    <option value="4">4 - Crucial</option>
-                                    <option value="5">5 - Climax</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        {{-- POV Character --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                POV Character</x-atoms.label>
-                            <select wire:model.live="editorPovCharacterId" class="field-input py-2 text-xs">
-                                <option value="">No POV Assigned</option>
-                                @foreach ($characters as $char)
-                                    <option value="{{ $char->id }}">{{ $char->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        {{-- Setting / Location --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                Setting / Location</x-atoms.label>
-                            <select wire:model.live="editorSettingId" class="field-input py-2 text-xs">
-                                <option value="">No Location Assigned</option>
-                                @foreach ($settings as $st)
-                                    <option value="{{ $st->id }}">{{ $st->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        {{-- Historical / Timeline Event --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                Linked Timeline Event</x-atoms.label>
-                            <select wire:model.live="editorEventId" class="field-input py-2 text-xs">
-                                <option value="">No Event Linked</option>
-                                @foreach ($franchiseEvents as $evt)
-                                    <option value="{{ $evt->id }}">{{ $evt->title }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        {{-- Target Words --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                Target Word Count</x-atoms.label>
-                            <input
-                                type="number"
-                                wire:model.live.debounce.500ms="editorTargetWords"
-                                placeholder="e.g. 1500"
-                                class="field-input py-2 text-xs"
+                        {{-- Row 1: status, importance, POV. Row 2: setting, event, target. --}}
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            <x-atoms.select-menu
+                                label="Status"
+                                model="editorStatus"
+                                :selected="$editorStatus"
+                                :options="[
+                                    ['value' => 'idea', 'label' => 'Idea'],
+                                    ['value' => 'outline', 'label' => 'Outline'],
+                                    ['value' => 'draft', 'label' => 'Draft'],
+                                    ['value' => 'revised', 'label' => 'Revised'],
+                                    ['value' => 'finished', 'label' => 'Finished'],
+                                ]"
                             />
+                            <x-atoms.select-menu
+                                label="Importance"
+                                model="editorImportance"
+                                :selected="$editorImportance"
+                                :options="[
+                                    ['value' => '1', 'label' => '1 - Minor'],
+                                    ['value' => '2', 'label' => '2 - Supporting'],
+                                    ['value' => '3', 'label' => '3 - Standard'],
+                                    ['value' => '4', 'label' => '4 - Crucial'],
+                                    ['value' => '5', 'label' => '5 - Climax'],
+                                ]"
+                            />
+                            <x-atoms.select-menu
+                                label="POV Character"
+                                model="editorPovCharacterId"
+                                :selected="$editorPovCharacterId"
+                                :options="$characters->map(fn ($character) => ['value' => (string) $character->id, 'label' => $character->name])->prepend(['value' => null, 'label' => 'No POV Assigned'])->all()"
+                            />
+                            <x-atoms.select-menu
+                                label="Setting / Location"
+                                model="editorSettingId"
+                                :selected="$editorSettingId"
+                                :options="$settings->map(fn ($setting) => ['value' => (string) $setting->id, 'label' => $setting->name])->prepend(['value' => null, 'label' => 'No Location Assigned'])->all()"
+                            />
+                            <x-atoms.select-menu
+                                label="Linked Timeline Event"
+                                model="editorEventId"
+                                :selected="$editorEventId"
+                                :options="$franchiseEvents->map(fn ($event) => ['value' => (string) $event->id, 'label' => $event->title])->prepend(['value' => null, 'label' => 'No Event Linked'])->all()"
+                            />
+                            <div>
+                                <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                                    Target Word Count</x-atoms.label>
+                                <input
+                                    type="number"
+                                    wire:model.live.debounce.500ms="editorTargetWords"
+                                    placeholder="e.g. 1500"
+                                    class="field-input py-2 text-xs"
+                                />
+                                @error('editorTargetWords')
+                                    <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         {{-- Storylines Assignment --}}
@@ -424,28 +449,29 @@
                             </div>
                         </div>
 
-                        {{-- Scene Summary --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                Summary / Logline</x-atoms.label>
-                            <textarea
-                                wire:model.live.debounce.500ms="editorSummary"
-                                rows="3"
-                                placeholder="What happens in this scene..."
-                                class="field-input text-xs"
-                            ></textarea>
-                        </div>
+                        {{-- Summary / Logline and Notes & Reminders are paired below the primary fields. --}}
+                        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                            <div>
+                                <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                                    Summary / Logline</x-atoms.label>
+                                <textarea
+                                    wire:model.live.debounce.500ms="editorSummary"
+                                    rows="3"
+                                    placeholder="What happens in this scene..."
+                                    class="field-input text-xs"
+                                ></textarea>
+                            </div>
 
-                        {{-- Scene Notes --}}
-                        <div>
-                            <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                Notes & Reminders</x-atoms.label>
-                            <textarea
-                                wire:model.live.debounce.500ms="editorNotes"
-                                rows="3"
-                                placeholder="Continuity reminders, revisions..."
-                                class="field-input text-xs"
-                            ></textarea>
+                            <div>
+                                <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                                    Notes & Reminders</x-atoms.label>
+                                <textarea
+                                    wire:model.live.debounce.500ms="editorNotes"
+                                    rows="3"
+                                    placeholder="Continuity reminders, revisions..."
+                                    class="field-input text-xs"
+                                ></textarea>
+                            </div>
                         </div>
 
                         {{-- Delete button --}}
@@ -455,7 +481,7 @@
                                     type="button"
                                     wire:click="deleteSelectedScene({{ $selectedSceneId }})"
                                     wire:confirm="Are you sure you want to delete this scene?"
-                                    class="text-xs font-semibold text-rose-600 transition hover:text-rose-800"
+                                    class="text-xs font-semibold text-rose-600 hover:text-rose-800"
                                 >
                                     <i class="fa-regular fa-trash-can mr-1"></i> Delete this scene
                                 </button>
@@ -466,7 +492,7 @@
                                     type="button"
                                     wire:click="deleteSelectedChapter({{ $selectedChapterId }})"
                                     wire:confirm="Delete this chapter and all associated scenes?"
-                                    class="text-xs font-semibold text-rose-600 transition hover:text-rose-800"
+                                    class="text-xs font-semibold text-rose-600 hover:text-rose-800"
                                 >
                                     <i class="fa-regular fa-trash-can mr-1"></i> Delete this chapter
                                 </button>
@@ -583,7 +609,7 @@
                             </button>
                             <x-atoms.button
                                 type="button"
-                                wire:click="createScene({{ $chapter->id }})"
+                                wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
                                 variant="secondary"
                                 icon="fa-plus"
                             >
@@ -599,14 +625,14 @@
                                 draggable="true"
                                 @dragstart="draggedSceneId = {{ $scene->id }}"
                                 @dragend="draggedSceneId = null"
-                                class="group relative flex min-h-[220px] flex-col justify-between rounded-xl border border-amber-200/90 bg-amber-50/50 p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md dark:border-amber-900/40 dark:bg-slate-900/80"
+                                class="group relative flex min-h-[220px] flex-col justify-between rounded-xl border border-amber-200/90 bg-amber-50/50 p-4 shadow-xs   hover:shadow-md dark:border-amber-900/40 dark:bg-slate-900/80"
                             >
                                 <div>
                                     {{-- Drag handle & badges --}}
                                     <div class="mb-2 flex items-center justify-between gap-2">
                                         <div class="flex min-w-0 items-center gap-2">
                                             <span
-                                                class="cursor-grab text-slate-300 transition group-hover:text-amber-500 active:cursor-grabbing"
+                                                class="cursor-grab text-slate-300  group-hover:text-amber-500 active:cursor-grabbing"
                                                 title="Drag to reorder"
                                             >
                                                 <i class="fa-solid fa-grip-vertical text-xs"></i>
@@ -677,7 +703,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                wire:click="selectScene({{ $scene->id }}); setTab('editor');"
+                                                wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
                                                 class="px-1.5 py-0.5 text-xs font-bold text-teal-700 hover:text-teal-900 hover:underline dark:text-teal-400"
                                             >
                                                 <i class="fa-solid fa-feather-pointed mr-1"></i> Write
@@ -700,7 +726,7 @@
                                 <p class="text-xs text-slate-400">No scenes matching the current filter.</p>
                                 <button
                                     type="button"
-                                    wire:click="createScene({{ $chapter->id }})"
+                                    wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
                                     class="mt-2 text-xs font-bold text-teal-600 hover:underline"
                                 >
                                     + Create first scene card
@@ -825,7 +851,7 @@
                                     </button>
                                     <button
                                         type="button"
-                                        wire:click="createScene({{ $chapter->id }})"
+                                        wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
                                         class="font-semibold text-teal-600 hover:underline"
                                     >
                                         + Scene
@@ -854,7 +880,7 @@
                                             @endif
                                             <button
                                                 type="button"
-                                                wire:click="selectScene({{ $scene->id }}); setTab('editor');"
+                                                wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
                                                 class="truncate font-medium hover:text-teal-600"
                                             >
                                                 {{ $scene->title }}
@@ -911,7 +937,7 @@
                                         </button>
                                         <button
                                             type="button"
-                                            wire:click="selectScene({{ $scene->id }}); setTab('editor');"
+                                            wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
                                             class="font-bold text-teal-600 hover:underline"
                                         >
                                             Write
@@ -966,7 +992,7 @@
                             wire:target="autoSavePremise, savePremise, setPremiseStage"
                             class="inline-flex items-center gap-1.5 text-xs text-slate-400"
                         >
-                            <i class="fa-solid fa-circle-notch fa-spin text-teal-500"></i>
+                            <i class="fa-solid fa-circle-notch  text-teal-500"></i>
                             <span>Saving...</span>
                         </span>
                         <x-atoms.button type="button" wire:click="savePremise" variant="primary" icon="fa-floppy-disk">
@@ -981,7 +1007,7 @@
                         <button
                             type="button"
                             wire:click="setPremiseStage('1')"
-                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition {{ $premiseStage === '1' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium  {{ $premiseStage === '1' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                         >
                             <span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold {{ $premiseStage === '1' ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300' }}">1</span>
                             <span>Logline</span>
@@ -991,7 +1017,7 @@
                         <button
                             type="button"
                             wire:click="setPremiseStage('2')"
-                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition {{ $premiseStage === '2' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium  {{ $premiseStage === '2' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                         >
                             <span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold {{ $premiseStage === '2' ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300' }}">2</span>
                             <span>Story Summary</span>
@@ -1001,7 +1027,7 @@
                         <button
                             type="button"
                             wire:click="setPremiseStage('3')"
-                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition {{ $premiseStage === '3' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium  {{ $premiseStage === '3' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                         >
                             <span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold {{ $premiseStage === '3' ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300' }}">3</span>
                             <span>1-Page Synopsis</span>
@@ -1011,7 +1037,7 @@
                         <button
                             type="button"
                             wire:click="setPremiseStage('4')"
-                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition {{ $premiseStage === '4' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium  {{ $premiseStage === '4' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                         >
                             <span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold {{ $premiseStage === '4' ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300' }}">4</span>
                             <span>Full Story Breakdown</span>
@@ -1021,7 +1047,7 @@
                         <button
                             type="button"
                             wire:click="setPremiseStage('all')"
-                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition {{ $premiseStage === 'all' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                            class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium  {{ $premiseStage === 'all' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                         >
                             <i class="fa-solid fa-layer-group text-xs"></i>
                             <span>All Stages</span>
@@ -1436,7 +1462,7 @@
                                 @endphp
                                 <div
                                     wire:click="selectCharacter({{ $charItem->id }})"
-                                    class="cursor-pointer p-3 transition rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
+                                    class="cursor-pointer p-3  rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
                                 >
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-1.5">
@@ -1496,7 +1522,7 @@
                                     <a
                                         href="{{ route('characters.show', $selectedCharacter) }}"
                                         target="_blank"
-                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600  hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                         title="Open full franchise character profile"
                                     >
                                         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -1507,7 +1533,7 @@
                                         type="button"
                                         wire:click="detachCharacter({{ $selectedCharacter->id }})"
                                         wire:confirm="Remove {{ $selectedCharacter->name }} from this novel? The franchise character profile will remain preserved."
-                                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600  hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
                                     >
                                         <i class="fa-solid fa-user-minus text-[10px]"></i>
                                         <span>Remove from Novel</span>
@@ -1531,7 +1557,7 @@
                                     <button
                                         type="button"
                                         wire:click="setCharacterSubTab('{{ $ct['id'] }}')"
-                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition {{ $characterSubTab === $ct['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium  {{ $characterSubTab === $ct['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                                     >
                                         <i class="fa-solid {{ $ct['icon'] }} text-[11px]"></i>
                                         <span>{{ $ct['label'] }}</span>
@@ -1976,7 +2002,7 @@
                                             Character Arc Timeline
                                         </h4>
                                         @forelse ($selectedCharacter->arcs as $arc)
-                                            <div class="flex items-start justify-between rounded-xl border border-slate-200/80 p-4 transition dark:border-slate-800 dark:bg-slate-900/40">
+                                            <div class="flex items-start justify-between rounded-xl border border-slate-200/80 p-4  dark:border-slate-800 dark:bg-slate-900/40">
                                                 <div class="space-y-1">
                                                     <div class="flex items-center gap-2">
                                                         <span class="rounded bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800 dark:bg-teal-900/60 dark:text-teal-300">
@@ -2147,8 +2173,8 @@
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    wire:click="selectScene({{ $entry['scene']->id }})"
-                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
+                                                    wire:click="selectScene({{ $entry['scene']->id }}, {{ $editorRevision }})"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700  hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
                                                 >
                                                     <i class="fa-solid fa-pen-nib text-[10px]"></i>
                                                     <span>Open in Editor</span>
@@ -2188,7 +2214,7 @@
 
     {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
     @if ($activeTab === 'storylines')
-        <x-organisms.workspace.storylines :storylines="$storylines" />
+        <x-organisms.workspace.storylines :storylines="$storylines" :editor-revision="$editorRevision" />
     @endif
 
     {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
@@ -2307,7 +2333,7 @@
                                                         <div class="space-y-1">
                                                             @foreach ($povScenes as $sc)
                                                                 <div
-                                                                    wire:click="selectScene({{ $sc->id }})"
+                                                                    wire:click="selectScene({{ $sc->id }}, {{ $editorRevision }})"
                                                                     class="cursor-pointer rounded bg-slate-100 px-2 py-1 text-[11px] hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-teal-950/60"
                                                                 >
                                                                     <p class="truncate font-medium text-slate-800 dark:text-slate-200">
@@ -2419,7 +2445,7 @@
                             <button
                                 type="button"
                                 wire:click="setWorldCategory('{{ $wCat['id'] }}')"
-                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ $worldCategory === $wCat['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium  {{ $worldCategory === $wCat['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                             >
                                 <i class="fa-solid {{ $wCat['icon'] }} text-[11px]"></i>
                                 <span>{{ $wCat['label'] }}</span>
@@ -2461,7 +2487,7 @@
                                     @endphp
                                     <div
                                         wire:click="selectSetting({{ $setItem->id }})"
-                                        class="cursor-pointer p-3 transition rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
+                                        class="cursor-pointer p-3  rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
                                     >
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
@@ -2519,7 +2545,7 @@
                                             type="button"
                                             wire:click="detachSetting({{ $selectedSetting->id }})"
                                             wire:confirm="Unlink {{ $selectedSetting->name }} from this novel? Canonical franchise record will remain preserved."
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600  hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                         >
                                             <i class="fa-solid fa-link-slash text-[10px]"></i>
                                             <span>Unlink from Novel</span>
@@ -2528,7 +2554,7 @@
                                             type="button"
                                             wire:click="deleteSetting({{ $selectedSetting->id }})"
                                             wire:confirm="Permanently delete {{ $selectedSetting->name }} across the entire franchise?"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600  hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
                                         >
                                             <i class="fa-solid fa-trash-can text-[10px]"></i>
                                             <span>Delete Canon</span>
@@ -2697,8 +2723,8 @@
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    wire:click="selectScene({{ $scItem->id }})"
-                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
+                                                    wire:click="selectScene({{ $scItem->id }}, {{ $editorRevision }})"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700  hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
                                                 >
                                                     <i class="fa-solid fa-pen-nib text-[10px]"></i>
                                                     <span>Open in Editor</span>
@@ -2868,14 +2894,14 @@
                             <button
                                 type="button"
                                 wire:click="setTimelineScope('novel')"
-                                class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $timelineScope === 'novel' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}"
+                                class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'novel' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}"
                             >
                                 Novel Timelines
                             </button>
                             <button
                                 type="button"
                                 wire:click="setTimelineScope('franchise')"
-                                class="rounded-md px-2.5 py-1 text-xs font-semibold transition {{ $timelineScope === 'franchise' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}"
+                                class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'franchise' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}"
                             >
                                 Franchise Canon
                             </button>
@@ -2886,7 +2912,7 @@
                                 <button
                                     type="button"
                                     wire:click="selectTimeline({{ $tLine->id }})"
-                                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition {{ $selectedTimelineId === $tLine->id ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                                    class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium  {{ $selectedTimelineId === $tLine->id ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                                 >
                                     <i class="fa-solid fa-timeline text-[10px]"></i>
                                     <span>{{ $tLine->name }}</span>
@@ -2981,7 +3007,7 @@
                                 <div class="absolute top-4.5 -left-[27px] h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-600 dark:border-slate-950"></div>
 
                                 {{-- Event Card --}}
-                                <div class="surface-card {{ $cardBorder }} p-4.5 space-y-3 transition hover:shadow-md">
+                                <div class="surface-card {{ $cardBorder }} p-4.5 space-y-3  hover:shadow-md">
                                     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                                         <div class="space-y-1">
                                             <div class="flex flex-wrap items-center gap-2">
@@ -3069,8 +3095,8 @@
                                         @if ($tEvent->scene)
                                             <button
                                                 type="button"
-                                                wire:click="selectScene({{ $tEvent->scene->id }})"
-                                                class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-600 hover:text-white dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-600"
+                                                wire:click="selectScene({{ $tEvent->scene->id }}, {{ $editorRevision }})"
+                                                class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800  hover:bg-teal-600 hover:text-white dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-600"
                                                 title="Open associated manuscript scene in editor"
                                             >
                                                 <i class="fa-solid fa-clapperboard text-[10px]"></i>
@@ -3208,7 +3234,7 @@
                             <x-atoms.label class="mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
                                 Format</x-atoms.label>
                             <div class="grid grid-cols-2 gap-3">
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'markdown' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3  hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'markdown' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
                                     <input
                                         type="radio"
                                         wire:model.live="exportFormat"
@@ -3217,7 +3243,7 @@
                                     />
                                     <span class="text-xs font-bold">Markdown (.md)</span>
                                 </label>
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'txt' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3  hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'txt' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
                                     <input
                                         type="radio"
                                         wire:model.live="exportFormat"
@@ -3226,7 +3252,7 @@
                                     />
                                     <span class="text-xs font-bold">Plain Text (.txt)</span>
                                 </label>
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'html' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3  hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'html' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
                                     <input
                                         type="radio"
                                         wire:model.live="exportFormat"
@@ -3235,7 +3261,7 @@
                                     />
                                     <span class="text-xs font-bold">HTML Book (.html)</span>
                                 </label>
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'docx' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 p-3  hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900 {{ $exportFormat === 'docx' ? 'border-teal-500 ring-1 ring-teal-500' : '' }}">
                                     <input
                                         type="radio"
                                         wire:model.live="exportFormat"
@@ -3647,7 +3673,7 @@
                         type="button"
                         wire:click="deleteSelectedScene({{ $quickEditSceneId }})"
                         wire:confirm="Are you sure you want to delete this scene?"
-                        class="text-xs font-semibold text-rose-600 transition hover:text-rose-800 dark:text-rose-400"
+                        class="text-xs font-semibold text-rose-600  hover:text-rose-800 dark:text-rose-400"
                     >
                         <i class="fa-regular fa-trash-can mr-1"></i> Delete Scene
                     </button>
@@ -3688,7 +3714,7 @@
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <x-atoms.button type="button" wire:click="$set('showNewChapterModal', false)" variant="secondary">
                         Cancel</x-atoms.button>
-                    <x-atoms.button type="button" wire:click="createChapter" variant="primary">
+                    <x-atoms.button type="button" wire:click="createChapter({{ $editorRevision }})" variant="primary">
                         Add Chapter</x-atoms.button>
                 </div>
             </div>

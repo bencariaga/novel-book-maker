@@ -52,7 +52,7 @@
     }
 
     html {
-        scroll-behavior: smooth;
+        scroll-behavior: auto;
     }
 
     body {
@@ -62,14 +62,6 @@
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-    }
-
-    a,
-    button,
-    input,
-    select,
-    textarea {
-        transition: all 180ms ease;
     }
 
     *::selection {
@@ -88,9 +80,6 @@
         background: linear-gradient(90deg, #0a7d82, #2dd4bf);
         z-index: 99999;
         pointer-events: none;
-        transition:
-            width 200ms ease,
-            opacity 250ms ease;
         opacity: 0;
     }
 
@@ -164,7 +153,6 @@
         backdrop-filter: blur(10px);
         padding: 0.18rem;
         cursor: pointer;
-        transition: all 200ms ease;
     }
 
     .dark .theme-toggle {
@@ -206,7 +194,6 @@
         border-radius: 9999px;
         background: linear-gradient(135deg, #f59e0b, #fbbf24);
         box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-        transition: transform 200ms ease;
     }
 
     .theme-toggle-small .theme-toggle-indicator {
@@ -246,9 +233,6 @@
         opacity: 0.4;
         font-size: 0.72rem;
         color: rgba(51, 65, 85, 0.8);
-        transition:
-            opacity 200ms ease,
-            color 200ms ease;
     }
 
     .theme-toggle-small .theme-toggle-option {
@@ -277,13 +261,17 @@
         color: #ffffff;
     }
 
-    :root.dark .theme-toggle-option[data-theme-option="sun"] {
-        opacity: 0;
+    .select-menu-indicator {
+        width: 0;
+        height: 0;
+        border-top: 0.35rem solid currentColor;
+        border-right: 0.28rem solid transparent;
+        border-left: 0.28rem solid transparent;
+        transform: rotate(0deg);
     }
 
-    :root.dark .theme-toggle-option[data-theme-option="moon"] {
-        opacity: 1;
-        color: #ffffff;
+    .select-menu-indicator.is-open {
+        transform: rotate(180deg);
     }
 
     .login-card {
@@ -359,6 +347,24 @@
 
     .workspace-main {
         min-width: 0;
+    }
+
+    .workspace-editor-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (min-width: 1280px) {
+        .workspace-editor-grid[data-left-sidebar-open='true'][data-right-inspector-open='true'] {
+            grid-template-columns: 280px minmax(0, 1fr) 320px;
+        }
+
+        .workspace-editor-grid[data-left-sidebar-open='true'][data-right-inspector-open='false'] {
+            grid-template-columns: 280px minmax(0, 1fr);
+        }
+
+        .workspace-editor-grid[data-left-sidebar-open='false'][data-right-inspector-open='true'] {
+            grid-template-columns: minmax(0, 1fr) 320px;
+        }
     }
 
     .primary-button,
@@ -450,7 +456,7 @@
     }
 
     .field-input {
-        @apply block w-full rounded-xl border-0 bg-slate-100/70 px-3.5 py-2.5 text-slate-900 ring-1 ring-slate-300 transition ring-inset placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-700 focus:ring-inset dark:bg-slate-900/80 dark:text-slate-100 dark:ring-slate-600/80 dark:focus:bg-slate-950 dark:focus:ring-teal-400;
+        @apply block w-full rounded-xl border-0 bg-slate-100/70 px-3.5 py-2.5 text-slate-900 ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-700 focus:ring-inset dark:bg-slate-900/80 dark:text-slate-100 dark:ring-slate-600/80 dark:focus:bg-slate-950 dark:focus:ring-teal-400;
     }
 
     select.field-input {
@@ -469,7 +475,7 @@
     }
 
     .nav-link {
-        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
     }
 
     .nav-link-active {
@@ -482,7 +488,6 @@
         *::after {
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
             scroll-behavior: auto !important;
         }
     }

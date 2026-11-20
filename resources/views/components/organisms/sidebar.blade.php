@@ -3,7 +3,7 @@
     'navItems' => [],
 ])
 
-<aside {{ $attributes->merge(['class' => 'workspace-sidebar flex flex-col justify-between p-4 sm:p-5 h-full']) }}>
+<aside {{ $attributes->merge(['class' => 'workspace-sidebar flex h-fit max-h-[calc(100vh-2rem)] min-h-0 flex-col justify-between self-start overflow-y-auto p-4 sm:p-5']) }}>
     <div class="space-y-5">
         {{-- User Profile Card & Signout (Top of sidebar) --}}
         @auth
@@ -19,7 +19,7 @@
                         <a
                             href="{{ route('profile.edit') }}"
                             wire:navigate
-                            class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 {{ request()->routeIs('profile.*') ? 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300' : '' }}"
+                            class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400  hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 {{ request()->routeIs('profile.*') ? 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300' : '' }}"
                             title="Profile Settings"
                             aria-label="Profile settings"
                         >
@@ -29,7 +29,7 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
+                                class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400  hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                                 title="Logout"
                                 aria-label="Log out"
                             >
@@ -46,7 +46,7 @@
             <img
                 src="{{ asset('images/novel-book-maker-logo.png') }}"
                 alt="Novel Book Maker"
-                class="h-10 w-10 rounded-xl border border-slate-200 bg-white p-1 shadow-xs transition group-hover:scale-105 dark:border-slate-800 dark:bg-slate-900"
+                class="h-10 w-10 rounded-xl border border-slate-200 bg-white p-1 shadow-xs   dark:border-slate-800 dark:bg-slate-900"
             />
             <div class="min-w-0">
                 <span class="text-[10px] font-bold tracking-wider text-teal-700 uppercase dark:text-teal-400">Studio</span>
@@ -80,7 +80,7 @@
                         <a
                             href="{{ route('novels.write', $recent) }}"
                             wire:navigate
-                            class="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition hover:bg-slate-100/70 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}"
+                            class="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs  hover:bg-slate-100/70 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}"
                         >
                             <span class="flex items-center gap-2 truncate">
                                 <i class="fa-solid fa-feather-pointed text-[10px] opacity-70 group-hover:text-teal-600"></i>

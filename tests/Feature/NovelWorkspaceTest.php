@@ -302,6 +302,177 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals(8, $scene->word_count);
     }
 
+    public function testChapterContentRemainsVisibleAndIndependentlyEditableWhenScenesExist(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'content' => 'Distinct chapter-level manuscript.',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene One',
+            'content' => 'Distinct scene-level manuscript.',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->assertSet('editorContent', 'Distinct scene-level manuscript.')
+            ->assertSee('Chapter-level manuscript')
+            ->assertSee('Distinct chapter-level manuscript.')
+            ->call('selectChapter', $chapter->id)
+            ->assertSet('editorContent', 'Distinct chapter-level manuscript.')
+            ->set('editorContent', 'Updated chapter-level manuscript.')
+            ->call('saveEditor');
+
+        $chapter->refresh();
+        $scene->refresh();
+        $this->assertSame('Updated chapter-level manuscript.', $chapter->content);
+        $this->assertSame('Distinct scene-level manuscript.', $scene->content);
+    }
+
+    public function testCreatingSceneFlushesPendingChapterContentWithoutChangingExistingScenes(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'content' => 'Original chapter text.',
+            'sort_order' => 1,
+        ]);
+        $existingScene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Existing Scene',
+            'content' => 'Existing scene text.',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectChapter', $chapter->id)
+            ->set('editorContent', 'Pending chapter text.')
+            ->call('createScene', $chapter->id)
+            ->assertSet('selectedChapterId', $chapter->id)
+            ->assertSet('editorContent', '');
+
+        $chapter->refresh();
+        $existingScene->refresh();
+        $this->assertSame('Pending chapter text.', $chapter->content);
+        $this->assertSame('Existing scene text.', $existingScene->content);
+        $this->assertDatabaseHas('scenes', [
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 2',
+        ]);
+    }
+
+    public function testCreatingChapterFlushesPendingSceneContentBeforeSelectionChanges(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Current Chapter',
+            'slug' => 'current-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Current Scene',
+            'content' => 'Original scene text.',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->set('editorContent', 'Pending scene text.')
+            ->set('newChapterTitle', 'Next Chapter')
+            ->call('createChapter')
+            ->assertSet('editorTitle', 'Scene 1')
+            ->assertSet('editorContent', '');
+
+        $scene->refresh();
+        $this->assertSame('Pending scene text.', $scene->content);
+        $this->assertDatabaseHas('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Next Chapter',
+        ]);
+    }
+
+    public function testEditorValidationFailurePreventsWorkspaceTabSwitch(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene One',
+            'content' => 'Persisted content.',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->set('editorTitle', '')
+            ->call('setTab', 'premise')
+            ->assertHasErrors(['editorTitle'])
+            ->assertSet('activeTab', 'editor')
+            ->assertSet('saveStatus', 'error');
+    }
+
+    public function testWorkspaceDefaultsToEditorAndRejectsInvalidTabState(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSet('activeTab', 'editor')
+            ->set('activeTab', 'invalid')
+            ->assertSet('activeTab', 'editor');
+    }
+
+    public function testStaleSceneSelectionActionCannotReplaceTheNewerEditorSelection(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $sceneA = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene A',
+            'content' => 'Original A',
+            'sort_order' => 1,
+        ]);
+        $sceneB = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene B',
+            'content' => 'Original B',
+            'sort_order' => 2,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $sceneA->id);
+        $staleRevision = $component->get('editorRevision');
+
+        $component->set('editorContent', 'Saved before the newer selection')
+            ->call('selectScene', $sceneB->id, $staleRevision)
+            ->call('selectScene', $sceneA->id, $staleRevision)
+            ->assertSet('selectedSceneId', $sceneB->id)
+            ->assertSet('editorContent', 'Original B');
+
+        $sceneA->refresh();
+        $sceneB->refresh();
+        $this->assertSame('Saved before the newer selection', $sceneA->content);
+        $this->assertSame('Original B', $sceneB->content);
+    }
+
     public function test_switching_scenes_saves_pending_dirty_content_automatically(): void
     {
         $chapter = Chapter::create([

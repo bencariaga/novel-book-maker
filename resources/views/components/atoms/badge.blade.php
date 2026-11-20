@@ -20,6 +20,6 @@
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center gap-1.5 rounded-full border {$variantClasses} {$sizeClasses} transition"]) }}>
+<span {{ $attributes->merge(['class' => "inline-flex items-center gap-1.5 rounded-full border {$variantClasses} {$sizeClasses}"]) }}>
     {{ $slot }}
 </span>

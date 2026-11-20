@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -38,10 +39,24 @@ class Workspace extends Component
     use AuthorizesRequests;
     use WithFileUploads;
 
+    private const VALID_TABS = [
+        'infos',
+        'premise',
+        'characters',
+        'storylines',
+        'outline',
+        'corkboard',
+        'editor',
+        'world',
+        'timeline',
+        'export',
+        'matrix',
+    ];
+
     public Novel $novel;
 
     // Active Navigation Tab: infos, premise, characters, storylines, outline, corkboard, editor, world, timeline, export
-    #[Url(as: 'tab')]
+    #[Url(as: 'tab', history: true, keep: true)]
     public string $activeTab = 'editor';
 
     // Selection in outline / editor
@@ -363,16 +378,29 @@ class Workspace extends Component
 
     public string $saveNotification = '';
 
+    #[Locked]
     public int $editorRevision = 0;
 
     public function mount(Novel $novel): void
     {
         $this->novel = $novel;
-        $this->novel->loadMissing(['characters', 'chapters.scenes']);
+        $this->novel->loadMissing('characters');
         $this->authorize('view', $novel);
+
+        if (!in_array($this->activeTab, self::VALID_TABS, true)) {
+            $this->activeTab = 'editor';
+        }
 
         $this->loadNovelInfo();
         $this->initializeDefaultSelection();
+    }
+
+    public function updated(string $property): void
+    {
+        if (str_starts_with($property, 'editor')) {
+            $this->saveStatus = 'unsaved';
+            $this->saveNotification = 'Unsaved changes';
+        }
     }
 
     public function loadNovelInfo(): void
@@ -406,16 +434,34 @@ class Workspace extends Component
         }
     }
 
-    public function setTab(string $tab): void
+    public function setTab(string $tab, ?int $expectedRevision = null): void
     {
-        // Flush any active changes before switching tab
+        if ($expectedRevision !== null && $expectedRevision !== $this->editorRevision) {
+            return;
+        }
+
+        if (!in_array($tab, self::VALID_TABS, true)) {
+            throw ValidationException::withMessages([
+                'activeTab' => 'The selected workspace section is invalid.',
+            ]);
+        }
+
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            $this->saveEditor(quiet: true);
+            if (!$this->saveEditor(quiet: true, revision: $this->editorRevision)) {
+                return;
+            }
         }
         if ($this->activeTab === 'premise') {
             $this->autoSavePremise();
         }
         $this->activeTab = $tab;
+    }
+
+    public function updatedActiveTab(string $tab): void
+    {
+        if (!in_array($tab, self::VALID_TABS, true)) {
+            $this->activeTab = 'editor';
+        }
     }
 
     public function setPremiseStage(string $stage): void
@@ -429,8 +475,12 @@ class Workspace extends Component
         $this->distractionFree = !$this->distractionFree;
     }
 
-    public function selectChapter(int $chapterId): void
+    public function selectChapter(int $chapterId, ?int $expectedRevision = null): void
     {
+        if ($expectedRevision !== null && $expectedRevision !== $this->editorRevision) {
+            return;
+        }
+
         $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
             if (!$this->saveEditor(quiet: true, revision: $revision)) {
@@ -464,10 +514,15 @@ class Workspace extends Component
         $this->editorStorylineIds = [];
         $this->editorTargetWords = null;
         $this->saveStatus = 'saved';
+        $this->saveNotification = '';
     }
 
-    public function selectScene(int $sceneId): void
+    public function selectScene(int $sceneId, ?int $expectedRevision = null): void
     {
+        if ($expectedRevision !== null && $expectedRevision !== $this->editorRevision) {
+            return;
+        }
+
         $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
             if (!$this->saveEditor(quiet: true, revision: $revision)) {
@@ -504,11 +559,12 @@ class Workspace extends Component
         $this->editorStorylineIds = $scene->storylines->pluck('id')->all();
         $this->editorTargetWords = $scene->target_words;
         $this->saveStatus = 'saved';
+        $this->saveNotification = '';
     }
 
-    public function autoSaveEditor(): void
+    public function autoSaveEditor(?int $revision = null): void
     {
-        $this->saveEditor(quiet: true);
+        $this->saveEditor(quiet: true, revision: $revision);
     }
 
     public function saveEditor(bool $quiet = false, ?int $revision = null): bool
@@ -532,17 +588,26 @@ class Workspace extends Component
                 return false;
             }
 
-            // Validate scene properties
-            $this->validate([
-                'editorTitle' => 'required|string|max:255',
-                'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
-                'editorImportance' => 'required|integer|between:1,5',
-                'editorPovCharacterId' => 'nullable|integer',
-                'editorSettingId' => 'nullable|integer',
-                'editorEventId' => 'nullable|integer',
-                'editorStorylineIds' => 'nullable|array',
-                'editorTargetWords' => 'nullable|integer|min:0',
-            ]);
+            try {
+                $this->validate([
+                    'editorTitle' => 'required|string|max:255',
+                    'editorContent' => 'string',
+                    'editorSummary' => 'nullable|string',
+                    'editorNotes' => 'nullable|string',
+                    'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
+                    'editorImportance' => 'required|integer|between:1,5',
+                    'editorPovCharacterId' => 'nullable|integer',
+                    'editorSettingId' => 'nullable|integer',
+                    'editorEventId' => 'nullable|integer',
+                    'editorStorylineIds' => 'nullable|array',
+                    'editorStorylineIds.*' => 'integer',
+                    'editorTargetWords' => 'nullable|integer|min:0',
+                ]);
+            } catch (ValidationException $exception) {
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Fix the highlighted editor fields.';
+                throw $exception;
+            }
 
             // Validate relational ownership boundaries
             try {
@@ -609,10 +674,19 @@ class Workspace extends Component
                 return false;
             }
 
-            $this->validate([
-                'editorTitle' => 'required|string|max:255',
-                'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
-            ]);
+            try {
+                $this->validate([
+                    'editorTitle' => 'required|string|max:255',
+                    'editorContent' => 'string',
+                    'editorSummary' => 'nullable|string',
+                    'editorNotes' => 'nullable|string',
+                    'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
+                ]);
+            } catch (ValidationException $exception) {
+                $this->saveStatus = 'error';
+                $this->saveNotification = 'Fix the highlighted editor fields.';
+                throw $exception;
+            }
 
             try {
                 DB::transaction(function () use ($chapter) {
@@ -647,6 +721,11 @@ class Workspace extends Component
 
                 return false;
             }
+        } else {
+            $this->saveStatus = 'error';
+            $this->saveNotification = 'Select a chapter or scene before saving.';
+
+            return false;
         }
 
         $this->saveStatus = 'saved';
@@ -811,9 +890,20 @@ class Workspace extends Component
         }
     }
 
-    public function createChapter(): void
+    public function createChapter(?int $expectedRevision = null): void
     {
         $this->authorize('update', $this->novel);
+
+        if ($expectedRevision !== null && $expectedRevision !== $this->editorRevision) {
+            return;
+        }
+
+        if (
+            ($this->selectedSceneId || $this->selectedChapterId)
+            && !$this->saveEditor(quiet: true, revision: $this->editorRevision)
+        ) {
+            return;
+        }
 
         $this->validate([
             'newChapterTitle' => 'required|string|max:255',
@@ -933,9 +1023,20 @@ class Workspace extends Component
         });
     }
 
-    public function createScene(?int $chapterId = null): void
+    public function createScene(?int $chapterId = null, ?int $expectedRevision = null): void
     {
         $this->authorize('update', $this->novel);
+
+        if ($expectedRevision !== null && $expectedRevision !== $this->editorRevision) {
+            return;
+        }
+
+        if (
+            ($this->selectedSceneId || $this->selectedChapterId)
+            && !$this->saveEditor(quiet: true, revision: $this->editorRevision)
+        ) {
+            return;
+        }
 
         $targetChapterId = $chapterId ?: $this->newSceneChapterId ?: $this->selectedChapterId;
         $chapter = Chapter::where('novel_id', $this->novel->id)->find($targetChapterId);
@@ -2137,10 +2238,7 @@ class Workspace extends Component
 
     public function render()
     {
-        $this->novel->loadMissing([
-            'characters',
-            'chapters' => fn ($q) => $q->whereNull('parent_id')->orderBy('sort_order')->with('scenes'),
-        ]);
+        $this->novel->loadMissing('characters');
 
         $chapterSceneQuery = app(ChapterSceneQuery::class);
 
@@ -2160,7 +2258,13 @@ class Workspace extends Component
             $this->showQuickEditCardModal,
         );
 
-        $wordCountChapters = $this->novel->chapters;
+        $wordCountChapters = $this->novel->chapters()
+            ->select(['id', 'content'])
+            ->with(['scenes' => fn ($query) => $query->select(['id', 'chapter_id', 'content', 'word_count'])])
+            ->get();
+        $selectedChapter = $this->selectedChapterId
+            ? $wordCountChapters->firstWhere('id', $this->selectedChapterId)
+            : null;
 
         $characters = collect();
         $selectedCharacter = null;
@@ -2410,6 +2514,7 @@ class Workspace extends Component
 
         return view('livewire.pages.novels.workspace', [
             'chapters' => $chapters,
+            'selectedChapter' => $selectedChapter,
             'allChapters' => $allChapters,
             'characters' => $characters,
             'selectedCharacter' => $selectedCharacter,

@@ -61,7 +61,7 @@
             <div class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1700px] gap-4 xl:gap-6">
                 {{-- DESKTOP PERSISTENT SIDEBAR --}}
                 @auth
-                    <div class="hidden w-72 shrink-0 lg:block">
+                    <div class="sticky top-4 hidden h-fit w-72 shrink-0 self-start lg:block">
                         <x-organisms.sidebar :current-nav="$currentNav" :nav-items="$navItems" />
                     </div>
                 @endauth
@@ -94,12 +94,6 @@
                     {{-- Backdrop blur --}}
                     <div
                         x-show="mobileMenuOpen"
-                        x-transition:enter="transition-opacity ease-linear duration-200"
-                        x-transition:enter-start="opacity-0"
-                        x-transition:enter-end="opacity-100"
-                        x-transition:leave="transition-opacity ease-linear duration-200"
-                        x-transition:leave-start="opacity-100"
-                        x-transition:leave-end="opacity-0"
                         @click="mobileMenuOpen = false"
                         class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
                     ></div>
@@ -108,12 +102,6 @@
                     <div
                         x-show="mobileMenuOpen"
                         x-trap.inert.noscroll="mobileMenuOpen"
-                        x-transition:enter="transition ease-in-out duration-300 transform"
-                        x-transition:enter-start="-translate-x-full"
-                        x-transition:enter-end="translate-x-0"
-                        x-transition:leave="transition ease-in-out duration-300 transform"
-                        x-transition:leave-start="translate-x-0"
-                        x-transition:leave-end="-translate-x-full"
                         class="relative mr-16 flex w-full max-w-xs flex-1 flex-col bg-white p-4 shadow-xl dark:bg-slate-900"
                     >
                         <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">

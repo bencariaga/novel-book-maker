@@ -17,7 +17,7 @@
                     @if (!empty($item['url']) && !$loop->last)
                         <a
                             href="{{ $item['url'] }}"
-                            class="inline-flex items-center gap-1.5 font-medium transition hover:text-teal-700 dark:hover:text-teal-400"
+                            class="inline-flex items-center gap-1.5 font-medium  hover:text-teal-700 dark:hover:text-teal-400"
                         >
                             @if (!empty($item['icon']))
                                 <i class="fa-solid {{ $item['icon'] }} text-[11px]"></i>
