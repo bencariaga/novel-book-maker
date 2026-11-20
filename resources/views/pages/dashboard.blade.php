@@ -2,32 +2,6 @@
 
 @section('content')
     <div class="space-y-6 sm:space-y-8">
-        {{-- Hero / Welcome Section --}}
-        <section class="surface-panel dashboard-hero p-5 sm:p-7">
-            <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                <div class="flex-1">
-                    <p class="page-kicker dashboard-kicker">{{ now()->format('l, F j') }}</p>
-                    <h1 class="font-display mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-slate-100">
-                        Good to see you, {{ auth()->user()->name }}.
-                    </h1>
-                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Your stories, ideas, and next chapters in one quiet place.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ route('novels.index') }}" wire:navigate class="primary-button">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>New novel</span>
-                    </a>
-                    <a href="{{ route('search.index') }}" wire:navigate class="secondary-button">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Search</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
         {{-- Statistics Metrics --}}
         <div class="grid gap-4 sm:grid-cols-3">
             @php
@@ -152,7 +126,7 @@
                 <div>
                     <p class="page-kicker">Worlds</p>
                     <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
-                        Franchises
+                        Your franchises
                     </h2>
                 </div>
 

@@ -1,56 +1,17 @@
 <div class="space-y-6">
-    <header class="surface-panel p-5 sm:p-7">
-        <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-                <p class="page-kicker">Research & discovery</p>
-                <h1 class="page-title mt-3">Search your story universe</h1>
-                <p class="mt-3 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-                    Jump quickly between novels, characters, settings, and worldbuilding references without leaving your
-                    writing flow.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-                <span class="chip">Live index</span>
-                <span class="chip">Quick lookup</span>
-            </div>
-        </div>
-    </header>
-
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="surface-card p-4">
-            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Franchises</p>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Browse</p>
-        </div>
-        <div class="surface-card p-4">
-            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Novels</p>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Write</p>
-        </div>
-        <div class="surface-card p-4">
-            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Characters</p>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Track</p>
-        </div>
-        <div class="surface-card p-4">
-            <p class="text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">Settings</p>
-            <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Map</p>
-        </div>
-    </div>
-
     <div class="surface-card p-5">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
             <div class="flex-1">
                 <label for="search-query" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
                     >Search your franchise universe</label>
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"></i>
-                    <input
-                        id="search-query"
-                        type="text"
-                        wire:model.live.debounce.250ms="query"
-                        placeholder="Search novels, characters, settings, and franchises..."
-                        class="field-input pl-11 text-sm"
-                    />
-                </div>
+                <x-molecules.search-input
+                    id="search-query"
+                    wire-model="query"
+                    wrapper-class="relative w-full"
+                    icon-class="pl-4"
+                    input-class="field-input pl-11 text-sm"
+                    :show-shortcut="false"
+                />
             </div>
 
             <div class="lg:w-56">

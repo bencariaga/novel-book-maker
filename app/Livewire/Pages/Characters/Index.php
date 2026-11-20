@@ -3,8 +3,10 @@
 namespace App\Livewire\Pages\Characters;
 
 use App\Models\Character;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.app', ['title' => 'Characters'])]
 class Index extends Component
 {
     public bool $showCreateForm = false;
@@ -31,7 +33,7 @@ class Index extends Component
         ]);
 
         $this->reset(['name', 'summary', 'franchiseId', 'showCreateForm']);
-        session()->flash('success', 'Character created.');
+        $this->dispatch('toast', message: 'Character created.', type: 'success');
     }
 
     public function render()

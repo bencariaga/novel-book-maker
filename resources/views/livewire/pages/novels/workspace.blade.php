@@ -363,10 +363,10 @@
                             <span class="chip text-[9px]">{{ ucfirst($editorStatus) }}</span>
                         </header>
 
-                        <div class="max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto p-4">
+                        <div class="max-h-[calc(100vh-10rem)] space-y-4 overflow-y-auto p-3">
 
                         {{-- Row 1: status, importance, POV. Row 2: setting, event, target. --}}
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
                             <x-atoms.select-menu
                                 label="Status"
                                 model="editorStatus"
@@ -416,7 +416,7 @@
                                     type="number"
                                     wire:model.live.debounce.500ms="editorTargetWords"
                                     placeholder="e.g. 1500"
-                                    class="field-input py-2 text-xs"
+                                    class="field-input px-1.5 py-2 text-xs"
                                 />
                                 @error('editorTargetWords')
                                     <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
@@ -1458,7 +1458,7 @@
                             @forelse ($characters as $charItem)
                                 @php
                                     $isSelected = $selectedCharacterId === $charItem->id;
-                                    $povCount = $novel->chapters->sum(fn ($ch) => $ch->scenes->where('pov_character_id', $charItem->id)->count());
+                                    $povCount = $characterPovSceneCounts->get($charItem->id, 0);
                                 @endphp
                                 <div
                                     wire:click="selectCharacter({{ $charItem->id }})"
@@ -2146,34 +2146,25 @@
                                         character.
                                     </div>
 
-                                    @php
-                                        $charPovScenes = collect();
-                                        foreach ($novel->chapters as $chap) {
-                                            foreach ($chap->scenes->where('pov_character_id', $selectedCharacter->id) as $sc) {
-                                                $charPovScenes->push(['chapter' => $chap, 'scene' => $sc]);
-                                            }
-                                        }
-                                    @endphp
-
                                     <div class="space-y-2">
-                                        @forelse ($charPovScenes as $entry)
+                                        @forelse ($characterPovScenes as $scene)
                                             <div class="surface-card flex items-center justify-between p-3.5">
                                                 <div>
                                                     <div class="flex items-center gap-2">
                                                         <span class="text-xs font-semibold text-teal-600 dark:text-teal-400">
-                                                            {{ $entry['chapter']->title }}:
+                                                            {{ $scene->chapter->title }}:
                                                         </span>
                                                         <span class="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                                            {{ $entry['scene']->title ?: 'Untitled Scene' }}
+                                                            {{ $scene->title ?: 'Untitled Scene' }}
                                                         </span>
                                                     </div>
                                                     <p class="mt-0.5 text-xs text-slate-500">
-                                                        Status: {{ ucfirst($entry['scene']->status) }} &bull; {{ $entry['scene']->word_count }} words
+                                                        Status: {{ ucfirst($scene->status) }} &bull; {{ $scene->word_count }} words
                                                     </p>
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    wire:click="selectScene({{ $entry['scene']->id }}, {{ $editorRevision }})"
+                                                    wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }})"
                                                     class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700  hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
                                                 >
                                                     <i class="fa-solid fa-pen-nib text-[10px]"></i>
@@ -4246,7 +4237,7 @@
                             Associated Scene (Optional)</x-atoms.label>
                         <select wire:model.defer="newEventSceneId" class="field-input text-xs">
                             <option value="">None (Historical / Lore only)</option>
-                            @foreach ($novel->chapters as $ch)
+                            @foreach ($eventSceneChapters as $ch)
                                 <optgroup label="{{ $ch->title }}">
                                     @foreach ($ch->scenes as $sc)
                                         <option value="{{ $sc->id }}">{{ $sc->title ?: 'Untitled Scene' }}</option>

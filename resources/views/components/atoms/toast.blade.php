@@ -41,11 +41,6 @@
             add({ message: '{{ addslashes(session('info')) }}', type: 'info' });
         @endif
 
-        window.addEventListener('toast', event => {
-            const detail = event.detail || {};
-            add(detail);
-        });
-
         if (window.Livewire) {
             Livewire.on('toast', event => {
                 const detail = Array.isArray(event) ? event[0] : event;

@@ -54,9 +54,11 @@
         @keydown.end.prevent="if (open) [...$refs.optionList.querySelectorAll('[role=option]')].at(-1)?.focus()"
         @keydown.tab="open = false"
         aria-invalid="{{ $errors->has($model) ? 'true' : 'false' }}"
-        class="field-input flex items-center justify-between gap-2 py-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $errors->has($model) ? 'ring-rose-500' : '' }}"
+        class="field-input flex items-center justify-between gap-1 px-1.5 py-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $errors->has($model) ? 'ring-rose-500' : '' }}"
     >
-        <span class="min-w-0 truncate">{{ $selectedOption['label'] ?? $placeholder }}</span>
+        <span class="min-w-0 whitespace-normal break-words text-left leading-tight">
+            {{ $selectedOption['label'] ?? $placeholder }}
+        </span>
         <span class="select-menu-indicator shrink-0" :class="{ 'is-open': open }" aria-hidden="true"></span>
     </button>
 

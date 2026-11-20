@@ -451,12 +451,31 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->set('summary', 'Cartographer and reluctant heroine.')
             ->set('franchiseId', $franchise->id)
             ->call('createCharacter')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDispatched('toast', message: 'Character created.', type: 'success');
 
         $this->assertDatabaseHas('characters', [
             'franchise_id' => $franchise->id,
             'name' => 'Mara Vale',
         ]);
+    }
+
+    public function testSearchAndCharacterPagesUseTheirPageTitlesAndSharedSearchInput(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('search.index'))
+            ->assertOk()
+            ->assertSee('<title>Search | ' . config('app.name') . '</title>', false)
+            ->assertSee('wire:model.live.debounce.250ms="query"', false)
+            ->assertSee('Search novels, characters, settings, and franchises...');
+
+        $this->get(route('characters.index'))
+            ->assertOk()
+            ->assertSee('New character')
+            ->assertSee('wire:click="$set(\'showCreateForm\', true)"', false)
+            ->assertSee('<title>Characters | ' . config('app.name') . '</title>', false);
     }
 
     public function test_authenticated_user_can_create_franchise(): void

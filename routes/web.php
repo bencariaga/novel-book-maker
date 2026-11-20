@@ -50,11 +50,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/franchises', [FranchiseController::class, 'index'])->name('franchises.index');
     Route::post('/franchises', [FranchiseController::class, 'store'])->name('franchises.store');
     Route::delete('/franchises/{franchise:slug}', [FranchiseController::class, 'destroy'])->name('franchises.destroy');
-    Route::prefix('franchises/{franchise:slug}')->name('franchises.')->controller(FranchiseController::class)->group(function () {
-        Route::get('/', 'show')->name('show');
-        Route::get('/story-planning', 'storyPlanning')->name('story-planning');
-        Route::get('/worldbuilding', 'worldbuilding')->name('worldbuilding');
-    });
+    Route::prefix('franchises/{franchise:slug}')
+        ->name('franchises.')
+        ->controller(FranchiseController::class)
+        ->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/story-planning', 'storyPlanning')->name('story-planning');
+            Route::get('/worldbuilding', 'worldbuilding')->name('worldbuilding');
+        });
 
     // Characters Bible
     Route::prefix('characters')->name('characters.')->group(function () {

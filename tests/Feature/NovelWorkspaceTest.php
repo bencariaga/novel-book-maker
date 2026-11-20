@@ -212,6 +212,29 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
+    public function testDeletingChapterEagerLoadsScenesBeforeDeletingThem(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter to delete',
+            'slug' => 'chapter-to-delete',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene to delete',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('deleteSelectedChapter', $chapter->id)
+            ->assertHasNoErrors();
+
+        $this->assertSoftDeleted('chapters', ['id' => $chapter->id]);
+        $this->assertDatabaseMissing('scenes', ['id' => $scene->id]);
+    }
+
     public function test_workspace_livewire_can_rename_chapter(): void
     {
         $chapter = Chapter::create([
@@ -995,6 +1018,40 @@ TEXT;
         ]);
     }
 
+    public function testCharacterTabRendersPovCountsAndAppearancesWithoutLazyLoading(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'POV Chapter',
+            'slug' => 'pov-chapter',
+            'sort_order' => 1,
+        ]);
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'POV Character',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Lead',
+            'significance' => 'Main',
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'POV Scene',
+            'pov_character_id' => $character->id,
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
+            ->call('selectCharacter', $character->id)
+            ->call('setCharacterSubTab', 'appearances')
+            ->assertSee('1 POV scene')
+            ->assertSee('POV Chapter')
+            ->assertSee('POV Scene');
+    }
+
     public function test_workspace_livewire_can_save_character_identity_and_profile(): void
     {
         $character = Character::create([
@@ -1446,6 +1503,29 @@ TEXT;
 
         $scene->refresh();
         $this->assertEquals($event->id, $scene->event_id);
+    }
+
+    public function testTimelineEventSceneOptionsAreLoadedWhenModalOpens(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Timeline Chapter',
+            'slug' => 'timeline-chapter',
+            'sort_order' => 1,
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Timeline Scene Option',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'timeline')
+            ->set('showNewEventModal', true)
+            ->assertSee('Associated Scene (Optional)')
+            ->assertSee('Timeline Chapter')
+            ->assertSee('Timeline Scene Option');
     }
 
     public function test_timeline_event_reordering_preserves_non_linear_manuscript_order(): void

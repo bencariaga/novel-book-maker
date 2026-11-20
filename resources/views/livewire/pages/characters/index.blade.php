@@ -1,6 +1,3 @@
-@extends('layouts.app', ['title' => 'Characters'])
-
-@section('content')
     @php
         $activeCharacters = $characters->filter(fn ($character) => $character->status?->value === 'active')->count();
         $featuredCharacters = $characters->filter(fn ($character) => $character->novels->isNotEmpty())->count();
@@ -47,7 +44,16 @@
                         <input id="character-summary" type="text" wire:model="summary" class="field-input mt-1.5" placeholder="Optional summary" />
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" wire:click="createCharacter" class="primary-button">Create</button>
+                        <button
+                            type="button"
+                            wire:click="createCharacter"
+                            wire:loading.attr="disabled"
+                            wire:target="createCharacter"
+                            class="primary-button"
+                        >
+                            <span wire:loading.remove wire:target="createCharacter">Create</span>
+                            <span wire:loading wire:target="createCharacter">Creating...</span>
+                        </button>
                         <button type="button" wire:click="$set('showCreateForm', false)" class="secondary-button">Cancel</button>
                     </div>
                 </div>
@@ -155,4 +161,3 @@
             </div>
         </section>
     </div>
-@endsection

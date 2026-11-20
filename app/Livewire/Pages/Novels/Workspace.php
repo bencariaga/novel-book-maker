@@ -55,7 +55,8 @@ class Workspace extends Component
 
     public Novel $novel;
 
-    // Active Navigation Tab: infos, premise, characters, storylines, outline, corkboard, editor, world, timeline, export
+    // Active Navigation Tabs: infos, premise, characters, storylines, outline, corkboard,
+    // editor, world, timeline, export
     #[Url(as: 'tab', history: true, keep: true)]
     public string $activeTab = 'editor';
 
@@ -198,7 +199,8 @@ class Workspace extends Component
     // Character Arc creation
     public string $newArcTitle = '';
 
-    public string $newArcStage = 'Introduction'; // Introduction, Inciting Change, Conflict, Development, Crisis, Climax, Resolution
+    public string $newArcStage = 'Introduction'; // Introduction, Inciting Change, Conflict, Development,
+    // Crisis, Climax, Resolution
 
     public string $newArcDescription = '';
 
@@ -230,7 +232,8 @@ class Workspace extends Component
     public string $attachCharacterSignificance = 'Supporting';
 
     // Phase 4E: Worldbuilding Wiki & Setting Manager State
-    public string $worldCategory = 'settings'; // settings, cultures, species, languages, religions, organizations, items, technologies, magic_systems
+    public string $worldCategory = 'settings'; // settings, cultures, species, languages, religions,
+    // organizations, items, technologies, magic_systems
 
     public ?int $selectedSettingId = null;
 
@@ -260,7 +263,8 @@ class Workspace extends Component
     // Worldbuilding entity modal (cultures, species, items, etc.)
     public bool $showNewWorldEntityModal = false;
 
-    public string $newWorldEntityType = 'culture'; // culture, species, language, religion, organization, item, technology, magic_system
+    public string $newWorldEntityType = 'culture'; // culture, species, language, religion, organization,
+    // item, technology, magic_system
 
     public string $newWorldEntityName = '';
 
@@ -1067,7 +1071,8 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
+        $scene = Scene::with('chapter')
+            ->whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
             ->find($sceneId);
 
         if (!$scene) {
@@ -1278,7 +1283,9 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        $chapter = Chapter::where('novel_id', $this->novel->id)
+            ->with('scenes')
+            ->find($chapterId);
         if (!$chapter) {
             return;
         }
@@ -1427,9 +1434,13 @@ class Workspace extends Component
         $this->charEditName = $character->name ?? '';
         $this->charEditFullName = $character->full_name ?? '';
         $this->charEditAlias = $character->alias ?? '';
-        $this->charEditStatus = is_object($character->status) ? $character->status->value : ($character->status ?? 'active');
+        $this->charEditStatus = is_object($character->status)
+            ? $character->status->value
+            : ($character->status ?? 'active');
         $this->charEditRole = $character->pivot->role ?? 'Cast Member';
-        $this->charEditSignificance = is_object($character->pivot->significance) ? $character->pivot->significance->value : ($character->pivot->significance ?? 'Main');
+        $this->charEditSignificance = is_object($character->pivot->significance)
+            ? $character->pivot->significance->value
+            : ($character->pivot->significance ?? 'Main');
         $this->charEditSummary = $character->summary ?? '';
 
         $this->charEditBio = $character->profile?->bio ?? '';
@@ -1443,7 +1454,10 @@ class Workspace extends Component
 
     public function setCharacterSubTab(string $subTab): void
     {
-        $this->characterSubTab = in_array($subTab, ['identity', 'personality', 'motivations', 'arcs', 'relationships', 'appearances'])
+        $this->characterSubTab = in_array(
+            $subTab,
+            ['identity', 'personality', 'motivations', 'arcs', 'relationships', 'appearances'],
+        )
             ? $subTab
             : 'identity';
     }
@@ -1529,12 +1543,30 @@ class Workspace extends Component
         $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
 
         match ($this->newMotivationType) {
-            'goal' => $character->goals()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
-            'desire' => $character->desires()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
-            'fear' => $character->fears()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
-            'value' => $character->values()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
-            'strength' => $character->strengths()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
-            'flaw' => $character->flaws()->create(['title' => $this->newMotivationTitle, 'description' => $this->newMotivationDescription]),
+            'goal' => $character->goals()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
+            'desire' => $character->desires()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
+            'fear' => $character->fears()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
+            'value' => $character->values()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
+            'strength' => $character->strengths()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
+            'flaw' => $character->flaws()->create([
+                'title' => $this->newMotivationTitle,
+                'description' => $this->newMotivationDescription,
+            ]),
         };
 
         $this->newMotivationTitle = '';
@@ -1654,7 +1686,17 @@ class Workspace extends Component
     // Phase 4E: Worldbuilding & Setting Manager Methods
     public function setWorldCategory(string $category): void
     {
-        $validCategories = ['settings', 'cultures', 'species', 'languages', 'religions', 'organizations', 'items', 'technologies', 'magic_systems'];
+        $validCategories = [
+            'settings',
+            'cultures',
+            'species',
+            'languages',
+            'religions',
+            'organizations',
+            'items',
+            'technologies',
+            'magic_systems',
+        ];
         $this->worldCategory = in_array($category, $validCategories) ? $category : 'settings';
     }
 
@@ -1665,7 +1707,9 @@ class Workspace extends Component
         $this->selectedSettingId = $setting->id;
 
         $this->settingName = $setting->name ?? '';
-        $this->settingType = is_object($setting->setting_type) ? $setting->setting_type->value : ($setting->setting_type ?? 'City');
+        $this->settingType = is_object($setting->setting_type)
+            ? $setting->setting_type->value
+            : ($setting->setting_type ?? 'City');
         $this->settingParentId = $setting->parent_id;
         $this->settingSummary = $setting->summary ?? '';
         $this->settingDescription = $setting->description ?? '';
@@ -1807,7 +1851,10 @@ class Workspace extends Component
         $this->authorize('update', $this->novel);
 
         $this->validate([
-            'newWorldEntityType' => 'required|in:culture,species,language,religion,organization,item,technology,magic_system',
+            'newWorldEntityType' => [
+                'required',
+                'in:culture,species,language,religion,organization,item,technology,magic_system',
+            ],
             'newWorldEntityName' => 'required|string|max:255',
         ]);
 
@@ -1888,7 +1935,11 @@ class Workspace extends Component
             'mode' => $this->importMode,
         ]);
 
-        $this->saveNotification = "Successfully imported {$result['chapters_created']} chapters and {$result['scenes_created']} scenes.";
+        $this->saveNotification = sprintf(
+            'Successfully imported %s chapters and %s scenes.',
+            $result['chapters_created'],
+            $result['scenes_created'],
+        );
         $this->importFile = null;
         $this->manuscriptPreview = null;
         $this->initializeDefaultSelection();
@@ -1936,7 +1987,12 @@ class Workspace extends Component
             'mode' => $this->projectImportMode,
         ]);
 
-        $this->saveNotification = "Project restored: {$result['chapters_imported']} chapters, {$result['scenes_imported']} scenes, {$result['characters_imported']} characters.";
+        $this->saveNotification = sprintf(
+            'Project restored: %s chapters, %s scenes, %s characters.',
+            $result['chapters_imported'],
+            $result['scenes_imported'],
+            $result['characters_imported'],
+        );
         $this->projectImportFile = null;
         $this->projectPreview = null;
         $this->initializeDefaultSelection();
@@ -2098,7 +2154,10 @@ class Workspace extends Component
 
         // If scene selected, associate scene's event_id
         if ($this->newEventSceneId) {
-            $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))->find($this->newEventSceneId);
+            $scene = Scene::whereHas(
+                'chapter',
+                fn ($q) => $q->where('novel_id', $this->novel->id),
+            )->find($this->newEventSceneId);
             if ($scene) {
                 $scene->update(['event_id' => $event->id]);
             }
@@ -2268,6 +2327,8 @@ class Workspace extends Component
 
         $characters = collect();
         $selectedCharacter = null;
+        $characterPovSceneCounts = collect();
+        $characterPovScenes = collect();
 
         if ($this->activeTab === 'editor') {
             $characters = $this->novel->characters()
@@ -2315,6 +2376,32 @@ class Workspace extends Component
                     ?: $this->novel->characters()->with($characterRelations)->find($this->selectedCharacterId);
             }
         }
+
+        if ($this->activeTab === 'characters') {
+            $characterPovSceneCounts = Scene::query()
+                ->whereHas('chapter', fn ($query) => $query->where('novel_id', $this->novel->id))
+                ->whereNotNull('pov_character_id')
+                ->selectRaw('pov_character_id, COUNT(*) AS scene_count')
+                ->groupBy('pov_character_id')
+                ->pluck('scene_count', 'pov_character_id');
+
+            if ($selectedCharacter) {
+                $characterPovScenes = Scene::query()
+                    ->whereHas('chapter', fn ($query) => $query->where('novel_id', $this->novel->id))
+                    ->where('pov_character_id', $selectedCharacter->id)
+                    ->with('chapter:id,title')
+                    ->orderBy('chapter_id')
+                    ->orderBy('sort_order')
+                    ->get(['id', 'chapter_id', 'title', 'status', 'word_count']);
+            }
+        }
+
+        $eventSceneChapters = $this->activeTab === 'timeline' && $this->showNewEventModal
+            ? $this->novel->chapters()
+                ->with(['scenes' => fn ($query) => $query->orderBy('sort_order')])
+                ->orderBy('sort_order')
+                ->get(['id', 'title', 'sort_order'])
+            : collect();
 
         $franchiseCharacters = $this->activeTab === 'characters' || $this->showAttachCharacterModal
             ? Character::where('franchise_id', $this->novel->franchise_id)
@@ -2467,7 +2554,9 @@ class Workspace extends Component
                         $eventsQuery->where(function ($q) use ($tTerm) {
                             $q->where('date_label', 'like', $tTerm)
                                 ->orWhere('notes', 'like', $tTerm)
-                                ->orWhereHas('event', fn ($sub) => $sub->where('name', 'like', $tTerm)->orWhere('description', 'like', $tTerm));
+                                ->orWhereHas('event', fn ($sub) => $sub
+                                    ->where('name', 'like', $tTerm)
+                                    ->orWhere('description', 'like', $tTerm));
                         });
                     }
 
@@ -2482,7 +2571,10 @@ class Workspace extends Component
 
         $totalWords = $wordCountChapters->sum(function ($chapter) {
             $chapterDirectWords = $this->calculateWordCount($chapter->content ?? '');
-            $scenesWords = $chapter->scenes->sum(fn ($s) => $s->word_count ?: $this->calculateWordCount($s->content ?? ''));
+            $scenesWords = $chapter->scenes->sum(
+                fn ($scene) => $scene->word_count
+                    ?: $this->calculateWordCount($scene->content ?? ''),
+            );
 
             return $chapterDirectWords + $scenesWords;
         });
@@ -2518,6 +2610,9 @@ class Workspace extends Component
             'allChapters' => $allChapters,
             'characters' => $characters,
             'selectedCharacter' => $selectedCharacter,
+            'characterPovSceneCounts' => $characterPovSceneCounts,
+            'characterPovScenes' => $characterPovScenes,
+            'eventSceneChapters' => $eventSceneChapters,
             'franchiseCharacters' => $franchiseCharacters,
             'settings' => $settings,
             'franchiseSettings' => $franchiseSettings,
