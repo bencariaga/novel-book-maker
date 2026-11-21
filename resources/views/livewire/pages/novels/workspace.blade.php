@@ -156,11 +156,7 @@
             </div>
         @endif
 
-        <div
-            class="{{ $distractionFree ? 'grid' : 'workspace-editor-grid grid' }} gap-4 sm:gap-6"
-            :data-left-sidebar-open="leftSidebarOpen ? 'true' : 'false'"
-            :data-right-inspector-open="rightInspectorOpen ? 'true' : 'false'"
-        >
+        <div class="grid grid-cols-1 gap-4 sm:gap-6">
             {{-- LEFT TREE STRUCTURE --}}
             @if (!$distractionFree)
                 <x-organisms.workspace.editor-structure

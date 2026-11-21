@@ -65,6 +65,7 @@ class NovelWorkspaceTest extends TestCase
             ->get(route('novels.write', $this->novel))
             ->assertStatus(200)
             ->assertSee('The City Beneath Glass')
+            ->assertSee('class="grid grid-cols-1 gap-4 sm:gap-6"', false)
             ->assertSee('id="structure-panel"', false)
             ->assertSee('id="scene-inspector-panel"', false)
             ->assertSee('aria-controls="structure-panel"', false)
