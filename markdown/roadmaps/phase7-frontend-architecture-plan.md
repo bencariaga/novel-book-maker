@@ -280,6 +280,24 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 - PHPStan level 5 is operational and currently reports verified existing model/type issues in the large workspace component and elsewhere; these remain documented rather than suppressed.
 - Repository-wide Prettier Blade checking reports existing formatting differences. No broad Blade rewrite was performed to avoid unrelated churn.
 
+### Verified continuation baseline
+
+- Starting branch and worktree: `main` at commit `48ac34b`, with a clean worktree and no uncommitted changes.
+- Actual current test inventory is 101 tests and 433 assertions overall, and 52 Novel Workspace tests and 226 assertions. The earlier 50-test/229-assertion baseline belongs to an older commit/test inventory, not the current repository.
+- `ChapterSceneQuery.php` remains present and is used by `Workspace::render()` for tab-scoped chapter/scene and chapter-option datasets.
+- `StorylineMatrixQuery.php` remains present and integrated for storyline/matrix and new-event-modal data.
+- The workspace header component is present and integrated in the root workspace Blade view.
+
+### Sixth safe extraction — timeline query preparation
+
+- Added `app/Livewire/Pages/Novels/Workspace/Queries/TimelineQuery.php`.
+- The class accepts the novel, active tab, selected timeline ID, timeline scope, importance filter, search text, and sort direction.
+- It returns the timeline collection, selected timeline ID, selected timeline model, and timeline-event collection using the existing Blade view-variable names.
+- The extraction preserves franchise ownership, novel/franchise scope conditions, selected-timeline fallback, event eager loading, importance filtering, text search, and sort direction.
+- `Workspace::render()` now delegates timeline preparation to the query and updates the Livewire selected timeline ID only when the query supplies a changed fallback or valid selection.
+- Added two focused regressions for inactive-tab dataset suppression and timeline scope/filter/search behavior.
+- No Blade organism was extracted in this increment. The next safe increment may extract the outline or corkboard organism after timeline behavior remains green.
+
 ### Confirmed action audit details
 
 - The “New novel” CTA is a section jump rather than a creation action; change it to “Browse novels”.
@@ -396,6 +414,23 @@ This records the actual state before beginning the PHP component refactor; the e
 | `npm run build` | Passed; same existing `/images/book-shelves.png` warning |
 | `git diff --check` and `php -l` on changed PHP files | Passed |
 
-### Exact next step
+### Verification after timeline query extraction
 
-Continue the PHP refactor with one tab-scoped query group from `render()` (chapter/scene preparation is the next candidate). Keep its explicit tab/filter inputs and existing conditional query behavior, add a focused regression before moving it, and do not alter the unconditional word-count query. Re-check the PHP diagnostics if Language Server tooling becomes available. Once the component's query/view preparation is stable, resume Blade decomposition with the outline, then corkboard, then editor/navigator/inspector; afterward continue the confirmed route/action workstream. Phase 7 remains in progress.
+| Command | Result |
+| --- | --- |
+| `php -l` changed PHP files | Passed |
+| Focused workspace/timeline tests | Passed: 54 tests / 238 assertions |
+| `php artisan test` | Passed: 103 tests / 445 assertions |
+| `vendor\bin\pint --test` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `npm run lint:js` | Passed |
+| `npm run format:check` | Passed |
+| `npm run build` | Passed |
+| `composer phpstan` | Reported 109 existing Larastan issues, primarily dynamic Eloquent model-property inference in `Workspace.php`; no new suppression or baseline was added |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `git diff --check` | Passed |
+
+### Exact recommended next task
+
+After timeline query extraction remains green, extract one cohesive Blade organism: prioritize the outline section, or corkboard if the outline boundaries prove too coupled. Preserve the existing Livewire root, public properties/actions, modal interactions, and all `wire:*` directives. Add no Blade decomposition and no additional query extraction in the same implementation increment.

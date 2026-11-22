@@ -4,6 +4,7 @@ namespace App\Livewire\Pages\Novels;
 
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Culture;
@@ -2513,56 +2514,22 @@ class Workspace extends Component
             ];
         }
 
-        $timelines = collect();
-        $selectedTimeline = null;
-        $timelineEvents = collect();
-        if ($this->activeTab === 'timeline') {
-            $timelinesQuery = Timeline::where('franchise_id', $franchiseId)
-                ->where(function ($q) {
-                    $q->where('novel_id', $this->novel->id)
-                        ->orWhereNull('novel_id')
-                        ->orWhere('scope', 'franchise');
-                });
+        $timelineData = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->selectedTimelineId,
+            $this->timelineScope,
+            $this->timelineImportanceFilter,
+            $this->timelineSearch,
+            $this->timelineSortDirection,
+        );
+        $timelines = $timelineData['timelines'];
+        $selectedTimelineId = $timelineData['selectedTimelineId'];
+        $selectedTimeline = $timelineData['selectedTimeline'];
+        $timelineEvents = $timelineData['timelineEvents'];
 
-            if ($this->timelineScope === 'novel') {
-                $timelinesQuery->where('novel_id', $this->novel->id);
-            } elseif ($this->timelineScope === 'franchise') {
-                $timelinesQuery->where(fn ($q) => $q->whereNull('novel_id')->orWhere('scope', 'franchise'));
-            }
-
-            $timelines = $timelinesQuery->withCount('events')->orderBy('name')->get();
-
-            if (!$this->selectedTimelineId && $timelines->isNotEmpty()) {
-                $this->selectedTimelineId = $timelines->first()->id;
-            }
-
-            if ($this->selectedTimelineId) {
-                $selectedTimeline = Timeline::where('franchise_id', $franchiseId)
-                    ->withCount('events')
-                    ->find($this->selectedTimelineId);
-
-                if ($selectedTimeline) {
-                    $eventsQuery = $selectedTimeline->events()
-                        ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
-
-                    if ($this->timelineImportanceFilter !== 'all') {
-                        $eventsQuery->where('importance', $this->timelineImportanceFilter);
-                    }
-
-                    if (!empty($this->timelineSearch)) {
-                        $tTerm = '%' . trim($this->timelineSearch) . '%';
-                        $eventsQuery->where(function ($q) use ($tTerm) {
-                            $q->where('date_label', 'like', $tTerm)
-                                ->orWhere('notes', 'like', $tTerm)
-                                ->orWhereHas('event', fn ($sub) => $sub
-                                    ->where('name', 'like', $tTerm)
-                                    ->orWhere('description', 'like', $tTerm));
-                        });
-                    }
-
-                    $timelineEvents = $eventsQuery->orderBy('sort_order', $this->timelineSortDirection)->get();
-                }
-            }
+        if ($selectedTimelineId !== $this->selectedTimelineId) {
+            $this->selectedTimelineId = $selectedTimelineId;
         }
 
         $franchiseEvents = in_array($this->activeTab, ['editor', 'timeline'], true) || $this->showAttachEventModal

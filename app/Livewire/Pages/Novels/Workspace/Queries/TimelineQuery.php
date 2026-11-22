@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Livewire\Pages\Novels\Workspace\Queries;
+
+use App\Models\Novel;
+use App\Models\Timeline;
+use App\Models\TimelineEvent;
+use Illuminate\Support\Collection;
+
+class TimelineQuery
+{
+    /**
+     * @return array{
+     *     timelines: Collection<int, Timeline>,
+     *     selectedTimelineId: ?int,
+     *     selectedTimeline: ?Timeline,
+     *     timelineEvents: Collection<int, TimelineEvent>
+     * }
+     */
+    public function forWorkspace(
+        Novel $novel,
+        string $activeTab,
+        ?int $selectedTimelineId,
+        string $timelineScope,
+        string $importanceFilter,
+        string $search,
+        string $sortDirection,
+    ): array {
+        $timelines = collect();
+        $selectedTimeline = null;
+        $timelineEvents = collect();
+
+        if ($activeTab !== 'timeline') {
+            return [
+                'timelines' => $timelines,
+                'selectedTimelineId' => $selectedTimelineId,
+                'selectedTimeline' => $selectedTimeline,
+                'timelineEvents' => $timelineEvents,
+            ];
+        }
+
+        $timelinesQuery = Timeline::where('franchise_id', $novel->franchise_id)
+            ->where(function ($query) use ($novel) {
+                $query->where('novel_id', $novel->id)
+                    ->orWhereNull('novel_id')
+                    ->orWhere('scope', 'franchise');
+            });
+
+        if ($timelineScope === 'novel') {
+            $timelinesQuery->where('novel_id', $novel->id);
+        } elseif ($timelineScope === 'franchise') {
+            $timelinesQuery->where(fn ($query) => $query
+                ->whereNull('novel_id')
+                ->orWhere('scope', 'franchise'));
+        }
+
+        $timelines = $timelinesQuery
+            ->withCount('events')
+            ->orderBy('name')
+            ->get();
+
+        if ($selectedTimelineId === null && $timelines->isNotEmpty()) {
+            $selectedTimelineId = $timelines->first()->id;
+        }
+
+        if ($selectedTimelineId !== null) {
+            $selectedTimeline = Timeline::where('franchise_id', $novel->franchise_id)
+                ->withCount('events')
+                ->find($selectedTimelineId);
+
+            if ($selectedTimeline !== null) {
+                $eventsQuery = $selectedTimeline->events()
+                    ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
+
+                if ($importanceFilter !== 'all') {
+                    $eventsQuery->where('importance', $importanceFilter);
+                }
+
+                if (!empty(trim($search))) {
+                    $term = '%' . trim($search) . '%';
+                    $eventsQuery->where(function ($query) use ($term) {
+                        $query->where('date_label', 'like', $term)
+                            ->orWhere('notes', 'like', $term)
+                            ->orWhereHas('event', fn ($eventQuery) => $eventQuery
+                                ->where('name', 'like', $term)
+                                ->orWhere('description', 'like', $term));
+                    });
+                }
+
+                $direction = strtolower($sortDirection) === 'desc' ? 'desc' : 'asc';
+                $timelineEvents = $eventsQuery
+                    ->orderBy('sort_order', $direction)
+                    ->get();
+            }
+        }
+
+        return [
+            'timelines' => $timelines,
+            'selectedTimelineId' => $selectedTimelineId,
+            'selectedTimeline' => $selectedTimeline,
+            'timelineEvents' => $timelineEvents,
+        ];
+    }
+}

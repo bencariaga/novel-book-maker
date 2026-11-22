@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
@@ -1452,6 +1453,89 @@ TEXT;
             'novel_id' => null,
             'name' => 'Ancient Franchise History',
         ]);
+    }
+
+    public function test_timeline_query_returns_no_data_outside_timeline_tab(): void
+    {
+        Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Main Chronology',
+        ]);
+
+        $data = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            'premise',
+            null,
+            'novel',
+            'all',
+            '',
+            'asc',
+        );
+
+        $this->assertCount(0, $data['timelines']);
+        $this->assertNull($data['selectedTimeline']);
+        $this->assertCount(0, $data['timelineEvents']);
+        $this->assertNull($data['selectedTimelineId']);
+    }
+
+    public function test_timeline_query_preserves_scope_search_and_sort_behavior(): void
+    {
+        $novelTimeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'scope' => 'novel',
+            'name' => 'Novel Chronology',
+        ]);
+        $franchiseTimeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => null,
+            'scope' => 'franchise',
+            'name' => 'Franchise Chronology',
+        ]);
+
+        $matchingEvent = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'The Relic Unearthed',
+            'description' => 'A hidden archive opens.',
+        ]);
+        $matchingTimelineEvent = TimelineEvent::create([
+            'timeline_id' => $novelTimeline->id,
+            'event_id' => $matchingEvent->id,
+            'date_label' => 'Year 10',
+            'importance' => 'major',
+            'sort_order' => 2,
+        ]);
+
+        $novelData = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            'timeline',
+            null,
+            'novel',
+            'major',
+            'Relic',
+            'desc',
+        );
+
+        $this->assertCount(1, $novelData['timelines']);
+        $this->assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
+        $this->assertSame($novelTimeline->id, $novelData['selectedTimeline']->id);
+        $this->assertCount(1, $novelData['timelineEvents']);
+        $this->assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()->id);
+
+        $franchiseData = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            'timeline',
+            $franchiseTimeline->id,
+            'franchise',
+            'all',
+            '',
+            'asc',
+        );
+
+        $this->assertCount(1, $franchiseData['timelines']);
+        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimelineId']);
+        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']->id);
     }
 
     public function test_timeline_event_creation_and_scene_linking(): void
