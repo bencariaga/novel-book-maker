@@ -270,6 +270,16 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 - `vendor\bin\pint.bat --test`: passed.
 - `git diff --check`: passed.
 
+### Fifth safe extraction — workspace header and quality workflow
+
+- Added `resources/views/components/organisms/workspace/header.blade.php` for the novel identity, progress, save status, focus control, and overview navigation.
+- Replaced the inline header in `resources/views/livewire/pages/novels/workspace.blade.php` while keeping reactive state and Livewire actions in the root component.
+- Added Laravel-aware PHPStan/Larastan configuration and Composer formatting/static-analysis commands.
+- Added ESLint flat configuration, JavaScript and Prettier npm scripts, and recommended VS Code diagnostics/extensions.
+- The workspace-focused suite and full PHP suite pass after extraction.
+- PHPStan level 5 is operational and currently reports verified existing model/type issues in the large workspace component and elsewhere; these remain documented rather than suppressed.
+- Repository-wide Prettier Blade checking reports existing formatting differences. No broad Blade rewrite was performed to avoid unrelated churn.
+
 ### Confirmed action audit details
 
 - The “New novel” CTA is a section jump rather than a creation action; change it to “Browse novels”.

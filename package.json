@@ -4,11 +4,19 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "lint:js": "eslint resources/js vite.config.js",
+        "format:check": "prettier --check resources/js vite.config.js package.json .prettierrc",
+        "format": "prettier --write resources/js vite.config.js package.json .prettierrc",
+        "format:blade": "prettier --check \"resources/views/**/*.blade.php\"",
+        "quality": "npm run lint:js && npm run format:check && npm run build"
     },
     "devDependencies": {
+        "@eslint/js": "^10.0.1",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
+        "eslint": "^10.15.0",
+        "globals": "^17.14.0",
         "laravel-vite-plugin": "^3.1",
         "prettier": "^3.9.6",
         "prettier-plugin-blade": "^3.3.2",

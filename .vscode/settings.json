@@ -3,6 +3,25 @@
         "editor.defaultFormatter": "clearlyip.mago-vscode-extension",
         "editor.formatOnSave": true
     },
+    "[blade]": {
+        "editor.defaultFormatter": "shufo.vscode-blade-formatter",
+        "editor.formatOnSave": true
+    },
+    "[javascript]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "[json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit"
+    },
+    "eslint.validate": ["javascript"],
+    "prettier.requireConfig": true,
+    "errorLens.enabled": true,
+    "errorLens.enabledDiagnosticLevels": ["error", "warning"],
 
     "mago.executablePath": "C:\\Users\\Benhur\\.mago-lsp\\mago.exe",
     "mago.configPath": "C:\\code-projects\\novel-book-maker\\mago.toml",

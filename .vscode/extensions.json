@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "bmewburn.vscode-intelephense-client",
+        "clearlyip.mago-vscode-extension",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "shufo.vscode-blade-formatter",
+        "usernamehw.errorlens",
+        "bradlc.vscode-tailwindcss"
+    ]
+}
