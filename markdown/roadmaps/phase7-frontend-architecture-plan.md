@@ -1,7 +1,7 @@
 # Phase 7 — Frontend Architecture, Product UX, and Route Integrity
 
-**Status:** In progress  
-**Audit baseline:** 2026-11-13  
+**Status:** In progress
+**Audit baseline:** 2026-11-13
 **Starting commit:** `b3b5805` (`Modernize frontend`)
 
 ## Mission and safeguards
@@ -59,21 +59,21 @@ The app currently has two valid Blade composition styles: inheritance through `r
 
 ### Actual sections and boundaries
 
-| Lines at baseline | Area | Main responsibilities |
-| --- | --- | --- |
-| 1–136 | Workspace chrome | Novel header, progress/word count, save status, focus toggle, overview link, 11 tabs |
-| 137–547 | Editor | Chapter/scene navigator, writing canvas/autosave, inspector |
-| 548–778 | Corkboard | Scene cards, filtering, card editing |
-| 779–991 | Outline | Hierarchical outline and search/status/storyline filters |
-| 992–1407 | Premise | Premise stages, synopsis and story development |
-| 1408–2236 | Characters | Character selection and six profile/planning subtabs |
-| 2237–2354 | Storylines | Novel storyline management |
-| 2355–2511 | Matrix | Character/storyline progression matrix |
-| 2512–2970 | Worldbuilding | Settings and encyclopedia categories |
-| 2971–3282 | Timeline | Timeline selection, chronology, events |
-| 3283–3349 | Metadata | Novel metadata and goals |
-| 3350–3754 | Import/export | Manuscript import/export and project backup/restore |
-| 3755–4455 | Dialogs | Quick edit, chapter, storyline, character, setting, timeline, event dialogs |
+| Lines at baseline | Area             | Main responsibilities                                                                |
+| ----------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| 1–136             | Workspace chrome | Novel header, progress/word count, save status, focus toggle, overview link, 11 tabs |
+| 137–547           | Editor           | Chapter/scene navigator, writing canvas/autosave, inspector                          |
+| 548–778           | Corkboard        | Scene cards, filtering, card editing                                                 |
+| 779–991           | Outline          | Hierarchical outline and search/status/storyline filters                             |
+| 992–1407          | Premise          | Premise stages, synopsis and story development                                       |
+| 1408–2236         | Characters       | Character selection and six profile/planning subtabs                                 |
+| 2237–2354         | Storylines       | Novel storyline management                                                           |
+| 2355–2511         | Matrix           | Character/storyline progression matrix                                               |
+| 2512–2970         | Worldbuilding    | Settings and encyclopedia categories                                                 |
+| 2971–3282         | Timeline         | Timeline selection, chronology, events                                               |
+| 3283–3349         | Metadata         | Novel metadata and goals                                                             |
+| 3350–3754         | Import/export    | Manuscript import/export and project backup/restore                                  |
+| 3755–4455         | Dialogs          | Quick edit, chapter, storyline, character, setting, timeline, event dialogs          |
 
 The tab labels and view conditions agree on 11 areas. Several old Blade comments have stale/duplicate numbering (worldbuilding is marked “TAB 7”, and later comments omit timeline); correct them as part of the relevant extraction, not as a product behavior change.
 
@@ -94,21 +94,21 @@ Do not create a new Livewire component per section. Preserve the existing root, 
 
 All 13 application routes are **Keep** at audit baseline; no route removal or authorization relaxation is justified.
 
-| Route | Method / URI | Destination and middleware / authorization | Purpose and reachable entry point |
-| --- | --- | --- | --- |
-| *(unnamed)* | GET `/` | Inline closure; web middleware | Guest landing/login entry; redirects signed-in users to dashboard. |
-| `login` | GET `/login` | `AuthController::showLogin`; `guest` | Login screen; root/guest entry. |
-| `login.store` | POST `/login` | `AuthController::login`; `guest` | Validates credentials, establishes session; login form. |
-| `logout` | POST `/logout` | `AuthController::logout`; `auth` | Invalidates authenticated session; sidebar/mobile logout forms. |
-| `dashboard` | GET `/dashboard` | `DashboardController`; `auth` | User-specific library and statistics; login redirect/sidebar. |
-| `search.index` | GET `/search` | Livewire `Search\Index`; `auth` | Search the signed-in user’s story universe; sidebar/topbar/search form. |
-| `franchises.show` | GET `/franchises/{franchise:slug}` | `FranchiseController::show`; `auth` + franchise view policy | Franchise overview; dashboard franchise cards. |
-| `franchises.worldbuilding` | GET `/franchises/{franchise:slug}/worldbuilding` | `FranchiseController::worldbuilding`; `auth` + franchise view policy | Read franchise encyclopedia; franchise overview. |
-| `franchises.story-planning` | GET `/franchises/{franchise:slug}/story-planning` | `FranchiseController::storyPlanning`; `auth` + franchise view policy | Read franchise story planning; franchise overview. |
-| `novels.show` | GET `/novels/{novel:slug}` | `NovelController::show`; `auth` + novel view policy | Novel overview; dashboard/franchise novel cards. |
-| `novels.write` | GET `/novels/{novel:slug}/write` | Livewire `Novels\Workspace`; `auth`, mount checks `view`, mutations check `update` | Writing and planning workspace; novel overview/recent manuscript links. |
-| `characters.index` | GET `/characters` | Livewire `Characters\Index`; `auth`, query scoped to user franchises | Character directory; sidebar. |
-| `characters.show` | GET `/characters/{character}` | Livewire `Characters\Show`; `auth` + explicit franchise ownership check | Character profile; directory/workspace links. |
+| Route                       | Method / URI                                      | Destination and middleware / authorization                                         | Purpose and reachable entry point                                       |
+| --------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| *(unnamed)*                 | GET `/`                                           | Inline closure; web middleware                                                     | Guest landing/login entry; redirects signed-in users to dashboard.      |
+| `login`                     | GET `/login`                                      | `AuthController::showLogin`; `guest`                                               | Login screen; root/guest entry.                                         |
+| `login.store`               | POST `/login`                                     | `AuthController::login`; `guest`                                                   | Validates credentials, establishes session; login form.                 |
+| `logout`                    | POST `/logout`                                    | `AuthController::logout`; `auth`                                                   | Invalidates authenticated session; sidebar/mobile logout forms.         |
+| `dashboard`                 | GET `/dashboard`                                  | `DashboardController`; `auth`                                                      | User-specific library and statistics; login redirect/sidebar.           |
+| `search.index`              | GET `/search`                                     | Livewire `Search\Index`; `auth`                                                    | Search the signed-in user’s story universe; sidebar/topbar/search form. |
+| `franchises.show`           | GET `/franchises/{franchise:slug}`                | `FranchiseController::show`; `auth` + franchise view policy                        | Franchise overview; dashboard franchise cards.                          |
+| `franchises.worldbuilding`  | GET `/franchises/{franchise:slug}/worldbuilding`  | `FranchiseController::worldbuilding`; `auth` + franchise view policy               | Read franchise encyclopedia; franchise overview.                        |
+| `franchises.story-planning` | GET `/franchises/{franchise:slug}/story-planning` | `FranchiseController::storyPlanning`; `auth` + franchise view policy               | Read franchise story planning; franchise overview.                      |
+| `novels.show`               | GET `/novels/{novel:slug}`                        | `NovelController::show`; `auth` + novel view policy                                | Novel overview; dashboard/franchise novel cards.                        |
+| `novels.write`              | GET `/novels/{novel:slug}/write`                  | Livewire `Novels\Workspace`; `auth`, mount checks `view`, mutations check `update` | Writing and planning workspace; novel overview/recent manuscript links. |
+| `characters.index`          | GET `/characters`                                 | Livewire `Characters\Index`; `auth`, query scoped to user franchises               | Character directory; sidebar.                                           |
+| `characters.show`           | GET `/characters/{character}`                     | Livewire `Characters\Show`; `auth` + explicit franchise ownership check            | Character profile; directory/workspace links.                           |
 
 The active write route points to `Workspace`, not the separate `NovelController::write` method. Treat that method as potentially legacy only after searching direct/named references and tests; no removal is approved by this audit.
 
@@ -145,16 +145,16 @@ No route was found to reference a nonexistent named route. Retain all registered
 
 Worktree status: clean at `b3b5805`; `git diff --check` passed.
 
-| Command | Actual baseline result |
-| --- | --- |
-| `php artisan about` | Passed; Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8 |
-| `php artisan route:list -vv` | Passed; 30 total routes |
-| `php artisan test` | Passed; 50 tests, 229 assertions |
-| `vendor\bin\pint.bat --test` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed; no security advisories |
-| `npm run build` | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
-| `git diff --check` | Passed |
+| Command                                | Actual baseline result                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| `php artisan about`                    | Passed; Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8                     |
+| `php artisan route:list -vv`           | Passed; 30 total routes                                                |
+| `php artisan test`                     | Passed; 50 tests, 229 assertions                                       |
+| `vendor\bin\pint.bat --test`           | Passed                                                                 |
+| `composer validate --no-check-publish` | Passed                                                                 |
+| `composer audit --locked`              | Passed; no security advisories                                         |
+| `npm run build`                        | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
+| `git diff --check`                     | Passed                                                                 |
 
 ## Prioritized implementation plan
 
@@ -293,19 +293,19 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 
 #### Outline extraction verification
 
-| Command | Result |
-| --- | --- |
-| Outline/workspace focused tests | Passed: 55 tests / 251 assertions |
-| Full `php artisan test` | Passed: 104 tests / 458 assertions |
-| `vendor\bin\pint --test` | Passed |
-| `npm run lint:js` | Passed |
-| `npm run format:check` | Passed |
-| Targeted Prettier check for the new Outline component | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed |
-| `git diff --check` | Passed |
+| Command                                               | Result                             |
+| ----------------------------------------------------- | ---------------------------------- |
+| Outline/workspace focused tests                       | Passed: 55 tests / 251 assertions  |
+| Full `php artisan test`                               | Passed: 104 tests / 458 assertions |
+| `vendor\bin\pint --test`                              | Passed                             |
+| `npm run lint:js`                                     | Passed                             |
+| `npm run format:check`                                | Passed                             |
+| Targeted Prettier check for the new Outline component | Passed                             |
+| `composer validate --no-check-publish`                | Passed                             |
+| `composer audit --locked`                             | Passed: no advisories              |
+| `php artisan route:list -vv`                          | Passed: 45 routes                  |
+| `npm run build`                                       | Passed                             |
+| `git diff --check`                                    | Passed                             |
 
 Larastan level 5 remains outside this extraction scope; its previously documented 109 existing model/type findings were not suppressed or treated as newly introduced issues. Browser-level accessibility and visual verification was not performed.
 
@@ -339,16 +339,16 @@ Phase 7 remains in progress. The next verified step is the Corkboard organism ex
 
 ## Verification after the current implementation increment
 
-| Command | Result |
-| --- | --- |
-| `php artisan test` | Passed: 52 tests / 239 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 40 tests / 178 assertions |
-| `vendor\bin\pint.bat --test` | Passed |
-| `php artisan route:list -vv` | Passed: same 30 routes; no route changes |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `npm run build` | Passed; 0.77 kB JS and 176.05 kB CSS (38.79 kB gzip) |
-| `git diff --check` | Passed |
+| Command                                        | Result                                               |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| `php artisan test`                             | Passed: 52 tests / 239 assertions                    |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 40 tests / 178 assertions                    |
+| `vendor\bin\pint.bat --test`                   | Passed                                               |
+| `php artisan route:list -vv`                   | Passed: same 30 routes; no route changes             |
+| `composer validate --no-check-publish`         | Passed                                               |
+| `composer audit --locked`                      | Passed: no advisories                                |
+| `npm run build`                                | Passed; 0.77 kB JS and 176.05 kB CSS (38.79 kB gzip) |
+| `git diff --check`                             | Passed                                               |
 
 The Vite build still emits the baseline warning that `/images/book-shelves.png` is resolved at runtime; the referenced public image exists. No new build warning was observed.
 
@@ -361,7 +361,7 @@ The Vite build still emits the baseline warning that `/images/book-shelves.png` 
 
 No routes, backend actions, database schema, existing records, dependencies, or Phase 6 files outside the workspace view were changed.
 
-## Exact continuation point
+## Exact Continuation Point
 
 Phase 7 is not complete. Continue with the outline and corkboard organisms, then the editor/navigator/inspector split with explicit props and existing autosave/selection tests. After each extraction, validate the active-tab dataset and Livewire action paths. Then address the nested `<main>`, confirmed misleading/inert controls, search-result destinations, and internal-link navigation in their planned workstreams. Keep the route inventory dispositions at **Keep** unless a separate reference audit proves otherwise.
 
@@ -373,18 +373,18 @@ When browser tooling becomes available, verify light and dark themes at 1920×10
 
 This records the actual state before beginning the PHP component refactor; the earlier audit baseline above is historical and remains unchanged.
 
-| Item | Continuation baseline |
-| --- | --- |
-| Branch / commit | `main`, `32b67585b3da946f5e46a7fd2ebe91deaf1600cd` (`Modernize frontend`) |
-| Worktree | Clean; no staged, unstaged, or untracked changes |
-| `Workspace.php` | 2,346 lines |
-| Framework | Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8 |
-| Full tests | Passed: 50 tests, 229 assertions |
-| Pint | Passed |
-| Routes | Passed: 30 total routes |
-| Composer validation / audit | Passed; no security advisories |
-| Vite build | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
-| `git diff --check` | Passed |
+| Item                        | Continuation baseline                                                     |
+| --------------------------- | ------------------------------------------------------------------------- |
+| Branch / commit             | `main`, `32b67585b3da946f5e46a7fd2ebe91deaf1600cd` (`Modernize frontend`) |
+| Worktree                    | Clean; no staged, unstaged, or untracked changes                          |
+| `Workspace.php`             | 2,346 lines                                                               |
+| Framework                   | Laravel 13.39.0, PHP 8.5.9, Livewire 4.4.8                                |
+| Full tests                  | Passed: 50 tests, 229 assertions                                          |
+| Pint                        | Passed                                                                    |
+| Routes                      | Passed: 30 total routes                                                   |
+| Composer validation / audit | Passed; no security advisories                                            |
+| Vite build                  | Passed; existing `/images/book-shelves.png` runtime-resolution warning    |
+| `git diff --check`          | Passed                                                                    |
 
 ### Responsibility map
 
@@ -436,34 +436,65 @@ This records the actual state before beginning the PHP component refactor; the e
 
 ### Verification after first PHP extraction
 
-| Command | Result |
-| --- | --- |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 39 tests / 172 assertions |
-| `php artisan test` | Passed: 51 tests / 233 assertions (baseline: 50 / 229) |
-| `vendor\bin\pint.bat --test` | Passed |
-| `php artisan route:list -vv` | Passed: 30 routes |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `npm run build` | Passed; same existing `/images/book-shelves.png` warning |
-| `git diff --check` and `php -l` on changed PHP files | Passed |
+| Command                                              | Result                                                   |
+| ---------------------------------------------------- | -------------------------------------------------------- |
+| `php artisan test --filter=NovelWorkspaceTest`       | Passed: 39 tests / 172 assertions                        |
+| `php artisan test`                                   | Passed: 51 tests / 233 assertions (baseline: 50 / 229)   |
+| `vendor\bin\pint.bat --test`                         | Passed                                                   |
+| `php artisan route:list -vv`                         | Passed: 30 routes                                        |
+| `composer validate --no-check-publish`               | Passed                                                   |
+| `composer audit --locked`                            | Passed: no advisories                                    |
+| `npm run build`                                      | Passed; same existing `/images/book-shelves.png` warning |
+| `git diff --check` and `php -l` on changed PHP files | Passed                                                   |
 
 ### Verification after timeline query extraction
 
-| Command | Result |
-| --- | --- |
-| `php -l` changed PHP files | Passed |
-| Focused workspace/timeline tests | Passed: 54 tests / 238 assertions |
-| `php artisan test` | Passed: 103 tests / 445 assertions |
-| `vendor\bin\pint --test` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `npm run lint:js` | Passed |
-| `npm run format:check` | Passed |
-| `npm run build` | Passed |
-| `composer phpstan` | Reported 109 existing Larastan issues, primarily dynamic Eloquent model-property inference in `Workspace.php`; no new suppression or baseline was added |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `git diff --check` | Passed |
+| Command                                | Result                                                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `php -l` changed PHP files             | Passed                                                                                                                                                  |
+| Focused workspace/timeline tests       | Passed: 54 tests / 238 assertions                                                                                                                       |
+| `php artisan test`                     | Passed: 103 tests / 445 assertions                                                                                                                      |
+| `vendor\bin\pint --test`               | Passed                                                                                                                                                  |
+| `composer validate --no-check-publish` | Passed                                                                                                                                                  |
+| `composer audit --locked`              | Passed: no advisories                                                                                                                                   |
+| `npm run lint:js`                      | Passed                                                                                                                                                  |
+| `npm run format:check`                 | Passed                                                                                                                                                  |
+| `npm run build`                        | Passed                                                                                                                                                  |
+| `composer phpstan`                     | Reported 109 existing Larastan issues, primarily dynamic Eloquent model-property inference in `Workspace.php`; no new suppression or baseline was added |
+| `php artisan route:list -vv`           | Passed: 45 routes                                                                                                                                       |
+| `git diff --check`                     | Passed                                                                                                                                                  |
 
 ### Exact recommended next task
 
 After timeline query extraction remains green, extract one cohesive Blade organism: prioritize the outline section, or corkboard if the outline boundaries prove too coupled. Preserve the existing Livewire root, public properties/actions, modal interactions, and all `wire:*` directives. Add no Blade decomposition and no additional query extraction in the same implementation increment.
+
+### Seventh safe extraction — Corkboard organism
+
+- Starting state: `main`, with committed Outline extraction at `e47868d` (`Add outline class and update workspace`) and an uncommitted roadmap modification already present.
+- Added `resources/views/components/organisms/workspace/corkboard.blade.php` as the complete presentation-only Corkboard tab organism.
+- Replaced the entire `activeTab === 'corkboard'` section in `resources/views/livewire/pages/novels/workspace.blade.php` with `<x-organisms.workspace.corkboard>`.
+- Explicit component properties are `chapters`, `allChapters`, `storylines`, `editorRevision`, and a `calculateWordCount` closure.
+- Preserved search, chapter/status/storyline filters, chapter and scene collections, quick-edit and scene navigation actions, empty states, responsive card layout, drag handles, and existing `wire:*` directives.
+- Preserved the existing root Alpine `draggedSceneId` state and `@dragstart`, `@dragend`, `@dragover.prevent`, and `@drop.prevent` handlers. Card drops still call `moveSceneToChapter(draggedSceneId, chapterId)`.
+- Added `test_corkboard_organism_renders_cards_and_preserves_filters()` to `tests/Feature/NovelWorkspaceTest.php`. It verifies card rendering, search/status/chapter/storyline filtering, and unchanged database scene count.
+- The workspace view decreased from 3,816 lines to 3,600 lines.
+- No `Workspace.php`, query class, public Livewire action, route, authorization, migration, dependency, or schema changed.
+
+#### Corkboard extraction verification
+
+| Command | Result |
+| --- | --- |
+| PHP syntax checks | Passed |
+| Corkboard/workspace focused tests | Passed: 56 tests / 265 assertions |
+| Full `php artisan test` | Passed: 105 tests / 472 assertions |
+| `vendor\bin\pint --test` | Passed |
+| `npm run lint:js` | Passed |
+| `npm run format:check` | Passed |
+| Targeted Corkboard Prettier check | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed |
+| `git diff --check` | Passed |
+
+Larastan was not rerun because this task did not change PHP application source and Larastan's existing 109 findings are outside scope. Browser-level drag-and-drop and visual verification was not performed.

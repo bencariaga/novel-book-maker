@@ -828,6 +828,66 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals(2, $ch->scenes()->count());
     }
 
+    public function test_corkboard_organism_renders_cards_and_preserves_filters(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Corkboard Chapter',
+            'slug' => 'corkboard-chapter',
+            'sort_order' => 1,
+        ]);
+
+        $matchedScene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Library Card',
+            'summary' => 'Discover the hidden archive.',
+            'status' => 'draft',
+            'sort_order' => 1,
+        ]);
+
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Departure Card',
+            'summary' => 'The party leaves at dawn.',
+            'status' => 'finished',
+            'sort_order' => 2,
+        ]);
+
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Archive Mystery',
+            'sort_order' => 1,
+        ]);
+        $matchedScene->storylines()->attach($storyline->id);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'corkboard')
+            ->assertSee('Corkboard / Index Cards')
+            ->assertSee('Corkboard Chapter')
+            ->assertSee('Library Card')
+            ->assertSee('Departure Card')
+            ->assertSee('Discover the hidden archive.');
+
+        $component
+            ->set('outlineSearch', 'archive')
+            ->assertSee('Library Card')
+            ->assertDontSee('Departure Card')
+            ->set('outlineSearch', '')
+            ->set('filterStatus', 'finished')
+            ->assertSee('Departure Card')
+            ->assertDontSee('Library Card')
+            ->set('filterStatus', 'all')
+            ->set('filterChapterId', $chapter->id)
+            ->assertSee('Library Card')
+            ->assertSee('Departure Card')
+            ->set('filterStorylineId', $storyline->id)
+            ->assertSee('Library Card')
+            ->assertDontSee('Departure Card');
+
+        $this->assertDatabaseCount('scenes', 2);
+    }
+
     public function test_outline_organism_renders_hierarchy_and_preserves_filters(): void
     {
         $chapter = Chapter::create([
