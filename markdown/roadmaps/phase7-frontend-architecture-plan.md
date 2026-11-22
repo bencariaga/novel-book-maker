@@ -280,6 +280,39 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 - PHPStan level 5 is operational and currently reports verified existing model/type issues in the large workspace component and elsewhere; these remain documented rather than suppressed.
 - Repository-wide Prettier Blade checking reports existing formatting differences. No broad Blade rewrite was performed to avoid unrelated churn.
 
+### Next safe extraction — outline organism
+
+- Starting state: `main` at commit `48ac34b` with a clean worktree.
+- Added `resources/views/components/organisms/workspace/outline.blade.php` as the presentation-only Outline tab organism.
+- Its explicit properties are `chapters`, `editorRevision`, and a `calculateWordCount` closure. The closure preserves the existing scene and chapter word-count behavior without moving Livewire state or actions into the component.
+- Replaced the complete `activeTab === 'outline'` section in `resources/views/livewire/pages/novels/workspace.blade.php` with `<x-organisms.workspace.outline>`.
+- Preserved hierarchy, search, status-filter and storyline-filter data contracts, chapter and scene actions, `wire:*` directives, the existing Alpine `collapsedChapters` state, table semantics, styling, and empty/filter rendering behavior.
+- Added `test_outline_organism_renders_hierarchy_and_preserves_filters()` to `tests/Feature/NovelWorkspaceTest.php`.
+- The workspace view decreased from 4,025 lines to 3,816 lines.
+- No query class, Livewire public action, route, authorization rule, database schema, migration, or dependency changed.
+
+#### Outline extraction verification
+
+| Command | Result |
+| --- | --- |
+| Outline/workspace focused tests | Passed: 55 tests / 251 assertions |
+| Full `php artisan test` | Passed: 104 tests / 458 assertions |
+| `vendor\bin\pint --test` | Passed |
+| `npm run lint:js` | Passed |
+| `npm run format:check` | Passed |
+| Targeted Prettier check for the new Outline component | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed |
+| `git diff --check` | Passed |
+
+Larastan level 5 remains outside this extraction scope; its previously documented 109 existing model/type findings were not suppressed or treated as newly introduced issues. Browser-level accessibility and visual verification was not performed.
+
+#### Exact continuation point
+
+Phase 7 remains in progress. The next verified step is the Corkboard organism extraction. It should remain presentation-only and preserve the existing drag-and-drop, filters, card actions, Livewire root, and single component section boundary.
+
 ### Verified continuation baseline
 
 - Starting branch and worktree: `main` at commit `48ac34b`, with a clean worktree and no uncommitted changes.
