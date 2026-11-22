@@ -77,6 +77,82 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('aria-pressed="true"', false);
     }
 
+    public function testEditorInspectorRendersSelectedSceneContextAndValidation(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Observatory',
+            'slug' => 'the-observatory',
+            'sort_order' => 1,
+        ]);
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Inspector POV',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Lead']);
+        $setting = Setting::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Glass Observatory',
+            'slug' => 'glass-observatory',
+            'setting_type' => 'Building',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+        $event = Event::create([
+            'franchise_id' => $this->franchise->id,
+            'title' => 'The Arrival',
+        ]);
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Main Plot',
+            'color' => '#0f766e',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'A Signal in the Sky',
+            'status' => 'revised',
+            'importance' => 4,
+            'pov_character_id' => $character->id,
+            'setting_id' => $setting->id,
+            'event_id' => $event->id,
+            'target_words' => 900,
+            'sort_order' => 1,
+        ]);
+        $scene->storylines()->attach($storyline->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->assertSet('selectedSceneId', $scene->id)
+            ->assertSet('selectedChapterId', $chapter->id)
+            ->assertSet('editorStatus', 'revised')
+            ->assertSet('editorImportance', 4)
+            ->assertSet('editorPovCharacterId', $character->id)
+            ->assertSet('editorSettingId', $setting->id)
+            ->assertSet('editorEventId', $event->id)
+            ->assertSet('editorStorylineIds', [$storyline->id])
+            ->assertSet('editorTargetWords', 900)
+            ->assertSee('Scene Inspector')
+            ->assertSee('Scene details')
+            ->assertSee('Inspector POV')
+            ->assertSee('Glass Observatory')
+            ->assertSee('The Arrival')
+            ->assertSee('The Main Plot')
+            ->assertSee('wire:model.live.debounce.500ms="editorTargetWords"', false)
+            ->assertSee('wire:model.live="editorStorylineIds"', false)
+            ->assertSee('wire:model.live.debounce.500ms="editorSummary"', false)
+            ->assertSee('wire:click="deleteSelectedScene(' . $scene->id . ')"', false)
+            ->set('editorTargetWords', -1)
+            ->call('saveEditor')
+            ->assertHasErrors(['editorTargetWords'])
+            ->assertSee('The editor target words field must be at least 0.');
+
+        $scene->refresh();
+        $this->assertSame(900, $scene->target_words);
+        $this->assertSame('revised', $scene->status);
+    }
+
     public function test_authenticated_layout_has_accessible_livewire_navigation(): void
     {
         $this->actingAs($this->user)

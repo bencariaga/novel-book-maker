@@ -498,3 +498,40 @@ After timeline query extraction remains green, extract one cohesive Blade organi
 | `git diff --check` | Passed |
 
 Larastan was not rerun because this task did not change PHP application source and Larastan's existing 109 findings are outside scope. Browser-level drag-and-drop and visual verification was not performed.
+
+### Eighth safe extraction — Editor Inspector organism
+
+- Starting state: branch `main`, commit `49435c95b8e0cba1753954d1dc269895d754c0a6` (`Add corkboard and update workspace`). The worktree was clean, with no staged, unstaged, or untracked changes; the initial diff stat was empty and `git diff --check` passed.
+- Pre-extraction workspace test baseline: 56 tests / 265 assertions. The workspace Blade view measured 3,600 lines.
+- Added `resources/views/components/organisms/workspace/editor-inspector.blade.php` as a presentation-only anonymous Blade organism.
+- Its 11 explicit properties are `selectedSceneId`, `selectedChapterId`, `editorStatus`, `editorImportance`, `editorPovCharacterId`, `editorSettingId`, `editorEventId`, `characters`, `settings`, `franchiseEvents`, and `storylines`. Summary, notes, target-word, and storyline-assignment inputs keep their original direct `wire:model` bindings to the parent Livewire properties and are not duplicated as component state.
+- Replaced only the original `<aside id="scene-inspector-panel">` markup (original workspace lines 258–412) with the organism invocation. The parent `@if (!$distractionFree)` wrapper and editor grid remain in place.
+- Preserved the inherited `rightInspectorOpen` Alpine visibility state, `x-show`, `x-cloak`, selection context, select-menu values/options, responsive and visual classes, validation feedback, target-word debounce, summary/notes debounce, storyline checkbox bindings, and scene/chapter delete action bindings. No state, action, authorization, validation, query, or persistence logic moved out of `Workspace`.
+- Added `test_editor_inspector_renders_selected_scene_context_and_validation()` to `tests/Feature/NovelWorkspaceTest.php`. It checks selected IDs and scene fields, inspector controls and existing action bindings, invalid target-word feedback, and that rejected validation does not alter persisted scene data.
+- The workspace Blade view decreased from 3,600 to 3,464 lines (136 lines fewer). The new organism is 106 lines.
+- No `Workspace.php`, routes, schema, migrations, dependencies, or records were changed. No commit was created.
+
+#### Editor Inspector verification
+
+| Command | Result |
+| --- | --- |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| New inspector regression | Passed: 1 test / 25 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 57 tests / 290 assertions |
+| `php artisan test` | Passed: 106 tests / 497 assertions |
+| `vendor\bin\pint --test` | Passed |
+| `vendor\bin\pint --test --dirty` | Passed |
+| `npm run lint:js` | Passed |
+| `npm run format:check` | Passed |
+| Targeted Prettier check for `editor-inspector.blade.php` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed |
+| `git diff --check` | Passed after the roadmap append |
+
+Browser-level layout and interaction verification was not performed; browser behavior remains unverified. Larastan was not run because no PHP application source changed.
+
+### Exact continuation point
+
+The next recommended candidate is the standalone **Premise & Story Development** tab. First inspect its full boundary and explicit property/action contract; extract it only if the tab remains presentation-cohesive without moving premise state or save/stage actions. Defer the large Characters master-detail tab until a smaller, safer boundary is identified.
