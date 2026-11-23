@@ -550,30 +550,49 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 #### Character Scene POV & Log verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused POV/appearances test | Passed: 1 test / 12 assertions |
-| Neighboring Character/matrix regressions | Passed: 8 tests / 100 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 475 assertions |
-| `php artisan test` | Passed: 109 tests / 682 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed after code changes |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused POV/appearances test                                  | Passed: 1 test / 12 assertions                                           |
+| Neighboring Character/matrix regressions                      | Passed: 8 tests / 100 assertions                                         |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 475 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 682 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed after code changes                                                |
 
 Browser-level visual and accessibility verification was not performed.
 
-### Updated exact continuation point
+### World Location Hierarchy audit — no extraction
+
+- Starting state: branch `main`, commit `98b2308cfb02660a36132144310d381d474d54f4`. The worktree already contained a modified roadmap-only change; there were no staged, unstaged source changes, or untracked source files at pre-audit inspection.
+- The hierarchy candidate was the left Location roster plus selected-location dossier context and the `settingParentId` hierarchy select.
+- No extraction was justified. Location selection owns `selectedSettingId`, `selectSetting()`, and the selected-setting dossier. Hierarchy options consume the complete `settings` collection and share `settingParentId` with `updateSetting()` validation and persistence.
+- Extracting the roster or parent options separately would duplicate selected-location state or split hierarchy state from the edit form's validation contract.
+- Retained parent ownership of location selection, nested parent display, parent options, hierarchy validation, authorization, and `updateSetting()` persistence.
+- Existing Location Attributes and Connected Scenes organisms remain unchanged.
+- Focused settings test: passed, 1 test / 30 assertions.
+- Neighboring World tests: passed, 5 tests / 59 assertions.
+- No application source, test file, or component was changed.
+- No commit was created.
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated continuation point — hierarchy audit complete
+
+The World Location roster/hierarchy context remains inline. The next concrete Phase 7 increment is a fresh audit of the standalone **World & Settings category navigation and search controls**; extract only if they can receive a small explicit state contract without duplicating `worldCategory`, `worldSearch`, or category-query ownership.
+
+### Updated continuation point — after Character POV audit
 
 The World Locations Connected Scenes and Location Attributes fragments are both extracted. The remaining inline World Location dossier sections are the **Edit Location Form** and the **Location Selection/Hierarchy Context**. Audit only the edit form next if it can remain a presentation-only boundary; do not extract it together with hierarchy or roster logic.
 
-### Updated exact continuation point
+### Updated continuation point — after World Attributes audit
 
 The World Locations master-detail remains intact, with only its connected-scenes panel extracted. The next smallest standalone increment is the **Location Attributes** presentation fragment, after an explicit audit of its validation and add/delete bindings. It should not absorb the edit form or hierarchy selector.
 
@@ -591,22 +610,22 @@ The World Locations master-detail remains intact, with only its connected-scenes
 
 #### World Location Attributes verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused location attributes test | Passed: 1 test / 30 assertions |
-| Neighboring World/settings regressions | Passed: 5 tests / 59 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 543 assertions |
-| `php artisan test` | Passed: 109 tests / 750 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused location attributes test                              | Passed: 1 test / 30 assertions                                           |
+| Neighboring World/settings regressions                        | Passed: 5 tests / 59 assertions                                          |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 543 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 750 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
 
@@ -624,26 +643,26 @@ Browser-level visual and accessibility verification was not performed.
 
 #### World Locations Connected Scenes verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused location/settings test | Passed: 1 test / 17 assertions |
-| Neighboring World/settings regressions | Passed: 5 tests / 46 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 530 assertions |
-| `php artisan test` | Passed: 109 tests / 737 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused location/settings test                                | Passed: 1 test / 17 assertions                                           |
+| Neighboring World/settings regressions                        | Passed: 5 tests / 46 assertions                                          |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 530 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 737 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
 
-### Updated exact continuation point
+### Updated continuation point — after World Grid extraction
 
 All six Character sub-tabs are now extracted: Identity & Bio, Personality, Internal Motivations, Arcs, Relationships, and Scene POV & Log. The Character master-detail shell itself remains the next appropriate boundary only if decomposition is desired, but it is not an inline sub-tab extraction and should be audited separately. The next smaller standalone workspace boundary is **World & Settings**, after re-auditing its category-specific markup and modal dependencies; do not mix it with a Character extraction.
 
@@ -662,26 +681,26 @@ All six Character sub-tabs are now extracted: Identity & Bio, Personality, Inter
 
 #### World Encyclopedia Grid verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused encyclopedia grid test | Passed: 1 test / 11 assertions |
-| Neighboring World/settings regressions | Passed: 5 tests / 37 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 521 assertions |
-| `php artisan test` | Passed: 109 tests / 728 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused encyclopedia grid test                                | Passed: 1 test / 11 assertions                                           |
+| Neighboring World/settings regressions                        | Passed: 5 tests / 37 assertions                                          |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 521 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 728 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
 
-### Updated exact continuation point
+### Updated continuation point — after Character Personality extraction
 
 Character Scene POV & Log is now safely extracted. The next increment can evaluate the remaining Characters sub-tabs as one cohesive boundary or choose the standalone Premise tab only after re-auditing its current implementation. Do not extract both. Matrix and current Character sub-tab organisms remain intact; no backend refactor or new browser behavior was introduced.
 
@@ -701,26 +720,26 @@ Character Scene POV & Log is now safely extracted. The next increment can evalua
 
 #### Character Personality verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused Personality test | Passed: 1 test / 14 assertions |
-| Neighboring Character/matrix regressions | Passed: 8 tests / 110 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 485 assertions |
-| `php artisan test` | Passed: 109 tests / 692 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused Personality test                                      | Passed: 1 test / 14 assertions                                           |
+| Neighboring Character/matrix regressions                      | Passed: 8 tests / 110 assertions                                         |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 485 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 692 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
 
-### Updated exact continuation point
+### Updated continuation point — after Character Identity extraction
 
 Character Personality is extracted. The next smallest remaining safe Character boundary is **Character Identity & Bio** or, if its state contract is considered too broad, **Internal Motivations**. Audit Identity first because it is the earlier inline sub-tab with a clear profile-editing responsibility; do not extract both in one increment.
 
@@ -740,28 +759,47 @@ Character Personality is extracted. The next smallest remaining safe Character b
 
 #### Character Identity & Bio verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused Identity test | Passed: 1 test / 21 assertions |
-| Neighboring Character/matrix regressions | Passed: 8 tests / 125 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 500 assertions |
-| `php artisan test` | Passed: 109 tests / 707 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused Identity test                                         | Passed: 1 test / 21 assertions                                           |
+| Neighboring Character/matrix regressions                      | Passed: 8 tests / 125 assertions                                         |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 500 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 707 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
 
-### Updated exact continuation point
+### Updated continuation point — after Edit Location no-extraction audit
 
 Character Identity & Bio is extracted. The next remaining inline Character sub-tab is **Internal Motivations**. It should be audited on a complete property/loop/deletion basis before deciding whether to extract the entire grouped form/list boundary or leave it inline.
+
+### World Location Edit Form audit — no extraction
+
+- Starting state for this audit: branch `main`, commit `98b2308cfb02660a36132144310d381d474d54f4`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the complete inline **Edit Location Form** and the surrounding selected-location dossier.
+- No extraction was implemented. The form is coupled to hierarchy management because `settingParentId` is rendered between `settingName` and the summary/description fields, and the same parent update action validates name, type, and parent relationships together.
+- Extracting only name/type/text fields would leave an incomplete form or require moving `settingParentId`, hierarchy options, validation state, or a slot abstraction across the component boundary.
+- `Workspace.php` remains the owner of `settingName`, `settingType`, `settingParentId`, `settingSummary`, `settingDescription`, `updateSetting()`, parent validation, authorization, persistence, and selected-location population.
+- Existing Location Attributes and Connected Manuscript Scenes organisms remain separate and unchanged.
+- Focused settings regression: passed, 1 test / 30 assertions.
+- Neighboring World regressions: passed, 5 tests / 59 assertions.
+- No component, PHP application file, test file, or other source file was changed by this audit.
+- No commit was created.
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated continuation point — after Character Motivations extraction
+
+Retain the World Location Edit Form inline. The next smallest standalone increment should be the **Location Selection/Hierarchy Context** only if it can be isolated without moving `settingParentId` behavior, or another independently renderable World/Workspace fragment after a fresh audit.
 
 ### Character Internal Motivations organism extraction
 
@@ -778,21 +816,21 @@ Character Identity & Bio is extracted. The next remaining inline Character sub-t
 
 #### Character Internal Motivations verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused motivations test | Passed: 1 test / 20 assertions |
-| Neighboring Character/matrix regressions | Passed: 8 tests / 141 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 516 assertions |
-| `php artisan test` | Passed: 109 tests / 723 assertions |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
-| Targeted Prettier check for the new organism | Passed |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                                       | Actual result                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Focused motivations test                                      | Passed: 1 test / 20 assertions                                           |
+| Neighboring Character/matrix regressions                      | Passed: 8 tests / 141 assertions                                         |
+| `php artisan test --filter=NovelWorkspaceTest`                | Passed: 60 tests / 516 assertions                                        |
+| `php artisan test`                                            | Passed: 109 tests / 723 assertions                                       |
+| `php -l tests/Feature/NovelWorkspaceTest.php`                 | Passed                                                                   |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed                                                                   |
+| Targeted Prettier check for the new organism                  | Passed                                                                   |
+| `npm run format:check`                                        | Passed                                                                   |
+| `npm run lint:js`                                             | Passed                                                                   |
+| `composer validate --no-check-publish`                        | Passed                                                                   |
+| `composer audit --locked`                                     | Passed: no advisories                                                    |
+| `php artisan route:list -vv`                                  | Passed: 45 routes                                                        |
+| `npm run build`                                               | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
