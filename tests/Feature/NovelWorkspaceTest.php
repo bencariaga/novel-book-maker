@@ -1897,6 +1897,38 @@ TEXT;
 
         $setting->refresh();
         $this->assertEquals('The Solas Archipelago Realm', $setting->name);
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Scene at Solas',
+            'slug' => 'scene-at-solas',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Harbor at Dawn',
+            'setting_id' => $setting->id,
+            'status' => 'draft',
+            'word_count' => 240,
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->call('selectSetting', $setting->id)
+            ->assertSee('Manuscript Scenes Set')
+            ->assertSee('Scene at Solas')
+            ->assertSee('Harbor at Dawn')
+            ->assertSee('Status: Draft')
+            ->assertSee('240 words')
+            ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
+            ->assertDontSee('No scenes currently set in');
+
+        $component->call('selectScene', $scene->id)
+            ->assertSet('selectedSceneId', $scene->id)
+            ->assertSet('selectedChapterId', $chapter->id);
     }
 
     public function test_workspace_livewire_can_link_and_unlink_franchise_settings(): void

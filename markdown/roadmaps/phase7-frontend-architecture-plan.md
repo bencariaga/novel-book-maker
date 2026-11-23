@@ -571,6 +571,43 @@ Browser-level visual and accessibility verification was not performed.
 
 ### Updated exact continuation point
 
+The World Locations master-detail remains intact, with only its connected-scenes panel extracted. The next smallest standalone increment is the **Location Attributes** presentation fragment, after an explicit audit of its validation and add/delete bindings. It should not absorb the edit form or hierarchy selector.
+
+### World Locations Connected Scenes organism extraction
+
+- Starting state for this increment: branch `main`, commit `af57036297ed42882d357a5d0499ac3409cb2d39` (`Add world encyclopedia grid and update workspace`). The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the remaining World Locations master-detail and identified the **Connected Manuscript Scenes** panel as the smallest independently renderable boundary. The location roster, dossier header, edit form, hierarchy, attributes, and scene grouping remain coupled to parent state and were not moved.
+- Added `resources/views/components/organisms/workspace/world-location-connected-scenes.blade.php` as a presentation-only anonymous Blade organism.
+- Its explicit property contract is `selectedSetting`, `scenesGroupedBySetting`, and `editorRevision`.
+- Replaced only the Connected Manuscript Scenes block in `resources/views/livewire/pages/novels/workspace.blade.php`.
+- Preserved the section heading, grouped scene loop, chapter/title/status/word-count display, Untitled Scene fallback, `selectScene(sceneId, editorRevision)` binding, Open in Editor control, empty state, and all responsive/dark-mode classes.
+- Parent responsibilities remain in `Workspace.php`: setting selection/population, grouped scene querying, scene selection/editor revision handling, setting and scene persistence, authorization, and validation.
+- Extended `test_workspace_livewire_can_create_and_manage_settings()` with a real setting-linked chapter/scene, populated connected-scenes rendering, scene navigation assertions, and retained create/edit/attribute database assertions.
+- No existing organism or application logic was modified, and no commit was created.
+
+#### World Locations Connected Scenes verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused location/settings test | Passed: 1 test / 17 assertions |
+| Neighboring World/settings regressions | Passed: 5 tests / 46 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 530 assertions |
+| `php artisan test` | Passed: 109 tests / 737 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated exact continuation point
+
 All six Character sub-tabs are now extracted: Identity & Bio, Personality, Internal Motivations, Arcs, Relationships, and Scene POV & Log. The Character master-detail shell itself remains the next appropriate boundary only if decomposition is desired, but it is not an inline sub-tab extraction and should be audited separately. The next smaller standalone workspace boundary is **World & Settings**, after re-auditing its category-specific markup and modal dependencies; do not mix it with a Character extraction.
 
 ### World Encyclopedia Grid organism extraction
