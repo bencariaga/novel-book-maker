@@ -482,20 +482,20 @@ After timeline query extraction remains green, extract one cohesive Blade organi
 
 #### Corkboard extraction verification
 
-| Command | Result |
-| --- | --- |
-| PHP syntax checks | Passed |
-| Corkboard/workspace focused tests | Passed: 56 tests / 265 assertions |
-| Full `php artisan test` | Passed: 105 tests / 472 assertions |
-| `vendor\bin\pint --test` | Passed |
-| `npm run lint:js` | Passed |
-| `npm run format:check` | Passed |
-| Targeted Corkboard Prettier check | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed |
-| `git diff --check` | Passed |
+| Command                                | Result                             |
+| -------------------------------------- | ---------------------------------- |
+| PHP syntax checks                      | Passed                             |
+| Corkboard/workspace focused tests      | Passed: 56 tests / 265 assertions  |
+| Full `php artisan test`                | Passed: 105 tests / 472 assertions |
+| `vendor\bin\pint --test`               | Passed                             |
+| `npm run lint:js`                      | Passed                             |
+| `npm run format:check`                 | Passed                             |
+| Targeted Corkboard Prettier check      | Passed                             |
+| `composer validate --no-check-publish` | Passed                             |
+| `composer audit --locked`              | Passed: no advisories              |
+| `php artisan route:list -vv`           | Passed: 45 routes                  |
+| `npm run build`                        | Passed                             |
+| `git diff --check`                     | Passed                             |
 
 Larastan was not rerun because this task did not change PHP application source and Larastan's existing 109 findings are outside scope. Browser-level drag-and-drop and visual verification was not performed.
 
@@ -513,25 +513,25 @@ Larastan was not rerun because this task did not change PHP application source a
 
 #### Editor Inspector verification
 
-| Command | Result |
-| --- | --- |
-| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
-| New inspector regression | Passed: 1 test / 25 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 57 tests / 290 assertions |
-| `php artisan test` | Passed: 106 tests / 497 assertions |
-| `vendor\bin\pint --test` | Passed |
-| `vendor\bin\pint --test --dirty` | Passed |
-| `npm run lint:js` | Passed |
-| `npm run format:check` | Passed |
-| Targeted Prettier check for `editor-inspector.blade.php` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed |
-| `git diff --check` | Passed after the roadmap append |
+| Command                                                  | Result                             |
+| -------------------------------------------------------- | ---------------------------------- |
+| `php -l tests/Feature/NovelWorkspaceTest.php`            | Passed                             |
+| New inspector regression                                 | Passed: 1 test / 25 assertions     |
+| `php artisan test --filter=NovelWorkspaceTest`           | Passed: 57 tests / 290 assertions  |
+| `php artisan test`                                       | Passed: 106 tests / 497 assertions |
+| `vendor\bin\pint --test`                                 | Passed                             |
+| `vendor\bin\pint --test --dirty`                         | Passed                             |
+| `npm run lint:js`                                        | Passed                             |
+| `npm run format:check`                                   | Passed                             |
+| Targeted Prettier check for `editor-inspector.blade.php` | Passed                             |
+| `composer validate --no-check-publish`                   | Passed                             |
+| `composer audit --locked`                                | Passed: no advisories              |
+| `php artisan route:list -vv`                             | Passed: 45 routes                  |
+| `npm run build`                                          | Passed                             |
+| `git diff --check`                                       | Passed after the roadmap append    |
 
 Browser-level layout and interaction verification was not performed; browser behavior remains unverified. Larastan was not run because no PHP application source changed.
 
-### Exact continuation point
+### Exact Continuation Point
 
 The next recommended candidate is the standalone **Premise & Story Development** tab. First inspect its full boundary and explicit property/action contract; extract it only if the tab remains presentation-cohesive without moving premise state or save/stage actions. Defer the large Characters master-detail tab until a smaller, safer boundary is identified.

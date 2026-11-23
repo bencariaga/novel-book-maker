@@ -1103,8 +1103,16 @@ TEXT;
 
     public function test_workspace_livewire_can_save_all_premise_stages(): void
     {
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'premise')
+            ->assertSet('activeTab', 'premise')
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Premise & Story Development', false)
+            ->assertSee('Stage 1: Logline & One-Sentence Premise', false)
+            ->assertSee('wire:model.live.debounce.1000ms="premiseOneSentence"', false)
+            ->assertSee('wire:blur="autoSavePremise"', false)
+            ->assertSee('wire:click="savePremise"', false)
             ->set('premiseOneSentence', 'When an apprentice cartographer discovers a forged coastline, she must navigate uncharted reefs or let her civilization fall.')
             ->set('premiseOneParagraph', 'A dedicated cartographer discovers anomalies in royal maps. She embarks on a dangerous ocean voyage with a rogue crew. At the outer barrier, they encounter ancient ruins. After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.')
             ->set('premiseOnePage', 'The complete one-page synopsis detailing the 3-act narrative arc, character motives, turning points, and thematic resonance.')
@@ -1117,15 +1125,27 @@ TEXT;
         $this->assertStringContainsString('dangerous ocean voyage', $this->novel->premise_one_paragraph);
         $this->assertStringContainsString('one-page synopsis', $this->novel->premise_one_page);
         $this->assertStringContainsString('Exhaustive master plot', $this->novel->full_synopsis);
+
+        $component
+            ->set('premiseOneSentence', str_repeat('x', 10001))
+            ->call('savePremise')
+            ->assertHasErrors(['premiseOneSentence'])
+            ->assertSee('10000 characters');
+
+        $this->novel->refresh();
+        $this->assertStringContainsString('apprentice cartographer', $this->novel->premise_one_sentence);
     }
 
     public function test_workspace_livewire_auto_saves_premise_on_stage_switching(): void
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'premise')
+            ->assertSet('activeTab', 'premise')
             ->set('premiseOneSentence', 'Original logline before switching')
             ->call('setPremiseStage', '2')
             ->assertSet('premiseStage', '2')
+            ->assertSee('Stage 2: One-Paragraph Story Summary')
             ->assertHasNoErrors();
 
         $this->novel->refresh();
