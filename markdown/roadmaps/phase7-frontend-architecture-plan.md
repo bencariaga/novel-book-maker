@@ -611,3 +611,42 @@ Browser-level visual and accessibility verification was not performed.
 ### Updated exact continuation point
 
 Character Personality is extracted. The next smallest remaining safe Character boundary is **Character Identity & Bio** or, if its state contract is considered too broad, **Internal Motivations**. Audit Identity first because it is the earlier inline sub-tab with a clear profile-editing responsibility; do not extract both in one increment.
+
+### Character Identity & Bio organism extraction
+
+- Starting state for this increment: branch `main`, commit `a2dce3c543aea6b35f1cfd399dfc8a23cc4b0208`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Selected **Character Identity & Bio** because it is one cohesive presentation boundary for the character's editable identity and profile fields, with no collection-dependent rendering or local Alpine state.
+- Added `resources/views/components/organisms/workspace/character-identity-bio.blade.php` as a presentation-only anonymous Blade organism.
+- Its component property contract is empty; the organism renders only direct Livewire-bound parent properties and the save action.
+- Replaced only the `@if ($characterSubTab === 'identity')` presentation block in `resources/views/livewire/pages/novels/workspace.blade.php`.
+- Preserved the original two-column responsive layout, field labels/placeholders, status and significance options, validation feedback for name and role, `charEdit*` bindings, save button, Tailwind classes, and dark-mode/responsive behavior.
+- Preserved `saveCharacterIdentity()` and all public state in `Workspace.php`, including required validation and updates to the character, novel pivot, and character profile.
+- No Alpine state, JavaScript, new PHP class, model, migration, route, authorization rule, or persistence behavior changed.
+- Extended `test_workspace_livewire_can_save_character_identity_and_profile()` to render the Identity sub-tab, verify the main controls and bindings, validate empty name and role fields, and retain the existing persisted identity/profile/pivot assertions.
+- No previously completed organism or unrelated application file was modified.
+- No commit was created.
+
+#### Character Identity & Bio verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused Identity test | Passed: 1 test / 21 assertions |
+| Neighboring Character/matrix regressions | Passed: 8 tests / 125 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 500 assertions |
+| `php artisan test` | Passed: 109 tests / 707 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated exact continuation point
+
+Character Identity & Bio is extracted. The next remaining inline Character sub-tab is **Internal Motivations**. It should be audited on a complete property/loop/deletion basis before deciding whether to extract the entire grouped form/list boundary or leave it inline.
