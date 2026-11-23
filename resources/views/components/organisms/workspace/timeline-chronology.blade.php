@@ -1,0 +1,215 @@
+@props ([
+    'selectedTimeline',
+    'franchiseEvents',
+    'timelines',
+    'timelineScope',
+    'selectedTimelineId',
+    'timelineSortDirection',
+    'timelineEvents',
+    'editorRevision',
+])
+
+<div class="space-y-6">
+    {{-- Header Actions --}}
+    <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+                    <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                </span>
+                <h2 class="font-display text-2xl font-bold">Timeline & Chronology Sequencer</h2>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">Order in-universe historical milestones, story arcs, and scene events chronologically, separate from manuscript reading order.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <x-atoms.button type="button" wire:click="$set('showNewTimelineModal', true)" variant="secondary" icon="fa-plus">New Timeline</x-atoms.button>
+
+            @if ($selectedTimeline)
+                <x-atoms.button type="button" wire:click="$set('showNewEventModal', true)" variant="primary" icon="fa-calendar-plus">Add Event</x-atoms.button>
+
+                @if ($franchiseEvents->isNotEmpty())
+                    <x-atoms.button type="button" wire:click="$set('showAttachEventModal', true)" variant="secondary" icon="fa-link">Link Canon Event</x-atoms.button>
+                @endif
+            @endif
+        </div>
+    </div>
+
+    {{-- Timeline Bar: Selector & Scope Filter --}}
+    <div class="surface-card space-y-3 p-4">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            {{-- Timeline Selector Pills --}}
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+                    <button type="button" wire:click="setTimelineScope('novel')" class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'novel' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Novel Timelines</button>
+                    <button type="button" wire:click="setTimelineScope('franchise')" class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'franchise' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Franchise Canon</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    @foreach ($timelines as $tLine)
+                        <button type="button" wire:click="selectTimeline({{ $tLine->id }})" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium  {{ $selectedTimelineId === $tLine->id ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">
+                            <i class="fa-solid fa-timeline text-[10px]"></i>
+                            <span>{{ $tLine->name }}</span>
+                            <span class="rounded-full px-1 text-[10px] {{ $selectedTimelineId === $tLine->id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">{{ $tLine->events_count }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Search & Importance Filter Controls --}}
+            <div class="flex items-center gap-2">
+                <div class="relative min-w-[160px]">
+                    <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
+                    <input type="text" wire:model.live.debounce.300ms="timelineSearch" placeholder="Search events..." class="field-input py-1 pl-8 text-xs" />
+                </div>
+
+                <select wire:model.live="timelineImportanceFilter" class="field-input py-1 text-xs">
+                    <option value="all">All Importance</option>
+                    <option value="major">Major Milestones</option>
+                    <option value="normal">Normal Events</option>
+                    <option value="minor">Minor Beats</option>
+                </select>
+
+                <button type="button" wire:click="$set('timelineSortDirection', '{{ $timelineSortDirection === 'asc' ? 'desc' : 'asc' }}')" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800" title="Toggle Chronological Direction">
+                    <i class="fa-solid {{ $timelineSortDirection === 'asc' ? 'fa-arrow-down-short-wide' : 'fa-arrow-up-wide-short' }}"></i>
+                    <span>{{ strtoupper($timelineSortDirection) }}</span>
+                </button>
+            </div>
+        </div>
+
+        {{-- Selected Timeline Details Bar --}}
+        @if ($selectedTimeline)
+            <div class="flex flex-col justify-between gap-2 border-t border-slate-100 pt-3 text-xs sm:flex-row sm:items-center dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-700 dark:text-slate-200">{{ $selectedTimeline->name }}</span>
+                    <span class="text-slate-400">&bull;</span>
+                    <span class="text-slate-500">{{ $selectedTimeline->description ?: 'No timeline description entered.' }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" wire:click="$set('showEditTimelineModal', true)" class="text-xs text-slate-400 hover:text-teal-600">
+                        <i class="fa-solid fa-pen mr-1 text-[10px]"></i>
+                        Edit Timeline
+                    </button>
+                    <button type="button" wire:click="deleteTimeline({{ $selectedTimeline->id }})" wire:confirm="Delete this timeline? Events and manuscript scenes will remain preserved." class="text-xs text-slate-400 hover:text-rose-500">
+                        <i class="fa-solid fa-trash-can mr-1 text-[10px]"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    {{-- Main Chronology Content --}}
+    @if ($selectedTimeline)
+        <div class="space-y-4">
+            {{-- Visual Chronological Axis & Event Cards --}}
+            <div class="relative space-y-6 pl-6 before:absolute before:top-3 before:bottom-0 before:left-2.5 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
+                @forelse ($timelineEvents as $tEvent)
+                    @php
+                        $badgeColor = match ($tEvent->importance) {
+                            'major' => 'bg-rose-500 text-white',
+                            'minor' => 'bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-300',
+                            default => 'bg-teal-600 text-white',
+                        };
+                        $cardBorder = match ($tEvent->importance) {
+                            'major' => 'border-l-4 border-l-rose-500',
+                            default => 'border-l-4 border-l-teal-600',
+                        };
+                    @endphp
+
+                    <div class="group relative">
+                        {{-- Chronology Node Dot --}}
+                        <div class="absolute top-4.5 -left-[27px] h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-600 dark:border-slate-950"></div>
+
+                        {{-- Event Card --}}
+                        <div class="surface-card {{ $cardBorder }} p-4.5 space-y-3  hover:shadow-md">
+                            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            <i class="fa-regular fa-calendar mr-1.5 text-[10px] text-teal-600"></i>
+                                            {{ $tEvent->date_label }}
+                                        </span>
+
+                                        <span class="rounded px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider {{ $badgeColor }}">{{ $tEvent->importance }}</span>
+
+                                        @if ($tEvent->storyline)
+                                            <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style="background-color: {{ $tEvent->storyline->color }}">
+                                                <i class="fa-solid fa-diagram-project text-[9px]"></i>
+                                                {{ $tEvent->storyline->title }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <h3 class="font-display text-base font-bold text-slate-900 dark:text-slate-100">{{ $tEvent->event->name }}</h3>
+                                </div>
+
+                                {{-- Actions & Ordering --}}
+                                <div class="flex shrink-0 items-center gap-1">
+                                    <button type="button" wire:click="moveTimelineEvent({{ $tEvent->id }}, 'up')" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800" title="Move Earlier">
+                                        <i class="fa-solid fa-chevron-up text-xs"></i>
+                                    </button>
+                                    <button type="button" wire:click="moveTimelineEvent({{ $tEvent->id }}, 'down')" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800" title="Move Later">
+                                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                                    </button>
+                                    <button type="button" wire:click="deleteTimelineEvent({{ $tEvent->id }})" wire:confirm="Remove this event from the timeline sequence?" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/40" title="Remove from Timeline">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Description --}}
+                            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{{ $tEvent->notes ?: ($tEvent->event->description ?: 'No detailed narrative notes for this event.') }}</p>
+
+                            {{-- Associated Entities & Manuscript Link --}}
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2 text-xs dark:border-slate-800">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    {{-- Characters in Event --}}
+                                    @if ($tEvent->event->characters->isNotEmpty())
+                                        <div class="flex items-center gap-1 text-[11px] text-slate-500">
+                                            <i class="fa-solid fa-users text-[10px] text-teal-600"></i>
+                                            <span>{{ $tEvent->event->characters->pluck('name')->join(', ') }}</span>
+                                        </div>
+                                    @endif
+
+                                    {{-- Location in Event --}}
+                                    @if ($tEvent->event->locations->isNotEmpty())
+                                        <div class="flex items-center gap-1 text-[11px] text-slate-500">
+                                            <i class="fa-solid fa-location-dot text-[10px] text-teal-600"></i>
+                                            <span>{{ $tEvent->event->locations->pluck('name')->join(', ') }}</span>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Linked Scene --}}
+                                @if ($tEvent->scene)
+                                    <button type="button" wire:click="selectScene({{ $tEvent->scene->id }}, {{ $editorRevision }})" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-600 hover:text-white dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-600" title="Open associated manuscript scene in editor">
+                                        <i class="fa-solid fa-clapperboard text-[10px]"></i>
+                                        <span>{{ $tEvent->scene->chapter->title ?? 'Chapter' }}: {{ $tEvent->scene->title ?: 'Scene' }} &rarr;</span>
+                                    </button>
+                                @else
+                                    <span class="text-[11px] text-slate-400 italic">Historical lore event (no scene)</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="surface-card p-12 text-center text-slate-500">
+                        <i class="fa-solid fa-timeline mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
+                        <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Events in this Timeline</h4>
+                        <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">Click "Add Event" to record historical turning points, battles, or pivotal moments, or link existing canon events.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    @else
+        <div class="surface-card p-12 text-center text-slate-500">
+            <i class="fa-solid fa-clock-rotate-left mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
+            <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Timeline Created Yet</h4>
+            <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">Create a timeline to organize your fictional history, major story beats, and scene chronology.</p>
+            <div class="mt-4">
+                <x-atoms.button type="button" wire:click="$set('showNewTimelineModal', true)" variant="primary" icon="fa-plus">Create First Timeline</x-atoms.button>
+            </div>
+        </div>
+    @endif
+</div>

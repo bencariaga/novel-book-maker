@@ -1723,12 +1723,23 @@ TEXT;
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->set('activeTab', 'timeline')
+            ->assertSet('activeTab', 'timeline')
+            ->assertSee('Chronology Sequencer')
+            ->assertSee('No Timeline Created Yet')
+            ->assertSee('wire:model.live.debounce.300ms="timelineSearch"', false)
+            ->assertSee('wire:model.live="timelineImportanceFilter"', false)
+            ->assertSee('Novel Timelines')
+            ->assertSee('Franchise Canon')
+            ->assertSee('Toggle Chronological Direction', false)
             ->assertSee('Timelines')
             ->set('newTimelineName', 'Novel Main Plot Chronology')
             ->set('newTimelineDescription', 'Chronology of key events in Book 1')
             ->set('newTimelineScope', 'novel')
             ->call('createTimeline')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Novel Main Plot Chronology')
+            ->assertSee('No Events in this Timeline')
+            ->assertSee('Add Event');
 
         $this->assertDatabaseHas('timelines', [
             'franchise_id' => $this->novel->franchise_id,
@@ -1855,8 +1866,9 @@ TEXT;
             'name' => 'Main Chronology',
         ]);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'timeline')
             ->call('selectTimeline', $timeline->id)
             ->set('newEventTitle', 'The Relic Unearthed')
             ->set('newEventDescription', 'Miners uncover ancient stone.')
@@ -1864,7 +1876,28 @@ TEXT;
             ->set('newEventImportance', 'major')
             ->set('newEventSceneId', $scene->id)
             ->call('createTimelineEvent')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Day 12 of Harvest')
+            ->assertSee('The Relic Unearthed')
+            ->assertSee('major')
+            ->assertSee('Miners uncover ancient stone.')
+            ->assertSee('Chapter One: Discovery of the Relic')
+            ->assertSee('Move Earlier')
+            ->assertSee('Remove from Timeline')
+            ->assertSee('wire:click="moveTimelineEvent(', false)
+            ->assertSee('wire:click="deleteTimelineEvent(', false)
+            ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false);
+
+        $component->set('timelineSearch', 'unmatched chronology entry')
+            ->assertSee('No Events in this Timeline')
+            ->assertDontSee('Day 12 of Harvest')
+            ->set('timelineSearch', 'Relic')
+            ->assertSee('Day 12 of Harvest')
+            ->set('timelineImportanceFilter', 'minor')
+            ->assertSee('No Events in this Timeline')
+            ->assertDontSee('Day 12 of Harvest')
+            ->set('timelineImportanceFilter', 'all')
+            ->assertSee('Day 12 of Harvest');
 
         $this->assertDatabaseHas('events', [
             'franchise_id' => $this->novel->franchise_id,
