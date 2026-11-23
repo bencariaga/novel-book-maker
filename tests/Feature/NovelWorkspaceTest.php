@@ -1876,6 +1876,16 @@ TEXT;
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('selectSetting', $setting->id)
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->assertSee('Location Attributes')
+            ->assertSee('No custom attributes recorded for this location yet.')
+            ->assertSee('wire:model.defer="newAttributeName"', false)
+            ->assertSee('wire:model.defer="newAttributeValue"', false)
+            ->assertSee('wire:click="addSettingAttribute"', false)
+            ->set('newAttributeName', '')
+            ->call('addSettingAttribute')
+            ->assertHasErrors(['newAttributeName'])
             ->set('newAttributeName', 'Climate')
             ->set('newAttributeValue', 'Tropical Monsoon')
             ->call('addSettingAttribute')
@@ -1886,6 +1896,23 @@ TEXT;
             'attribute_name' => 'Climate',
             'attribute_value' => 'Tropical Monsoon',
         ]);
+
+        $attribute = $setting->attributes()
+            ->where('attribute_name', 'Climate')
+            ->firstOrFail();
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->call('selectSetting', $setting->id)
+            ->assertSee('Climate')
+            ->assertSee('Tropical Monsoon')
+            ->assertSee('wire:click="deleteSettingAttribute(' . $attribute->id . ')"', false)
+            ->call('deleteSettingAttribute', $attribute->id)
+            ->assertDontSee('Tropical Monsoon');
+
+        $this->assertDatabaseMissing('setting_attributes', ['id' => $attribute->id]);
 
         // Edit setting
         Livewire::actingAs($this->user)

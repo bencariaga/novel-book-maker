@@ -571,7 +571,44 @@ Browser-level visual and accessibility verification was not performed.
 
 ### Updated exact continuation point
 
+The World Locations Connected Scenes and Location Attributes fragments are both extracted. The remaining inline World Location dossier sections are the **Edit Location Form** and the **Location Selection/Hierarchy Context**. Audit only the edit form next if it can remain a presentation-only boundary; do not extract it together with hierarchy or roster logic.
+
+### Updated exact continuation point
+
 The World Locations master-detail remains intact, with only its connected-scenes panel extracted. The next smallest standalone increment is the **Location Attributes** presentation fragment, after an explicit audit of its validation and add/delete bindings. It should not absorb the edit form or hierarchy selector.
+
+### World Location Attributes organism extraction
+
+- Starting state for this increment: branch `main`, commit `73efae87259557232c8071bb40f78d8dcfcedd1c`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the complete Location Attributes fragment and confirmed it is independently renderable: a selected-setting attribute collection, one add form, validation feedback, and per-record delete controls.
+- Added `resources/views/components/organisms/workspace/world-location-attributes.blade.php` as a presentation-only anonymous Blade organism.
+- Its exact property contract is `selectedSetting`.
+- Replaced only the Location Attributes / Lore Factors block in `resources/views/livewire/pages/novels/workspace.blade.php`.
+- Preserved `newAttributeName`, `newAttributeValue`, add/delete Livewire bindings, name/value rendering, required-name validation feedback, empty state, confirmation-free delete control behavior, and existing responsive/dark-mode styling.
+- Parent responsibilities remain in `Workspace.php`: selected-location context, authorization, validation, attribute creation/deletion, field reset, and setting relationship loading.
+- Strengthened `test_workspace_livewire_can_create_and_manage_settings()` to verify the fragment's empty/populated states, add-field bindings and validation, add persistence, delete binding, deletion persistence, and rendered attribute values.
+- No existing organism or application logic was modified, and no commit was created.
+
+#### World Location Attributes verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused location attributes test | Passed: 1 test / 30 assertions |
+| Neighboring World/settings regressions | Passed: 5 tests / 59 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 543 assertions |
+| `php artisan test` | Passed: 109 tests / 750 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
 
 ### World Locations Connected Scenes organism extraction
 
