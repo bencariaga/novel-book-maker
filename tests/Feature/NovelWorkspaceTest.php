@@ -153,6 +153,66 @@ class NovelWorkspaceTest extends TestCase
         $this->assertSame('revised', $scene->status);
     }
 
+    public function testMetadataGoalsOrganismRendersAndPreservesSavedBookInfo(): void
+    {
+        $this->novel->update([
+            'subtitle' => 'The Glass Archive',
+            'series_name' => 'The Lantern Archives',
+            'volume_number' => 2,
+            'genre' => 'Fantasy',
+            'blurb' => 'A cartographer uncovers a buried city.',
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'infos')
+            ->assertSet('activeTab', 'infos')
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Book Metadata & Goals', false)
+            ->assertSee('wire:click="saveBookInfo"', false)
+            ->assertSee('wire:model.defer="novelTitle"', false)
+            ->assertSee('wire:model.defer="novelSubtitle"', false)
+            ->assertSee('wire:model.defer="novelAuthor"', false)
+            ->assertSee('wire:model.defer="novelSeries"', false)
+            ->assertSee('wire:model.defer="novelVolume"', false)
+            ->assertSee('wire:model.defer="novelGenre"', false)
+            ->assertSee('wire:model.defer="novelTargetWords"', false)
+            ->assertSee('wire:model.defer="novelBlurb"', false)
+            ->assertSet('novelTitle', 'The City Beneath Glass')
+            ->assertSet('novelSubtitle', 'The Glass Archive')
+            ->assertSet('novelAuthor', 'Mara Vale')
+            ->assertSet('novelSeries', 'The Lantern Archives')
+            ->assertSet('novelVolume', 2)
+            ->assertSet('novelGenre', 'Fantasy')
+            ->assertSet('novelTargetWords', 50000)
+            ->assertSet('novelBlurb', 'A cartographer uncovers a buried city.')
+            ->set('novelTitle', 'The City Under Glass')
+            ->set('novelSubtitle', 'A New Archive')
+            ->set('novelAuthor', 'Mara Vale')
+            ->set('novelSeries', 'The Glass Cartographers')
+            ->set('novelVolume', 3)
+            ->set('novelGenre', 'Speculative Fiction')
+            ->set('novelTargetWords', 62000)
+            ->set('novelBlurb', 'A revised backcover description.')
+            ->call('saveBookInfo')
+            ->assertHasNoErrors()
+            ->set('novelTargetWords', 99)
+            ->call('saveBookInfo')
+            ->assertHasErrors(['novelTargetWords']);
+
+        $this->assertDatabaseHas('novels', [
+            'id' => $this->novel->id,
+            'title' => 'The City Under Glass',
+            'subtitle' => 'A New Archive',
+            'series_name' => 'The Glass Cartographers',
+            'volume_number' => 3,
+            'genre' => 'Speculative Fiction',
+            'author_name' => 'Mara Vale',
+            'target_words' => 62000,
+            'blurb' => 'A revised backcover description.',
+        ]);
+    }
+
     public function test_authenticated_layout_has_accessible_livewire_navigation(): void
     {
         $this->actingAs($this->user)
