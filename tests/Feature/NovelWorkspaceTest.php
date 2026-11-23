@@ -1557,18 +1557,39 @@ TEXT;
         ]);
         $this->novel->characters()->attach($character->id, ['role' => 'Knight']);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
             ->call('selectCharacter', $character->id)
+            ->call('setCharacterSubTab', 'arcs')
+            ->assertSet('characterSubTab', 'arcs')
+            ->assertSet('newArcStage', 'Introduction')
+            ->assertSee('Add Character Arc')
+            ->assertSee('Milestone Title')
+            ->assertSee('Narrative Description')
+            ->assertSee('Character Arc Timeline')
+            ->assertSee('No character arc stages planned yet.')
+            ->assertSee('wire:model="newArcStage"', false)
+            ->assertSee('wire:model.defer="newArcTitle"', false)
+            ->assertSee('wire:model.defer="newArcDescription"', false)
+            ->assertSee('wire:click="addCharacterArc"', false)
+            ->set('newArcTitle', '')
+            ->call('addCharacterArc')
+            ->assertHasErrors(['newArcTitle'])
+            ->assertSee('text-rose-500', false)
             ->set('newArcStage', 'Introduction')
             ->set('newArcTitle', 'Blind Loyalty to the High Council')
             ->set('newArcDescription', 'Accepts orders without moral interrogation.')
             ->call('addCharacterArc')
+            ->assertSee('Blind Loyalty to the High Council')
+            ->assertSee('Accepts orders without moral interrogation.')
             ->set('newArcStage', 'Crisis')
             ->set('newArcTitle', 'Discovery of Council Treason')
             ->set('newArcDescription', 'Forced to choose between oath and innocent lives.')
             ->call('addCharacterArc')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Discovery of Council Treason')
+            ->assertSee('wire:confirm="Delete this arc milestone?"', false);
 
         $this->assertDatabaseHas('character_arcs', [
             'character_id' => $character->id,
@@ -1581,6 +1602,39 @@ TEXT;
             'stage' => 'Crisis',
             'title' => 'Discovery of Council Treason',
         ]);
+
+        $introductionArc = $character->arcs()
+            ->where('title', 'Blind Loyalty to the High Council')
+            ->firstOrFail();
+        $crisisArc = $character->arcs()
+            ->where('title', 'Discovery of Council Treason')
+            ->firstOrFail();
+
+        $component->call('deleteCharacterArc', $introductionArc->id)
+            ->assertDontSee('Blind Loyalty to the High Council')
+            ->assertSee('Discovery of Council Treason');
+
+        $component->call('deleteCharacterArc', $crisisArc->id)
+            ->assertSee('No character arc stages planned yet.');
+
+        $this->assertDatabaseMissing('character_arcs', ['id' => $introductionArc->id]);
+        $this->assertDatabaseMissing('character_arcs', ['id' => $crisisArc->id]);
+
+        $unrelatedCharacter = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Unrelated Character',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($unrelatedCharacter->id, ['role' => 'Supporting']);
+        $unrelatedArc = $unrelatedCharacter->arcs()->create([
+            'title' => 'Unrelated arc',
+            'stage' => 'Introduction',
+        ]);
+
+        $component->call('deleteCharacterArc', $unrelatedArc->id)
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('character_arcs', ['id' => $unrelatedArc->id]);
     }
 
     public function test_workspace_livewire_can_link_character_relationships(): void
