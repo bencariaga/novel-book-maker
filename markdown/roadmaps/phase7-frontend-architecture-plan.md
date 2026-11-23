@@ -573,6 +573,40 @@ Browser-level visual and accessibility verification was not performed.
 
 All six Character sub-tabs are now extracted: Identity & Bio, Personality, Internal Motivations, Arcs, Relationships, and Scene POV & Log. The Character master-detail shell itself remains the next appropriate boundary only if decomposition is desired, but it is not an inline sub-tab extraction and should be audited separately. The next smaller standalone workspace boundary is **World & Settings**, after re-auditing its category-specific markup and modal dependencies; do not mix it with a Character extraction.
 
+### World Encyclopedia Grid organism extraction
+
+- Starting state for this increment: branch `main`, commit `d992942b0ad46c30442ef32ed9e570cef497429e`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the World & Settings tab and compared the Settings master-detail against the generic encyclopedia grid. Selected the **generic encyclopedia grid** because it is the smallest independent boundary: eight category collections share one title/count/card/empty-state/delete presentation contract, while Settings is a larger coupled editor with hierarchy, attributes, scenes, and more actions.
+- Added `resources/views/components/organisms/workspace/world-encyclopedia-grid.blade.php` as a presentation-only anonymous Blade organism.
+- Its explicit property contract is `currentEntityList`, `categoryTitle`, and `worldCategory`.
+- Replaced only the generic `@else` encyclopedia-grid presentation block in `resources/views/livewire/pages/novels/workspace.blade.php`. The parent retains category selection/search, collection matching/title matching, authorization, and world entity creation/deletion.
+- Preserved card structure, names/slugs/descriptions, fallback lore text, franchise-canon footer, confirmation behavior, delete action category argument, grid responsiveness, dark-mode classes, and the existing empty state molecule.
+- No Alpine state or application logic moved. `Workspace.php`, models, migrations, routes, and authorization remain unchanged.
+- Extended `test_workspace_livewire_can_create_and_delete_worldbuilding_encyclopedia_entities()` to enter the World tab, select the Magic Systems category, verify the grid empty state, create a magic system, verify its rendered card and confirmation binding, and retain the existing database create/delete assertions.
+- No previously completed organism or unrelated workspace section was modified.
+- No commit was created.
+
+#### World Encyclopedia Grid verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused encyclopedia grid test | Passed: 1 test / 11 assertions |
+| Neighboring World/settings regressions | Passed: 5 tests / 37 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 521 assertions |
+| `php artisan test` | Passed: 109 tests / 728 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
+
 ### Updated exact continuation point
 
 Character Scene POV & Log is now safely extracted. The next increment can evaluate the remaining Characters sub-tabs as one cohesive boundary or choose the standalone Premise tab only after re-auditing its current implementation. Do not extract both. Matrix and current Character sub-tab organisms remain intact; no backend refactor or new browser behavior was introduced.

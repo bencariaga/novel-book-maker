@@ -1939,13 +1939,20 @@ TEXT;
 
     public function test_workspace_livewire_can_create_and_delete_worldbuilding_encyclopedia_entities(): void
     {
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'magic_systems')
+            ->assertSee('No records found')
             ->set('newWorldEntityType', 'magic_system')
             ->set('newWorldEntityName', 'Tide Weaving')
             ->set('newWorldEntityDescription', 'Manipulation of lunar currents and hydrokinetic resonance.')
             ->call('createWorldEntity')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Magic Systems & Powers')
+            ->assertSee('Tide Weaving')
+            ->assertSee('Manipulation of lunar currents')
+            ->assertSee('wire:confirm="Delete Tide Weaving from franchise lore?"', false);
 
         $this->assertDatabaseHas('magic_systems', [
             'franchise_id' => $this->novel->franchise_id,
