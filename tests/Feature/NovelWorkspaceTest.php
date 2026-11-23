@@ -1572,9 +1572,23 @@ TEXT;
         ]);
         $this->novel->characters()->attach($character->id, ['role' => 'Protagonist']);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
             ->call('selectCharacter', $character->id)
+            ->call('setCharacterSubTab', 'motivations')
+            ->assertSee('Add Motivational')
+            ->assertSee('No concrete goals recorded.')
+            ->assertSee('No desires recorded.')
+            ->assertSee('No fears recorded.')
+            ->assertSee('No strengths or flaws recorded.')
+            ->assertSee('wire:model="newMotivationType"', false)
+            ->assertSee('wire:model.defer="newMotivationTitle"', false)
+            ->assertSee('wire:model.defer="newMotivationDescription"', false)
+            ->assertSee('wire:click="addCharacterMotivation"', false)
+            ->set('newMotivationTitle', '')
+            ->call('addCharacterMotivation')
+            ->assertHasErrors(['newMotivationTitle'])
             ->set('newMotivationType', 'goal')
             ->set('newMotivationTitle', 'Reach the Sunken Citadel')
             ->set('newMotivationDescription', 'Before the solstice eclipse.')
@@ -1582,7 +1596,10 @@ TEXT;
             ->set('newMotivationType', 'fear')
             ->set('newMotivationTitle', 'Drowning in enclosed waters')
             ->call('addCharacterMotivation')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Reach the Sunken Citadel')
+            ->assertSee('Before the solstice eclipse.')
+            ->assertSee('Drowning in enclosed waters');
 
         $this->assertDatabaseHas('character_goals', [
             'character_id' => $character->id,
@@ -1597,10 +1614,8 @@ TEXT;
         $goal = $character->goals()->first();
 
         // Test deletion of motivation factor
-        Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('selectCharacter', $character->id)
-            ->call('deleteCharacterMotivation', 'goal', $goal->id);
+        $component->call('deleteCharacterMotivation', 'goal', $goal->id)
+            ->assertDontSee('Reach the Sunken Citadel');
 
         $this->assertDatabaseMissing('character_goals', ['id' => $goal->id]);
     }

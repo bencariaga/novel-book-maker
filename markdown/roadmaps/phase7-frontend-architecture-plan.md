@@ -571,6 +571,10 @@ Browser-level visual and accessibility verification was not performed.
 
 ### Updated exact continuation point
 
+All six Character sub-tabs are now extracted: Identity & Bio, Personality, Internal Motivations, Arcs, Relationships, and Scene POV & Log. The Character master-detail shell itself remains the next appropriate boundary only if decomposition is desired, but it is not an inline sub-tab extraction and should be audited separately. The next smaller standalone workspace boundary is **World & Settings**, after re-auditing its category-specific markup and modal dependencies; do not mix it with a Character extraction.
+
+### Updated exact continuation point
+
 Character Scene POV & Log is now safely extracted. The next increment can evaluate the remaining Characters sub-tabs as one cohesive boundary or choose the standalone Premise tab only after re-auditing its current implementation. Do not extract both. Matrix and current Character sub-tab organisms remain intact; no backend refactor or new browser behavior was introduced.
 
 ### Character Personality organism extraction
@@ -650,3 +654,37 @@ Browser-level visual and accessibility verification was not performed.
 ### Updated exact continuation point
 
 Character Identity & Bio is extracted. The next remaining inline Character sub-tab is **Internal Motivations**. It should be audited on a complete property/loop/deletion basis before deciding whether to extract the entire grouped form/list boundary or leave it inline.
+
+### Character Internal Motivations organism extraction
+
+- Starting state for this increment: branch `main`, commit `d63750c08f3d41a1e887c14ba244d46e1af30c37` (`Add character identity and bio and update workspace`). The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the complete sub-tab and confirmed a cohesive presentation boundary: one motivation creation form, category/type validation, six motivation relationships, grouped/individual empty states, and scoped delete controls.
+- Added `resources/views/components/organisms/workspace/character-internal-motivations.blade.php` as a presentation-only anonymous Blade organism.
+- Its exact property contract is `selectedCharacter`.
+- Replaced only the `@if ($characterSubTab === 'motivations')` presentation block in `resources/views/livewire/pages/novels/workspace.blade.php`.
+- Preserved `newMotivationType`, `newMotivationTitle`, and `newMotivationDescription`; `wire:model`, `wire:model.defer`, `wire:click="addCharacterMotivation"`, and all six typed delete expressions; validation feedback; every relationship loop; strengths/flaws combined handling; and all empty states.
+- Preserved the existing parent-owned validation, authorization, character scoping, match-based create/delete operations, and reset of title/description fields in `Workspace.php`. No Alpine state or application logic moved.
+- Extended `test_workspace_livewire_can_manage_character_motivations()` to verify the organism and bindings, initial empty states, required-title validation, created goal/fear records and descriptions, and goal deletion.
+- No previously completed organism or unrelated application file was modified.
+- No commit was created.
+
+#### Character Internal Motivations verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused motivations test | Passed: 1 test / 20 assertions |
+| Neighboring Character/matrix regressions | Passed: 8 tests / 141 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 516 assertions |
+| `php artisan test` | Passed: 109 tests / 723 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
