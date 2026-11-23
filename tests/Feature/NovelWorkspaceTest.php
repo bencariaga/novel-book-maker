@@ -1519,9 +1519,21 @@ TEXT;
         ]);
         $this->novel->characters()->attach($character->id, ['role' => 'Antagonist']);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
             ->call('selectCharacter', $character->id)
+            ->call('setCharacterSubTab', 'personality')
+            ->assertSee('Capture how Thorne thinks')
+            ->assertSee('Personality Overview')
+            ->assertSee('Temperament')
+            ->assertSee('Emotional Patterns')
+            ->assertSee('Mannerisms')
+            ->assertSee('Speech Habits')
+            ->assertSee('wire:model.defer="charPersonalityOverview"', false)
+            ->assertSee('wire:model.defer="charPersonalityTemperament"', false)
+            ->assertSee('wire:model.defer="charPersonalityMannerisms"', false)
+            ->assertSee('wire:click="saveCharacterPersonality"', false)
             ->set('charPersonalityOverview', 'Calculating, quiet, observant.')
             ->set('charPersonalityTemperament', 'Rarely raises voice; lashes out via proxies.')
             ->set('charPersonalityMannerisms', 'Taps brass coin against knuckles when impatient.')

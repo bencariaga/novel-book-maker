@@ -572,3 +572,42 @@ Browser-level visual and accessibility verification was not performed.
 ### Updated exact continuation point
 
 Character Scene POV & Log is now safely extracted. The next increment can evaluate the remaining Characters sub-tabs as one cohesive boundary or choose the standalone Premise tab only after re-auditing its current implementation. Do not extract both. Matrix and current Character sub-tab organisms remain intact; no backend refactor or new browser behavior was introduced.
+
+### Character Personality organism extraction
+
+- Starting state for this increment: branch `main`, commit `f4227b6289d76a1e02133a436c865a8956f30f50` (`Add character scene, POV and log, and update workspace`). The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the six Character sub-tabs. Identity, Personality, and Internal Motivations remained inline; Arcs, Relationships, and Scene POV & Log were already organisms, and the Matrix had a separate tab-level organism.
+- Selected **Character Personality** because it is the smallest cohesive inline sub-tab: one selected-character context banner, three form fields, and one save action.
+- Added `resources/views/components/organisms/workspace/character-personality.blade.php` as a presentation-only anonymous Blade organism.
+- Its exact property contract is `selectedCharacter`.
+- Replaced only the `@if ($characterSubTab === 'personality')` presentation block in `resources/views/livewire/pages/novels/workspace.blade.php`.
+- Preserved `wire:model.defer="charPersonalityOverview"`, `wire:model.defer="charPersonalityTemperament"`, `wire:model.defer="charPersonalityMannerisms"`, `wire:click="saveCharacterPersonality"`, the selected-character banner text, labels, placeholders, responsive classes, dark-mode classes, and save button semantics.
+- The three public Livewire properties, character selection/population, authorization, `updateOrCreate()` persistence, and save notification remain in `Workspace.php`. No Alpine state or backend logic moved.
+- Extended `test_workspace_livewire_can_save_character_personality()` to verify the organism is displayed for the Personality sub-tab and that all original bindings remain present.
+- No previously completed organism or unrelated application file was modified.
+- No commit was created.
+
+#### Character Personality verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused Personality test | Passed: 1 test / 14 assertions |
+| Neighboring Character/matrix regressions | Passed: 8 tests / 110 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 485 assertions |
+| `php artisan test` | Passed: 109 tests / 692 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated exact continuation point
+
+Character Personality is extracted. The next smallest remaining safe Character boundary is **Character Identity & Bio** or, if its state contract is considered too broad, **Internal Motivations**. Audit Identity first because it is the earlier inline sub-tab with a clear profile-editing responsibility; do not extract both in one increment.
