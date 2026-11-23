@@ -1499,6 +1499,12 @@ TEXT;
 
     public function test_workspace_livewire_can_manage_storylines_and_render_matrix(): void
     {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->assertSee('Matrix Requires Both Characters and Storylines')
+            ->assertDontSee('Character / Role');
+
         $storyline = Storyline::create([
             'novel_id' => $this->novel->id,
             'title' => 'The Shadow Guild Conspiracy',
@@ -1530,13 +1536,28 @@ TEXT;
 
         $scene->storylines()->attach($storyline->id);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('setTab', 'matrix')
+            ->assertSet('activeTab', 'matrix')
+            ->assertSee('Character–Storyline Progression Matrix')
+            ->assertSee('wire:click="$set(\'activeTab\', \'characters\')"', false)
+            ->assertSee('wire:click="$set(\'activeTab\', \'storylines\')"', false)
             ->assertSee('The Shadow Guild Conspiracy')
+            ->assertSee('1 scenes in storyline')
             ->assertSee('Elian')
+            ->assertSee('Investigator')
+            ->assertSee('1 POV Scene')
             ->assertSee('Dockside Interrogation')
+            ->assertSee('Act 1: Clues')
+            ->assertSee('wire:click="selectCharacter(' . $character->id . ')"', false)
+            ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
             ->assertHasNoErrors();
+
+        $component->call('selectCharacter', $character->id)
+            ->assertSet('selectedCharacterId', $character->id)
+            ->call('selectScene', $scene->id)
+            ->assertSet('selectedSceneId', $scene->id);
 
         // Edit storyline
         Livewire::actingAs($this->user)
