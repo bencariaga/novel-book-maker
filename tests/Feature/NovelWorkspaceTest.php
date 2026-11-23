@@ -1433,21 +1433,45 @@ TEXT;
             'role' => 'Lead',
             'significance' => 'Main',
         ]);
-        Scene::create([
+        $scene = Scene::create([
             'chapter_id' => $chapter->id,
             'title' => 'POV Scene',
             'pov_character_id' => $character->id,
             'sort_order' => 1,
         ]);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->set('activeTab', 'characters')
             ->call('selectCharacter', $character->id)
             ->call('setCharacterSubTab', 'appearances')
             ->assertSee('1 POV scene')
             ->assertSee('POV Chapter')
-            ->assertSee('POV Scene');
+            ->assertSee('POV Scene')
+            ->assertSee('All scenes where POV Character serves')
+            ->assertSee('Status:')
+            ->assertSee('Open in Editor')
+            ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
+            ->assertDontSee('No scenes currently assigned');
+
+        $component->call('selectScene', $scene->id)
+            ->assertSet('selectedSceneId', $scene->id)
+            ->assertSet('selectedChapterId', $chapter->id);
+
+        $emptyCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'No POV Character',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($emptyCharacter->id, [
+            'role' => 'Supporting',
+            'significance' => 'Supporting',
+        ]);
+
+        $component->call('selectCharacter', $emptyCharacter->id)
+            ->call('setCharacterSubTab', 'appearances')
+            ->assertSee('No scenes currently assigned with No POV Character as')
+            ->assertSee('Assign POV characters inside the Manuscript Editor sidebar.');
     }
 
     public function test_workspace_livewire_can_save_character_identity_and_profile(): void

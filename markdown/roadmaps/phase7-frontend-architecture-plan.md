@@ -535,3 +535,40 @@ Browser-level layout and interaction verification was not performed; browser beh
 ### Exact Continuation Point
 
 The next recommended candidate is the standalone **Premise & Story Development** tab. First inspect its full boundary and explicit property/action contract; extract it only if the tab remains presentation-cohesive without moving premise state or save/stage actions. Defer the large Characters master-detail tab until a smaller, safer boundary is identified.
+
+### Character Scene POV & Log organism extraction
+
+- Starting state for this increment: branch `main`, commit `febae2bd736f09ca386dd402f7e98be7ad7fced9`. The worktree was clean: no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Selected the **Character Scene POV & Log** sub-tab instead of the already-extracted standalone Premise tab. It is smaller and has an identifiable domain boundary: the selected character, that character's scoped scene collection, and the existing scene-navigation revision.
+- Added `resources/views/components/organisms/workspace/character-scene-pov-log.blade.php` as a presentation-only anonymous Blade organism.
+- Its exact property contract is `selectedCharacter`, `characterPovScenes`, and `editorRevision`.
+- Replaced only the `@if ($characterSubTab === 'appearances')` presentation block in `resources/views/livewire/pages/novels/workspace.blade.php`. The parent condition, Livewire root, character selection, scene selection, revision guard, queries, authorization, and active-tab state remain unchanged.
+- Preserved the POV context banner, scene/chapter/title/status/word-count display, `selectScene({sceneId}, {editorRevision})` binding, Open in Editor control, responsive and dark-mode classes, and both populated/empty states. No Alpine state or additional Livewire bindings were introduced.
+- Extended `test_character_tab_renders_pov_counts_and_appearances_without_lazy_loading()` in `tests/Feature/NovelWorkspaceTest.php` to cover the component-rendered populated state, scene navigation, and empty state.
+- The workspace Blade view measured 2,052 lines before this increment and 2,013 lines after it, a 39-line decrease. This current line count is a new measurement and supersedes earlier historical line counts.
+- No `Workspace.php`, models, migrations, routes, authorization, dependencies, or persistence behavior changed. No commit was created.
+
+#### Character Scene POV & Log verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused POV/appearances test | Passed: 1 test / 12 assertions |
+| Neighboring Character/matrix regressions | Passed: 8 tests / 100 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 475 assertions |
+| `php artisan test` | Passed: 109 tests / 682 assertions |
+| `php -l tests/Feature/NovelWorkspaceTest.php` | Passed |
+| `vendor/bin/pint --test tests/Feature/NovelWorkspaceTest.php` | Passed |
+| Targeted Prettier check for the new organism | Passed |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed after code changes |
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated exact continuation point
+
+Character Scene POV & Log is now safely extracted. The next increment can evaluate the remaining Characters sub-tabs as one cohesive boundary or choose the standalone Premise tab only after re-auditing its current implementation. Do not extract both. Matrix and current Character sub-tab organisms remain intact; no backend refactor or new browser behavior was introduced.
