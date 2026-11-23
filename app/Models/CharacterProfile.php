@@ -6,6 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $character_id
+ * @property int|null $setting_id
+ * @property string|null $bio
+ * @property string|null $age
+ * @property string|null $gender
+ */
 class CharacterProfile extends Model
 {
     use HasFactory;

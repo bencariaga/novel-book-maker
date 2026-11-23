@@ -8,6 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property int $novel_id
+ * @property int|null $parent_id
+ * @property string|null $title
+ * @property string|null $slug
+ * @property string|null $content
+ * @property string|null $summary
+ * @property string|null $notes
+ * @property string|null $status
+ * @property int $sort_order
+ */
 class Chapter extends Model
 {
     use HasFactory;

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property-read int $id
+ * @property-read int $user_id
  * @property-read string $name
  * @property-read string $slug
  */

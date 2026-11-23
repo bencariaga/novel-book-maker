@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int|null $story_arc_id
+ * @property int|null $novel_id
+ * @property int|null $chapter_id
+ * @property int|null $scene_id
+ * @property string|null $plot_point_type
+ * @property string|null $title
+ * @property string|null $description
+ * @property int $sort_order
+ */
 class PlotPoint extends Model
 {
     use HasFactory;

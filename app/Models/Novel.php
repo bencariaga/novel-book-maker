@@ -12,6 +12,25 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property int|null $franchise_id
+ * @property string|null $title
+ * @property string|null $subtitle
+ * @property string|null $series_name
+ * @property int|null $volume_number
+ * @property string|null $genre
+ * @property string|null $author_name
+ * @property int|null $target_words
+ * @property string|null $blurb
+ * @property string|null $slug
+ * @property string|null $status
+ * @property NovelType|null $novel_type
+ * @property string|null $premise_one_sentence
+ * @property string|null $premise_one_paragraph
+ * @property string|null $premise_one_page
+ * @property string|null $full_synopsis
+ */
 class Novel extends Model
 {
     use HasFactory;
@@ -23,6 +42,9 @@ class Novel extends Model
         'novel_type' => NovelType::class,
     ];
 
+    /**
+     * @return BelongsTo<Franchise, $this>
+     */
     public function franchise(): BelongsTo
     {
         return $this->belongsTo(Franchise::class);
@@ -36,6 +58,9 @@ class Novel extends Model
         return $this->hasMany(Chapter::class);
     }
 
+    /**
+     * @return BelongsToMany<Character, $this>
+     */
     public function characters(): BelongsToMany
     {
         return $this->belongsToMany(Character::class, 'novel_characters')
@@ -48,21 +73,33 @@ class Novel extends Model
         return $this->hasMany(NovelCharacter::class);
     }
 
+    /**
+     * @return HasMany<Storyline, $this>
+     */
     public function storylines(): HasMany
     {
         return $this->hasMany(Storyline::class)->orderBy('sort_order');
     }
 
+    /**
+     * @return HasMany<Timeline, $this>
+     */
     public function timelines(): HasMany
     {
         return $this->hasMany(Timeline::class);
     }
 
+    /**
+     * @return BelongsToMany<Theme, $this>
+     */
     public function themes(): BelongsToMany
     {
         return $this->belongsToMany(Theme::class, 'novel_themes');
     }
 
+    /**
+     * @return BelongsToMany<Genre, $this>
+     */
     public function genres(): BelongsToMany
     {
         return $this->belongsToMany(Genre::class, 'novel_genres');
@@ -73,16 +110,25 @@ class Novel extends Model
         return $this->hasMany(StoryArc::class);
     }
 
+    /**
+     * @return HasMany<PlotPoint, $this>
+     */
     public function plotPoints(): HasMany
     {
         return $this->hasMany(PlotPoint::class);
     }
 
+    /**
+     * @return HasOne<NarrativeSetting, $this>
+     */
     public function narrativeSettings(): HasOne
     {
         return $this->hasOne(NarrativeSetting::class);
     }
 
+    /**
+     * @return BelongsToMany<Setting, $this>
+     */
     public function settings(): BelongsToMany
     {
         return $this->belongsToMany(Setting::class, 'novel_settings');
@@ -98,6 +144,9 @@ class Novel extends Model
         return $this->hasMany(InspirationLink::class, 'inspirationable_id')->where('inspirationable_type', self::class);
     }
 
+    /**
+     * @return HasMany<NovelMetadata, $this>
+     */
     public function metadata(): HasMany
     {
         return $this->hasMany(NovelMetadata::class);

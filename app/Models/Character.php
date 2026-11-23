@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -19,6 +20,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read string|null $name
  * @property-read string|null $full_name
  * @property-read string|null $summary
+ * @property-read string|null $alias
+ * @property-read CharacterStatus|string|null $status
+ * @property-read string|null $role
+ * @property-read string|null $significance
+ * @property-read string|null $description
+ * @property-read Pivot|null $pivot
  */
 class Character extends Model
 {
@@ -36,6 +43,9 @@ class Character extends Model
         return $this->belongsTo(Franchise::class);
     }
 
+    /**
+     * @return BelongsToMany<Novel, $this>
+     */
     public function novels(): BelongsToMany
     {
         return $this->belongsToMany(Novel::class, 'novel_characters')
@@ -48,6 +58,9 @@ class Character extends Model
         return $this->hasMany(NovelCharacter::class);
     }
 
+    /**
+     * @return HasOne<CharacterProfile, $this>
+     */
     public function profile(): HasOne
     {
         return $this->hasOne(CharacterProfile::class);
@@ -58,6 +71,9 @@ class Character extends Model
         return $this->hasMany(CharacterPhysicalAttribute::class);
     }
 
+    /**
+     * @return HasOne<CharacterPersonality, $this>
+     */
     public function personality(): HasOne
     {
         return $this->hasOne(CharacterPersonality::class);

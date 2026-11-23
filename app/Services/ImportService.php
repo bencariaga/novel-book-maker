@@ -21,9 +21,11 @@ class ImportService
      */
     public function previewContent(string $rawText, string $filename = ''): array
     {
-        $lines = preg_split('/\r\n|\r|\n/', $rawText);
+        $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
         $chapters = [];
+        /** @var array<string,mixed>|null $currentChapter */
         $currentChapter = null;
+        /** @var array<string,mixed>|null $currentScene */
         $currentScene = null;
         $chapterNumber = 0;
         $sceneNumber = 0;
@@ -44,7 +46,15 @@ class ImportService
             $trimmed = trim($line);
 
             // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
-            if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches) || preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+            if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+                $chapterTitle = trim($matches[1]);
+            } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                $chapterTitle = trim($matches[1]);
+            } else {
+                $chapterTitle = null;
+            }
+
+            if ($chapterTitle !== null) {
                 $flushSceneBuffer();
                 if ($currentScene && $currentChapter) {
                     $currentChapter['scenes'][] = $currentScene;
@@ -55,7 +65,6 @@ class ImportService
                 }
 
                 $chapterNumber++;
-                $chapterTitle = trim($matches[1]);
                 $currentChapter = [
                     'number' => $chapterNumber,
                     'title' => $chapterTitle,
@@ -67,7 +76,15 @@ class ImportService
             }
 
             // Level 3 heading or scene break (* * * or ---) -> New Scene
-            if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches) || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+            if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+                $sceneTitle = trim($matches[1]);
+            } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                $sceneTitle = null;
+            } else {
+                $sceneTitle = null;
+            }
+
+            if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                 $flushSceneBuffer();
                 if ($currentScene && $currentChapter) {
                     $currentChapter['scenes'][] = $currentScene;
@@ -83,7 +100,7 @@ class ImportService
                 }
 
                 $sceneNumber++;
-                $sceneTitle = !empty($matches[1]) ? trim($matches[1]) : 'Scene ' . $sceneNumber;
+                $sceneTitle = $sceneTitle ?: 'Scene ' . $sceneNumber;
                 $currentScene = [
                     'number' => $sceneNumber,
                     'title' => $sceneTitle,
@@ -162,17 +179,19 @@ class ImportService
 
             if ($mode === 'replace') {
                 // Safely delete existing chapters and their scenes
-                $novel->chapters()->each(function ($chapter) {
+                $novel->chapters()->each(function (Chapter $chapter) {
                     $chapter->scenes()->delete();
                     $chapter->delete();
                 });
             }
 
-            $lines = preg_split('/\r\n|\r|\n/', $rawText);
+            $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
             $chaptersCreated = 0;
             $scenesCreated = 0;
 
+            /** @var Chapter|null $currentChapter */
             $currentChapter = null;
+            /** @var Scene|null $currentScene */
             $currentScene = null;
             $chapterSortOrder = (int) ($novel->chapters()->max('sort_order') ?? 0);
             $sceneSortOrder = 0;
@@ -201,10 +220,17 @@ class ImportService
                 $trimmed = trim($line);
 
                 // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
-                if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches) || preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+                    $chapterTitle = trim($matches[1]);
+                } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                    $chapterTitle = trim($matches[1]);
+                } else {
+                    $chapterTitle = null;
+                }
+
+                if ($chapterTitle !== null) {
                     $flushBuffer();
                     $chapterSortOrder++;
-                    $chapterTitle = trim($matches[1]);
                     $slug = Str::slug($chapterTitle) . '-' . uniqid();
 
                     $currentChapter = Chapter::create([
@@ -222,7 +248,15 @@ class ImportService
                 }
 
                 // Level 3 heading or scene break (* * * or ---) -> New Scene
-                if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches) || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+                    $sceneTitle = trim($matches[1]);
+                } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                    $sceneTitle = null;
+                } else {
+                    $sceneTitle = null;
+                }
+
+                if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                     $flushBuffer();
 
                     if (!$currentChapter) {
@@ -238,7 +272,7 @@ class ImportService
                     }
 
                     $sceneSortOrder++;
-                    $sceneTitle = !empty($matches[1]) ? trim($matches[1]) : 'Scene ' . $sceneSortOrder;
+                    $sceneTitle = $sceneTitle ?: 'Scene ' . $sceneSortOrder;
 
                     $currentScene = Scene::create([
                         'chapter_id' => $currentChapter->id,
@@ -324,7 +358,7 @@ class ImportService
 
             if ($mode === 'replace') {
                 // Delete existing novel chapters, plot points, timelines
-                $targetNovel->chapters()->each(function ($chapter) {
+                $targetNovel->chapters()->each(function (Chapter $chapter) {
                     $chapter->scenes()->delete();
                     $chapter->delete();
                 });

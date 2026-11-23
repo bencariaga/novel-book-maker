@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int|null $franchise_id
+ * @property int|null $parent_id
+ * @property string|null $name
+ * @property string|null $description
+ * @property SettingType|null $setting_type
+ */
 class Setting extends Model
 {
     use HasFactory;

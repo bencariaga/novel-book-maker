@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property int|null $franchise_id
+ * @property int|null $novel_id
+ * @property string|null $name
+ * @property string|null $description
+ * @property string|null $scope
+ */
 class Timeline extends Model
 {
     use HasFactory;
@@ -25,6 +33,9 @@ class Timeline extends Model
         return $this->belongsTo(Novel::class);
     }
 
+    /**
+     * @return HasMany<TimelineEvent, $this>
+     */
     public function events(): HasMany
     {
         return $this->hasMany(TimelineEvent::class)->orderBy('sort_order');

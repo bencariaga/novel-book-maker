@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\NovelType;
 use App\Models\Novel;
 
 class ExportService
@@ -205,15 +206,15 @@ HTML;
     {
         $chapters = $this->getFilteredChapters($novel, $options);
 
-        $title = htmlspecialchars($novel->title ?? 'Untitled Novel', ENT_QUOTES | ENT_XML1, 'UTF-8');
-        $author = htmlspecialchars($novel->author_name ?? 'Anonymous', ENT_QUOTES | ENT_XML1, 'UTF-8');
+        $title = htmlspecialchars($novel->title ?? 'Untitled Novel', \ENT_QUOTES | \ENT_XML1, 'UTF-8');
+        $author = htmlspecialchars($novel->author_name ?? 'Anonymous', \ENT_QUOTES | \ENT_XML1, 'UTF-8');
 
         $paragraphs = '';
         if (!empty($options['include_title_page']) || !isset($options['include_title_page'])) {
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Title\"/></w:pPr><w:r><w:t>{$title}</w:t></w:r></w:p>\n";
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Subtitle\"/></w:pPr><w:r><w:t>By {$author}</w:t></w:r></w:p>\n";
             if (!empty($options['include_summary']) && $novel->blurb) {
-                $blurb = htmlspecialchars($novel->blurb, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $blurb = htmlspecialchars($novel->blurb, \ENT_QUOTES | \ENT_XML1, 'UTF-8');
                 $paragraphs .= "<w:p><w:r><w:rPr><w:i/></w:rPr><w:t>{$blurb}</w:t></w:r></w:p>\n";
             }
         }
@@ -222,14 +223,14 @@ HTML;
         foreach ($chapters as $chapter) {
             $chapterIndex++;
             $chapterNumPrefix = !empty($options['include_numbering']) ? "Chapter {$chapterIndex}: " : '';
-            $chTitle = htmlspecialchars($chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}", ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $chTitle = htmlspecialchars($chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}", \ENT_QUOTES | \ENT_XML1, 'UTF-8');
 
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr><w:r><w:t>{$chTitle}</w:t></w:r></w:p>\n";
 
             if ($chapter->content) {
                 $lines = explode("\n", $chapter->content);
                 foreach ($lines as $line) {
-                    $escaped = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    $escaped = htmlspecialchars(trim($line), \ENT_QUOTES | \ENT_XML1, 'UTF-8');
                     if ($escaped !== '') {
                         $paragraphs .= "<w:p><w:r><w:t>{$escaped}</w:t></w:r></w:p>\n";
                     }
@@ -239,13 +240,13 @@ HTML;
             $scenes = $chapter->scenes;
             foreach ($scenes as $scene) {
                 if (!empty($options['include_scene_titles']) && $scene->title) {
-                    $scTitle = htmlspecialchars($scene->title, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    $scTitle = htmlspecialchars($scene->title, \ENT_QUOTES | \ENT_XML1, 'UTF-8');
                     $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr><w:r><w:t>{$scTitle}</w:t></w:r></w:p>\n";
                 }
                 if ($scene->content) {
                     $lines = explode("\n", $scene->content);
                     foreach ($lines as $line) {
-                        $escaped = htmlspecialchars(trim($line), ENT_QUOTES | ENT_XML1, 'UTF-8');
+                        $escaped = htmlspecialchars(trim($line), \ENT_QUOTES | \ENT_XML1, 'UTF-8');
                         if ($escaped !== '') {
                             $paragraphs .= "<w:p><w:r><w:t>{$escaped}</w:t></w:r></w:p>\n";
                         }
@@ -304,7 +305,9 @@ XML;
                 'blurb' => $novel->blurb,
                 'target_words' => $novel->target_words,
                 'status' => $novel->status,
-                'novel_type' => $novel->novel_type?->value ?? (string) $novel->novel_type,
+                'novel_type' => $novel->novel_type instanceof NovelType
+                    ? $novel->novel_type->value
+                    : null,
                 // Premise stages
                 'premise_one_sentence' => $novel->premise_one_sentence,
                 'premise_one_paragraph' => $novel->premise_one_paragraph,
@@ -356,9 +359,9 @@ XML;
             ])->values()->all(),
             'characters' => $novel->characters->map(fn ($ch) => [
                 'name' => $ch->name,
-                'role' => $ch->pivot?->role ?? $ch->role ?? 'Supporting',
-                'significance' => $ch->pivot?->significance ?? 'major',
-                'description' => $ch->pivot?->description ?? $ch->summary ?? '',
+                'role' => $ch->pivot?->getAttribute('role') ?: $ch->role ?: 'Supporting',
+                'significance' => $ch->pivot?->getAttribute('significance') ?: 'major',
+                'description' => $ch->pivot?->getAttribute('description') ?: $ch->summary ?: '',
             ])->values()->all(),
             'settings' => $novel->settings->map(fn ($st) => [
                 'name' => $st->name,

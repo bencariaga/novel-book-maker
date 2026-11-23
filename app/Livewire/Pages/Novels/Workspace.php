@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages\Novels;
 
+use App\Enums\CharacterSignificance;
+use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
@@ -30,6 +32,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -348,7 +351,7 @@ class Workspace extends Component
     public string $outlineSearch = '';
 
     // Import / Export properties
-    public $importFile = null;
+    public ?TemporaryUploadedFile $importFile = null;
 
     public string $importMode = 'append'; // 'append' or 'replace'
 
@@ -369,7 +372,7 @@ class Workspace extends Component
     public bool $exportIncludeTitlePage = true;
 
     // Project Backup & Restore properties
-    public $projectImportFile = null;
+    public ?TemporaryUploadedFile $projectImportFile = null;
 
     public ?array $projectPreview = null;
 
@@ -1435,22 +1438,23 @@ class Workspace extends Component
         $this->charEditName = $character->name ?? '';
         $this->charEditFullName = $character->full_name ?? '';
         $this->charEditAlias = $character->alias ?? '';
-        $this->charEditStatus = is_object($character->status)
+        $this->charEditStatus = $character->status instanceof CharacterStatus
             ? $character->status->value
-            : ($character->status ?? 'active');
-        $this->charEditRole = $character->pivot->role ?? 'Cast Member';
-        $this->charEditSignificance = is_object($character->pivot->significance)
-            ? $character->pivot->significance->value
-            : ($character->pivot->significance ?? 'Main');
+            : ($character->status ?: 'active');
+        $pivotSignificance = $character->pivot->getAttribute('significance');
+        $this->charEditRole = $character->pivot->getAttribute('role') ?: 'Cast Member';
+        $this->charEditSignificance = $pivotSignificance instanceof CharacterSignificance
+            ? $pivotSignificance->value
+            : ($pivotSignificance ?: 'Main');
         $this->charEditSummary = $character->summary ?? '';
 
-        $this->charEditBio = $character->profile?->bio ?? '';
-        $this->charEditAge = $character->profile?->age ?? '';
-        $this->charEditGender = $character->profile?->gender ?? '';
+        $this->charEditBio = $character->profile->bio ?? '';
+        $this->charEditAge = $character->profile->age ?? '';
+        $this->charEditGender = $character->profile->gender ?? '';
 
-        $this->charPersonalityOverview = $character->personality?->overview ?? '';
-        $this->charPersonalityTemperament = $character->personality?->temperament ?? '';
-        $this->charPersonalityMannerisms = $character->personality?->mannerisms ?? '';
+        $this->charPersonalityOverview = $character->personality->overview ?? '';
+        $this->charPersonalityTemperament = $character->personality->temperament ?? '';
+        $this->charPersonalityMannerisms = $character->personality->mannerisms ?? '';
     }
 
     public function setCharacterSubTab(string $subTab): void
@@ -1568,6 +1572,7 @@ class Workspace extends Component
                 'title' => $this->newMotivationTitle,
                 'description' => $this->newMotivationDescription,
             ]),
+            default => null,
         };
 
         $this->newMotivationTitle = '';
@@ -1875,6 +1880,7 @@ class Workspace extends Component
             'item' => Item::create($data),
             'technology' => Technology::create($data),
             'magic_system' => MagicSystem::create($data),
+            default => null,
         };
 
         $this->showNewWorldEntityModal = false;

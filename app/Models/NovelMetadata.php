@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $novel_id
+ * @property string|null $key
+ * @property string|null $value
+ */
 class NovelMetadata extends Model
 {
     use HasFactory;

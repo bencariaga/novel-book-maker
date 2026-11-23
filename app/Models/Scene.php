@@ -8,6 +8,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $chapter_id
+ * @property string|null $title
+ * @property string|null $content
+ * @property string|null $summary
+ * @property string|null $notes
+ * @property string|null $status
+ * @property int|null $importance
+ * @property int|null $pov_character_id
+ * @property int|null $setting_id
+ * @property int|null $event_id
+ * @property int|null $target_words
+ * @property int|null $word_count
+ * @property int $sort_order
+ */
 class Scene extends Model
 {
     use HasFactory;
@@ -17,21 +33,33 @@ class Scene extends Model
     /**
      * @return BelongsTo<Chapter, $this>
      */
+    /**
+     * @return BelongsTo<Chapter, $this>
+     */
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);
     }
 
+    /**
+     * @return BelongsTo<Setting, $this>
+     */
     public function setting(): BelongsTo
     {
         return $this->belongsTo(Setting::class);
     }
 
+    /**
+     * @return BelongsTo<Character, $this>
+     */
     public function povCharacter(): BelongsTo
     {
         return $this->belongsTo(Character::class, 'pov_character_id');
     }
 
+    /**
+     * @return BelongsTo<Event, $this>
+     */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
@@ -42,6 +70,9 @@ class Scene extends Model
         return $this->hasMany(TimelineEvent::class);
     }
 
+    /**
+     * @return BelongsToMany<Storyline, $this>
+     */
     public function storylines(): BelongsToMany
     {
         return $this->belongsToMany(Storyline::class, 'scene_storylines');

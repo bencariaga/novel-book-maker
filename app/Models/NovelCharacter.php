@@ -3,14 +3,19 @@
 namespace App\Models;
 
 use App\Enums\CharacterSignificance;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class NovelCharacter extends Model
+/**
+ * @property int $id
+ * @property int $novel_id
+ * @property int $character_id
+ * @property string|null $role
+ * @property CharacterSignificance|null $significance
+ * @property string|null $description
+ */
+class NovelCharacter extends Pivot
 {
-    use HasFactory;
-
     protected $table = 'novel_characters';
 
     protected $guarded = [];

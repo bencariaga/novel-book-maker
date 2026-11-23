@@ -21,12 +21,16 @@ use App\Models\User;
 use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
+/**
+ * @property Application $app
+ */
 class NovelWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
@@ -78,7 +82,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('aria-pressed="true"', false);
     }
 
-    public function testEditorInspectorRendersSelectedSceneContextAndValidation(): void
+    public function test_editor_inspector_renders_selected_scene_context_and_validation(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -154,7 +158,7 @@ class NovelWorkspaceTest extends TestCase
         $this->assertSame('revised', $scene->status);
     }
 
-    public function testMetadataGoalsOrganismRendersAndPreservesSavedBookInfo(): void
+    public function test_metadata_goals_organism_renders_and_preserves_saved_book_info(): void
     {
         $this->novel->update([
             'subtitle' => 'The Glass Archive',
@@ -351,7 +355,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
-    public function testDeletingChapterEagerLoadsScenesBeforeDeletingThem(): void
+    public function test_deleting_chapter_eager_loads_scenes_before_deleting_them(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -464,7 +468,7 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals(8, $scene->word_count);
     }
 
-    public function testChapterContentRemainsVisibleAndIndependentlyEditableWhenScenesExist(): void
+    public function test_chapter_content_remains_visible_and_independently_editable_when_scenes_exist(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -497,7 +501,7 @@ class NovelWorkspaceTest extends TestCase
         $this->assertSame('Distinct scene-level manuscript.', $scene->content);
     }
 
-    public function testCreatingSceneFlushesPendingChapterContentWithoutChangingExistingScenes(): void
+    public function test_creating_scene_flushes_pending_chapter_content_without_changing_existing_scenes(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -531,7 +535,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
-    public function testCreatingChapterFlushesPendingSceneContentBeforeSelectionChanges(): void
+    public function test_creating_chapter_flushes_pending_scene_content_before_selection_changes(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -563,7 +567,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
-    public function testEditorValidationFailurePreventsWorkspaceTabSwitch(): void
+    public function test_editor_validation_failure_prevents_workspace_tab_switch(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -588,7 +592,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveStatus', 'error');
     }
 
-    public function testWorkspaceDefaultsToEditorAndRejectsInvalidTabState(): void
+    public function test_workspace_defaults_to_editor_and_rejects_invalid_tab_state(): void
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -597,7 +601,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('activeTab', 'editor');
     }
 
-    public function testStaleSceneSelectionActionCannotReplaceTheNewerEditorSelection(): void
+    public function test_stale_scene_selection_action_cannot_replace_the_newer_editor_selection(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -1412,7 +1416,7 @@ TEXT;
         ]);
     }
 
-    public function testCharacterTabRendersPovCountsAndAppearancesWithoutLazyLoading(): void
+    public function test_character_tab_renders_pov_counts_and_appearances_without_lazy_loading(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -2122,7 +2126,7 @@ TEXT;
         $this->assertEquals($event->id, $scene->event_id);
     }
 
-    public function testTimelineEventSceneOptionsAreLoadedWhenModalOpens(): void
+    public function test_timeline_event_scene_options_are_loaded_when_modal_opens(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
