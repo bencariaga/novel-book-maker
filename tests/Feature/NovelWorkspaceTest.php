@@ -1598,19 +1598,51 @@ TEXT;
 
         $this->novel->characters()->attach([$char1->id, $char2->id]);
 
-        Livewire::actingAs($this->user)
+        $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
             ->call('selectCharacter', $char1->id)
+            ->call('setCharacterSubTab', 'relationships')
+            ->assertSet('characterSubTab', 'relationships')
+            ->assertSee('Link Cast')
+            ->assertSee('Relationship')
+            ->assertSee('No character-to-character relationships linked yet.')
+            ->assertSee('wire:model="newRelRelatedCharacterId"', false)
+            ->assertSee('wire:model.defer="newRelType"', false)
+            ->assertSee('wire:model.defer="newRelDescription"', false)
+            ->assertSee('wire:click="addCharacterRelationship"', false)
+            ->assertSee('Silas')
             ->set('newRelRelatedCharacterId', $char2->id)
+            ->set('newRelType', '')
+            ->call('addCharacterRelationship')
+            ->assertHasErrors(['newRelType'])
+            ->assertSee('text-rose-500', false)
             ->set('newRelType', 'Estranged Mentor')
             ->set('newRelDescription', 'Parted ways during the Siege of Oakhaven.')
             ->call('addCharacterRelationship')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Estranged Mentor')
+            ->assertSee('Parted ways during the Siege of Oakhaven.');
 
         $this->assertDatabaseHas('character_relationships', [
             'character_id' => $char1->id,
             'related_character_id' => $char2->id,
             'type' => 'Estranged Mentor',
+        ]);
+
+        $relationship = $char1->relationships()
+            ->where('related_character_id', $char2->id)
+            ->firstOrFail();
+        $component->assertSee(
+            'wire:click="deleteCharacterRelationship(' . $relationship->id . ')"',
+            false,
+        )
+            ->call('deleteCharacterRelationship', $relationship->id)
+            ->assertHasNoErrors()
+            ->assertSee('No character-to-character relationships linked yet.');
+
+        $this->assertDatabaseMissing('character_relationships', [
+            'id' => $relationship->id,
         ]);
     }
 
