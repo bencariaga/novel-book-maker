@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
@@ -251,11 +252,37 @@ class NovelWorkspaceTest extends TestCase
             $this->assertNotContains($table, $queriedTables);
         }
 
+        $inactiveData = app(WorldbuildingQuery::class)->forWorkspace(
+            $this->novel,
+            'premise',
+            false,
+            false,
+            false,
+            '',
+            null,
+        );
+        $this->assertCount(0, $inactiveData['cultures']);
+        $this->assertCount(0, $inactiveData['magicSystems']);
+        $this->assertSame(0, $inactiveData['worldCounts']['magic_systems']);
+
         $queriedTables = [];
         $component->call('setTab', 'world')->assertSet('activeTab', 'world');
 
         $this->assertContains('cultures', $queriedTables);
         $this->assertContains('magic_systems', $queriedTables);
+
+        $activeData = app(WorldbuildingQuery::class)->forWorkspace(
+            $this->novel,
+            'world',
+            false,
+            false,
+            false,
+            '',
+            null,
+        );
+        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['settings']);
+        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['cultures']);
+        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['magicSystems']);
     }
 
     public function test_workspace_loads_storyline_scene_data_only_for_relevant_tabs(): void

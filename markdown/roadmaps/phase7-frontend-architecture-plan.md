@@ -801,6 +801,60 @@ Browser-level visual and accessibility verification was not performed.
 
 Retain the World Location Edit Form inline. The next smallest standalone increment should be the **Location Selection/Hierarchy Context** only if it can be isolated without moving `settingParentId` behavior, or another independently renderable World/Workspace fragment after a fresh audit.
 
+### Backend-first Worldbuilding query modularization
+
+- Starting state: branch `main`, commit `98b2308cfb02660a36132144310d381d474d54f4`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited `Workspace.php` before implementation and measured 2,077 lines. The Blade workspace measured 1,542 lines.
+- The strongest small backend boundary was tab-scoped Worldbuilding data assembly in `render()`: settings, franchise settings, selected setting, grouped setting scenes, encyclopedia collections, and world counts. This duplicated no existing query responsibility and had a clear independent contract.
+- Added `app/Livewire/Pages/Novels/Workspace/Queries/WorldbuildingQuery.php` with `forWorkspace()` inputs for the novel, active tab, setting/event/attach modal flags, world search, and selected setting ID.
+- Its explicit output is settings, franchise settings, selected setting, setting-grouped scenes, all encyclopedia collections, and world counts.
+- Updated `Workspace::render()` to resolve the query class and pass the returned data through the existing view-variable names. Public Livewire state, actions, authorization, validation, and persistence remain in `Workspace.php`.
+- Strengthened `test_workspace_loads_worldbuilding_datasets_only_when_needed()` to exercise inactive-tab suppression and active-world collections through `WorldbuildingQuery`.
+- The World & Settings category navigation/search boundary was audited but not extracted in this increment. It is presentation-safe in principle, but current category collections and search ownership are already cohesive with the parent world-query contract; keeping it inline avoids a second coupled extraction while the backend god-file reduction is prioritized.
+- No Blade source or existing organism was changed.
+- No commit was created.
+
+#### Backend-first Worldbuilding verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused WorldbuildingQuery test | Passed: 1 test / 18 assertions |
+| Neighboring World/settings regressions | Passed: 5 tests / 65 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 549 assertions |
+| `php artisan test` | Passed: 109 tests / 756 assertions |
+| PHP syntax checks | Passed for `Workspace.php`, `WorldbuildingQuery.php`, and `NovelWorkspaceTest.php` |
+| `vendor/bin/pint --test` | Passed for the modified PHP files |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Line-count comparison using `Get-Content | Measure-Object -Line`:
+
+| File | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `app/Livewire/Pages/Novels/Workspace.php` | 2,077 | 2,019 | -58 |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
+| `app/Livewire/Pages/Novels/Workspace/Queries/WorldbuildingQuery.php` | N/A | 141 lines | New extracted query class |
+
+IDE diagnostic audit:
+
+- PLS reports 17 existing/inference-style diagnostics in `Workspace.php`, including the known `render()` complexity limitation and Eloquent magic-property/type inference warnings.
+- PLS reports one new namespace-style optimization diagnostic in `WorldbuildingQuery.php` for `in_array`; this is not a runtime defect.
+- PLS reports existing test-file inference/magic-property warnings, including unused local variables and mixed Eloquent magic properties.
+- `$storylines` and `$characters` are assigned locally in `render()` before the Blade view return; no runtime undefined-property issue was verified.
+- `ValidationException` is caught separately before the broader `Throwable` catch in editor save paths, preserving exception type behavior.
+- No independently verified runtime defect from these diagnostics was changed outside scope.
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated continuation point — backend-first Worldbuilding modularization
+
+Continue backend-first with the next small query responsibility that has clear tab scope and existing tests. The strongest remaining candidate is the Character/POV render-data assembly in `render()`: character search/significance filtering, eager loading, selected-character fallback, and POV scene/count queries. Extract it only as a dedicated character query class if it can preserve the existing `characters`, `selectedCharacter`, `characterPovSceneCounts`, and `characterPovScenes` contracts without moving public Livewire state or actions.
+
 ### Character Internal Motivations organism extraction
 
 - Starting state for this increment: branch `main`, commit `d63750c08f3d41a1e887c14ba244d46e1af30c37` (`Add character identity and bio and update workspace`). The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.

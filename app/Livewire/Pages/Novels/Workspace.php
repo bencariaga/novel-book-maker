@@ -7,6 +7,7 @@ use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Culture;
@@ -2427,98 +2428,28 @@ class Workspace extends Component
         $matrixData = $storylineData['matrixData'];
 
         $franchiseId = $this->novel->franchise_id;
-        $wTerm = '%' . trim($this->worldSearch) . '%';
-
-        $needsDetailedSettings = $this->activeTab === 'world'
-            || $this->showNewSettingModal
-            || $this->showNewEventModal;
-        $needsSettings = in_array($this->activeTab, ['editor', 'world'], true)
-            || $this->showNewSettingModal
-            || $this->showNewEventModal;
-        $settings = collect();
-
-        if ($needsSettings) {
-            $settingsQuery = $this->novel->settings();
-
-            if ($needsDetailedSettings) {
-                $settingsQuery->with(['parent', 'children', 'attributes', 'cultures']);
-            }
-
-            if (!empty($this->worldSearch)) {
-                $settingsQuery->where('name', 'like', $wTerm);
-            }
-
-            $settings = $settingsQuery->orderBy('name')->get();
-        }
-
-        $franchiseSettings = $this->activeTab === 'world' || $this->showAttachSettingModal
-            ? Setting::where('franchise_id', $franchiseId)
-                ->whereNotIn('id', $settings->pluck('id'))
-                ->orderBy('name')
-                ->get()
-            : collect();
-
-        $selectedSetting = null;
-        if ($this->activeTab === 'world' && $this->selectedSettingId) {
-            $selectedSetting = Setting::where('franchise_id', $franchiseId)
-                ->with(['parent', 'children', 'attributes', 'cultures'])
-                ->find($this->selectedSettingId);
-        }
-
-        $scenesGroupedBySetting = $this->activeTab === 'world'
-            ? Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-                ->whereNotNull('setting_id')
-                ->with('chapter')
-                ->get()
-                ->groupBy('setting_id')
-            : collect();
-
-        $cultures = collect();
-        $species = collect();
-        $languages = collect();
-        $religions = collect();
-        $organizations = collect();
-        $items = collect();
-        $technologies = collect();
-        $magicSystems = collect();
-        $worldCounts = [
-            'settings' => 0,
-            'cultures' => 0,
-            'species' => 0,
-            'languages' => 0,
-            'religions' => 0,
-            'organizations' => 0,
-            'items' => 0,
-            'technologies' => 0,
-            'magic_systems' => 0,
-        ];
-
-        if ($this->activeTab === 'world') {
-            $worldQuery = fn ($modelClass) => $modelClass::where('franchise_id', $franchiseId)
-                ->when(!empty($this->worldSearch), fn ($q) => $q->where('name', 'like', $wTerm))
-                ->orderBy('name')
-                ->get();
-
-            $cultures = $worldQuery(Culture::class);
-            $species = $worldQuery(Species::class);
-            $languages = $worldQuery(Language::class);
-            $religions = $worldQuery(Religion::class);
-            $organizations = $worldQuery(Organization::class);
-            $items = $worldQuery(Item::class);
-            $technologies = $worldQuery(Technology::class);
-            $magicSystems = $worldQuery(MagicSystem::class);
-            $worldCounts = [
-                'settings' => $settings->count(),
-                'cultures' => $cultures->count(),
-                'species' => $species->count(),
-                'languages' => $languages->count(),
-                'religions' => $religions->count(),
-                'organizations' => $organizations->count(),
-                'items' => $items->count(),
-                'technologies' => $technologies->count(),
-                'magic_systems' => $magicSystems->count(),
-            ];
-        }
+        $worldbuildingData = app(WorldbuildingQuery::class)->forWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->showNewSettingModal,
+            $this->showNewEventModal,
+            $this->showAttachSettingModal,
+            $this->worldSearch,
+            $this->selectedSettingId,
+        );
+        $settings = $worldbuildingData['settings'];
+        $franchiseSettings = $worldbuildingData['franchiseSettings'];
+        $selectedSetting = $worldbuildingData['selectedSetting'];
+        $scenesGroupedBySetting = $worldbuildingData['scenesGroupedBySetting'];
+        $cultures = $worldbuildingData['cultures'];
+        $species = $worldbuildingData['species'];
+        $languages = $worldbuildingData['languages'];
+        $religions = $worldbuildingData['religions'];
+        $organizations = $worldbuildingData['organizations'];
+        $items = $worldbuildingData['items'];
+        $technologies = $worldbuildingData['technologies'];
+        $magicSystems = $worldbuildingData['magicSystems'];
+        $worldCounts = $worldbuildingData['worldCounts'];
 
         $timelineData = app(TimelineQuery::class)->forWorkspace(
             $this->novel,
