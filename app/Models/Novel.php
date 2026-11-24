@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\NovelType;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $premise_one_paragraph
  * @property string|null $premise_one_page
  * @property string|null $full_synopsis
+ * @property-read Collection<int, Character> $characters
  */
 class Novel extends Model
 {

@@ -26,6 +26,7 @@ use App\Models\Technology;
 use App\Models\Timeline;
 use App\Services\ExportService;
 use App\Services\ImportService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -613,7 +614,10 @@ class Workspace extends Component
                     'editorStorylineIds.*' => 'integer',
                     'editorTargetWords' => 'nullable|integer|min:0',
                 ]);
-            } catch (ValidationException $exception) {
+            } catch (Throwable $exception) {
+                if (!$exception instanceof ValidationException) {
+                    throw $exception;
+                }
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Fix the highlighted editor fields.';
                 throw $exception;
@@ -625,7 +629,10 @@ class Workspace extends Component
                 $settingId = $this->validateSetting();
                 $eventId = $this->validateTimelineEvent();
                 $validStorylineIds = $this->validateStorylines();
-            } catch (ValidationException $exception) {
+            } catch (Throwable $exception) {
+                if (!$exception instanceof ValidationException) {
+                    throw $exception;
+                }
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Fix the highlighted editor fields.';
                 throw $exception;
@@ -662,11 +669,12 @@ class Workspace extends Component
 
                     $freshScene->storylines()->sync($validStorylineIds);
                 });
-            } catch (ValidationException $exception) {
-                $this->saveStatus = 'error';
-                $this->saveNotification = 'Fix the highlighted editor fields.';
-                throw $exception;
             } catch (Throwable $exception) {
+                if ($exception instanceof ValidationException) {
+                    $this->saveStatus = 'error';
+                    $this->saveNotification = 'Fix the highlighted editor fields.';
+                    throw $exception;
+                }
                 report($exception);
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Save failed. Please try again.';
@@ -692,7 +700,10 @@ class Workspace extends Component
                     'editorNotes' => 'nullable|string',
                     'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
                 ]);
-            } catch (ValidationException $exception) {
+            } catch (Throwable $exception) {
+                if (!$exception instanceof ValidationException) {
+                    throw $exception;
+                }
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Fix the highlighted editor fields.';
                 throw $exception;
@@ -719,11 +730,12 @@ class Workspace extends Component
                         'status' => $this->editorStatus,
                     ]);
                 });
-            } catch (ValidationException $exception) {
-                $this->saveStatus = 'error';
-                $this->saveNotification = 'Fix the highlighted editor fields.';
-                throw $exception;
             } catch (Throwable $exception) {
+                if ($exception instanceof ValidationException) {
+                    $this->saveStatus = 'error';
+                    $this->saveNotification = 'Fix the highlighted editor fields.';
+                    throw $exception;
+                }
                 report($exception);
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Save failed. Please try again.';
@@ -2304,7 +2316,15 @@ class Workspace extends Component
         };
     }
 
-    public function render()
+    public function render(): View
+    {
+        return view('livewire.pages.novels.workspace', $this->workspaceViewData());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function workspaceViewData(): array
     {
         $this->novel->loadMissing('characters');
 
@@ -2446,7 +2466,7 @@ class Workspace extends Component
             'total' => $p1 + $p2 + $p3 + $p4,
         ];
 
-        return view('livewire.pages.novels.workspace', [
+        return [
             'chapters' => $chapters,
             'selectedChapter' => $selectedChapter,
             'allChapters' => $allChapters,
@@ -2480,6 +2500,6 @@ class Workspace extends Component
             'currentSceneWordCount' => $currentSceneWordCount,
             'currentSceneCharCount' => $currentSceneCharCount,
             'premiseWords' => $premiseWords,
-        ]);
+        ];
     }
 }

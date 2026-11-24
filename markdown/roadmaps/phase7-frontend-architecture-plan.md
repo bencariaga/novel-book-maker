@@ -532,7 +532,7 @@ Larastan was not rerun because this task did not change PHP application source a
 
 Browser-level layout and interaction verification was not performed; browser behavior remains unverified. Larastan was not run because no PHP application source changed.
 
-### Exact Continuation Point
+### Character Scene POV Continuation Point
 
 The next recommended candidate is the standalone **Premise & Story Development** tab. First inspect its full boundary and explicit property/action contract; extract it only if the tab remains presentation-cohesive without moving premise state or save/stage actions. Defer the large Characters master-detail tab until a smaller, safer boundary is identified.
 
@@ -569,6 +569,35 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 Browser-level visual and accessibility verification was not performed.
 
+### Remaining render-data audit — no further extraction
+
+- Starting state: branch `main`, commit `22ea6845ef6bf3683eee4039a7eea49bb80c74c5`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Measured current line counts: `Workspace.php` 1,965 lines and `workspace.blade.php` 1,542 lines.
+- Audited the remaining `Workspace::render()` responsibilities: chapter/scene options, character data, worldbuilding data, storyline/matrix data, timeline data, event scene chapters, franchise events, word totals, editor counts, and premise-stage word counts.
+- Chapter, character, worldbuilding, storyline/matrix, and timeline responsibilities are already delegated to focused query classes.
+- No additional extraction is justified in this increment:
+  - Premise-stage word counts depend directly on public Livewire premise fields and the existing `calculateWordCount()` method.
+  - Header totals combine already-loaded chapter/scene collections with the same word-count helper and component target-word state.
+  - Editor character counts are derived directly from public editor state and need no separate read query.
+  - Timeline and event-scene lookups are small conditional franchise/novel scoped reads.
+  - Import/export data is primarily public Livewire preview/state and preview/action state rather than independent database read assembly.
+- Moving these blocks would duplicate public-state or helper ownership, introduce closure-based metrics dependencies, or reduce a small conditional lookup without enough cohesion.
+- No application source, test file, Blade file, or existing query class was changed.
+- Focused premise regressions: 3 passed / 27 assertions.
+- No commit was created.
+
+IDE diagnostic audit:
+
+- PLS retains the existing `render()` PHP6613 type-inference limitation.
+- Existing global namespace optimization diagnostics and Eloquent magic-property/type inference warnings remain unchanged.
+- No newly introduced undefined-property or exception-catch defect was found.
+
+Browser-level visual and accessibility verification was not performed.
+
+### Updated exact continuation point
+
+The remaining high-value backend boundary is the **editor and chapter/scene save workflow block**, not another small render-data block. Its coherent candidate boundary is scene/chapter persistence with revision, quiet-save, validation, transaction, and relationship synchronization; it must preserve Livewire public state and editor action signatures.
+
 ### Character workspace render-data query extraction
 
 - Starting state: branch `main`, commit `0c864169f2233cfca6b7b359b963faad46d61bf6`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
@@ -583,28 +612,28 @@ Browser-level visual and accessibility verification was not performed.
 
 #### Character workspace query verification
 
-| Command | Actual result |
-| --- | --- |
-| PHP syntax checks | Passed for `Workspace.php`, `CharacterWorkspaceQuery.php`, and `NovelWorkspaceTest.php` |
-| Focused/neighboring Character tests | Passed: 8 tests / 151 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 559 assertions |
-| `php artisan test` | Passed: 109 tests / 766 assertions |
-| `vendor/bin/pint --test` | Passed for modified PHP files |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                        | Actual result                                                                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| PHP syntax checks                              | Passed for `Workspace.php`, `CharacterWorkspaceQuery.php`, and `NovelWorkspaceTest.php` |
+| Focused/neighboring Character tests            | Passed: 8 tests / 151 assertions                                                        |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 559 assertions                                                       |
+| `php artisan test`                             | Passed: 109 tests / 766 assertions                                                      |
+| `vendor/bin/pint --test`                       | Passed for modified PHP files                                                           |
+| `npm run format:check`                         | Passed                                                                                  |
+| `npm run lint:js`                              | Passed                                                                                  |
+| `composer validate --no-check-publish`         | Passed                                                                                  |
+| `composer audit --locked`                      | Passed: no advisories                                                                   |
+| `php artisan route:list -vv`                   | Passed: 45 routes                                                                       |
+| `npm run build`                                | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB                |
+| `git diff --check`                             | Passed                                                                                  |
 
 Line-count comparison using `Get-Content | Measure-Object -Line`:
 
-| File | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `app/Livewire/Pages/Novels/Workspace.php` | 2,019 | 1,965 | -54 |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
-| `app/Livewire/Pages/Novels/Workspace/Queries/CharacterWorkspaceQuery.php` | N/A | 102 lines | New extracted query class |
+| File                                                                      | Before |     After |                    Change |
+| ------------------------------------------------------------------------- | -----: | --------: | ------------------------: |
+| `app/Livewire/Pages/Novels/Workspace.php`                                 |  2,019 |     1,965 |                       -54 |
+| `resources/views/livewire/pages/novels/workspace.blade.php`               |  1,542 |     1,542 |                         0 |
+| `app/Livewire/Pages/Novels/Workspace/Queries/CharacterWorkspaceQuery.php` |    N/A | 102 lines | New extracted query class |
 
 IDE diagnostic audit:
 
@@ -863,29 +892,29 @@ Retain the World Location Edit Form inline. The next smallest standalone increme
 
 #### Backend-first Worldbuilding verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused WorldbuildingQuery test | Passed: 1 test / 18 assertions |
-| Neighboring World/settings regressions | Passed: 5 tests / 65 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 549 assertions |
-| `php artisan test` | Passed: 109 tests / 756 assertions |
-| PHP syntax checks | Passed for `Workspace.php`, `WorldbuildingQuery.php`, and `NovelWorkspaceTest.php` |
-| `vendor/bin/pint --test` | Passed for the modified PHP files |
-| `npm run format:check` | Passed |
-| `npm run lint:js` | Passed |
-| `composer validate --no-check-publish` | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| `php artisan route:list -vv` | Passed: 45 routes |
-| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
-| `git diff --check` | Passed |
+| Command                                        | Actual result                                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Focused WorldbuildingQuery test                | Passed: 1 test / 18 assertions                                                     |
+| Neighboring World/settings regressions         | Passed: 5 tests / 65 assertions                                                    |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 549 assertions                                                  |
+| `php artisan test`                             | Passed: 109 tests / 756 assertions                                                 |
+| PHP syntax checks                              | Passed for `Workspace.php`, `WorldbuildingQuery.php`, and `NovelWorkspaceTest.php` |
+| `vendor/bin/pint --test`                       | Passed for the modified PHP files                                                  |
+| `npm run format:check`                         | Passed                                                                             |
+| `npm run lint:js`                              | Passed                                                                             |
+| `composer validate --no-check-publish`         | Passed                                                                             |
+| `composer audit --locked`                      | Passed: no advisories                                                              |
+| `php artisan route:list -vv`                   | Passed: 45 routes                                                                  |
+| `npm run build`                                | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB           |
+| `git diff --check`                             | Passed                                                                             |
 
 Line-count comparison using `Get-Content | Measure-Object -Line`:
 
-| File | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `app/Livewire/Pages/Novels/Workspace.php` | 2,077 | 2,019 | -58 |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
-| `app/Livewire/Pages/Novels/Workspace/Queries/WorldbuildingQuery.php` | N/A | 141 lines | New extracted query class |
+| File                                                                 | Before |     After |                    Change |
+| -------------------------------------------------------------------- | -----: | --------: | ------------------------: |
+| `app/Livewire/Pages/Novels/Workspace.php`                            |  2,077 |     2,019 |                       -58 |
+| `resources/views/livewire/pages/novels/workspace.blade.php`          |  1,542 |     1,542 |                         0 |
+| `app/Livewire/Pages/Novels/Workspace/Queries/WorldbuildingQuery.php` |    N/A | 141 lines | New extracted query class |
 
 IDE diagnostic audit:
 
