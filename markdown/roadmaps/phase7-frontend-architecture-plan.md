@@ -569,6 +569,53 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 Browser-level visual and accessibility verification was not performed.
 
+### Character workspace render-data query extraction
+
+- Starting state: branch `main`, commit `0c864169f2233cfca6b7b359b963faad46d61bf6`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited the Character-related block in `Workspace::render()` and the existing `Character`, `Scene`, query-class, and test dependencies.
+- Extracted the responsibility into `app/Livewire/Pages/Novels/Workspace/Queries/CharacterWorkspaceQuery.php`.
+- The query receives the novel, active tab, significance filter, character search, selected-character ID, and attach-character-modal state explicitly.
+- It returns the existing `characters`, `selectedCharacter`, `characterPovSceneCounts`, `characterPovScenes`, and `franchiseCharacters` view-data shapes.
+- Preserved editor-character retrieval, character/matrix filtering, eager-loaded relationships, selected-character fallback, POV counts/scenes, franchise-character filtering, sorting, and inactive-tab empty collections.
+- `Workspace.php` retains public Livewire state, selection actions, authorization, validation, and persistence. The Blade view and existing organisms are unchanged.
+- Strengthened `test_character_tab_renders_pov_counts_and_appearances_without_lazy_loading()` with direct query assertions for inactive tabs, search filtering, fallback selection, POV counts, and POV scene association.
+- No unrelated model, migration, route, service, frontend, or component file was changed.
+
+#### Character workspace query verification
+
+| Command | Actual result |
+| --- | --- |
+| PHP syntax checks | Passed for `Workspace.php`, `CharacterWorkspaceQuery.php`, and `NovelWorkspaceTest.php` |
+| Focused/neighboring Character tests | Passed: 8 tests / 151 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 60 tests / 559 assertions |
+| `php artisan test` | Passed: 109 tests / 766 assertions |
+| `vendor/bin/pint --test` | Passed for modified PHP files |
+| `npm run format:check` | Passed |
+| `npm run lint:js` | Passed |
+| `composer validate --no-check-publish` | Passed |
+| `composer audit --locked` | Passed: no advisories |
+| `php artisan route:list -vv` | Passed: 45 routes |
+| `npm run build` | Passed; app CSS 180.53 kB / gzip 38.88 kB; app JS 1.70 kB / gzip 0.70 kB |
+| `git diff --check` | Passed |
+
+Line-count comparison using `Get-Content | Measure-Object -Line`:
+
+| File | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `app/Livewire/Pages/Novels/Workspace.php` | 2,019 | 1,965 | -54 |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
+| `app/Livewire/Pages/Novels/Workspace/Queries/CharacterWorkspaceQuery.php` | N/A | 102 lines | New extracted query class |
+
+IDE diagnostic audit:
+
+- The new query class has only a namespace-style PLS `in_array` optimization diagnostic.
+- `Workspace::render()` retains its existing PHP6613 type-inference limitation.
+- No P1014 undefined `$storylines` or `$characters` diagnostic was reproduced; those variables are locally assigned and supplied to the Blade view.
+- P1006 `ValidationException` versus `Throwable` was not reproduced as a new defect; existing catches remain ordered validation-first.
+- Existing test-file unused-variable, magic-property, and type-inference diagnostics remain unchanged or outside scope.
+
+Browser-level visual and accessibility verification was not performed.
+
 ### World Location Hierarchy audit — no extraction
 
 - Starting state: branch `main`, commit `98b2308cfb02660a36132144310d381d474d54f4`. The worktree already contained a modified roadmap-only change; there were no staged, unstaged source changes, or untracked source files at pre-audit inspection.

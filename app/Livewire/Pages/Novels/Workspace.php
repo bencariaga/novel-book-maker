@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Novels;
 use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
@@ -2333,76 +2334,18 @@ class Workspace extends Component
             ? $wordCountChapters->firstWhere('id', $this->selectedChapterId)
             : null;
 
-        $characters = collect();
-        $selectedCharacter = null;
-        $characterPovSceneCounts = collect();
-        $characterPovScenes = collect();
-
-        if ($this->activeTab === 'editor') {
-            $characters = $this->novel->characters()
-                ->select(['characters.id', 'characters.name'])
-                ->orderBy('name')
-                ->get();
-        } elseif (in_array($this->activeTab, ['characters', 'matrix'], true)) {
-            $charactersQuery = $this->novel->characters();
-
-            if ($this->characterSignificanceFilter && $this->characterSignificanceFilter !== 'all') {
-                $charactersQuery->wherePivot('significance', $this->characterSignificanceFilter);
-            }
-
-            if (!empty($this->characterSearch)) {
-                $cTerm = '%' . trim($this->characterSearch) . '%';
-                $charactersQuery->where(function ($q) use ($cTerm) {
-                    $q->where('name', 'like', $cTerm)
-                        ->orWhere('full_name', 'like', $cTerm)
-                        ->orWhere('alias', 'like', $cTerm);
-                });
-            }
-
-            $characterRelations = $this->activeTab === 'characters'
-                ? [
-                    'profile',
-                    'personality',
-                    'arcs',
-                    'goals',
-                    'desires',
-                    'fears',
-                    'values',
-                    'strengths',
-                    'flaws',
-                    'relationships.relatedCharacter',
-                ]
-                : ['arcs'];
-
-            $characters = $charactersQuery
-                ->with($characterRelations)
-                ->orderBy('name')
-                ->get();
-
-            if ($this->activeTab === 'characters' && $this->selectedCharacterId) {
-                $selectedCharacter = $characters->firstWhere('id', $this->selectedCharacterId)
-                    ?: $this->novel->characters()->with($characterRelations)->find($this->selectedCharacterId);
-            }
-        }
-
-        if ($this->activeTab === 'characters') {
-            $characterPovSceneCounts = Scene::query()
-                ->whereHas('chapter', fn ($query) => $query->where('novel_id', $this->novel->id))
-                ->whereNotNull('pov_character_id')
-                ->selectRaw('pov_character_id, COUNT(*) AS scene_count')
-                ->groupBy('pov_character_id')
-                ->pluck('scene_count', 'pov_character_id');
-
-            if ($selectedCharacter) {
-                $characterPovScenes = Scene::query()
-                    ->whereHas('chapter', fn ($query) => $query->where('novel_id', $this->novel->id))
-                    ->where('pov_character_id', $selectedCharacter->id)
-                    ->with('chapter:id,title')
-                    ->orderBy('chapter_id')
-                    ->orderBy('sort_order')
-                    ->get(['id', 'chapter_id', 'title', 'status', 'word_count']);
-            }
-        }
+        $characterData = app(CharacterWorkspaceQuery::class)->forWorkspace(
+            $this->novel,
+            $this->activeTab,
+            $this->characterSignificanceFilter,
+            $this->characterSearch,
+            $this->selectedCharacterId,
+            $this->showAttachCharacterModal,
+        );
+        $characters = $characterData['characters'];
+        $selectedCharacter = $characterData['selectedCharacter'];
+        $characterPovSceneCounts = $characterData['characterPovSceneCounts'];
+        $characterPovScenes = $characterData['characterPovScenes'];
 
         $eventSceneChapters = $this->activeTab === 'timeline' && $this->showNewEventModal
             ? $this->novel->chapters()
@@ -2411,12 +2354,7 @@ class Workspace extends Component
                 ->get(['id', 'title', 'sort_order'])
             : collect();
 
-        $franchiseCharacters = $this->activeTab === 'characters' || $this->showAttachCharacterModal
-            ? Character::where('franchise_id', $this->novel->franchise_id)
-                ->whereNotIn('id', $this->novel->characters->pluck('id'))
-                ->orderBy('name')
-                ->get()
-            : collect();
+        $franchiseCharacters = $characterData['franchiseCharacters'];
 
         $storylineData = app(StorylineMatrixQuery::class)->forWorkspace(
             $this->novel,

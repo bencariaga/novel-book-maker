@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
@@ -1466,6 +1467,43 @@ TEXT;
             'pov_character_id' => $character->id,
             'sort_order' => 1,
         ]);
+
+        $inactiveData = app(CharacterWorkspaceQuery::class)->forWorkspace(
+            $this->novel,
+            'premise',
+            'all',
+            '',
+            null,
+            false,
+        );
+        $this->assertCount(0, $inactiveData['characters']);
+        $this->assertCount(0, $inactiveData['characterPovScenes']);
+        $this->assertCount(0, $inactiveData['franchiseCharacters']);
+
+        $characterData = app(CharacterWorkspaceQuery::class)->forWorkspace(
+            $this->novel,
+            'characters',
+            'all',
+            'POV',
+            $character->id,
+            false,
+        );
+        $this->assertCount(1, $characterData['characters']);
+        $this->assertSame($character->id, $characterData['selectedCharacter']->id);
+        $this->assertSame(1, (int) $characterData['characterPovSceneCounts']->get($character->id));
+        $this->assertSame($scene->id, $characterData['characterPovScenes']->first()->id);
+
+        $fallbackData = app(CharacterWorkspaceQuery::class)->forWorkspace(
+            $this->novel,
+            'characters',
+            'all',
+            'No matching cast member',
+            $character->id,
+            false,
+        );
+        $this->assertCount(0, $fallbackData['characters']);
+        $this->assertSame($character->id, $fallbackData['selectedCharacter']->id);
+        $this->assertSame($scene->id, $fallbackData['characterPovScenes']->first()->id);
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
