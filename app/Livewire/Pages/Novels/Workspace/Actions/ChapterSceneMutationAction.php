@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Livewire\Pages\Novels\Workspace\Actions;
+
+use App\Models\Chapter;
+use App\Models\Novel;
+use App\Models\Scene;
+use Illuminate\Support\Facades\DB;
+
+class ChapterSceneMutationAction
+{
+    public function updateChapter(Novel $novel, int $chapterId, string $title): ?Chapter
+    {
+        $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
+
+        if (! $chapter) {
+            return null;
+        }
+
+        $chapter->update(['title' => $title]);
+
+        return $chapter;
+    }
+
+    public function moveChapter(Novel $novel, int $chapterId, string $direction): void
+    {
+        $chapters = $novel->chapters()->whereNull('parent_id')->orderBy('sort_order')->get();
+        $index = $chapters->search(fn (Chapter $chapter) => $chapter->id === $chapterId);
+
+        if ($index === false) {
+            return;
+        }
+
+        $chapter = $chapters[$index];
+        $target = $direction === 'up' ? ($chapters[$index - 1] ?? null) : ($chapters[$index + 1] ?? null);
+
+        if (! $target) {
+            return;
+        }
+
+        DB::transaction(function () use ($chapter, $target) {
+            $chapterOrder = $chapter->sort_order;
+            $targetOrder = $target->sort_order;
+            $chapter->update(['sort_order' => $targetOrder]);
+            $target->update(['sort_order' => $chapterOrder]);
+        });
+    }
+
+    public function reorderChapters(Novel $novel, array $orderedIds): void
+    {
+        $chapters = $novel->chapters()->whereNull('parent_id')->get()->keyBy('id');
+
+        DB::transaction(function () use ($orderedIds, $chapters) {
+            foreach ($orderedIds as $index => $id) {
+                if (isset($chapters[$id])) {
+                    $chapters[$id]->update(['sort_order' => $index + 1]);
+                }
+            }
+        });
+    }
+
+    public function moveScene(Novel $novel, int $sceneId, string $direction): void
+    {
+        $scene = Scene::with('chapter')
+            ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
+            ->find($sceneId);
+
+        if (! $scene || ! $scene->chapter) {
+            return;
+        }
+
+        $scenes = $scene->chapter->scenes()->orderBy('sort_order')->get();
+        $index = $scenes->search(fn (Scene $item) => $item->id === $scene->id);
+
+        if ($index === false) {
+            return;
+        }
+
+        $target = $direction === 'up' ? ($scenes[$index - 1] ?? null) : ($scenes[$index + 1] ?? null);
+
+        if (! $target) {
+            return;
+        }
+
+        DB::transaction(function () use ($scene, $target) {
+            $sceneOrder = $scene->sort_order;
+            $targetOrder = $target->sort_order;
+            $scene->update(['sort_order' => $targetOrder]);
+            $target->update(['sort_order' => $sceneOrder]);
+        });
+    }
+
+    public function reorderScenes(Novel $novel, int $chapterId, array $orderedIds): void
+    {
+        $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
+
+        if (! $chapter) {
+            return;
+        }
+
+        $scenes = $chapter->scenes()->get()->keyBy('id');
+
+        DB::transaction(function () use ($orderedIds, $scenes) {
+            foreach ($orderedIds as $index => $id) {
+                if (isset($scenes[$id])) {
+                    $scenes[$id]->update(['sort_order' => $index + 1]);
+                }
+            }
+        });
+    }
+
+    public function moveSceneToChapter(Novel $novel, int $sceneId, int $newChapterId, ?int $targetOrder = null): ?Chapter
+    {
+        $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
+        $targetChapter = Chapter::where('novel_id', $novel->id)->find($newChapterId);
+
+        if (! $scene || ! $targetChapter) {
+            return null;
+        }
+
+        DB::transaction(function () use ($scene, $targetChapter, $targetOrder) {
+            $oldChapterId = $scene->chapter_id;
+            $maxOrder = (int) ($targetChapter->scenes()->max('sort_order') ?? 0);
+            $scene->update([
+                'chapter_id' => $targetChapter->id,
+                'sort_order' => $targetOrder ?? $maxOrder + 1,
+            ]);
+
+            $oldScenes = Scene::where('chapter_id', $oldChapterId)->orderBy('sort_order')->get();
+            foreach ($oldScenes as $index => $oldScene) {
+                $oldScene->update(['sort_order' => $index + 1]);
+            }
+        });
+
+        return $targetChapter;
+    }
+
+    public function saveQuickEdit(Novel $novel, int $sceneId, int $chapterId, array $attributes): ?array
+    {
+        $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
+        $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
+
+        if (! $scene || ! $chapter) {
+            return null;
+        }
+
+        DB::transaction(function () use ($scene, $chapter, $attributes) {
+            $scene->update([...$attributes, 'chapter_id' => $chapter->id]);
+        });
+
+        return ['scene' => $scene->refresh(), 'chapter' => $chapter];
+    }
+
+    public function deleteScene(Novel $novel, int $sceneId): ?array
+    {
+        $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
+
+        if (! $scene) {
+            return null;
+        }
+
+        $chapterId = $scene->chapter_id;
+        $title = $scene->title ?: 'Untitled Scene';
+
+        DB::transaction(function () use ($scene) {
+            $scene->storylines()->detach();
+            $scene->themes()->detach();
+            $scene->delete();
+        });
+
+        return ['chapterId' => $chapterId, 'title' => $title];
+    }
+
+    public function deleteChapter(Novel $novel, int $chapterId): bool
+    {
+        $chapter = Chapter::where('novel_id', $novel->id)->with('scenes')->find($chapterId);
+
+        if (! $chapter) {
+            return false;
+        }
+
+        DB::transaction(function () use ($chapter) {
+            foreach ($chapter->scenes as $scene) {
+                $scene->storylines()->detach();
+                $scene->delete();
+            }
+            $chapter->delete();
+        });
+
+        return true;
+    }
+}

@@ -5,6 +5,10 @@ namespace App\Livewire\Pages\Novels;
 use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
@@ -952,12 +956,10 @@ class Workspace extends Component
             'editingChapterTitle' => 'required|string|max:255',
         ]);
 
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($this->editingChapterId);
-        if ($chapter) {
-            $chapter->update([
-                'title' => $this->editingChapterTitle,
-            ]);
+        $chapter = app(ChapterSceneMutationAction::class)
+            ->updateChapter($this->novel, (int) $this->editingChapterId, $this->editingChapterTitle);
 
+        if ($chapter) {
             if ($this->selectedChapterId === $chapter->id && !$this->selectedSceneId) {
                 $this->editorTitle = $chapter->title;
             }
@@ -971,50 +973,13 @@ class Workspace extends Component
     public function moveChapter(int $chapterId, string $direction): void
     {
         $this->authorize('update', $this->novel);
-
-        $chapters = $this->novel->chapters()->whereNull('parent_id')->orderBy('sort_order')->get();
-        $index = $chapters->search(fn ($c) => $c->id === $chapterId);
-
-        if ($index === false) {
-            return;
-        }
-
-        $chapter = $chapters[$index];
-
-        if ($direction === 'up' && $index > 0) {
-            $prevChapter = $chapters[$index - 1];
-            $currentOrder = $chapter->sort_order;
-            $prevOrder = $prevChapter->sort_order;
-
-            DB::transaction(function () use ($chapter, $prevChapter, $currentOrder, $prevOrder) {
-                $chapter->update(['sort_order' => $prevOrder]);
-                $prevChapter->update(['sort_order' => $currentOrder]);
-            });
-        } elseif ($direction === 'down' && $index < $chapters->count() - 1) {
-            $nextChapter = $chapters[$index + 1];
-            $currentOrder = $chapter->sort_order;
-            $nextOrder = $nextChapter->sort_order;
-
-            DB::transaction(function () use ($chapter, $nextChapter, $currentOrder, $nextOrder) {
-                $chapter->update(['sort_order' => $nextOrder]);
-                $nextChapter->update(['sort_order' => $currentOrder]);
-            });
-        }
+        app(ChapterSceneMutationAction::class)->moveChapter($this->novel, $chapterId, $direction);
     }
 
     public function reorderChapters(array $orderedIds): void
     {
         $this->authorize('update', $this->novel);
-
-        $chapters = $this->novel->chapters()->whereNull('parent_id')->get()->keyBy('id');
-
-        DB::transaction(function () use ($orderedIds, $chapters) {
-            foreach ($orderedIds as $index => $id) {
-                if (isset($chapters[$id])) {
-                    $chapters[$id]->update(['sort_order' => $index + 1]);
-                }
-            }
-        });
+        app(ChapterSceneMutationAction::class)->reorderChapters($this->novel, $orderedIds);
     }
 
     public function createScene(?int $chapterId = null, ?int $expectedRevision = null): void
@@ -1050,97 +1015,22 @@ class Workspace extends Component
     public function moveScene(int $sceneId, string $direction): void
     {
         $this->authorize('update', $this->novel);
-
-        $scene = Scene::with('chapter')
-            ->whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($sceneId);
-
-        if (!$scene) {
-            return;
-        }
-
-        $chapter = $scene->chapter;
-        $scenes = $chapter->scenes()->orderBy('sort_order')->get();
-        $index = $scenes->search(fn ($s) => $s->id === $scene->id);
-
-        if ($index === false) {
-            return;
-        }
-
-        if ($direction === 'up' && $index > 0) {
-            $prevScene = $scenes[$index - 1];
-            $currentOrder = $scene->sort_order;
-            $prevOrder = $prevScene->sort_order;
-
-            DB::transaction(function () use ($scene, $prevScene, $currentOrder, $prevOrder) {
-                $scene->update(['sort_order' => $prevOrder]);
-                $prevScene->update(['sort_order' => $currentOrder]);
-            });
-        } elseif ($direction === 'down' && $index < $scenes->count() - 1) {
-            $nextScene = $scenes[$index + 1];
-            $currentOrder = $scene->sort_order;
-            $nextOrder = $nextScene->sort_order;
-
-            DB::transaction(function () use ($scene, $nextScene, $currentOrder, $nextOrder) {
-                $scene->update(['sort_order' => $nextOrder]);
-                $nextScene->update(['sort_order' => $currentOrder]);
-            });
-        }
+        app(ChapterSceneMutationAction::class)->moveScene($this->novel, $sceneId, $direction);
     }
 
     public function reorderScenes(int $chapterId, array $orderedIds): void
     {
         $this->authorize('update', $this->novel);
-
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
-        if (!$chapter) {
-            return;
-        }
-
-        $scenes = $chapter->scenes()->get()->keyBy('id');
-
-        DB::transaction(function () use ($orderedIds, $scenes) {
-            foreach ($orderedIds as $index => $id) {
-                if (isset($scenes[$id])) {
-                    $scenes[$id]->update(['sort_order' => $index + 1]);
-                }
-            }
-        });
+        app(ChapterSceneMutationAction::class)->reorderScenes($this->novel, $chapterId, $orderedIds);
     }
 
     public function moveSceneToChapter(int $sceneId, int $newChapterId, ?int $targetOrder = null): void
     {
         $this->authorize('update', $this->novel);
+        $targetChapter = app(ChapterSceneMutationAction::class)
+            ->moveSceneToChapter($this->novel, $sceneId, $newChapterId, $targetOrder);
 
-        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($sceneId);
-
-        $targetChapter = Chapter::where('novel_id', $this->novel->id)->find($newChapterId);
-
-        if (!$scene || !$targetChapter) {
-            return;
-        }
-
-        DB::transaction(function () use ($scene, $targetChapter, $targetOrder) {
-            $maxOrder = (int) ($targetChapter->scenes()->max('sort_order') ?? 0);
-            $newSortOrder = $targetOrder !== null ? $targetOrder : $maxOrder + 1;
-
-            $scene->update([
-                'chapter_id' => $targetChapter->id,
-                'sort_order' => $newSortOrder,
-            ]);
-
-            // Normalize old chapter scene orders
-            $oldScenes = Scene::where('chapter_id', $scene->getOriginal('chapter_id'))
-                ->orderBy('sort_order')
-                ->get();
-            foreach ($oldScenes as $idx => $s) {
-                $s->update(['sort_order' => $idx + 1]);
-            }
-        });
-
-        // If the moved scene was currently selected, ensure chapter_id updates in component
-        if ($this->selectedSceneId === $scene->id) {
+        if ($targetChapter && $this->selectedSceneId === $sceneId) {
             $this->selectedChapterId = $targetChapter->id;
         }
     }
@@ -1174,27 +1064,25 @@ class Workspace extends Component
             'quickEditChapterId' => 'required|integer',
         ]);
 
-        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($this->quickEditSceneId);
-
-        $destinationChapter = Chapter::where('novel_id', $this->novel->id)
-            ->find($this->quickEditChapterId);
-
-        if (!$scene || !$destinationChapter) {
-            return;
-        }
-
-        DB::transaction(function () use ($scene, $destinationChapter) {
-            $scene->update([
+        $result = app(ChapterSceneMutationAction::class)->saveQuickEdit(
+            $this->novel,
+            (int) $this->quickEditSceneId,
+            $this->quickEditChapterId,
+            [
                 'title' => $this->quickEditTitle,
                 'summary' => $this->quickEditSummary,
                 'status' => $this->quickEditStatus,
                 'importance' => $this->quickEditImportance,
-                'chapter_id' => $destinationChapter->id,
-            ]);
-        });
+            ],
+        );
 
-        // Sync with active editor properties if this scene is currently active
+        if (! $result) {
+            return;
+        }
+
+        $scene = $result['scene'];
+        $destinationChapter = $result['chapter'];
+
         if ($this->selectedSceneId === $scene->id) {
             $this->editorTitle = $scene->title;
             $this->editorSummary = $scene->summary ?? '';
@@ -1212,32 +1100,22 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($sceneId);
+        $result = app(ChapterSceneMutationAction::class)->deleteScene($this->novel, $sceneId);
 
-        if (!$scene) {
+        if (! $result) {
             $this->saveNotification = 'Scene not found or already deleted.';
             $this->dispatch('toast', message: 'Scene not found or already deleted.', type: 'warning');
-
             return;
         }
 
-        $chapterId = $scene->chapter_id;
-        $sceneTitle = $scene->title ?: 'Untitled Scene';
+        $chapterId = $result['chapterId'];
+        $sceneTitle = $result['title'];
 
-        DB::transaction(function () use ($scene) {
-            $scene->storylines()->detach();
-            $scene->themes()->detach();
-            $scene->delete();
-        });
-
-        // Close quick-edit modal if it was editing this deleted scene
         if ($this->quickEditSceneId === $sceneId) {
             $this->showQuickEditCardModal = false;
             $this->quickEditSceneId = null;
         }
 
-        // If the active editor is viewing this deleted scene, transition selection gracefully
         if ($this->selectedSceneId === $sceneId) {
             $nextScene = Scene::where('chapter_id', $chapterId)
                 ->orderBy('sort_order')
@@ -1262,22 +1140,7 @@ class Workspace extends Component
     public function deleteSelectedChapter(int $chapterId): void
     {
         $this->authorize('update', $this->novel);
-
-        $chapter = Chapter::where('novel_id', $this->novel->id)
-            ->with('scenes')
-            ->find($chapterId);
-        if (!$chapter) {
-            return;
-        }
-
-        DB::transaction(function () use ($chapter) {
-            foreach ($chapter->scenes as $scene) {
-                $scene->storylines()->detach();
-                $scene->delete();
-            }
-            $chapter->delete();
-        });
-
+        app(ChapterSceneMutationAction::class)->deleteChapter($this->novel, $chapterId);
         $this->initializeDefaultSelection();
     }
 
@@ -1357,19 +1220,11 @@ class Workspace extends Component
             'newCharacterSignificance' => 'required|string|in:Main,Supporting,Minor,Background',
         ]);
 
-        $character = Character::create([
-            'franchise_id' => $this->novel->franchise_id,
+        $character = app(CharacterMutationAction::class)->create($this->novel, [
             'name' => $this->newCharacterName,
+            'role' => $this->newCharacterRole,
+            'significance' => $this->newCharacterSignificance,
             'summary' => $this->newCharacterSummary,
-            'status' => 'active',
-        ]);
-
-        $this->novel->characters()->syncWithoutDetaching([
-            $character->id => [
-                'role' => $this->newCharacterRole,
-                'significance' => $this->newCharacterSignificance,
-                'description' => $this->newCharacterSummary,
-            ],
         ]);
 
         $this->newCharacterName = '';
@@ -1388,16 +1243,12 @@ class Workspace extends Component
             'attachCharacterSignificance' => 'required|string|in:Main,Supporting,Minor,Background',
         ]);
 
-        // Ensure character belongs to the franchise of this novel
-        $character = Character::where('franchise_id', $this->novel->franchise_id)
-            ->findOrFail($this->attachCharacterId);
-
-        $this->novel->characters()->syncWithoutDetaching([
-            $character->id => [
-                'role' => $this->attachCharacterRole,
-                'significance' => $this->attachCharacterSignificance,
-            ],
-        ]);
+        $character = app(CharacterMutationAction::class)->attach(
+            $this->novel,
+            (int) $this->attachCharacterId,
+            $this->attachCharacterRole,
+            $this->attachCharacterSignificance,
+        );
 
         $this->showAttachCharacterModal = false;
         $this->attachCharacterId = null;
@@ -1458,25 +1309,17 @@ class Workspace extends Component
             'charEditStatus' => 'required|string|in:active,inactive,deceased,unknown',
         ]);
 
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        $character->update([
-            'name' => $this->charEditName,
-            'full_name' => $this->charEditFullName,
-            'alias' => $this->charEditAlias,
-            'status' => $this->charEditStatus,
-            'summary' => $this->charEditSummary,
-        ]);
-
-        $this->novel->characters()->updateExistingPivot($character->id, [
-            'role' => $this->charEditRole,
-            'significance' => $this->charEditSignificance,
-            'description' => $this->charEditSummary,
-        ]);
-
-        $character->profile()->updateOrCreate(
-            ['character_id' => $character->id],
+        $character = app(CharacterMutationAction::class)->saveIdentity(
+            $this->novel,
+            (int) $this->selectedCharacterId,
             [
+                'name' => $this->charEditName,
+                'full_name' => $this->charEditFullName,
+                'alias' => $this->charEditAlias,
+                'status' => $this->charEditStatus,
+                'summary' => $this->charEditSummary,
+                'role' => $this->charEditRole,
+                'significance' => $this->charEditSignificance,
                 'bio' => $this->charEditBio,
                 'age' => $this->charEditAge,
                 'gender' => $this->charEditGender,
@@ -1494,10 +1337,9 @@ class Workspace extends Component
             return;
         }
 
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        $character->personality()->updateOrCreate(
-            ['character_id' => $character->id],
+        $character = app(CharacterMutationAction::class)->savePersonality(
+            $this->novel,
+            (int) $this->selectedCharacterId,
             [
                 'overview' => $this->charPersonalityOverview,
                 'temperament' => $this->charPersonalityTemperament,
@@ -1521,35 +1363,13 @@ class Workspace extends Component
             'newMotivationTitle' => 'required|string|max:255',
         ]);
 
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        match ($this->newMotivationType) {
-            'goal' => $character->goals()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            'desire' => $character->desires()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            'fear' => $character->fears()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            'value' => $character->values()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            'strength' => $character->strengths()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            'flaw' => $character->flaws()->create([
-                'title' => $this->newMotivationTitle,
-                'description' => $this->newMotivationDescription,
-            ]),
-            default => null,
-        };
+        app(CharacterMutationAction::class)->addMotivation(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            $this->newMotivationType,
+            $this->newMotivationTitle,
+            $this->newMotivationDescription,
+        );
 
         $this->newMotivationTitle = '';
         $this->newMotivationDescription = '';
@@ -1562,18 +1382,12 @@ class Workspace extends Component
         if (!$this->selectedCharacterId) {
             return;
         }
-
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        match ($type) {
-            'goal' => $character->goals()->whereKey($id)->delete(),
-            'desire' => $character->desires()->whereKey($id)->delete(),
-            'fear' => $character->fears()->whereKey($id)->delete(),
-            'value' => $character->values()->whereKey($id)->delete(),
-            'strength' => $character->strengths()->whereKey($id)->delete(),
-            'flaw' => $character->flaws()->whereKey($id)->delete(),
-            default => null,
-        };
+        app(CharacterMutationAction::class)->deleteMotivation(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            $type,
+            $id,
+        );
     }
 
     public function addCharacterArc(): void
@@ -1589,13 +1403,15 @@ class Workspace extends Component
             'newArcStage' => 'required|string|max:100',
         ]);
 
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        $character->arcs()->create([
-            'title' => $this->newArcTitle,
-            'stage' => $this->newArcStage,
-            'description' => $this->newArcDescription,
-        ]);
+        app(CharacterMutationAction::class)->addArc(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            [
+                'title' => $this->newArcTitle,
+                'stage' => $this->newArcStage,
+                'description' => $this->newArcDescription,
+            ],
+        );
 
         $this->newArcTitle = '';
         $this->newArcDescription = '';
@@ -1608,9 +1424,11 @@ class Workspace extends Component
         if (!$this->selectedCharacterId) {
             return;
         }
-
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-        $character->arcs()->whereKey($arcId)->delete();
+        app(CharacterMutationAction::class)->deleteArc(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            $arcId,
+        );
     }
 
     public function addCharacterRelationship(): void
@@ -1626,17 +1444,13 @@ class Workspace extends Component
             'newRelType' => 'required|string|max:100',
         ]);
 
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-
-        // Ensure related character belongs to franchise
-        $related = Character::where('franchise_id', $this->novel->franchise_id)
-            ->findOrFail($this->newRelRelatedCharacterId);
-
-        $character->relationships()->create([
-            'related_character_id' => $related->id,
-            'type' => $this->newRelType,
-            'description' => $this->newRelDescription,
-        ]);
+        app(CharacterMutationAction::class)->addRelationship(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            (int) $this->newRelRelatedCharacterId,
+            $this->newRelType,
+            $this->newRelDescription,
+        );
 
         $this->newRelRelatedCharacterId = null;
         $this->newRelDescription = '';
@@ -1649,16 +1463,17 @@ class Workspace extends Component
         if (!$this->selectedCharacterId) {
             return;
         }
-
-        $character = $this->novel->characters()->findOrFail($this->selectedCharacterId);
-        $character->relationships()->whereKey($relId)->delete();
+        app(CharacterMutationAction::class)->deleteRelationship(
+            $this->novel,
+            (int) $this->selectedCharacterId,
+            $relId,
+        );
     }
 
     public function detachCharacter(int $characterId): void
     {
         $this->authorize('update', $this->novel);
-
-        $this->novel->characters()->detach($characterId);
+        app(CharacterMutationAction::class)->detach($this->novel, $characterId);
 
         if ($this->selectedCharacterId === $characterId) {
             $this->selectedCharacterId = null;
@@ -1707,17 +1522,13 @@ class Workspace extends Component
             'settingParentId' => 'nullable|integer',
         ]);
 
-        $setting = Setting::create([
-            'franchise_id' => $this->novel->franchise_id,
+        $setting = app(WorldbuildingMutationAction::class)->createSetting($this->novel, [
             'parent_id' => $this->settingParentId,
             'name' => $this->settingName,
-            'slug' => Str::slug($this->settingName),
-            'setting_type' => $this->settingType,
+            'type' => $this->settingType,
             'summary' => $this->settingSummary,
             'description' => $this->settingDescription,
         ]);
-
-        $this->novel->settings()->syncWithoutDetaching([$setting->id]);
 
         $this->showNewSettingModal = false;
         $this->settingName = '';
@@ -1742,14 +1553,17 @@ class Workspace extends Component
             'settingParentId' => 'nullable|integer|different:selectedSettingId',
         ]);
 
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
-        $setting->update([
-            'name' => $this->settingName,
-            'setting_type' => $this->settingType,
-            'parent_id' => $this->settingParentId,
-            'summary' => $this->settingSummary,
-            'description' => $this->settingDescription,
-        ]);
+        $setting = app(WorldbuildingMutationAction::class)->updateSetting(
+            $this->novel,
+            (int) $this->selectedSettingId,
+            [
+                'name' => $this->settingName,
+                'type' => $this->settingType,
+                'parent_id' => $this->settingParentId,
+                'summary' => $this->settingSummary,
+                'description' => $this->settingDescription,
+            ],
+        );
 
         $this->saveNotification = "Setting '{$setting->name}' updated.";
     }
@@ -1757,9 +1571,7 @@ class Workspace extends Component
     public function deleteSetting(int $settingId): void
     {
         $this->authorize('update', $this->novel);
-
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($settingId);
-        $setting->delete();
+        app(WorldbuildingMutationAction::class)->deleteSetting($this->novel, $settingId);
 
         if ($this->selectedSettingId === $settingId) {
             $this->selectedSettingId = null;
@@ -1774,8 +1586,10 @@ class Workspace extends Component
             'attachSettingId' => 'required|integer',
         ]);
 
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->attachSettingId);
-        $this->novel->settings()->syncWithoutDetaching([$setting->id]);
+        $setting = app(WorldbuildingMutationAction::class)->attachSetting(
+            $this->novel,
+            (int) $this->attachSettingId,
+        );
 
         $this->showAttachSettingModal = false;
         $this->attachSettingId = null;
@@ -1785,8 +1599,7 @@ class Workspace extends Component
     public function detachSetting(int $settingId): void
     {
         $this->authorize('update', $this->novel);
-
-        $this->novel->settings()->detach($settingId);
+        app(WorldbuildingMutationAction::class)->detachSetting($this->novel, $settingId);
 
         if ($this->selectedSettingId === $settingId) {
             $this->selectedSettingId = null;
@@ -1806,11 +1619,12 @@ class Workspace extends Component
             'newAttributeValue' => 'nullable|string',
         ]);
 
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
-        $setting->attributes()->create([
-            'attribute_name' => $this->newAttributeName,
-            'attribute_value' => $this->newAttributeValue,
-        ]);
+        app(WorldbuildingMutationAction::class)->addAttribute(
+            $this->novel,
+            (int) $this->selectedSettingId,
+            $this->newAttributeName,
+            $this->newAttributeValue,
+        );
 
         $this->newAttributeName = '';
         $this->newAttributeValue = '';
@@ -1823,9 +1637,11 @@ class Workspace extends Component
         if (!$this->selectedSettingId) {
             return;
         }
-
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedSettingId);
-        $setting->attributes()->whereKey($attrId)->delete();
+        app(WorldbuildingMutationAction::class)->deleteAttribute(
+            $this->novel,
+            (int) $this->selectedSettingId,
+            $attrId,
+        );
     }
 
     public function createWorldEntity(): void
@@ -1840,24 +1656,12 @@ class Workspace extends Component
             'newWorldEntityName' => 'required|string|max:255',
         ]);
 
-        $data = [
-            'franchise_id' => $this->novel->franchise_id,
-            'name' => $this->newWorldEntityName,
-            'slug' => Str::slug($this->newWorldEntityName),
-            'description' => $this->newWorldEntityDescription,
-        ];
-
-        match ($this->newWorldEntityType) {
-            'culture' => Culture::create($data),
-            'species' => Species::create($data),
-            'language' => Language::create($data),
-            'religion' => Religion::create($data),
-            'organization' => Organization::create($data),
-            'item' => Item::create($data),
-            'technology' => Technology::create($data),
-            'magic_system' => MagicSystem::create($data),
-            default => null,
-        };
+        app(WorldbuildingMutationAction::class)->createWorldEntity(
+            $this->novel,
+            $this->newWorldEntityType,
+            $this->newWorldEntityName,
+            $this->newWorldEntityDescription,
+        );
 
         $this->showNewWorldEntityModal = false;
         $this->newWorldEntityName = '';
@@ -1868,20 +1672,7 @@ class Workspace extends Component
     public function deleteWorldEntity(string $category, int $id): void
     {
         $this->authorize('update', $this->novel);
-
-        $franchiseId = $this->novel->franchise_id;
-
-        match ($category) {
-            'culture' => Culture::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'species' => Species::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'language' => Language::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'religion' => Religion::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'organization' => Organization::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'item' => Item::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'technology' => Technology::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'magic_system' => MagicSystem::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            default => null,
-        };
+        app(WorldbuildingMutationAction::class)->deleteWorldEntity($this->novel, $category, $id);
     }
 
     public function handleImport(): void
@@ -2026,13 +1817,10 @@ class Workspace extends Component
             'newTimelineScope' => 'required|in:novel,franchise',
         ]);
 
-        $timeline = Timeline::create([
-            'franchise_id' => $this->novel->franchise_id,
-            'novel_id' => $this->newTimelineScope === 'novel' ? $this->novel->id : null,
-            'name' => $this->newTimelineName,
-            'slug' => Str::slug($this->newTimelineName),
-            'description' => $this->newTimelineDescription,
+        $timeline = app(TimelineMutationAction::class)->create($this->novel, [
             'scope' => $this->newTimelineScope,
+            'name' => $this->newTimelineName,
+            'description' => $this->newTimelineDescription,
         ]);
 
         $this->showNewTimelineModal = false;
@@ -2054,11 +1842,12 @@ class Workspace extends Component
             'editTimelineName' => 'required|string|max:255',
         ]);
 
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
-        $timeline->update([
-            'name' => $this->editTimelineName,
-            'description' => $this->editTimelineDescription,
-        ]);
+        $timeline = app(TimelineMutationAction::class)->update(
+            $this->novel,
+            (int) $this->selectedTimelineId,
+            $this->editTimelineName,
+            $this->editTimelineDescription,
+        );
 
         $this->showEditTimelineModal = false;
         $this->saveNotification = "Timeline '{$timeline->name}' updated.";
@@ -2067,9 +1856,7 @@ class Workspace extends Component
     public function deleteTimeline(int $timelineId): void
     {
         $this->authorize('update', $this->novel);
-
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($timelineId);
-        $timeline->delete();
+        app(TimelineMutationAction::class)->delete($this->novel, $timelineId);
 
         if ($this->selectedTimelineId === $timelineId) {
             $this->selectedTimelineId = null;
@@ -2095,56 +1882,20 @@ class Workspace extends Component
             'newEventSettingId' => 'nullable|integer',
         ]);
 
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
-
-        // 1. Create canonical Event under franchise
-        $event = Event::create([
-            'franchise_id' => $this->novel->franchise_id,
-            'name' => $this->newEventTitle,
-            'slug' => Str::slug($this->newEventTitle),
-            'description' => $this->newEventDescription,
-        ]);
-
-        // Attach characters if selected
-        if (!empty($this->newEventCharacterIds)) {
-            $validCharIds = Character::where('franchise_id', $this->novel->franchise_id)
-                ->whereIn('id', $this->newEventCharacterIds)
-                ->pluck('id');
-            $event->characters()->sync($validCharIds);
-        }
-
-        // Attach setting/location if selected
-        if ($this->newEventSettingId) {
-            $validSetting = Setting::where('franchise_id', $this->novel->franchise_id)->find($this->newEventSettingId);
-            if ($validSetting) {
-                $event->locations()->sync([$validSetting->id]);
-            }
-        }
-
-        // Calculate next sort_order
-        $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
-
-        // 2. Create timeline_event entry
-        $timeline->events()->create([
-            'event_id' => $event->id,
-            'date_label' => $this->newEventDateLabel ?: 'Unspecified date',
-            'sort_order' => $maxOrder + 1,
-            'scene_id' => $this->newEventSceneId,
-            'storyline_id' => $this->newEventStorylineId,
-            'importance' => $this->newEventImportance,
-            'notes' => $this->newEventDescription,
-        ]);
-
-        // If scene selected, associate scene's event_id
-        if ($this->newEventSceneId) {
-            $scene = Scene::whereHas(
-                'chapter',
-                fn ($q) => $q->where('novel_id', $this->novel->id),
-            )->find($this->newEventSceneId);
-            if ($scene) {
-                $scene->update(['event_id' => $event->id]);
-            }
-        }
+        $event = app(TimelineMutationAction::class)->createEvent(
+            $this->novel,
+            (int) $this->selectedTimelineId,
+            [
+                'title' => $this->newEventTitle,
+                'date_label' => $this->newEventDateLabel,
+                'description' => $this->newEventDescription,
+                'importance' => $this->newEventImportance,
+                'scene_id' => $this->newEventSceneId,
+                'storyline_id' => $this->newEventStorylineId,
+                'setting_id' => $this->newEventSettingId,
+                'character_ids' => $this->newEventCharacterIds,
+            ],
+        );
 
         $this->showNewEventModal = false;
         $this->newEventTitle = '';
@@ -2171,17 +1922,12 @@ class Workspace extends Component
             'attachEventDateLabel' => 'nullable|string|max:100',
         ]);
 
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
-        $event = Event::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->attachEventId);
-
-        $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
-
-        $timeline->events()->create([
-            'event_id' => $event->id,
-            'date_label' => $this->attachEventDateLabel ?: 'Unspecified date',
-            'sort_order' => $maxOrder + 1,
-            'importance' => 'normal',
-        ]);
+        $event = app(TimelineMutationAction::class)->attachEvent(
+            $this->novel,
+            (int) $this->selectedTimelineId,
+            (int) $this->attachEventId,
+            $this->attachEventDateLabel,
+        );
 
         $this->showAttachEventModal = false;
         $this->attachEventId = null;
@@ -2196,10 +1942,11 @@ class Workspace extends Component
         if (!$this->selectedTimelineId) {
             return;
         }
-
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
-        $timelineEvent = $timeline->events()->findOrFail($timelineEventId);
-        $timelineEvent->delete();
+        app(TimelineMutationAction::class)->deleteEvent(
+            $this->novel,
+            (int) $this->selectedTimelineId,
+            $timelineEventId,
+        );
 
         $this->saveNotification = 'Event unlinked from timeline.';
     }
@@ -2211,32 +1958,12 @@ class Workspace extends Component
         if (!$this->selectedTimelineId) {
             return;
         }
-
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($this->selectedTimelineId);
-        $events = $timeline->events()->orderBy('sort_order')->get();
-        $targetIndex = $events->search(fn ($e) => $e->id === $timelineEventId);
-
-        if ($targetIndex === false) {
-            return;
-        }
-
-        $swapIndex = $direction === 'up' ? $targetIndex - 1 : $targetIndex + 1;
-        if ($swapIndex < 0 || $swapIndex >= $events->count()) {
-            return;
-        }
-
-        $current = $events[$targetIndex];
-        $swap = $events[$swapIndex];
-
-        $currentOrder = $current->sort_order;
-        $swapOrder = $swap->sort_order;
-
-        if ($currentOrder === $swapOrder) {
-            $swapOrder = $direction === 'up' ? $currentOrder - 1 : $currentOrder + 1;
-        }
-
-        $current->update(['sort_order' => $swapOrder]);
-        $swap->update(['sort_order' => $currentOrder]);
+        app(TimelineMutationAction::class)->moveEvent(
+            $this->novel,
+            (int) $this->selectedTimelineId,
+            $timelineEventId,
+            $direction,
+        );
     }
 
     public function handleExport(): StreamedResponse

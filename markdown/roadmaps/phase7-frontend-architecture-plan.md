@@ -243,6 +243,42 @@ All Livewire properties, actions, validation messages, collections, option lists
 
 **Exact next continuation point:** Continue with one substantial workspace section if further frontend reduction is required, or begin a separately scoped backend responsibility extraction for the Workspace Livewire query/action surface.
 
+### Shot 4 — Backend workspace decomposition
+
+**Status:** Complete
+
+Four cohesive persistence responsibilities were extracted from `app/Livewire/Pages/Novels/Workspace.php`:
+
+1. `ChapterSceneMutationAction` owns chapter and scene updates, ordering, movement between chapters, quick-edit persistence, and transactional scene/chapter deletion.
+2. `CharacterMutationAction` owns character creation/attachment, identity/personality persistence, motivations, arcs, relationships, and detachment.
+3. `WorldbuildingMutationAction` owns setting and world-entity creation/update/deletion/attachment plus setting attributes.
+4. `TimelineMutationAction` owns timeline and chronology event creation, update, deletion, attachment, ordering, and scene/event synchronization.
+
+`Workspace.php` retains public Livewire state, authorization, validation, modal/UI state, notifications, selection transitions, and revision orchestration. Public Livewire method names and frontend bindings remain unchanged.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,953 | 1,749 |
+| Existing Actions | 3 | 7 |
+| Existing Queries | 5 | 5 |
+| New extracted classes | 0 | 4 |
+| Net lines removed from `Workspace.php` | — | 204 |
+
+New class line counts:
+
+| File | Lines |
+| --- | ---: |
+| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterSceneMutationAction.php` | 150 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/CharacterMutationAction.php` | 126 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/WorldbuildingMutationAction.php` | 110 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/TimelineMutationAction.php` | 117 |
+
+**Verified:** PHP syntax checks passed for `Workspace.php` and all four new Action classes. `vendor/bin/pint --test app/Livewire/Pages/Novels/Workspace.php app/Livewire/Pages/Novels/Workspace/Actions` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** Storyline mutations, manuscript editor persistence, premise/book-info persistence, and import/export orchestration remain cohesive extraction candidates. The remaining component is still larger than the 100–300-line architectural target.
+
+**Exact next continuation point:** Extract storyline plus manuscript editor persistence in the next backend shot, or extract import/export orchestration if editor persistence dependencies prove too coupled.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
