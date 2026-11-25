@@ -4,6 +4,7 @@ namespace App\Livewire\Pages\Novels;
 
 use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
+use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
@@ -931,29 +932,8 @@ class Workspace extends Component
             'newChapterTitle' => 'required|string|max:255',
         ]);
 
-        $chapter = DB::transaction(function () {
-            $maxOrder = (int) ($this->novel->chapters()->whereNull('parent_id')->max('sort_order') ?? 0);
-            $slug = Str::slug($this->newChapterTitle) . '-' . uniqid();
-
-            $created = Chapter::create([
-                'novel_id' => $this->novel->id,
-                'title' => $this->newChapterTitle,
-                'slug' => $slug,
-                'sort_order' => $maxOrder + 1,
-                'status' => 'draft',
-            ]);
-
-            // Auto-create initial scene for immediate writing
-            $scene = Scene::create([
-                'chapter_id' => $created->id,
-                'title' => 'Scene 1',
-                'sort_order' => 1,
-                'status' => 'idea',
-                'word_count' => 0,
-            ]);
-
-            return ['chapter' => $created, 'scene' => $scene];
-        });
+        $chapter = app(ChapterCreationAction::class)
+            ->createWithInitialScene($this->novel, $this->newChapterTitle);
 
         $this->newChapterTitle = '';
         $this->showNewChapterModal = false;

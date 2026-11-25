@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
+use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
@@ -379,6 +380,37 @@ class NovelWorkspaceTest extends TestCase
         // Verify scene was auto-created
         $this->assertDatabaseHas('scenes', [
             'chapter_id' => $chapter->id,
+            'title' => 'Scene 1',
+        ]);
+    }
+
+    public function test_chapter_creation_action_creates_chapter_and_initial_scene_transactionally(): void
+    {
+        Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Existing Chapter',
+            'slug' => 'existing-chapter',
+            'sort_order' => 3,
+            'status' => 'draft',
+        ]);
+
+        $created = app(ChapterCreationAction::class)
+            ->createWithInitialScene($this->novel, 'Chapter 2: The Discovery');
+
+        $this->assertSame('Chapter 2: The Discovery', $created['chapter']->title);
+        $this->assertSame(4, $created['chapter']->sort_order);
+        $this->assertSame('draft', $created['chapter']->status);
+        $this->assertSame('Scene 1', $created['scene']->title);
+        $this->assertSame(1, $created['scene']->sort_order);
+        $this->assertSame($created['chapter']->id, $created['scene']->chapter_id);
+        $this->assertDatabaseHas('chapters', [
+            'id' => $created['chapter']->id,
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 2: The Discovery',
+        ]);
+        $this->assertDatabaseHas('scenes', [
+            'id' => $created['scene']->id,
+            'chapter_id' => $created['chapter']->id,
             'title' => 'Scene 1',
         ]);
     }

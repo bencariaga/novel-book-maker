@@ -569,6 +569,39 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 Browser-level visual and accessibility verification was not performed.
 
+### Chapter creation persistence action extraction
+
+- Starting state: branch `main`, commit `366d7bb5fabcf29a819fc650e6371699f7065187`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
+- Audited chapter creation, scene creation, editor save, autosave, revisions, validation, transactions, and relationship synchronization.
+- Selected the smallest safe persistence boundary: creating a top-level chapter together with its initial `Scene 1` in one transaction.
+- Added `app/Livewire/Pages/Novels/Workspace/Actions/ChapterCreationAction.php`.
+- The action receives a `Novel` and title, calculates the next top-level chapter order, creates the unique-slug chapter, and creates the initial scene with existing defaults inside one database transaction.
+- `Workspace::createChapter()` retains authorization, revision checks, quiet-save flushing, Livewire validation, modal/reset state, editor selection, and notifications.
+- No editor save, scene save, reorder, delete, relationship, migration, or Blade behavior was moved or changed.
+- Extended `test_workspace_livewire_can_create_chapter_and_scene()` and added `test_chapter_creation_action_creates_chapter_and_initial_scene_transactionally()` to verify Livewire integration and direct action behavior.
+
+#### Chapter creation action verification
+
+| Command | Actual result |
+| --- | --- |
+| PHP syntax checks | Passed for modified PHP files |
+| Focused chapter/scene/revision tests | Passed: 6 tests / 26 assertions |
+| Neighboring chapter/scene/editor tests | Passed: 9 tests / 35 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 61 tests / 567 assertions |
+| `php artisan test` | Passed: 110 tests / 774 assertions |
+| `vendor/bin/pint --test` | Passed for modified PHP files |
+| `git diff --check` | Passed |
+
+Line-count comparison using `Get-Content | Measure-Object -Line`:
+
+| File | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `app/Livewire/Pages/Novels/Workspace.php` | 1,984 | 1,967 | -17 |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterCreationAction.php` | N/A | 38 lines | New action class |
+
+Browser-level visual and accessibility verification was not performed.
+
 ### Remaining render-data audit — no further extraction
 
 - Starting state: branch `main`, commit `22ea6845ef6bf3683eee4039a7eea49bb80c74c5`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.
