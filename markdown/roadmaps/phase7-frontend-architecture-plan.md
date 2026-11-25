@@ -156,6 +156,33 @@ Worktree status: clean at `b3b5805`; `git diff --check` passed.
 | `npm run build`                        | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
 | `git diff --check`                     | Passed                                                                 |
 
+### Shot 1 — Bulk workspace blade decomposition
+
+**Status:** Complete
+
+The first bulk extraction moved three cohesive workspace sections out of the monolithic root Blade:
+
+1. The manuscript editor writing surface moved to `resources/views/components/organisms/workspace/editor-canvas.blade.php`, reusing `editor-structure.blade.php` and `editor-inspector.blade.php`.
+2. The character development master-detail workspace moved to `resources/views/components/organisms/workspace/character-workspace.blade.php`, reusing all six character subtab organisms.
+3. The worldbuilding master-detail workspace moved to `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php`, reusing `world-location-attributes.blade.php`, `world-location-connected-scenes.blade.php`, and `world-encyclopedia-grid.blade.php`.
+
+The existing Livewire properties, actions, validation, DOM ownership, conditional rendering, loops, `wire:*` directives, and Alpine state were preserved in their original markup. No PHP application logic was changed.
+
+| File | Before | After | Lines removed |
+| --- | ---: | ---: | ---: |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 854 | 688 |
+| `resources/views/components/organisms/workspace/editor-canvas.blade.php` | 0 | 244 | — |
+| `resources/views/components/organisms/workspace/character-workspace.blade.php` | 0 | 233 | — |
+| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` | 0 | 316 | — |
+
+**Extraction metrics:** 3 substantial sections extracted; 11 existing specialized organism boundaries reused across the three sections; 3 new organism files created.
+
+**Verified:** `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** The workspace root still contains the modal and dialog group, which is the largest remaining presentation block, plus the top-level saving overlay and any remaining tab-scoped shell markup. The modal group should be decomposed next by cohesive domain groups (chapter/corkboard, character, setting/world, and timeline/storyline), rather than by trivial individual fields.
+
+**Exact next continuation point:** Extract the remaining dialog cluster under several substantial workspace organisms or create an editor-writing shell that is then accompanied by a modal/dialog composition organism, while preserving the Livewire root and modal placement.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
