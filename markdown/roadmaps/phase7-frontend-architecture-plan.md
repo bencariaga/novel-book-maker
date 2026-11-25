@@ -183,6 +183,35 @@ The existing Livewire properties, actions, validation, DOM ownership, conditiona
 
 **Exact next continuation point:** Extract the remaining dialog cluster under several substantial workspace organisms or create an editor-writing shell that is then accompanied by a modal/dialog composition organism, while preserving the Livewire root and modal placement.
 
+### Shot 2 — Modal cluster recovery and extraction
+
+**Status:** Complete
+
+The interrupted editor/character/worldbuilding partial work was recovered and verified intact in the working tree. The remaining workspace modal/dialog cluster was then moved from the root Blade into `resources/views/components/organisms/workspace/modals.blade.php`.
+
+The modal organism owns the complete presentation cluster for quick-edit cards, chapters, storylines, characters, settings/world entities, timelines, timeline events, and franchise-event linking. All modal visibility state, selected record values, collections, and the existing editor revision are passed explicitly. Livewire model/action bindings remain on the original `Workspace` component scope, preserving modal placement and behavior.
+
+| File | Before | After | Lines removed |
+| --- | ---: | ---: | ---: |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 854 | 194 | 660 |
+| `resources/views/components/organisms/workspace/modals.blade.php` | 0 | 712 | — |
+
+The recovered editor, character, and worldbuilding organisms remain:
+
+| File | Line count |
+| --- | ---: |
+| `resources/views/components/organisms/workspace/editor-canvas.blade.php` | 244 |
+| `resources/views/components/organisms/workspace/character-workspace.blade.php` | 233 |
+| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` | 316 |
+
+**Extraction metrics:** 1 additional substantial section extracted; 660 meaningful lines removed from the root in this shot; 688 lines removed in Shot 1. Combined root reduction from 1,542 lines to 194 lines is 1,348 lines. Three existing workspace sections and the complete modal cluster are now delegated.
+
+**Verified:** `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `git diff --check` passed. No PHP application logic or backend files changed.
+
+**Remaining opportunities:** The root is already within the 100–300-line target. Remaining decomposition can focus on cohesive but smaller root chrome or a backend responsibility extraction if another bulk frontend pass is desired.
+
+**Exact next continuation point:** Improve the modal organism further by splitting it into domain-specific modals only if independent contracts reduce coupling, or begin a substantial backend responsibility extraction for workspace queries/actions rather than manufacturing trivial Blade wrappers.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
