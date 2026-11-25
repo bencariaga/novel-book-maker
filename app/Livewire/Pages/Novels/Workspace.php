@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Novels;
 use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
@@ -642,19 +643,10 @@ class Workspace extends Component
             $wordCount = $this->calculateWordCount($this->editorContent);
 
             try {
-                DB::transaction(function () use ($scene, $wordCount, $povId, $settingId, $eventId, $validStorylineIds) {
-                    $freshScene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-                        ->whereKey($scene->id)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if (!$freshScene) {
-                        throw ValidationException::withMessages([
-                            'editorTitle' => 'The scene was deleted before it could be saved.',
-                        ]);
-                    }
-
-                    $freshScene->update([
+                app(SceneUpdateAction::class)->update(
+                    $this->novel,
+                    $scene->id,
+                    [
                         'title' => $this->editorTitle,
                         'content' => $this->editorContent,
                         'summary' => $this->editorSummary,
@@ -666,10 +658,9 @@ class Workspace extends Component
                         'event_id' => $eventId,
                         'target_words' => $this->editorTargetWords ?: null,
                         'word_count' => $wordCount,
-                    ]);
-
-                    $freshScene->storylines()->sync($validStorylineIds);
-                });
+                    ],
+                    $validStorylineIds,
+                );
             } catch (Throwable $exception) {
                 if ($exception instanceof ValidationException) {
                     $this->saveStatus = 'error';

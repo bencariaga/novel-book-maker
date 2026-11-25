@@ -569,6 +569,43 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 Browser-level visual and accessibility verification was not performed.
 
+### Scene persistence audit and update extraction
+
+- Starting state: branch `main`, current HEAD `819cfed`; the worktree had no existing staged, unstaged, or untracked changes.
+- Audited `Workspace.php` scene selection, editor save, revision checks, quiet-save coordination, scene creation, and scene update paths; `ChapterCreationAction.php`; `ChapterSceneQuery.php`; `Chapter`/`Scene` relationships; scene and pivot migrations; architecture rules; and scene/revision/ordering tests.
+- Scene creation remains in `Workspace.php`. It is a small append operation: resolve an owned chapter, calculate the next `sort_order`, provide the default title, and insert one scene. It does not perform a second related write or represent a larger independently reusable persistence responsibility.
+- Scene editor updates had a cohesive persistence boundary: re-lock the scene under the novel ownership scope, update the editor attributes, and synchronize storyline pivots in one transaction. Extracted `SceneUpdateAction` to own that database operation.
+- `SceneUpdateAction` accepts `Novel`, scene ID, persistence attributes, and validated storyline IDs. It re-fetches and locks the owned scene, preserves the deleted-before-save `ValidationException` contract, updates the scene, and synchronizes pivots atomically.
+- `Workspace.php` retains authorization, revision/stale-save checks, Livewire validation, relational ownership validation, word counting, save status/error feedback, quiet-save handling, and UI/state transitions.
+- Frontend audit found no worthwhile additional extraction. `workspace.blade.php` is already substantially modularized and its remaining editor/corkboard/other sections have substantial parent-state, Alpine, or Livewire identity dependencies. No Blade file was changed.
+- Added a direct `SceneUpdateAction` regression test covering scene fields and storyline pivot replacement.
+- Preserved scene-to-chapter relationships, manuscript/timeline separation, scene ordering, quiet saves, stale revisions, authorization, and existing validation behavior.
+
+#### Scene persistence verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused scene creation/update/revision/autosave filter | Passed: 6 tests / 23 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 62 tests / 572 assertions |
+| `php artisan test` | Passed: 111 tests / 779 assertions |
+| PHP syntax checks | Passed for `Workspace.php`, `SceneUpdateAction.php`, and `NovelWorkspaceTest.php` |
+| Laravel Pint | Passed for changed PHP files |
+| `git diff --check` | Passed |
+
+Line-count comparison using `Get-Content | Measure-Object -Line`:
+
+| File | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `app/Livewire/Pages/Novels/Workspace.php` | 2,485 | 2,476 | -9 |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,620 | 1,620 | 0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/SceneUpdateAction.php` | N/A | 36 | New extracted Action |
+
+No commit was created.
+
+### Updated continuation point — after scene persistence audit
+
+The next highest-value modularization target is scene creation if and only if a second independently meaningful persistence concern emerges. Otherwise continue with the Character/POV render-data assembly in `render()` because it is an existing tab-scoped query responsibility with a clear contract. It should be extracted only as a dedicated character query class if it preserves `characters`, `selectedCharacter`, `characterPovSceneCounts`, and `characterPovScenes` without moving public Livewire state or actions.
+
 ### Chapter creation persistence action extraction
 
 - Starting state: branch `main`, commit `366d7bb5fabcf29a819fc650e6371699f7065187`. The worktree was clean with no staged, unstaged, or untracked changes, and `git diff --check` passed.

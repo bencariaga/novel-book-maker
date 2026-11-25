@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
@@ -27,6 +28,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -282,9 +284,9 @@ class NovelWorkspaceTest extends TestCase
             '',
             null,
         );
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['settings']);
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['cultures']);
-        $this->assertInstanceOf(\Illuminate\Support\Collection::class, $activeData['magicSystems']);
+        $this->assertInstanceOf(Collection::class, $activeData['settings']);
+        $this->assertInstanceOf(Collection::class, $activeData['cultures']);
+        $this->assertInstanceOf(Collection::class, $activeData['magicSystems']);
     }
 
     public function test_workspace_loads_storyline_scene_data_only_for_relevant_tabs(): void
@@ -412,6 +414,65 @@ class NovelWorkspaceTest extends TestCase
             'id' => $created['scene']->id,
             'chapter_id' => $created['chapter']->id,
             'title' => 'Scene 1',
+        ]);
+    }
+
+    public function test_scene_update_action_updates_scene_and_storyline_pivot_transactionally(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Original Scene',
+            'content' => 'Original content',
+            'sort_order' => 1,
+        ]);
+        $oldStoryline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Old Thread',
+            'sort_order' => 1,
+        ]);
+        $newStoryline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'New Thread',
+            'sort_order' => 2,
+        ]);
+        $scene->storylines()->attach($oldStoryline->id);
+
+        $updated = app(SceneUpdateAction::class)->update(
+            $this->novel,
+            $scene->id,
+            [
+                'title' => 'Updated Scene',
+                'content' => 'Updated content',
+                'summary' => 'Updated summary',
+                'notes' => 'Updated notes',
+                'status' => 'draft',
+                'importance' => 3,
+                'pov_character_id' => null,
+                'setting_id' => null,
+                'event_id' => null,
+                'target_words' => 1000,
+                'word_count' => 2,
+            ],
+            [$newStoryline->id],
+        );
+
+        $this->assertSame('Updated Scene', $updated->title);
+        $this->assertSame('Updated content', $updated->content);
+        $this->assertSame([$newStoryline->id], $updated->storylines()->pluck('storylines.id')->all());
+        $this->assertDatabaseHas('scenes', [
+            'id' => $scene->id,
+            'title' => 'Updated Scene',
+            'word_count' => 2,
+        ]);
+        $this->assertDatabaseMissing('scene_storylines', [
+            'scene_id' => $scene->id,
+            'storyline_id' => $oldStoryline->id,
         ]);
     }
 
