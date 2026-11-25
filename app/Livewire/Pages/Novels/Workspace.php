@@ -7,11 +7,11 @@ use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
@@ -27,7 +27,6 @@ use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -640,7 +639,7 @@ class Workspace extends Component
             $wordCount = $this->calculateWordCount($this->editorContent);
 
             try {
-                app(SceneUpdateAction::class)->update(
+                app(ManuscriptEditorPersistenceAction::class)->saveScene(
                     $this->novel,
                     $scene->id,
                     [
@@ -699,26 +698,17 @@ class Workspace extends Component
             }
 
             try {
-                DB::transaction(function () use ($chapter) {
-                    $freshChapter = Chapter::whereKey($chapter->id)
-                        ->where('novel_id', $this->novel->id)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if (!$freshChapter) {
-                        throw ValidationException::withMessages([
-                            'editorTitle' => 'The chapter was deleted before it could be saved.',
-                        ]);
-                    }
-
-                    $freshChapter->update([
+                app(ManuscriptEditorPersistenceAction::class)->saveChapter(
+                    $this->novel,
+                    $chapter->id,
+                    [
                         'title' => $this->editorTitle,
                         'content' => $this->editorContent,
                         'summary' => $this->editorSummary,
                         'notes' => $this->editorNotes,
                         'status' => $this->editorStatus,
-                    ]);
-                });
+                    ],
+                );
             } catch (Throwable $exception) {
                 if ($exception instanceof ValidationException) {
                     $this->saveStatus = 'error';

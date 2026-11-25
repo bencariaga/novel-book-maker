@@ -307,6 +307,26 @@ Confirmed-unused model imports were removed from `Workspace.php`: `Character`, `
 
 **Exact next continuation point:** Extract manuscript editor persistence with revision-aware scene/chapter save coordination, or extract import/export orchestration if editor save dependencies remain intentionally component-owned.
 
+### Manuscript editor persistence extraction
+
+**Status:** Complete
+
+The starting `Workspace.php` line count was 1,740. Manuscript persistence was extracted into `app/Livewire/Pages/Novels/Workspace/Actions/ManuscriptEditorPersistenceAction.php`.
+
+The Action owns transactional owned-chapter updates and scene persistence through the existing `SceneUpdateAction`, preserving lock, stale-deleted, and storyline-synchronization behavior. `Workspace.php` retains Livewire authorization, component validation, stale revision checks, relationship ownership validation, save status, notifications, browser events, and UI coordination.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,740 | 1,732 |
+| Net lines removed | — | 8 |
+| New Action lines | 0 | 40 |
+
+**Verified:** PHP syntax checks passed. Laravel Pint passed for relevant PHP files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `npm run build` passed. The full `php artisan test` suite passed sequentially with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** premise/book-info persistence and import/export orchestration remain cohesive Livewire responsibilities.
+
+**Exact next continuation point:** Extract import/export orchestration if manuscript persistence has no remaining coupled coordination, or extract premise/book-info persistence as the next standalone domain responsibility.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
