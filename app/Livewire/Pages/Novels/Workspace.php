@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Novels;
 use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
@@ -1038,18 +1039,8 @@ class Workspace extends Component
             return;
         }
 
-        $scene = DB::transaction(function () use ($chapter) {
-            $maxOrder = (int) ($chapter->scenes()->max('sort_order') ?? 0);
-            $title = trim($this->newSceneTitle) ?: 'Scene ' . ($maxOrder + 1);
-
-            return Scene::create([
-                'chapter_id' => $chapter->id,
-                'title' => $title,
-                'sort_order' => $maxOrder + 1,
-                'status' => 'idea',
-                'word_count' => 0,
-            ]);
-        });
+        $scene = app(SceneCreationAction::class)
+            ->create($chapter, $this->newSceneTitle);
 
         $this->newSceneTitle = '';
         $this->showNewSceneModal = false;

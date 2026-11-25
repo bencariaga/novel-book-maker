@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
 use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
@@ -474,6 +475,42 @@ class NovelWorkspaceTest extends TestCase
             'scene_id' => $scene->id,
             'storyline_id' => $oldStoryline->id,
         ]);
+    }
+
+    public function test_scene_creation_action_appends_owned_scene_with_default_or_custom_title(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 1',
+            'sort_order' => 1,
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene 3',
+            'sort_order' => 3,
+        ]);
+
+        $created = app(SceneCreationAction::class)
+            ->create($chapter, 'Custom Scene');
+
+        $this->assertSame($chapter->id, $created->chapter_id);
+        $this->assertSame('Custom Scene', $created->title);
+        $this->assertSame(4, $created->sort_order);
+        $this->assertSame('idea', $created->status);
+        $this->assertSame(0, $created->word_count);
+
+        $defaulted = app(SceneCreationAction::class)
+            ->create($chapter, '   ');
+
+        $this->assertSame('Scene 5', $defaulted->title);
+        $this->assertSame(5, $defaulted->sort_order);
+        $this->assertDatabaseCount('scenes', 4);
     }
 
     public function test_deleting_chapter_eager_loads_scenes_before_deleting_them(): void

@@ -569,6 +569,41 @@ The next recommended candidate is the standalone **Premise & Story Development**
 
 Browser-level visual and accessibility verification was not performed.
 
+### Editor/chapter/scene save workflow modularization
+
+- Starting state: branch `main`, HEAD `397ee50`; existing Scene Update and Chapter Creation Action work was already committed and remained intact, with no staged or uncommitted changes.
+- Audited `Workspace.php` save entry points, Blade save bindings, chapter/scene creation and update methods, revision checks, quiet-save flushing, `ChapterCreationAction`, `SceneUpdateAction`, chapter/scene relationships, migrations, policies, and relevant `NovelWorkspaceTest` coverage.
+- Extracted exactly one additional persistence responsibility: `SceneCreationAction`. It owns chapter-scoped next-order calculation, default/custom title resolution, and transactional scene insertion.
+- `Workspace::createScene()` retains authorization, stale-revision checks, pending editor quiet-save flushing, owned-chapter lookup, Livewire state, modal/reset behavior, editor selection, and UI feedback.
+- Added direct action coverage for custom/default titles and next sort-order calculation, alongside existing Livewire integration and revision/autosave coverage.
+- Blade remained unchanged; no Livewire directives, autosave triggers, revision bindings, or Alpine behavior was modified.
+- Existing scene-to-chapter relationships, manuscript/timeline separation, scene ordering, and duplicate prevention behavior remain unchanged.
+
+#### Save workflow verification
+
+| Command | Actual result |
+| --- | --- |
+| Focused chapter/scene save, autosave, revision, and relationship tests | Passed: 8 tests / 36 assertions |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 63 tests / 580 assertions |
+| `php artisan test` | Passed: 112 tests / 787 assertions |
+| PHP syntax checks | Passed for `Workspace.php`, `SceneCreationAction.php`, and `NovelWorkspaceTest.php` |
+| `vendor/bin/pint --test` for modified PHP files | Passed |
+| `git diff --check` | Passed |
+
+Line-count comparison:
+
+| File | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `app/Livewire/Pages/Novels/Workspace.php` | 2,476 | 2,467 | -9 |
+| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,620 | 1,620 | 0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/SceneCreationAction.php` | N/A | 26 | New extracted Action |
+
+No commit was created.
+
+### Updated continuation point — after scene creation extraction
+
+The next highest-value target is a chapter editor update action only if modal title updates and full editor saves can share an explicit ownership-scoped contract. Chapter save currently remains small and component-adjacent, while scene update and scene/chapter creation persistence are already separated. Alternatively, audit the Character/POV render-data assembly for tab-scoped query extraction.
+
 ### Scene persistence audit and update extraction
 
 - Starting state: branch `main`, current HEAD `819cfed`; the worktree had no existing staged, unstaged, or untracked changes.
