@@ -8,6 +8,7 @@ use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
@@ -17,19 +18,10 @@ use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
-use App\Models\Character;
-use App\Models\Culture;
 use App\Models\Event;
-use App\Models\Item;
-use App\Models\Language;
-use App\Models\MagicSystem;
 use App\Models\Novel;
-use App\Models\Organization;
-use App\Models\Religion;
 use App\Models\Scene;
 use App\Models\Setting;
-use App\Models\Species;
-use App\Models\Technology;
 use App\Models\Timeline;
 use App\Services\ExportService;
 use App\Services\ImportService;
@@ -1153,13 +1145,12 @@ class Workspace extends Component
             'newStorylineColor' => 'required|string|max:30',
         ]);
 
-        $maxOrder = (int) ($this->novel->storylines()->max('sort_order') ?? 0);
-        $this->novel->storylines()->create([
-            'title' => $this->newStorylineTitle,
-            'color' => $this->newStorylineColor,
-            'description' => $this->newStorylineDescription,
-            'sort_order' => $maxOrder + 1,
-        ]);
+        app(StorylineMutationAction::class)->create(
+            $this->novel,
+            $this->newStorylineTitle,
+            $this->newStorylineColor,
+            $this->newStorylineDescription,
+        );
 
         $this->newStorylineTitle = '';
         $this->newStorylineDescription = '';
@@ -1191,12 +1182,13 @@ class Workspace extends Component
             return;
         }
 
-        $storyline = $this->novel->storylines()->findOrFail($this->editingStorylineId);
-        $storyline->update([
-            'title' => $this->editStorylineTitle,
-            'color' => $this->editStorylineColor,
-            'description' => $this->editStorylineDescription,
-        ]);
+        app(StorylineMutationAction::class)->update(
+            $this->novel,
+            $this->editingStorylineId,
+            $this->editStorylineTitle,
+            $this->editStorylineColor,
+            $this->editStorylineDescription,
+        );
 
         $this->showEditStorylineModal = false;
         $this->editingStorylineId = null;
@@ -1205,9 +1197,7 @@ class Workspace extends Component
     public function deleteStoryline(int $storylineId): void
     {
         $this->authorize('update', $this->novel);
-
-        $storyline = $this->novel->storylines()->findOrFail($storylineId);
-        $storyline->delete();
+        app(StorylineMutationAction::class)->delete($this->novel, $storylineId);
     }
 
     public function createCharacter(): void

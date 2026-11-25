@@ -279,6 +279,34 @@ New class line counts:
 
 **Exact next continuation point:** Extract storyline plus manuscript editor persistence in the next backend shot, or extract import/export orchestration if editor persistence dependencies prove too coupled.
 
+### Shot 2 — Backend correctness and storyline extraction
+
+**Status:** Complete
+
+The starting `Workspace.php` line count was 1,749. The configured PHPStan analysis initially reported four incomplete match expressions: two in `CharacterMutationAction` and two in `WorldbuildingMutationAction`. Legitimate inputs are constrained by existing component validation, while direct invalid Action inputs were not type-constrained. Explicit `default` branches now throw `InvalidArgumentException` for unsupported values, preserving correct rejection instead of relying on broad types or suppression.
+
+Confirmed-unused model imports were removed from `Workspace.php`: `Character`, `Culture`, `Item`, `Language`, `MagicSystem`, `Organization`, `Religion`, `Species`, and `Technology`. PHP6613-style `workspaceViewData()` inference was not reproduced by the repository's configured PHPStan level 5 analysis; no structural split was added because the existing query delegation and explicit view variable assembly remain coherent.
+
+`StorylineMutationAction` now owns storyline creation, update, and deletion. `Workspace.php` retains Livewire authorization, validation, modal/edit state, and UI feedback.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,749 | 1,740 |
+| Existing Actions | 7 | 8 |
+| Existing Queries | 5 | 5 |
+| New extracted classes | 0 | 1 |
+| Net lines removed from `Workspace.php` | — | 9 |
+
+| File | Responsibility | Lines |
+| --- | --- | ---: |
+| `app/Livewire/Pages/Novels/Workspace/Actions/StorylineMutationAction.php` | Storyline create/update/delete mutations | 31 |
+
+**Verified:** PHP syntax checks passed for all modified/new PHP files. Laravel Pint passed for `Workspace.php` and the Workspace Actions directory. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `npm run build` passed and restored the missing Vite manifest. The full `php artisan test` suite then passed with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** Manuscript editor persistence, premise/book-info persistence, and import/export orchestration remain cohesive backend responsibilities. `workspaceViewData()` remains delegated through existing Query classes and needs no speculative split.
+
+**Exact next continuation point:** Extract manuscript editor persistence with revision-aware scene/chapter save coordination, or extract import/export orchestration if editor save dependencies remain intentionally component-owned.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

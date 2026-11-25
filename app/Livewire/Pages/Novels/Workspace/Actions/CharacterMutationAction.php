@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Novels\Workspace\Actions;
 use App\Models\Character;
 use App\Models\Novel;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class CharacterMutationAction
 {
@@ -95,6 +96,7 @@ class CharacterMutationAction
             'value' => $character->values()->create(compact('title', 'description')),
             'strength' => $character->strengths()->create(compact('title', 'description')),
             'flaw' => $character->flaws()->create(compact('title', 'description')),
+            default => throw new InvalidArgumentException("Unsupported character motivation type: {$type}"),
         };
     }
 
@@ -108,6 +110,7 @@ class CharacterMutationAction
             'value' => $character->values()->whereKey($id)->delete(),
             'strength' => $character->strengths()->whereKey($id)->delete(),
             'flaw' => $character->flaws()->whereKey($id)->delete(),
+            default => throw new InvalidArgumentException("Unsupported character motivation type: {$type}"),
         };
     }
 

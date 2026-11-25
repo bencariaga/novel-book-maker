@@ -14,6 +14,7 @@ use App\Models\Species;
 use App\Models\Technology;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class WorldbuildingMutationAction
 {
@@ -108,6 +109,7 @@ class WorldbuildingMutationAction
             'item' => Item::create($data),
             'technology' => Technology::create($data),
             'magic_system' => MagicSystem::create($data),
+            default => throw new InvalidArgumentException("Unsupported world entity type: {$type}"),
         };
     }
 
@@ -123,6 +125,7 @@ class WorldbuildingMutationAction
             'item' => Item::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
             'technology' => Technology::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
             'magic_system' => MagicSystem::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            default => throw new InvalidArgumentException("Unsupported world entity category: {$category}"),
         };
     }
 }
