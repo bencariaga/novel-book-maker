@@ -212,6 +212,37 @@ The recovered editor, character, and worldbuilding organisms remain:
 
 **Exact next continuation point:** Improve the modal organism further by splitting it into domain-specific modals only if independent contracts reduce coupling, or begin a substantial backend responsibility extraction for workspace queries/actions rather than manufacturing trivial Blade wrappers.
 
+### Shot 3 — Bulk modal decomposition
+
+**Status:** Complete
+
+The 712-line workspace modal organism was decomposed into five cohesive domain organisms and a 61-line composition orchestrator:
+
+1. `resources/views/components/organisms/workspace/manuscript-modals.blade.php` owns quick-edit card and chapter create/edit dialogs.
+2. `resources/views/components/organisms/workspace/storyline-modals.blade.php` owns storyline create/edit dialogs.
+3. `resources/views/components/organisms/workspace/character-modals.blade.php` owns character create and franchise-character attachment dialogs.
+4. `resources/views/components/organisms/workspace/world-modals.blade.php` owns setting create/attach and world-entity dialogs.
+5. `resources/views/components/organisms/workspace/timeline-modals.blade.php` owns timeline create/edit, timeline-event create, and franchise-event attachment dialogs.
+
+All Livewire properties, actions, validation messages, collections, option lists, modal visibility conditions, confirmation text, and fixed HTML/Tailwind structure were preserved. The parent workspace Blade remains a lightweight composition root and no PHP application logic changed.
+
+| File | Before | After | Lines relocated/removed |
+| --- | ---: | ---: | ---: |
+| `resources/views/components/organisms/workspace/modals.blade.php` | 712 | 61 | 651 |
+| `resources/views/components/organisms/workspace/manuscript-modals.blade.php` | 0 | 109 | 109 |
+| `resources/views/components/organisms/workspace/storyline-modals.blade.php` | 0 | 56 | 56 |
+| `resources/views/components/organisms/workspace/character-modals.blade.php` | 0 | 84 | 84 |
+| `resources/views/components/organisms/workspace/world-modals.blade.php` | 0 | 107 | 107 |
+| `resources/views/components/organisms/workspace/timeline-modals.blade.php` | 0 | 156 | 156 |
+
+**Extraction metrics:** 5 substantial modal domains extracted; 651 meaningful lines relocated from the modal monolith; the orchestrator retains 61 lines. The resulting modal components are 56–156 lines each. Fourteen existing modal visibility boundaries remain represented across the domain components.
+
+**Verified:** `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. The full `php artisan test` suite passed with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** The workspace root and modal orchestrator are now compact. Other oversized organisms remain candidates for later focused extraction only where a cohesive responsibility is already clear; no remaining root detail is deliberately oversized.
+
+**Exact next continuation point:** Continue with one substantial workspace section if further frontend reduction is required, or begin a separately scoped backend responsibility extraction for the Workspace Livewire query/action surface.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
