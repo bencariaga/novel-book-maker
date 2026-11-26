@@ -16,7 +16,6 @@ use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorkspaceImportExportAction;
 use App\Livewire\Pages\Novels\Workspace\Data\WorkspaceViewDataBuilder;
 use App\Models\Chapter;
-use App\Models\Event;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
@@ -493,7 +492,8 @@ class Workspace extends Component
             }
         }
 
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        $chapter = app(ManuscriptEditorPersistenceAction::class)
+            ->findOwnedChapter($this->novel, $chapterId);
         if (!$chapter) {
             return;
         }
@@ -535,9 +535,8 @@ class Workspace extends Component
             }
         }
 
-        $scene = Scene::with('storylines')
-            ->whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($sceneId);
+        $scene = app(ManuscriptEditorPersistenceAction::class)
+            ->findOwnedScene($this->novel, $sceneId, true);
 
         if (!$scene) {
             return;
@@ -583,8 +582,8 @@ class Workspace extends Component
         $this->saveStatus = 'saving';
 
         if ($this->selectedSceneId) {
-            $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-                ->find($this->selectedSceneId);
+            $scene = app(ManuscriptEditorPersistenceAction::class)
+                ->findOwnedScene($this->novel, $this->selectedSceneId);
 
             if (!$scene) {
                 $this->saveStatus = 'error';
@@ -619,10 +618,11 @@ class Workspace extends Component
 
             // Validate relational ownership boundaries
             try {
-                $povId = $this->validatePovCharacter();
-                $settingId = $this->validateSetting();
-                $eventId = $this->validateTimelineEvent();
-                $validStorylineIds = $this->validateStorylines();
+                $editorAction = app(ManuscriptEditorPersistenceAction::class);
+                $povId = $editorAction->resolvePovCharacter($this->novel, $this->editorPovCharacterId);
+                $settingId = $editorAction->resolveSetting($this->novel, $this->editorSettingId);
+                $eventId = $editorAction->resolveTimelineEvent($this->novel, $this->editorEventId);
+                $validStorylineIds = $editorAction->resolveStorylines($this->novel, $this->editorStorylineIds);
             } catch (Throwable $exception) {
                 if (!$exception instanceof ValidationException) {
                     throw $exception;
@@ -667,7 +667,8 @@ class Workspace extends Component
                 return false;
             }
         } elseif ($this->selectedChapterId) {
-            $chapter = Chapter::where('novel_id', $this->novel->id)->find($this->selectedChapterId);
+            $chapter = app(ManuscriptEditorPersistenceAction::class)
+                ->findOwnedChapter($this->novel, $this->selectedChapterId);
 
             if (!$chapter) {
                 $this->saveStatus = 'error';
@@ -732,83 +733,6 @@ class Workspace extends Component
         }
 
         return true;
-    }
-
-    protected function validatePovCharacter(): ?int
-    {
-        if (!$this->editorPovCharacterId) {
-            return null;
-        }
-
-        $exists = $this->novel->characters()
-            ->whereKey($this->editorPovCharacterId)
-            ->exists();
-
-        if (!$exists) {
-            throw ValidationException::withMessages([
-                'editorPovCharacterId' => 'The selected POV character is not attached to this novel.',
-            ]);
-        }
-
-        return $this->editorPovCharacterId;
-    }
-
-    protected function validateSetting(): ?int
-    {
-        if (!$this->editorSettingId) {
-            return null;
-        }
-
-        $exists = $this->novel->settings()
-            ->whereKey($this->editorSettingId)
-            ->exists();
-
-        if (!$exists) {
-            throw ValidationException::withMessages([
-                'editorSettingId' => 'The selected setting is not attached to this novel.',
-            ]);
-        }
-
-        return $this->editorSettingId;
-    }
-
-    protected function validateTimelineEvent(): ?int
-    {
-        if (!$this->editorEventId) {
-            return null;
-        }
-
-        $exists = Event::where('franchise_id', $this->novel->franchise_id)
-            ->whereKey($this->editorEventId)
-            ->exists();
-
-        if (!$exists) {
-            throw ValidationException::withMessages([
-                'editorEventId' => 'The selected timeline event is not in this novel franchise.',
-            ]);
-        }
-
-        return $this->editorEventId;
-    }
-
-    protected function validateStorylines(): array
-    {
-        if (empty($this->editorStorylineIds)) {
-            return [];
-        }
-
-        $validIds = $this->novel->storylines()
-            ->whereIn('id', $this->editorStorylineIds)
-            ->pluck('id')
-            ->all();
-
-        if (count(array_unique($this->editorStorylineIds)) !== count($validIds)) {
-            throw ValidationException::withMessages([
-                'editorStorylineIds' => 'One or more selected storylines are not in this novel.',
-            ]);
-        }
-
-        return $validIds;
     }
 
     public function calculateWordCount(?string $text): int

@@ -372,6 +372,33 @@ The PHP language server now reports no PHP6613 diagnostic for `Workspace.php::wo
 
 **Exact next continuation point:** Extract the remaining manuscript selection and save coordination from `Workspace.php` into a dedicated workspace editor state coordinator, or extract the remaining import/export UI orchestration after confirming its public Livewire contract remains component-owned.
 
+### Manuscript editor selection and ownership extraction
+
+**Status:** Complete
+
+The existing `ManuscriptEditorPersistenceAction` was extended to own owned chapter/scene lookup and relationship ownership resolution:
+
+- Finds owned chapters and scenes for editor selection and saving.
+- Resolves POV character, setting, timeline event, and storyline ownership.
+- Preserves the existing validation exception field names and messages.
+- Keeps Livewire component validation, save status, revision checks, notifications, and browser events in `Workspace.php`.
+
+The public methods `selectChapter`, `selectScene`, and `saveEditor` remain unchanged. Their stale-revision behavior and deleted-record handling are preserved.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,605 | 1,546 |
+| Net lines removed | — | 59 |
+| `ManuscriptEditorPersistenceAction` lines | 40 | 112 |
+
+**PHP6613:** The workspace view-data builder remains free of PHP6613 and PHPStan passes. `Workspace.php` has no PHP6613 diagnostic.
+
+**Verified:** PHP syntax checks passed. Laravel Pint passed for relevant PHP files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. Full `php artisan test` passed with 112 tests and 787 assertions. `npm run build` passed. `git diff --check` passed.
+
+**Remaining opportunities:** Character, worldbuilding, timeline, and import/export UI coordination still contain substantial Livewire-facing orchestration. The next meaningful extraction should target one self-contained workspace UI coordination boundary rather than moving public state or Blade contracts.
+
+**Exact next continuation point:** Extract character workspace state population/selection coordination into a narrowly scoped support class or Query, while retaining public Livewire methods and validation in `Workspace.php`.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
