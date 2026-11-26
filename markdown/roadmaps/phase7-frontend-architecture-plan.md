@@ -347,6 +347,31 @@ The parent line count increased slightly because explicit action attribute array
 
 **Exact next continuation point:** Extract import/export orchestration from `Workspace.php`, keeping file upload state and component notifications in Livewire.
 
+### Major workspace orchestration modularization
+
+**Status:** Complete
+
+The actual starting `Workspace.php` line count was 1,733, not the reported 2,176. The current filesystem and Git state were used for all measurements.
+
+View-data assembly was moved from `Workspace.php::workspaceViewData()` into `app/Livewire/Pages/Novels/Workspace/Data/WorkspaceViewDataBuilder.php`. The builder reuses the existing Chapter/Scene, Character, Storyline/Matrix, Worldbuilding, and Timeline Queries. It preserves every existing Blade variable and tab-scoped collection behavior.
+
+Import/export service orchestration was moved into `app/Livewire/Pages/Novels/Workspace/Actions/WorkspaceImportExportAction.php`. Livewire remains responsible for uploaded-file state, component validation, previews, notifications, selection reset, active-tab changes, and streamed download responses.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,733 | 1,605 |
+| Net lines removed | — | 128 |
+| New view-data builder lines | 0 | 231 |
+| New import/export Action lines | 0 | 57 |
+
+The PHP language server now reports no PHP6613 diagnostic for `Workspace.php::workspaceViewData()` or the new view-data builder. The remaining Workspace PHP language-server findings are the existing PHP6602/PHP6616-style inference and global-function suggestions; configured PHPStan passes without errors.
+
+**Verified:** PHP syntax checks passed for modified/new PHP files. Laravel Pint passed for relevant PHP files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. The full `php artisan test` suite passed with 112 tests and 787 assertions. `npm run build` passed. `git diff --check` passed.
+
+**Remaining opportunities:** Persistence and orchestration in character, worldbuilding, timeline, and import/export areas are now delegated, but `Workspace.php` still owns many public Livewire UI properties and domain action methods. The next architectural step should extract a cohesive cross-module selection/state coordinator only if it reduces duplicate state transitions without moving Livewire-specific behavior.
+
+**Exact next continuation point:** Extract the remaining manuscript selection and save coordination from `Workspace.php` into a dedicated workspace editor state coordinator, or extract the remaining import/export UI orchestration after confirming its public Livewire contract remains component-owned.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

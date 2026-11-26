@@ -13,19 +13,14 @@ use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
+use App\Livewire\Pages\Novels\Workspace\Actions\WorkspaceImportExportAction;
+use App\Livewire\Pages\Novels\Workspace\Data\WorkspaceViewDataBuilder;
 use App\Models\Chapter;
 use App\Models\Event;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
 use App\Models\Timeline;
-use App\Services\ExportService;
-use App\Services\ImportService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Str;
@@ -1671,9 +1666,8 @@ class Workspace extends Component
 
         $content = file_get_contents($this->importFile->getRealPath());
         $filename = $this->importFile->getClientOriginalName();
-
-        $service = app(ImportService::class);
-        $this->manuscriptPreview = $service->previewContent($content, $filename);
+        $this->manuscriptPreview = app(WorkspaceImportExportAction::class)
+            ->previewManuscript($content, $filename);
     }
 
     public function commitManuscriptImport(): void
@@ -1685,10 +1679,8 @@ class Workspace extends Component
         }
 
         $content = file_get_contents($this->importFile->getRealPath());
-        $service = app(ImportService::class);
-        $result = $service->importContent($this->novel, $content, [
-            'mode' => $this->importMode,
-        ]);
+        $result = app(WorkspaceImportExportAction::class)
+            ->commitManuscript($this->novel, $content, $this->importMode);
 
         $this->saveNotification = sprintf(
             'Successfully imported %s chapters and %s scenes.',
@@ -1716,8 +1708,7 @@ class Workspace extends Component
         ]);
 
         $content = file_get_contents($this->projectImportFile->getRealPath());
-        $service = app(ImportService::class);
-        $validation = $service->validateProjectJson($content);
+        $validation = app(WorkspaceImportExportAction::class)->validateProject($content);
 
         if (!$validation['valid']) {
             $this->addError('projectImportFile', $validation['error']);
@@ -1737,10 +1728,11 @@ class Workspace extends Component
             return;
         }
 
-        $service = app(ImportService::class);
-        $result = $service->importProject($this->novel, $this->projectPreview['data'], [
-            'mode' => $this->projectImportMode,
-        ]);
+        $result = app(WorkspaceImportExportAction::class)->commitProject(
+            $this->novel,
+            $this->projectPreview['data'],
+            $this->projectImportMode,
+        );
 
         $this->saveNotification = sprintf(
             'Project restored: %s chapters, %s scenes, %s characters.',
@@ -1763,12 +1755,11 @@ class Workspace extends Component
     public function handleProjectExport(): StreamedResponse
     {
         $this->authorize('view', $this->novel);
-
-        $service = app(ExportService::class);
         $safeTitle = Str::slug($this->novel->title ?: 'project');
+        $content = app(WorkspaceImportExportAction::class)->exportProject($this->novel);
 
         return response()->streamDownload(
-            fn () => print ($service->exportProjectJson($this->novel)),
+            fn () => print ($content),
             "{$safeTitle}-project-backup.json",
             ['Content-Type' => 'application/json'],
         );
@@ -1950,8 +1941,6 @@ class Workspace extends Component
     public function handleExport(): StreamedResponse
     {
         $this->authorize('view', $this->novel);
-
-        $service = app(ExportService::class);
         $options = [
             'include_scene_titles' => $this->exportIncludeTitles,
             'include_summary' => $this->exportIncludeSummary,
@@ -1959,27 +1948,27 @@ class Workspace extends Component
             'include_title_page' => $this->exportIncludeTitlePage,
             'chapter_ids' => $this->exportScope === 'selected' ? $this->exportChapterIds : null,
         ];
-
         $safeTitle = Str::slug($this->novel->title ?: 'manuscript');
+        $action = app(WorkspaceImportExportAction::class);
 
         return match ($this->exportFormat) {
             'html' => response()->streamDownload(
-                fn () => print ($service->exportHtml($this->novel, $options)),
+                fn () => print ($action->exportManuscript($this->novel, 'html', $options)),
                 "{$safeTitle}.html",
                 ['Content-Type' => 'text/html'],
             ),
             'txt' => response()->streamDownload(
-                fn () => print ($service->exportPlainText($this->novel, $options)),
+                fn () => print ($action->exportManuscript($this->novel, 'txt', $options)),
                 "{$safeTitle}.txt",
                 ['Content-Type' => 'text/plain'],
             ),
             'docx' => response()->streamDownload(
-                fn () => print ($service->exportDocx($this->novel, $options)),
+                fn () => print ($action->exportManuscript($this->novel, 'docx', $options)),
                 "{$safeTitle}.doc",
                 ['Content-Type' => 'application/msword'],
             ),
             default => response()->streamDownload(
-                fn () => print ($service->exportMarkdown($this->novel, $options)),
+                fn () => print ($action->exportManuscript($this->novel, 'markdown', $options)),
                 "{$safeTitle}.md",
                 ['Content-Type' => 'text/markdown'],
             ),
@@ -1996,180 +1985,43 @@ class Workspace extends Component
      */
     private function workspaceViewData(): array
     {
-        $this->novel->loadMissing('characters');
+        $viewData = app(WorkspaceViewDataBuilder::class)->build($this->novel, [
+            'activeTab' => $this->activeTab,
+            'filterChapterId' => $this->filterChapterId,
+            'filterStatus' => $this->filterStatus,
+            'filterStorylineId' => $this->filterStorylineId,
+            'outlineSearch' => $this->outlineSearch,
+            'selectedCharacterId' => $this->selectedCharacterId,
+            'showQuickEditCardModal' => $this->showQuickEditCardModal,
+            'characterSignificanceFilter' => $this->characterSignificanceFilter,
+            'characterSearch' => $this->characterSearch,
+            'showAttachCharacterModal' => $this->showAttachCharacterModal,
+            'worldSearch' => $this->worldSearch,
+            'showNewSettingModal' => $this->showNewSettingModal,
+            'showNewEventModal' => $this->showNewEventModal,
+            'showAttachSettingModal' => $this->showAttachSettingModal,
+            'selectedSettingId' => $this->selectedSettingId,
+            'selectedTimelineId' => $this->selectedTimelineId,
+            'timelineScope' => $this->timelineScope,
+            'timelineImportanceFilter' => $this->timelineImportanceFilter,
+            'timelineSearch' => $this->timelineSearch,
+            'timelineSortDirection' => $this->timelineSortDirection,
+            'showAttachEventModal' => $this->showAttachEventModal,
+            'selectedChapterId' => $this->selectedChapterId,
+            'editorContent' => $this->editorContent,
+            'premiseOneSentence' => $this->premiseOneSentence,
+            'premiseOneParagraph' => $this->premiseOneParagraph,
+            'premiseOnePage' => $this->premiseOnePage,
+            'fullSynopsis' => $this->fullSynopsis,
+        ]);
 
-        $chapterSceneQuery = app(ChapterSceneQuery::class);
-
-        $chapters = $chapterSceneQuery->chaptersForWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->filterChapterId,
-            $this->filterStatus,
-            $this->filterStorylineId,
-            $this->outlineSearch,
-            $this->selectedCharacterId,
-        );
-
-        $allChapters = $chapterSceneQuery->chapterOptionsForWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->showQuickEditCardModal,
-        );
-
-        $wordCountChapters = $this->novel->chapters()
-            ->select(['id', 'content'])
-            ->with(['scenes' => fn ($query) => $query->select(['id', 'chapter_id', 'content', 'word_count'])])
-            ->get();
-        $selectedChapter = $this->selectedChapterId
-            ? $wordCountChapters->firstWhere('id', $this->selectedChapterId)
-            : null;
-
-        $characterData = app(CharacterWorkspaceQuery::class)->forWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->characterSignificanceFilter,
-            $this->characterSearch,
-            $this->selectedCharacterId,
-            $this->showAttachCharacterModal,
-        );
-        $characters = $characterData['characters'];
-        $selectedCharacter = $characterData['selectedCharacter'];
-        $characterPovSceneCounts = $characterData['characterPovSceneCounts'];
-        $characterPovScenes = $characterData['characterPovScenes'];
-
-        $eventSceneChapters = $this->activeTab === 'timeline' && $this->showNewEventModal
-            ? $this->novel->chapters()
-                ->with(['scenes' => fn ($query) => $query->orderBy('sort_order')])
-                ->orderBy('sort_order')
-                ->get(['id', 'title', 'sort_order'])
-            : collect();
-
-        $franchiseCharacters = $characterData['franchiseCharacters'];
-
-        $storylineData = app(StorylineMatrixQuery::class)->forWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->showNewEventModal,
-            $characters,
-        );
-        $storylines = $storylineData['storylines'];
-        $matrixData = $storylineData['matrixData'];
-
-        $franchiseId = $this->novel->franchise_id;
-        $worldbuildingData = app(WorldbuildingQuery::class)->forWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->showNewSettingModal,
-            $this->showNewEventModal,
-            $this->showAttachSettingModal,
-            $this->worldSearch,
-            $this->selectedSettingId,
-        );
-        $settings = $worldbuildingData['settings'];
-        $franchiseSettings = $worldbuildingData['franchiseSettings'];
-        $selectedSetting = $worldbuildingData['selectedSetting'];
-        $scenesGroupedBySetting = $worldbuildingData['scenesGroupedBySetting'];
-        $cultures = $worldbuildingData['cultures'];
-        $species = $worldbuildingData['species'];
-        $languages = $worldbuildingData['languages'];
-        $religions = $worldbuildingData['religions'];
-        $organizations = $worldbuildingData['organizations'];
-        $items = $worldbuildingData['items'];
-        $technologies = $worldbuildingData['technologies'];
-        $magicSystems = $worldbuildingData['magicSystems'];
-        $worldCounts = $worldbuildingData['worldCounts'];
-
-        $timelineData = app(TimelineQuery::class)->forWorkspace(
-            $this->novel,
-            $this->activeTab,
-            $this->selectedTimelineId,
-            $this->timelineScope,
-            $this->timelineImportanceFilter,
-            $this->timelineSearch,
-            $this->timelineSortDirection,
-        );
-        $timelines = $timelineData['timelines'];
-        $selectedTimelineId = $timelineData['selectedTimelineId'];
-        $selectedTimeline = $timelineData['selectedTimeline'];
-        $timelineEvents = $timelineData['timelineEvents'];
+        $selectedTimelineId = $viewData['_selectedTimelineId'];
+        unset($viewData['_selectedTimelineId']);
 
         if ($selectedTimelineId !== $this->selectedTimelineId) {
             $this->selectedTimelineId = $selectedTimelineId;
         }
 
-        $franchiseEvents = in_array($this->activeTab, ['editor', 'timeline'], true) || $this->showAttachEventModal
-            ? Event::where('franchise_id', $franchiseId)->orderBy('name')->get()
-            : collect();
-
-        $totalWords = $wordCountChapters->sum(function ($chapter) {
-            $chapterDirectWords = $this->calculateWordCount($chapter->content ?? '');
-            $scenesWords = $chapter->scenes->sum(
-                fn ($scene) => $scene->word_count
-                    ?: $this->calculateWordCount($scene->content ?? ''),
-            );
-
-            return $chapterDirectWords + $scenesWords;
-        });
-
-        $progressPercent = $this->novel->target_words > 0
-            ? min(100, round(($totalWords / $this->novel->target_words) * 100))
-            : 0;
-
-        $currentSceneWordCount = $this->calculateWordCount($this->editorContent);
-        $currentSceneCharCount = $this->calculateCharacterCount($this->editorContent);
-
-        // Word counts for premise stages
-        $p1 = $this->calculateWordCount($this->premiseOneSentence);
-        $p2 = $this->calculateWordCount($this->premiseOneParagraph);
-        $p3 = $this->calculateWordCount($this->premiseOnePage);
-        $p4 = $this->calculateWordCount($this->fullSynopsis);
-
-        $premiseWords = [
-            '1' => $p1,
-            '2' => $p2,
-            '3' => $p3,
-            '4' => $p4,
-            'sentence' => $p1,
-            'paragraph' => $p2,
-            'page' => $p3,
-            'synopsis' => $p4,
-            'total' => $p1 + $p2 + $p3 + $p4,
-        ];
-
-        return [
-            'chapters' => $chapters,
-            'selectedChapter' => $selectedChapter,
-            'allChapters' => $allChapters,
-            'characters' => $characters,
-            'selectedCharacter' => $selectedCharacter,
-            'characterPovSceneCounts' => $characterPovSceneCounts,
-            'characterPovScenes' => $characterPovScenes,
-            'eventSceneChapters' => $eventSceneChapters,
-            'franchiseCharacters' => $franchiseCharacters,
-            'settings' => $settings,
-            'franchiseSettings' => $franchiseSettings,
-            'selectedSetting' => $selectedSetting,
-            'scenesGroupedBySetting' => $scenesGroupedBySetting,
-            'cultures' => $cultures,
-            'species' => $species,
-            'languages' => $languages,
-            'religions' => $religions,
-            'organizations' => $organizations,
-            'items' => $items,
-            'technologies' => $technologies,
-            'magicSystems' => $magicSystems,
-            'worldCounts' => $worldCounts,
-            'timelines' => $timelines,
-            'selectedTimeline' => $selectedTimeline,
-            'timelineEvents' => $timelineEvents,
-            'franchiseEvents' => $franchiseEvents,
-            'storylines' => $storylines,
-            'matrixData' => $matrixData,
-            'totalWords' => $totalWords,
-            'progressPercent' => $progressPercent,
-            'currentSceneWordCount' => $currentSceneWordCount,
-            'currentSceneCharCount' => $currentSceneCharCount,
-            'premiseWords' => $premiseWords,
-        ];
+        return $viewData;
     }
 }
