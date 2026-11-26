@@ -8,6 +8,7 @@ use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\PremiseBookInfoMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
@@ -846,7 +847,7 @@ class Workspace extends Component
             'novelTargetWords' => 'required|integer|min:100',
         ]);
 
-        $this->novel->update([
+        app(PremiseBookInfoMutationAction::class)->updateBookInfo($this->novel, [
             'title' => $this->novelTitle,
             'subtitle' => $this->novelSubtitle,
             'series_name' => $this->novelSeries,
@@ -877,7 +878,7 @@ class Workspace extends Component
             'fullSynopsis' => 'nullable|string|max:1000000',
         ]);
 
-        $this->novel->update([
+        app(PremiseBookInfoMutationAction::class)->updatePremise($this->novel, [
             'premise_one_sentence' => $this->premiseOneSentence,
             'premise_one_paragraph' => $this->premiseOneParagraph,
             'premise_one_page' => $this->premiseOnePage,

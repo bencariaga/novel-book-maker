@@ -327,6 +327,26 @@ The Action owns transactional owned-chapter updates and scene persistence throug
 
 **Exact next continuation point:** Extract import/export orchestration if manuscript persistence has no remaining coupled coordination, or extract premise/book-info persistence as the next standalone domain responsibility.
 
+### Premise and book-information persistence extraction
+
+**Status:** Complete
+
+Premise and book-information persistence were extracted into `app/Livewire/Pages/Novels/Workspace/Actions/PremiseBookInfoMutationAction.php`. The Action owns the two direct Novel update operations. `Workspace.php` retains Livewire authorization, validation, save status, notifications, browser events, and public UI state.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,732 | 1,733 |
+| Net lines removed | — | -1 |
+| New Action lines | 0 | 50 |
+
+The parent line count increased slightly because explicit action attribute arrays replace compact update blocks. This extraction improves responsibility separation rather than optimizing raw line count.
+
+**Verified:** PHP syntax checks passed for `Workspace.php` and the new Action. Laravel Pint passed for relevant PHP files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. The full `php artisan test` suite passed with 112 tests and 787 assertions. `npm run build` passed. `git diff --check` passed.
+
+**Remaining opportunities:** Import/export orchestration remains a substantial Livewire responsibility. Premise and book-information persistence now have distinct dedicated mutation ownership.
+
+**Exact next continuation point:** Extract import/export orchestration from `Workspace.php`, keeping file upload state and component notifications in Livewire.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
