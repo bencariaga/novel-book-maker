@@ -7,6 +7,27 @@ use App\Models\Storyline;
 
 class StorylineMutationAction
 {
+    public function findForEdit(Novel $novel, int $storylineId): ?Storyline
+    {
+        return $novel->storylines()->find($storylineId);
+    }
+
+    /**
+     * @return array{
+     *     editStorylineTitle: string,
+     *     editStorylineColor: string,
+     *     editStorylineDescription: string
+     * }
+     */
+    public function toEditState(Storyline $storyline): array
+    {
+        return [
+            'editStorylineTitle' => $storyline->title ?? '',
+            'editStorylineColor' => $storyline->color ?: '#0d9488',
+            'editStorylineDescription' => $storyline->description ?: '',
+        ];
+    }
+
     public function create(Novel $novel, string $title, string $color, string $description): Storyline
     {
         $maxOrder = (int) ($novel->storylines()->max('sort_order') ?? 0);

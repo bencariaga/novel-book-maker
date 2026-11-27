@@ -18,6 +18,40 @@ use Illuminate\Support\Collection;
 class WorldbuildingQuery
 {
     /**
+     * Find a franchise setting for workspace selection.
+     */
+    public function findSettingForSelection(Novel $novel, int $settingId): ?Setting
+    {
+        return Setting::where('franchise_id', $novel->franchise_id)->find($settingId);
+    }
+
+    /**
+     * Map a setting model to workspace component form state.
+     *
+     * @return array{
+     *     settingName: string,
+     *     settingType: string,
+     *     settingParentId: ?int,
+     *     settingSummary: string,
+     *     settingDescription: string
+     * }
+     */
+    public function toSettingFormState(Setting $setting): array
+    {
+        $settingType = is_object($setting->setting_type)
+            ? $setting->setting_type->value
+            : ($setting->setting_type ?? 'City');
+
+        return [
+            'settingName' => $setting->name ?? '',
+            'settingType' => (string) $settingType,
+            'settingParentId' => $setting->parent_id,
+            'settingSummary' => $setting->summary ?? '',
+            'settingDescription' => $setting->description ?? '',
+        ];
+    }
+
+    /**
      * @return array{
      *     settings: Collection<int, Setting>,
      *     franchiseSettings: Collection<int, Setting>,
@@ -61,7 +95,7 @@ class WorldbuildingQuery
                 $settingsQuery->with(['parent', 'children', 'attributes', 'cultures']);
             }
 
-            if (! empty(trim($worldSearch))) {
+            if (!empty(trim($worldSearch))) {
                 $settingsQuery->where('name', 'like', $searchTerm);
             }
 
@@ -112,7 +146,7 @@ class WorldbuildingQuery
 
         if ($activeTab === 'world') {
             $worldQuery = fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)
-                ->when(! empty(trim($worldSearch)), fn ($query) => $query->where('name', 'like', $searchTerm))
+                ->when(!empty(trim($worldSearch)), fn ($query) => $query->where('name', 'like', $searchTerm))
                 ->orderBy('name')
                 ->get();
 

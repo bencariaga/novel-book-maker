@@ -2,20 +2,22 @@
 
 namespace App\Livewire\Pages\Novels;
 
-use App\Enums\CharacterSignificance;
-use App\Enums\CharacterStatus;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\PremiseBookInfoMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Actions\WorkspaceImportExportAction;
+use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace\Data\WorkspaceViewDataBuilder;
+use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
+use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
+use App\Models\Character;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
@@ -840,7 +842,7 @@ class Workspace extends Component
 
     public function editChapter(int $chapterId): void
     {
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+        $chapter = app(ChapterSceneMutationAction::class)->findChapter($this->novel, $chapterId);
         if (!$chapter) {
             return;
         }
@@ -939,19 +941,20 @@ class Workspace extends Component
 
     public function openQuickEditCard(int $sceneId): void
     {
-        $scene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $this->novel->id))
-            ->find($sceneId);
+        $action = app(ChapterSceneMutationAction::class);
+        $scene = $action->findQuickEditScene($this->novel, $sceneId);
 
         if (!$scene) {
             return;
         }
 
         $this->quickEditSceneId = $scene->id;
-        $this->quickEditTitle = $scene->title ?? '';
-        $this->quickEditSummary = $scene->summary ?? '';
-        $this->quickEditStatus = $scene->status ?? 'draft';
-        $this->quickEditImportance = $scene->importance ?? 1;
-        $this->quickEditChapterId = $scene->chapter_id;
+        $state = $action->toQuickEditState($scene);
+        $this->quickEditTitle = $state['quickEditTitle'];
+        $this->quickEditSummary = $state['quickEditSummary'];
+        $this->quickEditStatus = $state['quickEditStatus'];
+        $this->quickEditImportance = $state['quickEditImportance'];
+        $this->quickEditChapterId = $state['quickEditChapterId'];
         $this->showQuickEditCardModal = true;
     }
 
@@ -978,7 +981,7 @@ class Workspace extends Component
             ],
         );
 
-        if (! $result) {
+        if (!$result) {
             return;
         }
 
@@ -1004,9 +1007,10 @@ class Workspace extends Component
 
         $result = app(ChapterSceneMutationAction::class)->deleteScene($this->novel, $sceneId);
 
-        if (! $result) {
+        if (!$result) {
             $this->saveNotification = 'Scene not found or already deleted.';
             $this->dispatch('toast', message: 'Scene not found or already deleted.', type: 'warning');
+
             return;
         }
 
@@ -1071,11 +1075,18 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        $storyline = $this->novel->storylines()->findOrFail($storylineId);
+        $action = app(StorylineMutationAction::class);
+        $storyline = $action->findForEdit($this->novel, $storylineId);
+
+        if (!$storyline) {
+            abort(404);
+        }
+
         $this->editingStorylineId = $storyline->id;
-        $this->editStorylineTitle = $storyline->title;
-        $this->editStorylineColor = $storyline->color ?: '#0d9488';
-        $this->editStorylineDescription = $storyline->description ?: '';
+        $state = $action->toEditState($storyline);
+        $this->editStorylineTitle = $state['editStorylineTitle'];
+        $this->editStorylineColor = $state['editStorylineColor'];
+        $this->editStorylineDescription = $state['editStorylineDescription'];
         $this->showEditStorylineModal = true;
     }
 
@@ -1159,29 +1170,34 @@ class Workspace extends Component
     {
         $this->authorize('view', $this->novel);
 
-        $character = $this->novel->characters()->with(['profile', 'personality'])->findOrFail($characterId);
+        $query = app(CharacterWorkspaceQuery::class);
+        $character = $query->findForSelection($this->novel, $characterId);
+
+        if (!$character) {
+            abort(404);
+        }
+
+        $this->populateCharacterState($character);
+    }
+
+    protected function populateCharacterState(Character $character): void
+    {
         $this->selectedCharacterId = $character->id;
 
-        $this->charEditName = $character->name ?? '';
-        $this->charEditFullName = $character->full_name ?? '';
-        $this->charEditAlias = $character->alias ?? '';
-        $this->charEditStatus = $character->status instanceof CharacterStatus
-            ? $character->status->value
-            : ($character->status ?: 'active');
-        $pivotSignificance = $character->pivot->getAttribute('significance');
-        $this->charEditRole = $character->pivot->getAttribute('role') ?: 'Cast Member';
-        $this->charEditSignificance = $pivotSignificance instanceof CharacterSignificance
-            ? $pivotSignificance->value
-            : ($pivotSignificance ?: 'Main');
-        $this->charEditSummary = $character->summary ?? '';
-
-        $this->charEditBio = $character->profile->bio ?? '';
-        $this->charEditAge = $character->profile->age ?? '';
-        $this->charEditGender = $character->profile->gender ?? '';
-
-        $this->charPersonalityOverview = $character->personality->overview ?? '';
-        $this->charPersonalityTemperament = $character->personality->temperament ?? '';
-        $this->charPersonalityMannerisms = $character->personality->mannerisms ?? '';
+        $state = app(CharacterWorkspaceQuery::class)->toFormState($character);
+        $this->charEditName = $state['charEditName'];
+        $this->charEditFullName = $state['charEditFullName'];
+        $this->charEditAlias = $state['charEditAlias'];
+        $this->charEditStatus = $state['charEditStatus'];
+        $this->charEditRole = $state['charEditRole'];
+        $this->charEditSignificance = $state['charEditSignificance'];
+        $this->charEditSummary = $state['charEditSummary'];
+        $this->charEditBio = $state['charEditBio'];
+        $this->charEditAge = $state['charEditAge'];
+        $this->charEditGender = $state['charEditGender'];
+        $this->charPersonalityOverview = $state['charPersonalityOverview'];
+        $this->charPersonalityTemperament = $state['charPersonalityTemperament'];
+        $this->charPersonalityMannerisms = $state['charPersonalityMannerisms'];
     }
 
     public function setCharacterSubTab(string $subTab): void
@@ -1400,16 +1416,25 @@ class Workspace extends Component
     public function selectSetting(int $settingId): void
     {
         $this->authorize('view', $this->novel);
-        $setting = Setting::where('franchise_id', $this->novel->franchise_id)->findOrFail($settingId);
+        $setting = app(WorldbuildingQuery::class)->findSettingForSelection($this->novel, $settingId);
+
+        if (!$setting) {
+            abort(404);
+        }
+
+        $this->populateSettingState($setting);
+    }
+
+    protected function populateSettingState(Setting $setting): void
+    {
         $this->selectedSettingId = $setting->id;
 
-        $this->settingName = $setting->name ?? '';
-        $this->settingType = is_object($setting->setting_type)
-            ? $setting->setting_type->value
-            : ($setting->setting_type ?? 'City');
-        $this->settingParentId = $setting->parent_id;
-        $this->settingSummary = $setting->summary ?? '';
-        $this->settingDescription = $setting->description ?? '';
+        $state = app(WorldbuildingQuery::class)->toSettingFormState($setting);
+        $this->settingName = $state['settingName'];
+        $this->settingType = $state['settingType'];
+        $this->settingParentId = $state['settingParentId'];
+        $this->settingSummary = $state['settingSummary'];
+        $this->settingDescription = $state['settingDescription'];
     }
 
     public function createSetting(): void
@@ -1693,10 +1718,22 @@ class Workspace extends Component
     public function selectTimeline(int $timelineId): void
     {
         $this->authorize('view', $this->novel);
-        $timeline = Timeline::where('franchise_id', $this->novel->franchise_id)->findOrFail($timelineId);
+        $timeline = app(TimelineQuery::class)->findForSelection($this->novel, $timelineId);
+
+        if (!$timeline) {
+            abort(404);
+        }
+
+        $this->populateTimelineState($timeline);
+    }
+
+    protected function populateTimelineState(Timeline $timeline): void
+    {
         $this->selectedTimelineId = $timeline->id;
-        $this->editTimelineName = $timeline->name;
-        $this->editTimelineDescription = $timeline->description ?? '';
+
+        $state = app(TimelineQuery::class)->toFormState($timeline);
+        $this->editTimelineName = $state['editTimelineName'];
+        $this->editTimelineDescription = $state['editTimelineDescription'];
     }
 
     public function setTimelineScope(string $scope): void

@@ -9,11 +9,16 @@ use Illuminate\Support\Facades\DB;
 
 class ChapterSceneMutationAction
 {
+    public function findChapter(Novel $novel, int $chapterId): ?Chapter
+    {
+        return Chapter::where('novel_id', $novel->id)->find($chapterId);
+    }
+
     public function updateChapter(Novel $novel, int $chapterId, string $title): ?Chapter
     {
         $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
 
-        if (! $chapter) {
+        if (!$chapter) {
             return null;
         }
 
@@ -34,7 +39,7 @@ class ChapterSceneMutationAction
         $chapter = $chapters[$index];
         $target = $direction === 'up' ? ($chapters[$index - 1] ?? null) : ($chapters[$index + 1] ?? null);
 
-        if (! $target) {
+        if (!$target) {
             return;
         }
 
@@ -65,7 +70,7 @@ class ChapterSceneMutationAction
             ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
             ->find($sceneId);
 
-        if (! $scene || ! $scene->chapter) {
+        if (!$scene || !$scene->chapter) {
             return;
         }
 
@@ -78,7 +83,7 @@ class ChapterSceneMutationAction
 
         $target = $direction === 'up' ? ($scenes[$index - 1] ?? null) : ($scenes[$index + 1] ?? null);
 
-        if (! $target) {
+        if (!$target) {
             return;
         }
 
@@ -94,7 +99,7 @@ class ChapterSceneMutationAction
     {
         $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
 
-        if (! $chapter) {
+        if (!$chapter) {
             return;
         }
 
@@ -114,7 +119,7 @@ class ChapterSceneMutationAction
         $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
         $targetChapter = Chapter::where('novel_id', $novel->id)->find($newChapterId);
 
-        if (! $scene || ! $targetChapter) {
+        if (!$scene || !$targetChapter) {
             return null;
         }
 
@@ -135,12 +140,37 @@ class ChapterSceneMutationAction
         return $targetChapter;
     }
 
+    public function findQuickEditScene(Novel $novel, int $sceneId): ?Scene
+    {
+        return Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $novel->id))->find($sceneId);
+    }
+
+    /**
+     * @return array{
+     *     quickEditTitle: string,
+     *     quickEditSummary: string,
+     *     quickEditStatus: string,
+     *     quickEditImportance: int,
+     *     quickEditChapterId: int
+     * }
+     */
+    public function toQuickEditState(Scene $scene): array
+    {
+        return [
+            'quickEditTitle' => $scene->title ?? '',
+            'quickEditSummary' => $scene->summary ?? '',
+            'quickEditStatus' => $scene->status ?? 'draft',
+            'quickEditImportance' => $scene->importance ?? 1,
+            'quickEditChapterId' => (int) $scene->chapter_id,
+        ];
+    }
+
     public function saveQuickEdit(Novel $novel, int $sceneId, int $chapterId, array $attributes): ?array
     {
         $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
         $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);
 
-        if (! $scene || ! $chapter) {
+        if (!$scene || !$chapter) {
             return null;
         }
 
@@ -155,7 +185,7 @@ class ChapterSceneMutationAction
     {
         $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
 
-        if (! $scene) {
+        if (!$scene) {
             return null;
         }
 
@@ -175,7 +205,7 @@ class ChapterSceneMutationAction
     {
         $chapter = Chapter::where('novel_id', $novel->id)->with('scenes')->find($chapterId);
 
-        if (! $chapter) {
+        if (!$chapter) {
             return false;
         }
 

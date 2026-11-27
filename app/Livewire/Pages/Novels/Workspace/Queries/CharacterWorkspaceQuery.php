@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages\Novels\Workspace\Queries;
 
+use App\Enums\CharacterSignificance;
+use App\Enums\CharacterStatus;
 use App\Models\Character;
 use App\Models\Novel;
 use App\Models\Scene;
@@ -9,6 +11,65 @@ use Illuminate\Support\Collection;
 
 class CharacterWorkspaceQuery
 {
+    /**
+     * Find a novel character loaded with relations required for editing.
+     */
+    public function findForSelection(Novel $novel, int $characterId): ?Character
+    {
+        return $novel->characters()
+            ->with(['profile', 'personality'])
+            ->find($characterId);
+    }
+
+    /**
+     * Map a character and its related profile/personality/pivot attributes to workspace component form state.
+     *
+     * @return array{
+     *     charEditName: string,
+     *     charEditFullName: string,
+     *     charEditAlias: string,
+     *     charEditStatus: string,
+     *     charEditRole: string,
+     *     charEditSignificance: string,
+     *     charEditSummary: string,
+     *     charEditBio: string,
+     *     charEditAge: string,
+     *     charEditGender: string,
+     *     charPersonalityOverview: string,
+     *     charPersonalityTemperament: string,
+     *     charPersonalityMannerisms: string
+     * }
+     */
+    public function toFormState(Character $character): array
+    {
+        $status = $character->status instanceof CharacterStatus
+            ? $character->status->value
+            : ($character->status ?: 'active');
+
+        $pivotSignificance = $character->pivot?->getAttribute('significance');
+        $significance = $pivotSignificance instanceof CharacterSignificance
+            ? $pivotSignificance->value
+            : ($pivotSignificance ?: 'Main');
+
+        $role = $character->pivot?->getAttribute('role') ?: 'Cast Member';
+
+        return [
+            'charEditName' => $character->name ?? '',
+            'charEditFullName' => $character->full_name ?? '',
+            'charEditAlias' => $character->alias ?? '',
+            'charEditStatus' => $status,
+            'charEditRole' => $role,
+            'charEditSignificance' => $significance,
+            'charEditSummary' => $character->summary ?? '',
+            'charEditBio' => $character->profile->bio ?? '',
+            'charEditAge' => $character->profile->age ?? '',
+            'charEditGender' => $character->profile->gender ?? '',
+            'charPersonalityOverview' => $character->personality->overview ?? '',
+            'charPersonalityTemperament' => $character->personality->temperament ?? '',
+            'charPersonalityMannerisms' => $character->personality->mannerisms ?? '',
+        ];
+    }
+
     /**
      * @return array{
      *     characters: Collection<int, Character>,
@@ -43,7 +104,7 @@ class CharacterWorkspaceQuery
                 $charactersQuery->wherePivot('significance', $characterSignificanceFilter);
             }
 
-            if (! empty(trim($characterSearch))) {
+            if (!empty(trim($characterSearch))) {
                 $searchTerm = '%' . trim($characterSearch) . '%';
                 $charactersQuery->where(function ($query) use ($searchTerm) {
                     $query->where('name', 'like', $searchTerm)

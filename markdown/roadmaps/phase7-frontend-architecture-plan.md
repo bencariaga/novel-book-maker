@@ -399,6 +399,32 @@ The public methods `selectChapter`, `selectScene`, and `saveEditor` remain uncha
 
 **Exact next continuation point:** Extract character workspace state population/selection coordination into a narrowly scoped support class or Query, while retaining public Livewire methods and validation in `Workspace.php`.
 
+### Character, Setting, and Entity Selection State Extraction
+
+**Status:** Complete
+
+Following the previous recommendation, character workspace state population and selection coordination were extracted from `app/Livewire/Pages/Novels/Workspace.php`. In addition, similar entity state mapping patterns across settings, timelines, storylines, and quick-edit scenes were unified into their respective Query and Action domains:
+
+1. `CharacterWorkspaceQuery::findForSelection()` and `toFormState()` encapsulate the retrieval, relation eager loading (`profile`, `personality`), and mapping of character/pivot attributes (handling enum instances vs raw strings) into typed form array state. `Workspace::populateCharacterState()` mirrors the existing `populateSceneState()` and `populateChapterState()` component methods.
+2. `WorldbuildingQuery::findSettingForSelection()` and `toSettingFormState()` encapsulate setting retrieval and setting type resolution. `Workspace::populateSettingState()` delegates mapping cleanly.
+3. `TimelineQuery::findForSelection()` and `toFormState()` encapsulate timeline selection state mapping. `Workspace::populateTimelineState()` unifies timeline selection.
+4. `StorylineMutationAction::findForEdit()` and `toEditState()` isolate storyline edit preparation.
+5. `ChapterSceneMutationAction::findQuickEditScene()` and `toQuickEditState()` encapsulate quick-edit card state extraction.
+
+`Workspace.php` retains all public Livewire properties, authorization, validation, modal visibility, and client-facing methods.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,951 | 1,988 |
+| New methods extracted across Query/Action classes | 0 | 10 |
+| Component state population methods added | 0 | 3 (`populateCharacterState`, `populateSettingState`, `populateTimelineState`) |
+
+**Verified:** PHP syntax checks passed. Laravel Pint passed across all modified files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** Import/export orchestration and background sync could be further consolidated if needed, while respecting Livewire's legitimate component coordination role.
+
+**Exact next continuation point:** Investigate import/export action file handling or scene/chapter navigator sync helpers without breaking component reactivity.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

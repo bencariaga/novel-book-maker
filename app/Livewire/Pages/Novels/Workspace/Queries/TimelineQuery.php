@@ -10,6 +10,30 @@ use Illuminate\Support\Collection;
 class TimelineQuery
 {
     /**
+     * Find a franchise timeline for workspace selection.
+     */
+    public function findForSelection(Novel $novel, int $timelineId): ?Timeline
+    {
+        return Timeline::where('franchise_id', $novel->franchise_id)->find($timelineId);
+    }
+
+    /**
+     * Map a timeline model to workspace component form state.
+     *
+     * @return array{
+     *     editTimelineName: string,
+     *     editTimelineDescription: string
+     * }
+     */
+    public function toFormState(Timeline $timeline): array
+    {
+        return [
+            'editTimelineName' => $timeline->name ?? '',
+            'editTimelineDescription' => $timeline->description ?? '',
+        ];
+    }
+
+    /**
      * @return array{
      *     timelines: Collection<int, Timeline>,
      *     selectedTimelineId: ?int,
