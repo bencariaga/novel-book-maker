@@ -425,6 +425,32 @@ Following the previous recommendation, character workspace state population and 
 
 **Exact next continuation point:** Investigate import/export action file handling or scene/chapter navigator sync helpers without breaking component reactivity.
 
+### Workspace Import and Export Orchestration Consolidation
+
+**Status:** Complete
+
+Following the roadmap recommendation, file reading, parsing preparation, and response stream creation for manuscript/project backup import and export were extracted into `app/Livewire/Pages/Novels/Workspace/Actions/WorkspaceImportExportAction.php`:
+
+1. `previewManuscriptFile(TemporaryUploadedFile $file): array` encapsulates reading uploaded manuscript content and delegating to `ImportService::previewContent()`.
+2. `commitManuscriptFile(Novel $novel, TemporaryUploadedFile $file, string $mode): array` encapsulates reading content and committing manuscript creation.
+3. `validateProjectFile(TemporaryUploadedFile $file): array` encapsulates reading archive JSON and validating integrity.
+4. `downloadProjectBackup(Novel $novel): StreamedResponse` encapsulates filename formatting and streamed download creation for project backups.
+5. `downloadManuscript(Novel $novel, string $format, array $options): StreamedResponse` encapsulates multi-format (`markdown`, `txt`, `html`, `docx`) filename creation and stream dispatch.
+
+`Workspace.php` retains all Livewire authorization checks (`view`/`update`), Livewire property state (`$importFile`, `$projectImportFile`, `$manuscriptPreview`, `$projectPreview`), validation rules (`max:10240`, `max:20480`), error recording (`addError`), UI notifications, selection resets, and active tab transitions.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,988 | 1,956 |
+| Net lines removed from `Workspace.php` | — | 32 |
+| `WorkspaceImportExportAction.php` lines | 66 | 136 |
+
+**Verified:** PHP syntax checks passed for all modified files. Laravel Pint passed. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=ImportExportTest` (4 tests, 41 assertions) and `php artisan test --filter=NovelWorkspaceTest` (63 tests, 580 assertions) passed. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
+
+**Remaining opportunities:** Editor persistence error handling and scene/chapter navigator synchronization helpers remain candidates for future focused passes.
+
+**Exact next continuation point:** Investigate scene and chapter navigator synchronization or selection state transitions in editor canvas workflows.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

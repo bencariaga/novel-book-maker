@@ -5,6 +5,9 @@ namespace App\Livewire\Pages\Novels\Workspace\Actions;
 use App\Models\Novel;
 use App\Services\ExportService;
 use App\Services\ImportService;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WorkspaceImportExportAction
 {
@@ -12,6 +15,91 @@ class WorkspaceImportExportAction
         private readonly ImportService $importService,
         private readonly ExportService $exportService,
     ) {}
+
+    /**
+     * Preview manuscript contents from an uploaded file or raw text.
+     *
+     * @return array<string, mixed>
+     */
+    public function previewManuscriptFile(TemporaryUploadedFile $file): array
+    {
+        $content = (string) file_get_contents($file->getRealPath());
+        $filename = $file->getClientOriginalName();
+
+        return $this->previewManuscript($content, $filename);
+    }
+
+    /**
+     * Commit manuscript import from an uploaded file.
+     *
+     * @return array<string, int>
+     */
+    public function commitManuscriptFile(Novel $novel, TemporaryUploadedFile $file, string $mode): array
+    {
+        $content = (string) file_get_contents($file->getRealPath());
+
+        return $this->commitManuscript($novel, $content, $mode);
+    }
+
+    /**
+     * Validate project archive from an uploaded file.
+     *
+     * @return array<string, mixed>
+     */
+    public function validateProjectFile(TemporaryUploadedFile $file): array
+    {
+        $content = (string) file_get_contents($file->getRealPath());
+
+        return $this->validateProject($content);
+    }
+
+    /**
+     * Stream a novel project backup download.
+     */
+    public function downloadProjectBackup(Novel $novel): StreamedResponse
+    {
+        $safeTitle = Str::slug($novel->title ?: 'project');
+        $content = $this->exportProject($novel);
+
+        return response()->streamDownload(
+            fn () => print ($content),
+            "{$safeTitle}-project-backup.json",
+            ['Content-Type' => 'application/json'],
+        );
+    }
+
+    /**
+     * Stream a manuscript file download in the chosen format.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function downloadManuscript(Novel $novel, string $format, array $options): StreamedResponse
+    {
+        $safeTitle = Str::slug($novel->title ?: 'manuscript');
+
+        return match ($format) {
+            'html' => response()->streamDownload(
+                fn () => print ($this->exportManuscript($novel, 'html', $options)),
+                "{$safeTitle}.html",
+                ['Content-Type' => 'text/html'],
+            ),
+            'txt' => response()->streamDownload(
+                fn () => print ($this->exportManuscript($novel, 'txt', $options)),
+                "{$safeTitle}.txt",
+                ['Content-Type' => 'text/plain'],
+            ),
+            'docx' => response()->streamDownload(
+                fn () => print ($this->exportManuscript($novel, 'docx', $options)),
+                "{$safeTitle}.doc",
+                ['Content-Type' => 'application/msword'],
+            ),
+            default => response()->streamDownload(
+                fn () => print ($this->exportManuscript($novel, 'markdown', $options)),
+                "{$safeTitle}.md",
+                ['Content-Type' => 'text/markdown'],
+            ),
+        };
+    }
 
     /**
      * @return array<string, mixed>

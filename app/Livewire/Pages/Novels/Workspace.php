@@ -24,7 +24,6 @@ use App\Models\Setting;
 use App\Models\Timeline;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -1613,10 +1612,8 @@ class Workspace extends Component
             'importFile' => 'required|file|max:10240', // 10MB
         ]);
 
-        $content = file_get_contents($this->importFile->getRealPath());
-        $filename = $this->importFile->getClientOriginalName();
         $this->manuscriptPreview = app(WorkspaceImportExportAction::class)
-            ->previewManuscript($content, $filename);
+            ->previewManuscriptFile($this->importFile);
     }
 
     public function commitManuscriptImport(): void
@@ -1627,9 +1624,8 @@ class Workspace extends Component
             return;
         }
 
-        $content = file_get_contents($this->importFile->getRealPath());
         $result = app(WorkspaceImportExportAction::class)
-            ->commitManuscript($this->novel, $content, $this->importMode);
+            ->commitManuscriptFile($this->novel, $this->importFile, $this->importMode);
 
         $this->saveNotification = sprintf(
             'Successfully imported %s chapters and %s scenes.',
@@ -1656,8 +1652,8 @@ class Workspace extends Component
             'projectImportFile' => 'required|file|max:20480', // 20MB
         ]);
 
-        $content = file_get_contents($this->projectImportFile->getRealPath());
-        $validation = app(WorkspaceImportExportAction::class)->validateProject($content);
+        $validation = app(WorkspaceImportExportAction::class)
+            ->validateProjectFile($this->projectImportFile);
 
         if (!$validation['valid']) {
             $this->addError('projectImportFile', $validation['error']);
@@ -1704,14 +1700,8 @@ class Workspace extends Component
     public function handleProjectExport(): StreamedResponse
     {
         $this->authorize('view', $this->novel);
-        $safeTitle = Str::slug($this->novel->title ?: 'project');
-        $content = app(WorkspaceImportExportAction::class)->exportProject($this->novel);
 
-        return response()->streamDownload(
-            fn () => print ($content),
-            "{$safeTitle}-project-backup.json",
-            ['Content-Type' => 'application/json'],
-        );
+        return app(WorkspaceImportExportAction::class)->downloadProjectBackup($this->novel);
     }
 
     // Phase 4F: Timeline & Chronology Sequencer Methods
@@ -1909,31 +1899,9 @@ class Workspace extends Component
             'include_title_page' => $this->exportIncludeTitlePage,
             'chapter_ids' => $this->exportScope === 'selected' ? $this->exportChapterIds : null,
         ];
-        $safeTitle = Str::slug($this->novel->title ?: 'manuscript');
-        $action = app(WorkspaceImportExportAction::class);
 
-        return match ($this->exportFormat) {
-            'html' => response()->streamDownload(
-                fn () => print ($action->exportManuscript($this->novel, 'html', $options)),
-                "{$safeTitle}.html",
-                ['Content-Type' => 'text/html'],
-            ),
-            'txt' => response()->streamDownload(
-                fn () => print ($action->exportManuscript($this->novel, 'txt', $options)),
-                "{$safeTitle}.txt",
-                ['Content-Type' => 'text/plain'],
-            ),
-            'docx' => response()->streamDownload(
-                fn () => print ($action->exportManuscript($this->novel, 'docx', $options)),
-                "{$safeTitle}.doc",
-                ['Content-Type' => 'application/msword'],
-            ),
-            default => response()->streamDownload(
-                fn () => print ($action->exportManuscript($this->novel, 'markdown', $options)),
-                "{$safeTitle}.md",
-                ['Content-Type' => 'text/markdown'],
-            ),
-        };
+        return app(WorkspaceImportExportAction::class)
+            ->downloadManuscript($this->novel, $this->exportFormat, $options);
     }
 
     public function render(): View
