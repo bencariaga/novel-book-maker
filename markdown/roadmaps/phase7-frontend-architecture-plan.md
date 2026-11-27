@@ -451,6 +451,33 @@ Following the roadmap recommendation, file reading, parsing preparation, and res
 
 **Exact next continuation point:** Investigate scene and chapter navigator synchronization or selection state transitions in editor canvas workflows.
 
+### Manuscript Editor Persistence Architectural Review & Assessment
+
+**Status:** Complete
+
+A comprehensive investigation into `Workspace::saveEditor()`, `Workspace::autoSaveEditor()`, and `ManuscriptEditorPersistenceAction` was conducted to evaluate whether extracting validation and error orchestration was architecturally justified:
+
+1. **Investigation findings:**
+   - `Workspace.php` retains client-facing UI coordination: Livewire revision tracking (`$editorRevision`), authorization (`update`), save status transitions (`saving`, `saved`, `error`), notification messages (`saveNotification`), browser events (`content-saved`, `toast`), and Livewire validation error bag mapping.
+   - `ManuscriptEditorPersistenceAction.php` already encapsulates multi-step database persistence, row-level locking (`lockForUpdate()`), transaction boundaries (`DB::transaction()`), relationship verification (`resolvePovCharacter`, `resolveSetting`, `resolveTimelineEvent`, `resolveStorylines`), and deleted-record checks.
+   - Moving `$this->validate()` or the catch/error-reporting blocks into `ManuscriptEditorPersistenceAction` would artificially blend Livewire component error-bag manipulation with backend persistence, creating unnatural dependency injection and bidirectional coupling.
+2. **Architectural decision (Outcome B — Preservation):**
+   - The boundary between `Workspace.php` (Livewire UI state, validation bag, notifications) and `ManuscriptEditorPersistenceAction.php` (relational resolution, transactional locks, and persistence mutations) is already cleanly aligned with project principles (`actions-and-services.md`, `livewire.md`).
+   - The current structure is deliberately preserved. No artificial extraction or delegation layers were introduced.
+   - Code formatting in `ManuscriptEditorPersistenceAction.php` was verified and aligned with Laravel Pint.
+
+| Metric | Measurement |
+| --- | ---: |
+| `Workspace.php` lines | 1,956 |
+| `ManuscriptEditorPersistenceAction.php` lines | 143 |
+| Artificial abstractions introduced | 0 |
+
+**Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed. `ImportExportTest` (4 tests, 41 assertions), `NovelWorkspaceTest` (63 tests, 580 assertions), and full application test suite (112 tests, 787 assertions) passed. `git diff --check` passed.
+
+**Remaining opportunities:** Scene/chapter tree navigation state synchronization (e.g., chapter collapse/expansion or outline filter state) remains a candidate for future frontend/UI coordination review.
+
+**Exact next continuation point:** Review scene and chapter navigator UI synchronization helpers across editor and outline views.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

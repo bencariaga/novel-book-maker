@@ -34,13 +34,13 @@ class ManuscriptEditorPersistenceAction
 
     public function resolvePovCharacter(Novel $novel, ?int $characterId): ?int
     {
-        if (! $characterId) {
+        if (!$characterId) {
             return null;
         }
 
         $exists = $novel->characters()->whereKey($characterId)->exists();
 
-        if (! $exists) {
+        if (!$exists) {
             throw ValidationException::withMessages([
                 'editorPovCharacterId' => 'The selected POV character is not attached to this novel.',
             ]);
@@ -51,13 +51,13 @@ class ManuscriptEditorPersistenceAction
 
     public function resolveSetting(Novel $novel, ?int $settingId): ?int
     {
-        if (! $settingId) {
+        if (!$settingId) {
             return null;
         }
 
         $exists = $novel->settings()->whereKey($settingId)->exists();
 
-        if (! $exists) {
+        if (!$exists) {
             throw ValidationException::withMessages([
                 'editorSettingId' => 'The selected setting is not attached to this novel.',
             ]);
@@ -68,7 +68,7 @@ class ManuscriptEditorPersistenceAction
 
     public function resolveTimelineEvent(Novel $novel, ?int $eventId): ?int
     {
-        if (! $eventId) {
+        if (!$eventId) {
             return null;
         }
 
@@ -76,7 +76,7 @@ class ManuscriptEditorPersistenceAction
             ->whereKey($eventId)
             ->exists();
 
-        if (! $exists) {
+        if (!$exists) {
             throw ValidationException::withMessages([
                 'editorEventId' => 'The selected timeline event is not in this novel franchise.',
             ]);
@@ -129,7 +129,7 @@ class ManuscriptEditorPersistenceAction
                 ->lockForUpdate()
                 ->first();
 
-            if (! $chapter) {
+            if (!$chapter) {
                 throw ValidationException::withMessages([
                     'editorTitle' => 'The chapter was deleted before it could be saved.',
                 ]);
