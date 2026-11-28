@@ -26,7 +26,6 @@ use App\Models\User;
 use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -34,9 +33,6 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/**
- * @property Application $app
- */
 class NovelWorkspaceTest extends TestCase
 {
     use RefreshDatabase;
@@ -253,11 +249,25 @@ class NovelWorkspaceTest extends TestCase
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel]);
 
-        foreach (['cultures', 'species', 'languages', 'religions', 'organizations', 'items', 'technologies', 'magic_systems', 'timelines'] as $table) {
+        $worldbuildingTables = [
+            'cultures',
+            'species',
+            'languages',
+            'religions',
+            'organizations',
+            'items',
+            'technologies',
+            'magic_systems',
+            'timelines',
+        ];
+
+        foreach ($worldbuildingTables as $table) {
             $this->assertNotContains($table, $queriedTables);
         }
 
-        $inactiveData = app(WorldbuildingQuery::class)->forWorkspace(
+        $worldbuildingQuery = app(WorldbuildingQuery::class);
+
+        $inactiveData = $worldbuildingQuery->forWorkspace(
             $this->novel,
             'premise',
             false,
@@ -276,7 +286,7 @@ class NovelWorkspaceTest extends TestCase
         $this->assertContains('cultures', $queriedTables);
         $this->assertContains('magic_systems', $queriedTables);
 
-        $activeData = app(WorldbuildingQuery::class)->forWorkspace(
+        $activeData = $worldbuildingQuery->forWorkspace(
             $this->novel,
             'world',
             false,

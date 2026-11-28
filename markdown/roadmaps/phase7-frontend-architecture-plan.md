@@ -567,6 +567,44 @@ A comprehensive, evidence-driven architectural audit of `Workspace.php`, `Worksp
 
 **Exact next continuation point:** Review character and timeline workspace filter state reset buttons in their respective organism views.
 
+### Intelephense Diagnostics & PHP6613 Type-Inference Complexity Review
+
+**Status:** Complete
+
+A comprehensive investigation of reported Intelephense diagnostics (P1014, P1133) and PHP6613 type-inference complexity was completed:
+
+1. **Findings & Analysis:**
+   - **P1014 (Undefined `$id` in `NovelWorkspaceTest` lines 60, 940, 2600):**
+     - In all three locations, `$this->user->id` and `$this->otherUser->id` were referenced on `protected User $user` and `protected User $otherUser`.
+     - `User.php` already contains explicit class-level PHPDoc `@property int $id`.
+     - Static analysis (PHPStan Level 5) recognizes `$this->user->id` and `$this->otherUser->id` with zero errors. The warning in Intelephense stems from IDE indexing of the generic `Factory<User>` or Laravel authenticatable dynamic property resolution. Runtime models use Eloquent magic getters where `$user->id` is valid.
+   - **P1133 (Undefined Type `Application` in `NovelWorkspaceTest:38`):**
+     - `NovelWorkspaceTest.php` contained a class-level docblock `* @property Application $app` with `use Illuminate\Foundation\Application;`.
+     - `Illuminate\Foundation\Testing\TestCase` (base test case) already provides `$app` via `CreatesApplication`, making this docblock redundant and prone to IDE type-resolution warnings.
+     - Removed the redundant docblock and unused `use Illuminate\Foundation\Application;` import.
+   - **P1133 (`Illuminate\Support\Collection` in `WorkspaceViewDataBuilder.php` and `TimelineQuery.php`):**
+     - `WorkspaceViewDataBuilder.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Chapter>` in PHPDocs.
+     - `TimelineQuery.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Timeline>` in PHPDocs.
+     - Both classes pass PHPStan Level 5 with zero errors. The reported P1133 in an external IDE indicates temporary IDE workspace index staleness rather than any source-code defect.
+   - **PHP6613 (`test_workspace_loads_worldbuilding_datasets_only_when_needed()`):**
+     - The test method contained deep inline queries, nested query-listening closures, and repeated container calls (`app(WorldbuildingQuery::class)`).
+     - Extracted local `$worldbuildingTables` array and typed `$worldbuildingQuery` variable to break nested inference cascades and improve type clarity without altering test coverage or assertions.
+
+2. **Metrics & Verification:**
+
+| Metric | Before | After | Delta |
+| --- | ---: | ---: | ---: |
+| `NovelWorkspaceTest.php` lines | 2,691 | 2,701 | +10 |
+| `WorkspaceViewDataBuilder.php` lines | 247 | 247 | 0 |
+| `TimelineQuery.php` lines | 139 | 139 | 0 |
+| Total tests / assertions | 115 tests / 807 assertions | 115 tests / 807 assertions | 0 |
+
+**Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed on all target files with 0 errors. `NovelWorkspaceTest` passed (66 tests, 600 assertions). Full test suite passed (115 tests, 807 assertions). `git diff --check` passed cleanly.
+
+**Remaining opportunities:** Character significance and timeline scope filter reset helpers in respective views.
+
+**Exact next continuation point:** Review character and timeline workspace filter state reset buttons in their respective organism views.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
