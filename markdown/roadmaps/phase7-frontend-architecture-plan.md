@@ -605,6 +605,50 @@ A comprehensive investigation of reported Intelephense diagnostics (P1014, P1133
 
 **Exact next continuation point:** Review character and timeline workspace filter state reset buttons in their respective organism views.
 
+### Character Workspace and Timeline Filter State Management & Reset Controls
+
+**Status:** Complete
+
+An audit of filter state management in the Character Workspace (`character-workspace.blade.php`) and Timeline Chronology (`timeline-chronology.blade.php`) was completed:
+
+1. **Findings & Analysis:**
+   - **Character Workspace Filter State:**
+     - Properties: `$characterSignificanceFilter` (default `'all'`) and `$characterSearch` (default `''`).
+     - When either filter was modified, users had to manually clear the text field and reset the significance dropdown to restore the full character roster.
+   - **Timeline Chronology Filter State:**
+     - Properties: `$timelineScope` (default `'novel'`), `$timelineImportanceFilter` (default `'all'`), and `$timelineSearch` (default `''`).
+     - When any timeline filter differed from default, users had to individually toggle pills and reset select dropdowns.
+   - **Isolation & Component Ownership:**
+     - Filter state resides authoritatively on `Workspace.php` and is passed down as props to child organisms. Resetting character filters must not affect timeline filters and vice versa.
+2. **Implementation:**
+   - In `Workspace.php`:
+     - Added `resetCharacterFilters()`: resets `$characterSignificanceFilter = 'all'` and `$characterSearch = ''`.
+     - Added `resetTimelineFilters()`: resets `$timelineScope = 'novel'`, `$timelineImportanceFilter = 'all'`, and `$timelineSearch = ''`.
+   - In `character-workspace.blade.php`:
+     - Added `@props` defaults for `characterSignificanceFilter` and `characterSearch`.
+     - Added a conditional "Reset" button calling `wire:click="resetCharacterFilters"`, visible only when significance differs from `'all'` or search is non-empty.
+   - In `timeline-chronology.blade.php`:
+     - Added `@props` defaults for `timelineImportanceFilter` and `timelineSearch`.
+     - Added a conditional "Reset" button calling `wire:click="resetTimelineFilters"`, visible when scope differs from `'novel'`, importance differs from `'all'`, or search is non-empty.
+   - In `workspace.blade.php`:
+     - Passed filter state explicitly to both organisms.
+   - In `NovelWorkspaceTest.php`:
+     - Added `test_workspace_character_and_timeline_filter_state_management` and `test_character_and_timeline_filter_resets_are_isolated`.
+
+3. **Metrics & Verification:**
+
+| Metric | Before | After | Delta |
+| --- | ---: | ---: | ---: |
+| `Workspace.php` lines | 1,998 | 2,011 | +13 |
+| `NovelWorkspaceTest.php` lines | 2,701 | 2,755 | +54 |
+| Total application tests / assertions | 115 tests / 807 assertions | 117 tests / 831 assertions | +2 tests / +24 assertions |
+
+**Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed on all target files with 0 errors. Blade template caching passed (`view:cache`). Full `NovelWorkspaceTest` passed (68 tests, 624 assertions). Full test suite passed (117 tests, 831 assertions in ~51.4s). `git diff --check` passed cleanly.
+
+**Remaining opportunities:** Worldbuilding category filter and search reset controls.
+
+**Exact next continuation point:** Review worldbuilding wiki category and search reset controls in `worldbuilding-workspace.blade.php`.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

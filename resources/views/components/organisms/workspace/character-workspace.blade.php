@@ -8,6 +8,8 @@
     'characterPovScenes',
     'novel',
     'editorRevision' => 0,
+    'characterSignificanceFilter' => 'all',
+    'characterSearch' => '',
 ])
 
         <div class="space-y-6">
@@ -75,6 +77,18 @@
                                     <option value="Minor">Minor</option>
                                     <option value="Background">Background</option>
                                 </select>
+
+                                @if ($characterSignificanceFilter !== 'all' || $characterSearch !== '')
+                                    <button
+                                        type="button"
+                                        wire:click="resetCharacterFilters"
+                                        class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        title="Reset character filters and search"
+                                        aria-label="Reset character filters and search"
+                                    >
+                                        <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>Reset
+                                    </button>
+                                @endif
                             </div>
                         </div>
 

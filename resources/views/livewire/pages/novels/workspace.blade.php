@@ -110,6 +110,8 @@
             :character-pov-scenes="$characterPovScenes"
             :novel="$novel"
             :editor-revision="$editorRevision"
+            :character-significance-filter="$characterSignificanceFilter"
+            :character-search="$characterSearch"
         />
     @endif
     {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
@@ -160,6 +162,8 @@
             :timeline-sort-direction="$timelineSortDirection"
             :timeline-events="$timelineEvents"
             :editor-revision="$editorRevision"
+            :timeline-importance-filter="$timelineImportanceFilter"
+            :timeline-search="$timelineSearch"
         />
     @endif
 

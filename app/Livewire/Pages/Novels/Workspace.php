@@ -974,6 +974,19 @@ class Workspace extends Component
         $this->outlineSearch = '';
     }
 
+    public function resetCharacterFilters(): void
+    {
+        $this->characterSignificanceFilter = 'all';
+        $this->characterSearch = '';
+    }
+
+    public function resetTimelineFilters(): void
+    {
+        $this->timelineScope = 'novel';
+        $this->timelineImportanceFilter = 'all';
+        $this->timelineSearch = '';
+    }
+
     public function openQuickEditCard(int $sceneId): void
     {
         $action = app(ChapterSceneMutationAction::class);

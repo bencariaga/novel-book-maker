@@ -2698,4 +2698,58 @@ TEXT;
 
         $this->assertDatabaseMissing('storylines', ['id' => $storyline->id]);
     }
+
+    public function test_workspace_character_and_timeline_filter_state_management(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
+            ->set('characterSignificanceFilter', 'Main')
+            ->set('characterSearch', 'Elena')
+            ->assertSet('characterSignificanceFilter', 'Main')
+            ->assertSet('characterSearch', 'Elena')
+            ->assertSee('wire:click="resetCharacterFilters"', false)
+            ->call('resetCharacterFilters')
+            ->assertSet('characterSignificanceFilter', 'all')
+            ->assertSet('characterSearch', '')
+            ->assertDontSee('wire:click="resetCharacterFilters"', false)
+            ->set('activeTab', 'timeline')
+            ->set('timelineScope', 'franchise')
+            ->set('timelineImportanceFilter', 'major')
+            ->set('timelineSearch', 'Coronation')
+            ->assertSet('timelineScope', 'franchise')
+            ->assertSet('timelineImportanceFilter', 'major')
+            ->assertSet('timelineSearch', 'Coronation')
+            ->assertSee('wire:click="resetTimelineFilters"', false)
+            ->call('resetTimelineFilters')
+            ->assertSet('timelineScope', 'novel')
+            ->assertSet('timelineImportanceFilter', 'all')
+            ->assertSet('timelineSearch', '')
+            ->assertDontSee('wire:click="resetTimelineFilters"', false);
+    }
+
+    public function test_character_and_timeline_filter_resets_are_isolated(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('characterSignificanceFilter', 'Supporting')
+            ->set('characterSearch', 'Marcus')
+            ->set('timelineScope', 'franchise')
+            ->set('timelineImportanceFilter', 'minor')
+            ->set('timelineSearch', 'Siege')
+            ->call('resetCharacterFilters')
+            ->assertSet('characterSignificanceFilter', 'all')
+            ->assertSet('characterSearch', '')
+            ->assertSet('timelineScope', 'franchise')
+            ->assertSet('timelineImportanceFilter', 'minor')
+            ->assertSet('timelineSearch', 'Siege')
+            ->set('characterSignificanceFilter', 'Supporting')
+            ->set('characterSearch', 'Marcus')
+            ->call('resetTimelineFilters')
+            ->assertSet('characterSignificanceFilter', 'Supporting')
+            ->assertSet('characterSearch', 'Marcus')
+            ->assertSet('timelineScope', 'novel')
+            ->assertSet('timelineImportanceFilter', 'all')
+            ->assertSet('timelineSearch', '');
+    }
 }

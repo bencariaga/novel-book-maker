@@ -7,6 +7,8 @@
     'timelineSortDirection',
     'timelineEvents',
     'editorRevision',
+    'timelineImportanceFilter' => 'all',
+    'timelineSearch' => '',
 ])
 
 <div class="space-y-6">
@@ -74,6 +76,18 @@
                     <i class="fa-solid {{ $timelineSortDirection === 'asc' ? 'fa-arrow-down-short-wide' : 'fa-arrow-up-wide-short' }}"></i>
                     <span>{{ strtoupper($timelineSortDirection) }}</span>
                 </button>
+
+                @if ($timelineScope !== 'novel' || $timelineImportanceFilter !== 'all' || $timelineSearch !== '')
+                    <button
+                        type="button"
+                        wire:click="resetTimelineFilters"
+                        class="rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                        title="Reset timeline scope, importance, and search"
+                        aria-label="Reset timeline scope, importance, and search"
+                    >
+                        <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>Reset
+                    </button>
+                @endif
             </div>
         </div>
 
