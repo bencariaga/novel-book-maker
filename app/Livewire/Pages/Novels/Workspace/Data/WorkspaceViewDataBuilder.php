@@ -7,8 +7,9 @@ use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
-use App\Models\Event;
+use App\Models\Chapter;
 use App\Models\Novel;
+use Illuminate\Support\Collection;
 
 class WorkspaceViewDataBuilder
 {
@@ -50,7 +51,7 @@ class WorkspaceViewDataBuilder
 
     /**
      * @param  array<string, mixed>  $state
-     * @return array{viewData: array<string, mixed>, wordCountChapters: \Illuminate\Support\Collection<int, \App\Models\Chapter>}
+     * @return array{viewData: array<string, mixed>, wordCountChapters: Collection<int, Chapter>}
      */
     private function manuscriptData(Novel $novel, array $state): array
     {
@@ -188,12 +189,8 @@ class WorkspaceViewDataBuilder
             $state['timelineImportanceFilter'],
             $state['timelineSearch'],
             $state['timelineSortDirection'],
+            $state['showAttachEventModal'],
         );
-
-        $franchiseEvents = \in_array($state['activeTab'], ['editor', 'timeline'], true)
-            || $state['showAttachEventModal']
-            ? Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()
-            : collect();
 
         return [
             'selectedTimelineId' => $data['selectedTimelineId'],
@@ -201,14 +198,14 @@ class WorkspaceViewDataBuilder
                 'timelines' => $data['timelines'],
                 'selectedTimeline' => $data['selectedTimeline'],
                 'timelineEvents' => $data['timelineEvents'],
-                'franchiseEvents' => $franchiseEvents,
+                'franchiseEvents' => $data['franchiseEvents'],
             ],
         ];
     }
 
     /**
      * @param  array<string, mixed>  $state
-     * @param  \Illuminate\Support\Collection<int, \App\Models\Chapter>  $wordCountChapters
+     * @param  Collection<int, Chapter>  $wordCountChapters
      * @return array<string, mixed>
      */
     private function metricsData(Novel $novel, array $state, $wordCountChapters): array

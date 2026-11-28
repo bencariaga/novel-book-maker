@@ -536,6 +536,37 @@ A comprehensive trace of filter state management (`$filterChapterId`, `$filterSt
 
 **Exact next continuation point:** Review character and timeline filter reset ergonomics across their respective workspace views.
 
+### Workspace Data Loading, Query Coordination, and View Preparation Audit
+
+**Status:** Complete
+
+A comprehensive, evidence-driven architectural audit of `Workspace.php`, `WorkspaceViewDataBuilder.php`, and associated workspace Query classes (`ChapterSceneQuery`, `CharacterWorkspaceQuery`, `StorylineMatrixQuery`, `TimelineQuery`, `WorldbuildingQuery`) was performed:
+
+1. **Findings:**
+   - **Active-Tab Gating is Already Mature:** The workspace query classes and `WorkspaceViewDataBuilder` already conditionally gate almost all domain queries (e.g., characters, storylines, worldbuilding, timelines, event scene options) by `$activeTab` or specific modal flags, avoiding unnecessary dataset fetching for dormant workspace tabs.
+   - **Metrics & Manuscript Word Counts:** `wordCountChapters` query in `WorkspaceViewDataBuilder::manuscriptData()` is lightweight (`id`, `content`, scenes `id`, `chapter_id`, `content`, `word_count`) and provides both the authoritative global project progress metrics and the `$selectedChapter` for editor previews.
+   - **Leaked Query Coordination in `WorkspaceViewDataBuilder`:** An uncoordinated database query `Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()` was directly embedded in `WorkspaceViewDataBuilder::timelineData()`. In contrast, `CharacterWorkspaceQuery` and `WorldbuildingQuery` encapsulate their corresponding franchise-level options (`franchiseCharacters` and `franchiseSettings`).
+2. **Architectural Decision & Improvement:**
+   - Relocated the `franchiseEvents` query coordination into `TimelineQuery::forWorkspace(..., bool $showAttachEventModal = false)`.
+   - `TimelineQuery` now cleanly returns `franchiseEvents` alongside `timelines`, `selectedTimeline`, and `timelineEvents`, matching the architectural pattern established across the other workspace query collaborators.
+   - Removed the inline Eloquent model query and `use App\Models\Event;` dependency from `WorkspaceViewDataBuilder`.
+   - Updated existing tests in `NovelWorkspaceTest` to assert that `franchiseEvents` is returned empty outside active tabs and correctly loaded when active.
+   - Kept Livewire component reactivity and view contracts 100% intact.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| `Workspace.php` lines | 1,998 | 1,998 |
+| `WorkspaceViewDataBuilder.php` lines | 257 | 247 |
+| `TimelineQuery.php` lines | 128 | 139 |
+| Tests / assertions | 115 tests / 804 assertions | 115 tests / 807 assertions |
+| New classes or abstractions | 0 | 0 |
+
+**Verified:** PHP syntax passed on all modified files. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors across modified files and `Workspace.php`. Blade view caching passed (`view:cache`). `NovelWorkspaceTest` (66 tests, 600 assertions) and full application test suite (115 tests, 807 assertions) passed cleanly. `git diff --check` passed.
+
+**Remaining opportunities:** Character significance and timeline scope filter reset helpers in respective views.
+
+**Exact next continuation point:** Review character and timeline workspace filter state reset buttons in their respective organism views.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

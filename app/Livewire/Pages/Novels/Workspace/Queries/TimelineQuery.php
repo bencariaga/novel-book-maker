@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Novels\Workspace\Queries;
 
+use App\Models\Event;
 use App\Models\Novel;
 use App\Models\Timeline;
 use App\Models\TimelineEvent;
@@ -38,7 +39,8 @@ class TimelineQuery
      *     timelines: Collection<int, Timeline>,
      *     selectedTimelineId: ?int,
      *     selectedTimeline: ?Timeline,
-     *     timelineEvents: Collection<int, TimelineEvent>
+     *     timelineEvents: Collection<int, TimelineEvent>,
+     *     franchiseEvents: Collection<int, Event>
      * }
      */
     public function forWorkspace(
@@ -49,10 +51,17 @@ class TimelineQuery
         string $importanceFilter,
         string $search,
         string $sortDirection,
+        bool $showAttachEventModal = false,
     ): array {
         $timelines = collect();
         $selectedTimeline = null;
         $timelineEvents = collect();
+
+        $needsFranchiseEvents = \in_array($activeTab, ['editor', 'timeline'], true)
+            || $showAttachEventModal;
+        $franchiseEvents = $needsFranchiseEvents
+            ? Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()
+            : collect();
 
         if ($activeTab !== 'timeline') {
             return [
@@ -60,6 +69,7 @@ class TimelineQuery
                 'selectedTimelineId' => $selectedTimelineId,
                 'selectedTimeline' => $selectedTimeline,
                 'timelineEvents' => $timelineEvents,
+                'franchiseEvents' => $franchiseEvents,
             ];
         }
 
@@ -123,6 +133,7 @@ class TimelineQuery
             'selectedTimelineId' => $selectedTimelineId,
             'selectedTimeline' => $selectedTimeline,
             'timelineEvents' => $timelineEvents,
+            'franchiseEvents' => $franchiseEvents,
         ];
     }
 }

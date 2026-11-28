@@ -2322,6 +2322,7 @@ TEXT;
         $this->assertCount(0, $data['timelines']);
         $this->assertNull($data['selectedTimeline']);
         $this->assertCount(0, $data['timelineEvents']);
+        $this->assertCount(0, $data['franchiseEvents']);
         $this->assertNull($data['selectedTimelineId']);
     }
 
@@ -2367,6 +2368,8 @@ TEXT;
         $this->assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
         $this->assertSame($novelTimeline->id, $novelData['selectedTimeline']->id);
         $this->assertCount(1, $novelData['timelineEvents']);
+        $this->assertCount(1, $novelData['franchiseEvents']);
+        $this->assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()->id);
         $this->assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()->id);
 
         $franchiseData = app(TimelineQuery::class)->forWorkspace(
