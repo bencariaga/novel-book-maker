@@ -436,7 +436,30 @@ class Workspace extends Component
             } else {
                 $this->populateChapterState($firstChapter);
             }
+        } else {
+            $this->clearEditorState();
         }
+    }
+
+    protected function clearEditorState(): void
+    {
+        $this->editorRevision++;
+        $this->selectedChapterId = null;
+        $this->selectedSceneId = null;
+
+        $this->editorTitle = '';
+        $this->editorContent = '';
+        $this->editorSummary = '';
+        $this->editorNotes = '';
+        $this->editorStatus = 'draft';
+        $this->editorImportance = 1;
+        $this->editorPovCharacterId = null;
+        $this->editorSettingId = null;
+        $this->editorEventId = null;
+        $this->editorStorylineIds = [];
+        $this->editorTargetWords = null;
+        $this->saveStatus = 'saved';
+        $this->saveNotification = '';
     }
 
     public function setTab(string $tab, ?int $expectedRevision = null): void

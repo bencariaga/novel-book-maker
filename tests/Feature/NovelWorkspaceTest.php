@@ -530,7 +530,10 @@ class NovelWorkspaceTest extends TestCase
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('deleteSelectedChapter', $chapter->id)
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSet('selectedChapterId', null)
+            ->assertSet('selectedSceneId', null)
+            ->assertSet('editorTitle', '');
 
         $this->assertSoftDeleted('chapters', ['id' => $chapter->id]);
         $this->assertDatabaseMissing('scenes', ['id' => $scene->id]);

@@ -478,6 +478,33 @@ A comprehensive investigation into `Workspace::saveEditor()`, `Workspace::autoSa
 
 **Exact next continuation point:** Review scene and chapter navigator UI synchronization helpers across editor and outline views.
 
+### Scene and Chapter Navigator State Synchronization Audit & Hardening
+
+**Status:** Complete
+
+A comprehensive trace of scene and chapter navigation state synchronization was completed across the Editor Structure sidebar (`editor-structure.blade.php`), Manuscript Outline (`outline.blade.php`), Corkboard (`corkboard.blade.php`), and `Workspace.php`:
+
+1. **Findings:**
+   - Single source of truth: Selected chapter (`$selectedChapterId`) and scene (`$selectedSceneId`) reside on `Workspace.php` and are passed as props to `editor-structure`, `editor-canvas`, and `corkboard`. All navigation actions (`selectChapter`, `selectScene`) flow through `Workspace.php` and auto-save pending edits before transition.
+   - Deletion state synchronization: Deleting a scene (`deleteSelectedScene()`) cleanly transitions selection to the next scene in the chapter, falls back to chapter-level selection (`populateChapterState`), or falls back to `initializeDefaultSelection()`.
+   - Empty manuscript boundary: When the last remaining chapter was deleted, `initializeDefaultSelection()` previously performed an early return if no chapters remained, leaving stale editor properties (`$selectedChapterId`, `$selectedSceneId`, `$editorTitle`, etc.) in memory.
+2. **Architectural decision & implementation (Outcome A & C):**
+   - Added `clearEditorState()` to `Workspace.php` to cleanly reset selection IDs, editor form fields, and status indicators when no chapters remain, invoked from the `else` branch of `initializeDefaultSelection()`.
+   - Retained component ownership for selection state and transitions, avoiding artificial navigation managers or extra state classes.
+   - Added regression assertion in `NovelWorkspaceTest` verifying that deleting a novel's sole chapter resets selection and editor fields to empty defaults.
+
+| Metric | Measurement |
+| --- | ---: |
+| `Workspace.php` lines | 1,979 |
+| Tests added/updated | `test_workspace_livewire_can_delete_chapter_and_its_scenes` (+3 assertions) |
+| Artificial abstractions introduced | 0 |
+
+**Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed. `Phase3WorkspaceAndSecurityTest` (11 tests, 44 assertions), `NovelWorkspaceTest` (63 tests, 583 assertions), and full application test suite (112 tests, 790 assertions) passed. `git diff --check` passed.
+
+**Remaining opportunities:** Outline and corkboard filters (`outlineSearch`, `filterChapterId`, `filterStatus`, `filterStorylineId`) operate on Livewire queries; unifying filter resets across view switches could be considered if desired.
+
+**Exact next continuation point:** Review filter preservation and reset semantics when switching between Outline, Corkboard, and Editor tabs.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
