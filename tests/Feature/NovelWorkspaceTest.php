@@ -53,7 +53,7 @@ class NovelWorkspaceTest extends TestCase
         $this->otherUser = User::factory()->create();
 
         $this->franchise = Franchise::create([
-            'user_id' => $this->user->id,
+            'user_id' => $this->user->getKey(),
             'name' => 'The Lantern Archives',
             'slug' => 'the-lantern-archives',
         ]);
@@ -238,6 +238,7 @@ class NovelWorkspaceTest extends TestCase
 
     public function test_workspace_loads_worldbuilding_datasets_only_when_needed(): void
     {
+        /** @var list<string> $queriedTables */
         $queriedTables = [];
 
         DB::listen(function (QueryExecuted $query) use (&$queriedTables): void {
@@ -265,8 +266,20 @@ class NovelWorkspaceTest extends TestCase
             $this->assertNotContains($table, $queriedTables);
         }
 
-        $worldbuildingQuery = app(WorldbuildingQuery::class);
+        $this->assertInactiveWorldbuildingData();
 
+        $queriedTables = [];
+        $component->call('setTab', 'world')->assertSet('activeTab', 'world');
+
+        $this->assertContains('cultures', $queriedTables);
+        $this->assertContains('magic_systems', $queriedTables);
+
+        $this->assertActiveWorldbuildingData();
+    }
+
+    private function assertInactiveWorldbuildingData(): void
+    {
+        $worldbuildingQuery = app(WorldbuildingQuery::class);
         $inactiveData = $worldbuildingQuery->forWorkspace(
             $this->novel,
             'premise',
@@ -276,16 +289,15 @@ class NovelWorkspaceTest extends TestCase
             '',
             null,
         );
+
         $this->assertCount(0, $inactiveData['cultures']);
         $this->assertCount(0, $inactiveData['magicSystems']);
         $this->assertSame(0, $inactiveData['worldCounts']['magic_systems']);
+    }
 
-        $queriedTables = [];
-        $component->call('setTab', 'world')->assertSet('activeTab', 'world');
-
-        $this->assertContains('cultures', $queriedTables);
-        $this->assertContains('magic_systems', $queriedTables);
-
+    private function assertActiveWorldbuildingData(): void
+    {
+        $worldbuildingQuery = app(WorldbuildingQuery::class);
         $activeData = $worldbuildingQuery->forWorkspace(
             $this->novel,
             'world',
@@ -295,6 +307,7 @@ class NovelWorkspaceTest extends TestCase
             '',
             null,
         );
+
         $this->assertInstanceOf(Collection::class, $activeData['settings']);
         $this->assertInstanceOf(Collection::class, $activeData['cultures']);
         $this->assertInstanceOf(Collection::class, $activeData['magicSystems']);
@@ -947,7 +960,7 @@ class NovelWorkspaceTest extends TestCase
     public function test_cannot_attach_foreign_character_or_storyline_to_scene(): void
     {
         $otherFranchise = Franchise::create([
-            'user_id' => $this->otherUser->id,
+            'user_id' => $this->otherUser->getKey(),
             'name' => 'Foreign Franchise',
             'slug' => 'foreign-franchise',
         ]);
@@ -2607,7 +2620,7 @@ TEXT;
         ]);
 
         $otherFranchise = Franchise::create([
-            'user_id' => $this->otherUser->id,
+            'user_id' => $this->otherUser->getKey(),
             'name' => 'Other Universe',
             'slug' => 'other-universe',
         ]);

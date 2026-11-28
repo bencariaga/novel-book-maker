@@ -51,7 +51,7 @@ class WorkspaceViewDataBuilder
 
     /**
      * @param  array<string, mixed>  $state
-     * @return array{viewData: array<string, mixed>, wordCountChapters: Collection<int, Chapter>}
+     * @return array{viewData: array<string, mixed>, wordCountChapters: \Illuminate\Support\Collection<int, Chapter>}
      */
     private function manuscriptData(Novel $novel, array $state): array
     {
@@ -205,7 +205,7 @@ class WorkspaceViewDataBuilder
 
     /**
      * @param  array<string, mixed>  $state
-     * @param  Collection<int, Chapter>  $wordCountChapters
+     * @param  \Illuminate\Support\Collection<int, Chapter>  $wordCountChapters
      * @return array<string, mixed>
      */
     private function metricsData(Novel $novel, array $state, $wordCountChapters): array

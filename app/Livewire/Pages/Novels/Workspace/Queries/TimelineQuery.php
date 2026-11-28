@@ -36,11 +36,11 @@ class TimelineQuery
 
     /**
      * @return array{
-     *     timelines: Collection<int, Timeline>,
+     *     timelines: \Illuminate\Support\Collection<int, Timeline>,
      *     selectedTimelineId: ?int,
      *     selectedTimeline: ?Timeline,
-     *     timelineEvents: Collection<int, TimelineEvent>,
-     *     franchiseEvents: Collection<int, Event>
+     *     timelineEvents: \Illuminate\Support\Collection<int, TimelineEvent>,
+     *     franchiseEvents: \Illuminate\Support\Collection<int, Event>
      * }
      */
     public function forWorkspace(
