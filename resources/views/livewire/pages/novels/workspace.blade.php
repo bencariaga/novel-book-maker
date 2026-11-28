@@ -1,4 +1,4 @@
-﻿<div
+<div
     class="workspace-page-container min-h-screen text-slate-800 dark:text-slate-100 {{ $distractionFree ? 'bg-white dark:bg-slate-950 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto' : 'space-y-4 sm:space-y-6' }}"
     x-data="{
         leftSidebarOpen: window.matchMedia('(min-width: 1024px)').matches,
@@ -70,6 +70,10 @@
             :storylines="$storylines"
             :editor-revision="$editorRevision"
             :calculate-word-count="fn ($text) => $this->calculateWordCount($text)"
+            :filter-chapter-id="$filterChapterId"
+            :filter-status="$filterStatus"
+            :filter-storyline-id="$filterStorylineId"
+            :outline-search="$outlineSearch"
         />
     @endif
 
@@ -79,6 +83,7 @@
             :chapters="$chapters"
             :editor-revision="$editorRevision"
             :calculate-word-count="fn ($text) => $this->calculateWordCount($text)"
+            :outline-search="$outlineSearch"
         />
     @endif
 

@@ -961,6 +961,19 @@ class Workspace extends Component
         }
     }
 
+    public function resetCorkboardFilters(): void
+    {
+        $this->filterChapterId = null;
+        $this->filterStatus = 'all';
+        $this->filterStorylineId = null;
+        $this->outlineSearch = '';
+    }
+
+    public function resetOutlineSearch(): void
+    {
+        $this->outlineSearch = '';
+    }
+
     public function openQuickEditCard(int $sceneId): void
     {
         $action = app(ChapterSceneMutationAction::class);
@@ -1069,6 +1082,9 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
         app(ChapterSceneMutationAction::class)->deleteChapter($this->novel, $chapterId);
+        if ($this->filterChapterId === $chapterId) {
+            $this->filterChapterId = null;
+        }
         $this->initializeDefaultSelection();
     }
 
@@ -1141,6 +1157,9 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
         app(StorylineMutationAction::class)->delete($this->novel, $storylineId);
+        if ($this->filterStorylineId === $storylineId) {
+            $this->filterStorylineId = null;
+        }
     }
 
     public function createCharacter(): void

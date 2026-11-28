@@ -2,6 +2,7 @@
     'chapters',
     'editorRevision' => 0,
     'calculateWordCount',
+    'outlineSearch' => '',
 ])
 
 <div class="surface-card space-y-6 p-5 sm:p-6">
@@ -16,6 +17,18 @@
                 <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400" aria-hidden="true"></i>
                 <input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..." aria-label="Filter outline" class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100" />
             </div>
+
+            @if ($outlineSearch !== '')
+                <button
+                    type="button"
+                    wire:click="resetOutlineSearch"
+                    class="rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                    title="Clear outline search"
+                    aria-label="Clear outline search"
+                >
+                    <i class="fa-solid fa-xmark mr-1 text-[11px]" aria-hidden="true"></i>Clear
+                </button>
+            @endif
 
             <x-atoms.button type="button" wire:click="$set('showNewChapterModal', true)" variant="primary" icon="fa-plus">New Chapter</x-atoms.button>
         </div>

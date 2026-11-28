@@ -4,6 +4,10 @@
     'storylines',
     'editorRevision' => 0,
     'calculateWordCount',
+    'filterChapterId' => null,
+    'filterStatus' => 'all',
+    'filterStorylineId' => null,
+    'outlineSearch' => '',
 ])
 
 <div class="space-y-6">
@@ -42,6 +46,18 @@
                         <option value="{{ $storyline->id }}">{{ $storyline->title }}</option>
                     @endforeach
                 </select>
+            @endif
+
+            @if ($filterChapterId || $filterStatus !== 'all' || $filterStorylineId || $outlineSearch !== '')
+                <button
+                    type="button"
+                    wire:click="resetCorkboardFilters"
+                    class="rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                    title="Reset all filters and search"
+                    aria-label="Reset all filters and search"
+                >
+                    <i class="fa-solid fa-xmark mr-1 text-[11px]" aria-hidden="true"></i>Reset
+                </button>
             @endif
 
             <x-atoms.button type="button" wire:click="$set('showNewChapterModal', true)" variant="primary" icon="fa-plus">New Chapter</x-atoms.button>

@@ -2615,4 +2615,74 @@ TEXT;
             'id' => $timeline->id,
         ]);
     }
+
+    public function test_workspace_corkboard_and_outline_filter_state_management(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Filtered Chapter',
+            'slug' => 'filtered-chapter',
+            'sort_order' => 1,
+        ]);
+
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Main Arc',
+            'color' => '#0d9488',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('filterChapterId', $chapter->id)
+            ->set('filterStatus', 'draft')
+            ->set('filterStorylineId', $storyline->id)
+            ->set('outlineSearch', 'mysterious clue')
+            ->assertSet('filterChapterId', $chapter->id)
+            ->assertSet('filterStatus', 'draft')
+            ->assertSet('filterStorylineId', $storyline->id)
+            ->assertSet('outlineSearch', 'mysterious clue')
+            ->call('resetOutlineSearch')
+            ->assertSet('outlineSearch', '')
+            ->assertSet('filterChapterId', $chapter->id)
+            ->call('resetCorkboardFilters')
+            ->assertSet('filterChapterId', null)
+            ->assertSet('filterStatus', 'all')
+            ->assertSet('filterStorylineId', null)
+            ->assertSet('outlineSearch', '');
+    }
+
+    public function test_deleting_filtered_chapter_clears_filter_chapter_id(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter To Delete',
+            'slug' => 'chapter-to-delete',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('filterChapterId', $chapter->id)
+            ->call('deleteSelectedChapter', $chapter->id)
+            ->assertSet('filterChapterId', null);
+
+        $this->assertSoftDeleted('chapters', ['id' => $chapter->id]);
+    }
+
+    public function test_deleting_filtered_storyline_clears_filter_storyline_id(): void
+    {
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Storyline To Delete',
+            'color' => '#e11d48',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('filterStorylineId', $storyline->id)
+            ->call('deleteStoryline', $storyline->id)
+            ->assertSet('filterStorylineId', null);
+
+        $this->assertDatabaseMissing('storylines', ['id' => $storyline->id]);
+    }
 }

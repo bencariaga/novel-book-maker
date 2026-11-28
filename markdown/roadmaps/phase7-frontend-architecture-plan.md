@@ -505,6 +505,37 @@ A comprehensive trace of scene and chapter navigation state synchronization was 
 
 **Exact next continuation point:** Review filter preservation and reset semantics when switching between Outline, Corkboard, and Editor tabs.
 
+### Workspace Filter State Management Audit & Hardening
+
+**Status:** Complete
+
+A comprehensive trace of filter state management (`$filterChapterId`, `$filterStatus`, `$filterStorylineId`, `$outlineSearch`) across the Corkboard (`corkboard.blade.php`), Manuscript Outline (`outline.blade.php`), and `Workspace.php` was conducted:
+
+1. **Findings:**
+   - Single source of truth: Filter properties reside directly on `Workspace.php` and feed `ChapterSceneQuery::chaptersForWorkspace()`.
+   - Stale filter reference on deletion: Deleting a chapter (`deleteSelectedChapter()`) or storyline (`deleteStoryline()`) while filtered to that specific record previously left `$filterChapterId` or `$filterStorylineId` pointing to an extinct ID, rendering empty corkboard results.
+   - Filter reset ergonomics: Corkboard and Outline views had no one-click reset action when active filters were present; users had to manually clear text and reset all dropdowns.
+2. **Architectural decision & implementation (Outcome A & C):**
+   - Added automatic stale ID cleanup to `deleteSelectedChapter()` and `deleteStoryline()` in `Workspace.php`.
+   - Added `resetCorkboardFilters()` and `resetOutlineSearch()` methods to `Workspace.php` for direct, cohesive state resetting.
+   - Provided one-click "Reset" / "Clear" buttons in `corkboard.blade.php` and `outline.blade.php` displayed dynamically when search or filter values are active.
+   - Passed explicit filter props (`filterChapterId`, `filterStatus`, `filterStorylineId`, `outlineSearch`) from `workspace.blade.php` into `corkboard` and `outline` organisms with safe default values.
+   - Avoided artificial filter DTOs or external manager classes; kept filter state cohesive to the Livewire component.
+   - Added 3 new regression tests in `NovelWorkspaceTest` covering filter reset actions and deletion stale-ID cleanup.
+
+| Metric | Measurement |
+| --- | ---: |
+| `Workspace.php` lines | 1,998 |
+| Tests added | 3 (`test_workspace_corkboard_and_outline_filter_state_management`, `test_deleting_filtered_chapter_clears_filter_chapter_id`, `test_deleting_filtered_storyline_clears_filter_storyline_id`) |
+| Total tests / assertions | 115 tests / 804 assertions (all passing) |
+| Artificial abstractions introduced | 0 |
+
+**Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed (`view:cache`). `NovelWorkspaceTest` (66 tests, 597 assertions) and full application test suite (115 tests, 804 assertions) passed. `git diff --check` passed.
+
+**Remaining opportunities:** Character significance filter and timeline scope/importance filter resets can follow this exact same lightweight pattern if needed.
+
+**Exact next continuation point:** Review character and timeline filter reset ergonomics across their respective workspace views.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap
