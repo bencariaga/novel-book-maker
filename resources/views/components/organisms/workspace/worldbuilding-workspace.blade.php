@@ -363,6 +363,7 @@
                     :current-entity-list="$currentEntityList"
                     :category-title="$categoryTitle"
                     :world-category="$worldCategory"
+                    :world-search="$worldSearch"
                 />
             @endif
         </div>

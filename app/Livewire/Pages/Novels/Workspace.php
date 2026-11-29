@@ -1124,6 +1124,8 @@ class Workspace extends Component
             $this->newStorylineDescription,
         );
 
+        $this->saveNotification = 'Storyline created.';
+        $this->dispatch('toast', message: 'Storyline created successfully.', type: 'success');
         $this->newStorylineTitle = '';
         $this->newStorylineDescription = '';
         $this->showNewStorylineModal = false;
@@ -1171,6 +1173,8 @@ class Workspace extends Component
 
         $this->showEditStorylineModal = false;
         $this->editingStorylineId = null;
+        $this->saveNotification = 'Storyline updated.';
+        $this->dispatch('toast', message: 'Storyline updated successfully.', type: 'success');
     }
 
     public function deleteStoryline(int $storylineId): void
@@ -1564,6 +1568,9 @@ class Workspace extends Component
         if ($this->selectedSettingId === $settingId) {
             $this->selectedSettingId = null;
         }
+
+        $this->saveNotification = 'Setting deleted.';
+        $this->dispatch('toast', message: 'Setting deleted successfully.', type: 'success');
     }
 
     public function attachExistingSetting(): void
@@ -1592,6 +1599,9 @@ class Workspace extends Component
         if ($this->selectedSettingId === $settingId) {
             $this->selectedSettingId = null;
         }
+
+        $this->saveNotification = 'Setting detached.';
+        $this->dispatch('toast', message: 'Setting detached successfully.', type: 'success');
     }
 
     public function addSettingAttribute(): void

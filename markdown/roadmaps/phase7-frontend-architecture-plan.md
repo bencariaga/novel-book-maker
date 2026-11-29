@@ -1628,3 +1628,28 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 75 passed / 680 assertions.
   - `php artisan test`: 124 passed / 887 assertions.
   - `git diff --check`: Clean.
+
+### Novel Workspace Remaining Empty-State and Mutation Feedback Consistency Audit
+
+- Recovered and finalized work on remaining organisms:
+  - `resources/views/components/organisms/workspace/world-encyclopedia-grid.blade.php`: Enhanced the shared grid for non-setting worldbuilding lore categories (cultures, species, languages, religions, organizations, items, technologies, magic systems). Differentiates between true empty state (prompting `Add First Record` via `$set('showNewWorldEntityModal', true)`) vs. active search query filter (prompting `Clear search` via `wire:click="resetWorldSearch"`).
+  - `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php`: Explicitly wired `:world-search="$worldSearch"` prop to `world-encyclopedia-grid`.
+  - `app/Livewire/Pages/Novels/Workspace.php`:
+    - Added toast dispatch and `$saveNotification` synchronization to `createStoryline` ('Storyline created.') and `updateStoryline` ('Storyline updated.').
+    - Standardized feedback on `deleteSetting` ('Setting deleted.') and `detachSetting` ('Setting detached.').
+- Extended regression coverage in `tests/Feature/NovelWorkspaceTest.php`:
+  - Verified `world-encyclopedia-grid` empty state distinction between empty collection and active search filtering.
+  - Verified `createStoryline` and `updateStoryline` toast and notification dispatches, along with validation failure preventing toast emission.
+  - Verified `deleteSetting` and `detachSetting` toast and notification dispatches.
+- Sequential verification checks completed:
+  - PHP syntax (`php -l`): 0 errors on modified files.
+  - Pint (`vendor\bin\pint.bat`): Passed.
+  - PHPStan (`vendor\bin\phpstan.bat` Level 5): 0 errors.
+  - Blade caching (`php artisan view:cache`): Successfully compiled and cached.
+  - Workspace tests (`php artisan test --filter=NovelWorkspaceTest`): 78 passed (701 assertions).
+  - Full suite (`php artisan test`): 127 passed (908 assertions).
+  - Git integrity (`git diff --check`): Clean.
+- Remaining technical debt:
+  - Character and setting modals could share a unified modal dialog component across non-workspace pages in future phase migrations.
+- Recommended next task:
+  - Phase 7 Workspace Tab Deep-Linking & Browser History URL synchronization audit.

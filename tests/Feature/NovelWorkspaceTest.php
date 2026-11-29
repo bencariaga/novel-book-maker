@@ -2980,4 +2980,74 @@ TEXT;
             ->assertDispatched('toast', message: 'Timeline deleted successfully.', type: 'success')
             ->assertSet('saveNotification', 'Timeline deleted.');
     }
+
+    public function test_world_encyclopedia_grid_empty_state_distinguishes_search_from_empty_collection(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'cultures')
+            ->assertSee('No records found')
+            ->assertSee('Add First Record')
+            ->assertDontSee('match your search')
+            ->set('worldSearch', 'Nomadic')
+            ->assertSee('match your search')
+            ->assertSee('Clear search')
+            ->assertDontSee('Add First Record');
+    }
+
+    public function test_storyline_create_and_update_dispatch_toasts(): void
+    {
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newStorylineTitle', 'Rebellion in the Core')
+            ->set('newStorylineColor', '#e11d48')
+            ->set('newStorylineDescription', 'Underground resistance plot')
+            ->call('createStoryline')
+            ->assertDispatched('toast', message: 'Storyline created successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Storyline created.');
+
+        $storyline = Storyline::where('title', 'Rebellion in the Core')->first();
+        $this->assertNotNull($storyline);
+
+        $component->call('editStoryline', $storyline->id)
+            ->set('editStorylineTitle', 'Rebellion in the Core (Revised)')
+            ->call('updateStoryline')
+            ->assertDispatched('toast', message: 'Storyline updated successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Storyline updated.');
+
+        // Verify failed validation does not dispatch success toast or update notification
+        $component->set('newStorylineTitle', '')
+            ->call('createStoryline')
+            ->assertHasErrors(['newStorylineTitle' => 'required'])
+            ->assertNotDispatched('toast', message: 'Storyline created successfully.');
+    }
+
+    public function test_setting_delete_and_detach_dispatch_toasts(): void
+    {
+        $setting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Obsidian Spire',
+            'setting_type' => 'Historical Location',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('selectedSettingId', $setting->id)
+            ->call('detachSetting', $setting->id)
+            ->assertDispatched('toast', message: 'Setting detached successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Setting detached.')
+            ->assertSet('selectedSettingId', null);
+
+        $this->novel->settings()->attach($setting->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('selectedSettingId', $setting->id)
+            ->call('deleteSetting', $setting->id)
+            ->assertDispatched('toast', message: 'Setting deleted successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Setting deleted.')
+            ->assertSet('selectedSettingId', null);
+    }
 }
