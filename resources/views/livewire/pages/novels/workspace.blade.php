@@ -60,6 +60,8 @@
             :settings="$settings"
             :franchise-events="$franchiseEvents"
             :storylines="$storylines"
+            :save-status="$saveStatus"
+            :save-notification="$saveNotification"
         />
     @endif
     {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}

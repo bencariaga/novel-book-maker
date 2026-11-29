@@ -1676,3 +1676,28 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 81 passed / 713 assertions.
   - `php artisan test`: 130 passed / 920 assertions.
   - `git diff --check`: Clean.
+
+### Manuscript Editor Autosave Reliability & Draft Status Indicator Audit
+
+- **Autosave Architecture & Debounce Lifecycle:**
+  - Evaluated input-to-persistence flow: typing triggers `wire:model.live.debounce.800ms="editorContent"` on the writing surface textarea and `wire:model.live.debounce.500ms="editorTitle"` on the title input.
+  - `updated()` lifecycle hook in `Workspace.php` detects `str_starts_with($property, 'editor')` and immediately transitions `$saveStatus = 'unsaved'` and `$saveNotification = 'Unsaved changes'`.
+  - Client-side Alpine history manager maintains undo/redo stacks (`record($event.target.value)`) up to 50 depth without interfering with Livewire's debounce window.
+  - Persistence is guarded by `$editorRevision` checks in `autoSaveEditor(?int $revision = null)` and `saveEditor(bool $quiet = false, ?int $revision = null)`. When a stale revision token is passed, the save attempt is rejected without corrupting newer state.
+  - Scene and chapter switching via `selectScene()` and `selectChapter()` flushes pending content before transitioning, ensuring no cross-scene content overwrite.
+- **UI & Draft Status Indicators:**
+  - Main workspace header organism provides accessible `role="status"` live region displaying dynamic states: `saving` ("Saving..."), `error` ("Save Error"), `unsaved` ("Unsaved changes"), and `saved` ("All changes saved" / timestamped save).
+  - Identified gap in distraction-free mode: entering focus mode hides the main workspace header, leaving authors without a draft status indicator while writing.
+  - Added `:save-status="$saveStatus"` and `:save-notification="$saveNotification"` props to `editor-canvas.blade.php` and integrated a matching live status pill in the distraction-free header bar.
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - `test_editor_autosave_lifecycle_updates_save_status_and_persists_quietly()`: asserts dirty status transition (`unsaved`) and verifies quiet autosave updates database and word count without triggering full toast alerts.
+  - `test_editor_stale_revision_rejected_during_autosave()`: asserts that an out-of-order save request with a stale `$editorRevision` is rejected and does not overwrite current content.
+  - `test_editor_distraction_free_mode_renders_live_save_status_indicator()`: asserts that entering distraction-free mode renders the live status indicator and reacts to content edits.
+- **Sequential Verification Results:**
+  - `php -l`: Clean across modified PHP and test files.
+  - `vendor\bin\pint`: Passed.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached without errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 84 passed / 726 assertions.
+  - `php artisan test`: 133 passed / 933 assertions.
+  - `git diff --check`: Clean.

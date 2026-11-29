@@ -3089,4 +3089,93 @@ TEXT;
             ->assertSet('worldCategory', 'magic_systems')
             ->assertSee('Magic Systems & Powers');
     }
+
+    public function test_editor_autosave_lifecycle_updates_save_status_and_persists_quietly(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Autosave Chapter',
+            'slug' => 'autosave-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Autosave Scene',
+            'content' => 'Initial text',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->assertSet('saveStatus', 'saved')
+            ->set('editorContent', 'Draft in progress...')
+            ->assertSet('saveStatus', 'unsaved')
+            ->assertSet('saveNotification', 'Unsaved changes');
+
+        // Test quiet autosave
+        $component->call('autoSaveEditor', $component->get('editorRevision'))
+            ->assertSet('saveStatus', 'saved')
+            ->assertNotDispatched('content-saved');
+
+        $scene->refresh();
+        $this->assertSame('Draft in progress...', $scene->content);
+        $this->assertSame(3, $scene->word_count);
+    }
+
+    public function test_editor_stale_revision_rejected_during_autosave(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Stale Test Chapter',
+            'slug' => 'stale-test-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Stale Test Scene',
+            'content' => 'Base text',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id);
+
+        $currentRevision = $component->get('editorRevision');
+        $staleRevision = $currentRevision - 1;
+
+        $component->set('editorContent', 'Should not save with stale revision')
+            ->call('autoSaveEditor', $staleRevision);
+
+        $scene->refresh();
+        $this->assertSame('Base text', $scene->content);
+    }
+
+    public function test_editor_distraction_free_mode_renders_live_save_status_indicator(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Focus Mode Chapter',
+            'slug' => 'focus-mode-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Focus Mode Scene',
+            'content' => 'Focus content',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->call('toggleDistractionFree')
+            ->assertSet('distractionFree', true)
+            ->assertSee('Exit Focus')
+            ->assertSee('All changes saved')
+            ->set('editorContent', 'Writing with focus...')
+            ->assertSet('saveStatus', 'unsaved')
+            ->assertSee('Unsaved changes');
+    }
 }

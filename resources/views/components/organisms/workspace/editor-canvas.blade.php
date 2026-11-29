@@ -19,6 +19,8 @@
     'settings',
     'franchiseEvents',
     'storylines',
+    'saveStatus' => 'saved',
+    'saveNotification' => '',
 ])
 
         @if (!$distractionFree)
@@ -108,10 +110,41 @@
                             >
                                 Exit Focus
                             </x-atoms.button>
-                            <span class="text-xs text-slate-400">
-                                Words:
-                                <strong class="text-slate-800 dark:text-slate-200">{{ $currentSceneWordCount }}</strong>
-                            </span>
+
+                            <div class="flex items-center gap-3">
+                                <div
+                                    role="status"
+                                    aria-live="polite"
+                                    aria-atomic="true"
+                                    class="flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold {{
+                                        match ($saveStatus) {
+                                            'saving' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+                                            'error' => 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+                                            'unsaved' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+                                            default => 'border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+                                        }
+                                    }}"
+                                >
+                                    @if ($saveStatus === 'saving')
+                                        <i class="fa-solid fa-floppy-disk text-[10px]" aria-hidden="true"></i>
+                                        <span>Saving...</span>
+                                    @elseif ($saveStatus === 'error')
+                                        <i class="fa-solid fa-triangle-exclamation text-[10px]" aria-hidden="true"></i>
+                                        <span>Save Error</span>
+                                    @elseif ($saveStatus === 'unsaved')
+                                        <i class="fa-regular fa-circle text-[10px]" aria-hidden="true"></i>
+                                        <span>{{ $saveNotification ?: 'Unsaved changes' }}</span>
+                                    @else
+                                        <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                                        <span>{{ $saveNotification ?: 'All changes saved' }}</span>
+                                    @endif
+                                </div>
+
+                                <span class="text-xs text-slate-400">
+                                    Words:
+                                    <strong class="text-slate-800 dark:text-slate-200">{{ $currentSceneWordCount }}</strong>
+                                </span>
+                            </div>
                         </div>
                     @endif
 
