@@ -1735,3 +1735,41 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 86 passed / 740 assertions.
   - `php artisan test`: 135 passed / 947 assertions.
   - `git diff --check`: Clean.
+
+### Novel Workspace Accessibility & Modal Dialog Focus Management Audit
+
+- **Audit Findings:**
+  - Audited all 13 workspace modal dialogs across manuscript, storyline, character, worldbuilding, and timeline domains:
+    - Manuscript: `showQuickEditCardModal`, `showNewChapterModal`, `showEditChapterModal` (`manuscript-modals.blade.php`).
+    - Storylines: `showNewStorylineModal`, `showEditStorylineModal` (`storyline-modals.blade.php`).
+    - Characters: `showNewCharacterModal`, `showAttachCharacterModal` (`character-modals.blade.php`).
+    - Worldbuilding: `showNewSettingModal`, `showAttachSettingModal`, `showNewWorldEntityModal` (`world-modals.blade.php`).
+    - Timeline: `showNewTimelineModal`, `showEditTimelineModal`, `showNewEventModal`, `showAttachEventModal` (`timeline-modals.blade.php`).
+  - Identified concrete accessibility and focus management deficiencies:
+    - Missing semantic `role="dialog"` and `aria-modal="true"` markup on backdrop/modal containers.
+    - Missing `aria-labelledby` attributes associating modals with their heading titles.
+    - No keyboard Escape listener (`@keydown.escape.window`) to dismiss modals using the keyboard.
+    - No focus containment (`x-trap.inert.noscroll`) allowing background interaction while modal was open.
+    - Inconsistent initial autofocus on the primary input fields when dialog opened.
+    - Missing explicit accessible dismiss buttons with `aria-label="Close ... modal"` in modal headers (only footer Cancel buttons existed in several dialogs).
+    - Form inputs lacked explicit `<label for="...">` and `<input id="...">` / `<select id="...">` associations.
+- **Accessible Implementation Standardized:**
+  - Standardized all 13 workspace modal dialogs with:
+    - Distinct semantic dialog identifiers (`id="<name>-dialog"`).
+    - `role="dialog"`, `aria-modal="true"`, and `aria-labelledby="<name>-title"`.
+    - Native Alpine focus trapping via `x-trap.inert.noscroll="true"` on the dialog wrapper.
+    - Global escape key dismissal: `@keydown.escape.window="$wire.set('<modalProperty>', false)"`.
+    - Accessible header close buttons with `aria-label="Close ... modal"`, `<i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>`, and visible keyboard focus rings (`focus-visible:outline-2 focus-visible:outline-offset-2`).
+    - Explicit input ID and label `for` bindings across all dialog form controls.
+    - Primary input `autofocus` attribute placed on the first interactive element.
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - Added `test_workspace_modals_render_accessible_dialog_semantics_and_focus_attributes()`:
+    - Asserts that all modal templates render `role="dialog"`, `aria-modal="true"`, `x-trap.inert.noscroll="true"`, explicit title associations (`aria-labelledby`), and accessible close buttons across manuscript, storyline, character, world, and timeline modal states.
+- **Sequential Verification Results:**
+  - `php -l`: Clean across all modified PHP and test files.
+  - `vendor\bin\pint`: Passed style check.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 87 passed / 782 assertions.
+  - `php artisan test`: 136 passed / 989 assertions.
+  - `git diff --check`: Clean without whitespace or trailing line errors.

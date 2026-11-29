@@ -3243,4 +3243,96 @@ TEXT;
             ->assertHasErrors(['editorTitle' => 'required'])
             ->assertSet('saveStatus', 'error');
     }
+
+    public function test_workspace_modals_render_accessible_dialog_semantics_and_focus_attributes(): void
+    {
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        // Manuscript modals: New Chapter
+        $component->set('showNewChapterModal', true)
+            ->assertSee('id="new-chapter-dialog"', false)
+            ->assertSee('role="dialog"', false)
+            ->assertSee('aria-modal="true"', false)
+            ->assertSee('aria-labelledby="new-chapter-title"', false)
+            ->assertSee('x-trap.inert.noscroll="true"', false)
+            ->assertSee('aria-label="Close new chapter modal"', false);
+
+        // Manuscript modals: Edit Chapter
+        $component->set('showNewChapterModal', false)
+            ->set('showEditChapterModal', true)
+            ->assertSee('id="edit-chapter-dialog"', false)
+            ->assertSee('aria-labelledby="edit-chapter-title"', false)
+            ->assertSee('aria-label="Close rename chapter modal"', false);
+
+        // Storyline modals: New & Edit
+        $component->set('showEditChapterModal', false)
+            ->set('showNewStorylineModal', true)
+            ->assertSee('id="new-storyline-dialog"', false)
+            ->assertSee('aria-labelledby="new-storyline-title"', false)
+            ->assertSee('aria-label="Close new storyline modal"', false);
+
+        $component->set('showNewStorylineModal', false)
+            ->set('showEditStorylineModal', true)
+            ->assertSee('id="edit-storyline-dialog"', false)
+            ->assertSee('aria-labelledby="edit-storyline-title"', false)
+            ->assertSee('aria-label="Close edit storyline modal"', false);
+
+        // Character modals: New & Attach
+        $component->set('showEditStorylineModal', false)
+            ->set('showNewCharacterModal', true)
+            ->assertSee('id="new-character-dialog"', false)
+            ->assertSee('aria-labelledby="new-character-title"', false)
+            ->assertSee('aria-label="Close add character modal"', false);
+
+        $component->set('showNewCharacterModal', false)
+            ->set('showAttachCharacterModal', true)
+            ->assertSee('id="attach-character-dialog"', false)
+            ->assertSee('aria-labelledby="attach-character-title"', false)
+            ->assertSee('aria-label="Close link franchise character modal"', false);
+
+        // Worldbuilding modals: New Setting, Attach Setting, New Lore Entity
+        $component->set('showAttachCharacterModal', false)
+            ->set('showNewSettingModal', true)
+            ->assertSee('id="new-setting-dialog"', false)
+            ->assertSee('aria-labelledby="new-setting-title"', false)
+            ->assertSee('aria-label="Close new setting modal"', false);
+
+        $component->set('showNewSettingModal', false)
+            ->set('showAttachSettingModal', true)
+            ->assertSee('id="attach-setting-dialog"', false)
+            ->assertSee('aria-labelledby="attach-setting-title"', false)
+            ->assertSee('aria-label="Close link franchise location modal"', false);
+
+        $component->set('showAttachSettingModal', false)
+            ->set('showNewWorldEntityModal', true)
+            ->assertSee('id="new-world-entity-dialog"', false)
+            ->assertSee('aria-labelledby="new-world-entity-title"', false)
+            ->assertSee('aria-label="Close new lore record modal"', false);
+
+        // Timeline modals: New Timeline, Edit Timeline, New Event, Attach Event
+        $component->set('showNewWorldEntityModal', false)
+            ->set('showNewTimelineModal', true)
+            ->assertSee('id="new-timeline-dialog"', false)
+            ->assertSee('aria-labelledby="new-timeline-title"', false)
+            ->assertSee('aria-label="Close new timeline modal"', false);
+
+        $component->set('showNewTimelineModal', false)
+            ->set('showEditTimelineModal', true)
+            ->assertSee('id="edit-timeline-dialog"', false)
+            ->assertSee('aria-labelledby="edit-timeline-title"', false)
+            ->assertSee('aria-label="Close edit timeline modal"', false);
+
+        $component->set('showEditTimelineModal', false)
+            ->set('showNewEventModal', true)
+            ->assertSee('id="new-event-dialog"', false)
+            ->assertSee('aria-labelledby="new-event-title"', false)
+            ->assertSee('aria-label="Close add event modal"', false);
+
+        $component->set('showNewEventModal', false)
+            ->set('showAttachEventModal', true)
+            ->assertSee('id="attach-event-dialog"', false)
+            ->assertSee('aria-labelledby="attach-event-title"', false)
+            ->assertSee('aria-label="Close link canon event modal"', false);
+    }
 }
