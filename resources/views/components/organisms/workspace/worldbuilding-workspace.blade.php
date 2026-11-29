@@ -15,6 +15,7 @@
     'technologies',
     'magicSystems',
     'editorRevision' => 0,
+    'worldSearch' => '',
 ])
 
         <div class="space-y-6">
@@ -98,14 +99,28 @@
                     </div>
 
                     {{-- Search Input --}}
-                    <div class="relative min-w-[200px]">
-                        <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
-                        <input
-                            type="text"
-                            wire:model.live.debounce.300ms="worldSearch"
-                            placeholder="Filter entries..."
-                            class="field-input py-1 pl-8 text-xs"
-                        />
+                    <div class="flex items-center gap-2">
+                        <div class="relative min-w-[200px]">
+                            <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
+                            <input
+                                type="text"
+                                wire:model.live.debounce.300ms="worldSearch"
+                                placeholder="Filter entries..."
+                                class="field-input py-1 pl-8 text-xs"
+                            />
+                        </div>
+
+                        @if ($worldSearch !== '')
+                            <button
+                                type="button"
+                                wire:click="resetWorldSearch"
+                                class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                                title="Clear worldbuilding search"
+                                aria-label="Clear worldbuilding search"
+                            >
+                                <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>Clear
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>

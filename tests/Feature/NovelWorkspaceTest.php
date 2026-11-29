@@ -2765,4 +2765,59 @@ TEXT;
             ->assertSet('timelineImportanceFilter', 'all')
             ->assertSet('timelineSearch', '');
     }
+
+    public function test_workspace_worldbuilding_search_and_clear(): void
+    {
+        $settingA = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Emerald Citadel',
+            'setting_type' => 'City',
+        ]);
+        $this->novel->settings()->attach($settingA->id);
+
+        $settingB = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Whispering Catacombs',
+            'setting_type' => 'Historical Location',
+        ]);
+        $this->novel->settings()->attach($settingB->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->assertSet('worldCategory', 'settings')
+            ->assertSet('worldSearch', '')
+            ->assertDontSee('wire:click="resetWorldSearch"', false)
+            ->assertSee('Emerald Citadel')
+            ->assertSee('Whispering Catacombs')
+            ->set('worldSearch', 'Emerald')
+            ->assertSet('worldSearch', 'Emerald')
+            ->assertSee('wire:click="resetWorldSearch"', false)
+            ->assertSee('Emerald Citadel')
+            ->assertDontSee('Whispering Catacombs')
+            ->call('resetWorldSearch')
+            ->assertSet('worldSearch', '')
+            ->assertSet('worldCategory', 'settings')
+            ->assertDontSee('wire:click="resetWorldSearch"', false)
+            ->assertSee('Emerald Citadel')
+            ->assertSee('Whispering Catacombs');
+    }
+
+    public function test_worldbuilding_search_reset_is_isolated(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('worldSearch', 'Arcane')
+            ->call('setWorldCategory', 'cultures')
+            ->set('characterSearch', 'Elena')
+            ->set('timelineSearch', 'Coronation')
+            ->set('outlineSearch', 'Mystery')
+            ->call('resetWorldSearch')
+            ->assertSet('worldSearch', '')
+            ->assertSet('worldCategory', 'cultures')
+            ->assertSet('characterSearch', 'Elena')
+            ->assertSet('timelineSearch', 'Coronation')
+            ->assertSet('outlineSearch', 'Mystery');
+    }
 }

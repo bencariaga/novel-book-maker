@@ -148,6 +148,7 @@
             :technologies="$technologies"
             :magic-systems="$magicSystems"
             :editor-revision="$editorRevision"
+            :world-search="$worldSearch"
         />
     @endif
     {{-- TAB: TIMELINE & CHRONOLOGY SEQUENCER --}}

@@ -649,6 +649,45 @@ An audit of filter state management in the Character Workspace (`character-works
 
 **Exact next continuation point:** Review worldbuilding wiki category and search reset controls in `worldbuilding-workspace.blade.php`.
 
+### Worldbuilding Workspace Search Ergonomics & Reset Controls
+
+**Status:** Complete
+
+An audit of search and filtering in the Worldbuilding Workspace (`worldbuilding-workspace.blade.php`) was completed:
+
+1. **Findings & Analysis:**
+   - **Property Scope & Semantics:**
+     - `$worldCategory` (default: `'settings'`) controls workspace tab navigation across 9 encyclopedia models (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`). Category navigation is distinct from search.
+     - `$worldSearch` (default: `''`) filters encyclopedia entry titles across all categories in `WorldbuildingQuery::forWorkspace()`.
+     - Prior to this task, users who entered search text had to manually erase the input character-by-character to restore full category listings.
+   - **Isolation & Component Ownership:**
+     - Clearing `$worldSearch` must retain the currently active `$worldCategory` and not alter filters in Corkboard, Outline, Character, or Timeline views.
+2. **Implementation:**
+   - In `Workspace.php`:
+     - Added `resetWorldSearch(): void` that sets `$this->worldSearch = ''`.
+   - In `worldbuilding-workspace.blade.php`:
+     - Added `@props` default `'worldSearch' => ''`.
+     - Wrapped the search input in an aligned flex container and added a conditional "Clear" button (`wire:click="resetWorldSearch"`), visible only when `$worldSearch !== ''`.
+   - In `workspace.blade.php`:
+     - Passed `:world-search="$worldSearch"` down to `<x-organisms.workspace.worldbuilding-workspace>`.
+   - In `NovelWorkspaceTest.php`:
+     - Added `test_workspace_worldbuilding_search_and_clear`: verifies search filtering, clear button visibility, and category preservation on search reset.
+     - Added `test_worldbuilding_search_reset_is_isolated`: verifies that resetting worldbuilding search does not impact character, timeline, or outline search states.
+
+3. **Metrics & Verification:**
+
+| Metric | Before | After | Delta |
+| --- | ---: | ---: | ---: |
+| `Workspace.php` lines | 2,011 | 2,016 | +5 |
+| `NovelWorkspaceTest.php` lines | 2,768 | 2,823 | +55 |
+| Total application tests / assertions | 117 tests / 831 assertions | 119 tests / 850 assertions | +2 tests / +19 assertions |
+
+**Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed with 0 errors. Blade template caching passed (`view:cache`). Full `NovelWorkspaceTest` passed (70 tests, 643 assertions in ~10.8s). Complete test suite passed (119 tests, 850 assertions in ~25.9s). `git diff --check` passed cleanly.
+
+**Remaining opportunities:** None on core workspace search and filter resets (Corkboard, Outline, Characters, Timelines, and Worldbuilding are now uniformly equipped with accessible clear/reset controls).
+
+**Exact next continuation point:** Review empty states and action notifications across workspace organisms for consistent messaging.
+
 ## Prioritized implementation plan
 
 ### 7A — Audit and roadmap

@@ -987,6 +987,11 @@ class Workspace extends Component
         $this->timelineSearch = '';
     }
 
+    public function resetWorldSearch(): void
+    {
+        $this->worldSearch = '';
+    }
+
     public function openQuickEditCard(int $sceneId): void
     {
         $action = app(ChapterSceneMutationAction::class);
