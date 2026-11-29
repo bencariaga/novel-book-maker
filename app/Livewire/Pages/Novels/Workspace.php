@@ -54,6 +54,18 @@ class Workspace extends Component
         'matrix',
     ];
 
+    private const VALID_CATEGORIES = [
+        'settings',
+        'cultures',
+        'species',
+        'languages',
+        'religions',
+        'organizations',
+        'items',
+        'technologies',
+        'magic_systems',
+    ];
+
     public Novel $novel;
 
     // Active Navigation Tabs: infos, premise, characters, storylines, outline, corkboard,
@@ -233,6 +245,7 @@ class Workspace extends Component
     public string $attachCharacterSignificance = 'Supporting';
 
     // Phase 4E: Worldbuilding Wiki & Setting Manager State
+    #[Url(as: 'category', history: true)]
     public string $worldCategory = 'settings'; // settings, cultures, species, languages, religions,
     // organizations, items, technologies, magic_systems
 
@@ -394,6 +407,10 @@ class Workspace extends Component
 
         if (!in_array($this->activeTab, self::VALID_TABS, true)) {
             $this->activeTab = 'editor';
+        }
+
+        if (!in_array($this->worldCategory, self::VALID_CATEGORIES, true)) {
+            $this->worldCategory = 'settings';
         }
 
         $this->loadNovelInfo();
@@ -1466,18 +1483,7 @@ class Workspace extends Component
     // Phase 4E: Worldbuilding & Setting Manager Methods
     public function setWorldCategory(string $category): void
     {
-        $validCategories = [
-            'settings',
-            'cultures',
-            'species',
-            'languages',
-            'religions',
-            'organizations',
-            'items',
-            'technologies',
-            'magic_systems',
-        ];
-        $this->worldCategory = in_array($category, $validCategories) ? $category : 'settings';
+        $this->worldCategory = in_array($category, self::VALID_CATEGORIES, true) ? $category : 'settings';
     }
 
     public function selectSetting(int $settingId): void

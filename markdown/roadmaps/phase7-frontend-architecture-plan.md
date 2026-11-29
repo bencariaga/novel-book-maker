@@ -1653,3 +1653,26 @@ Browser-level visual and accessibility verification was not performed.
   - Character and setting modals could share a unified modal dialog component across non-workspace pages in future phase migrations.
 - Recommended next task:
   - Phase 7 Workspace Tab Deep-Linking & Browser History URL synchronization audit.
+
+### Novel Workspace URL Query Synchronization & Deep-Link Navigation
+
+- Investigated navigation properties and installed Livewire version (`livewire/livewire` v4.4.9.0 with native `#[Url]` attribute support).
+- Implemented declarative, robust URL query synchronization in `app/Livewire/Pages/Novels/Workspace.php`:
+  - Active workspace section synchronized via `#[Url(as: 'tab', history: true, keep: true)] public string $activeTab = 'editor';`.
+  - Worldbuilding category synchronized via `#[Url(as: 'category', history: true)] public string $worldCategory = 'settings';`.
+  - Defined centralized `VALID_CATEGORIES` constant (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`).
+  - Added safe hydration fallback in `mount()`: invalid or unrecognized `tab` query parameters safely fall back to `'editor'`; invalid `category` query parameters safely fall back to `'settings'`.
+  - Audited `setWorldCategory()` to validate incoming category arguments against `VALID_CATEGORIES`.
+  - Evaluated scene deep-linking: scene selection is dependent on chapter hierarchy, author novel ownership checks, autosave persistence cycles, and editor revision sequencing (`$editorRevision`). Because deep-linking arbitrary scene IDs from URLs risks out-of-order hydration prior to `initializeDefaultSelection()` or bypassing editor state consistency without full scene authorization and revision resolution, scene URL synchronization was deliberately deferred to protect manuscript integrity.
+- Extended regression test suite in `tests/Feature/NovelWorkspaceTest.php`:
+  - `test_workspace_url_synchronization_restores_valid_tab_and_category()`: verifies valid query parameters (`?tab=characters`, `?tab=world&category=cultures`) restore corresponding workspace views.
+  - `test_workspace_url_synchronization_falls_back_on_invalid_parameters()`: verifies invalid parameters (`?tab=invalid-tab&category=invalid-category`) safely fall back to `'editor'` and `'settings'`.
+  - `test_workspace_url_query_updates_when_tab_or_category_changes()`: verifies programmatic tab and category transitions update active state.
+- Verification results:
+  - `php -l`: Clean across modified PHP files.
+  - `vendor\bin\pint`: Passed.
+  - `vendor\bin\phpstan`: 0 errors.
+  - `php artisan view:cache`: Cached successfully.
+  - `php artisan test --filter=NovelWorkspaceTest`: 81 passed / 713 assertions.
+  - `php artisan test`: 130 passed / 920 assertions.
+  - `git diff --check`: Clean.

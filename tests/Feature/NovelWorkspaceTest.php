@@ -3050,4 +3050,43 @@ TEXT;
             ->assertSet('saveNotification', 'Setting deleted.')
             ->assertSet('selectedSettingId', null);
     }
+
+    public function test_workspace_url_synchronization_restores_valid_tab_and_category(): void
+    {
+        Livewire::withQueryParams(['tab' => 'characters'])
+            ->actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSet('activeTab', 'characters')
+            ->assertSet('worldCategory', 'settings');
+
+        Livewire::withQueryParams(['tab' => 'world', 'category' => 'cultures'])
+            ->actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSet('activeTab', 'world')
+            ->assertSet('worldCategory', 'cultures')
+            ->assertSee('Cultures & Traditions');
+    }
+
+    public function test_workspace_url_synchronization_falls_back_on_invalid_parameters(): void
+    {
+        Livewire::withQueryParams(['tab' => 'invalid-tab', 'category' => 'invalid-category'])
+            ->actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSet('activeTab', 'editor')
+            ->assertSet('worldCategory', 'settings');
+    }
+
+    public function test_workspace_url_query_updates_when_tab_or_category_changes(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSet('activeTab', 'editor')
+            ->assertSet('worldCategory', 'settings')
+            ->call('setTab', 'corkboard')
+            ->assertSet('activeTab', 'corkboard')
+            ->call('setTab', 'world')
+            ->call('setWorldCategory', 'magic_systems')
+            ->assertSet('worldCategory', 'magic_systems')
+            ->assertSee('Magic Systems & Powers');
+    }
 }
