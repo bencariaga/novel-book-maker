@@ -166,8 +166,28 @@
                                     </div>
                                 @empty
                                     <div class="py-8 text-center text-xs text-slate-500">
-                                        <i class="fa-solid fa-map-location-dot mb-2 text-2xl text-slate-300"></i>
-                                        <p>No locations linked to this novel.</p>
+                                        <i class="fa-solid fa-map-location-dot mb-2 text-2xl text-slate-300 dark:text-slate-600"></i>
+                                        @if ($worldSearch !== '')
+                                            <p class="font-medium text-slate-600 dark:text-slate-400">No settings match your search.</p>
+                                            <button
+                                                type="button"
+                                                wire:click="resetWorldSearch"
+                                                class="mt-2 inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                                            >
+                                                <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>
+                                                Clear search
+                                            </button>
+                                        @else
+                                            <p class="font-medium text-slate-600 dark:text-slate-400">No settings recorded yet.</p>
+                                            <button
+                                                type="button"
+                                                wire:click="$set('showNewSettingModal', true)"
+                                                class="mt-2 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600"
+                                            >
+                                                <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                                                Create first setting
+                                            </button>
+                                        @endif
                                     </div>
                                 @endforelse
                             </div>

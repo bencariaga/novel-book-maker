@@ -1104,6 +1104,8 @@ class Workspace extends Component
             $this->filterChapterId = null;
         }
         $this->initializeDefaultSelection();
+        $this->saveNotification = 'Chapter deleted.';
+        $this->dispatch('toast', message: 'Chapter deleted successfully.', type: 'success');
     }
 
     public function createStoryline(): void
@@ -1178,6 +1180,8 @@ class Workspace extends Component
         if ($this->filterStorylineId === $storylineId) {
             $this->filterStorylineId = null;
         }
+        $this->saveNotification = 'Storyline deleted.';
+        $this->dispatch('toast', message: 'Storyline deleted successfully.', type: 'success');
     }
 
     public function createCharacter(): void
@@ -1846,6 +1850,7 @@ class Workspace extends Component
         }
 
         $this->saveNotification = 'Timeline deleted.';
+        $this->dispatch('toast', message: 'Timeline deleted successfully.', type: 'success');
     }
 
     public function createTimelineEvent(): void

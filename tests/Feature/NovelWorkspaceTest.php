@@ -2454,12 +2454,12 @@ TEXT;
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false);
 
         $component->set('timelineSearch', 'unmatched chronology entry')
-            ->assertSee('No Events in this Timeline')
+            ->assertSee('No Events Match Filter')
             ->assertDontSee('Day 12 of Harvest')
             ->set('timelineSearch', 'Relic')
             ->assertSee('Day 12 of Harvest')
             ->set('timelineImportanceFilter', 'minor')
-            ->assertSee('No Events in this Timeline')
+            ->assertSee('No Events Match Filter')
             ->assertDontSee('Day 12 of Harvest')
             ->set('timelineImportanceFilter', 'all')
             ->assertSee('Day 12 of Harvest');
@@ -2819,5 +2819,165 @@ TEXT;
             ->assertSet('characterSearch', 'Elena')
             ->assertSet('timelineSearch', 'Coronation')
             ->assertSet('outlineSearch', 'Mystery');
+    }
+
+    public function test_character_roster_empty_state_distinguishes_filtered_vs_empty_collection(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
+            ->assertSee('No characters created yet.')
+            ->assertSee('Create first character')
+            ->assertDontSee('No characters match your current filter.')
+            ->assertDontSee('Reset character filters');
+
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Garrick Vance',
+        ]);
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Protagonist',
+            'significance' => 'Main',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
+            ->assertSee('Garrick Vance')
+            ->assertDontSee('No characters created yet.')
+            ->set('characterSearch', 'Nonexistent')
+            ->assertSee('No characters match your current filter.')
+            ->assertSee('Reset character filters')
+            ->assertDontSee('No characters created yet.');
+    }
+
+    public function test_timeline_chronology_empty_state_distinguishes_filtered_vs_empty_collection(): void
+    {
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Main Story Arc',
+            'scope' => 'novel',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'timeline')
+            ->set('selectedTimelineId', $timeline->id)
+            ->assertSee('No Events in this Timeline')
+            ->assertSee('Add First Event')
+            ->assertDontSee('No Events Match Filter');
+
+        $event = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'The Grand Eclipse',
+        ]);
+
+        TimelineEvent::create([
+            'timeline_id' => $timeline->id,
+            'event_id' => $event->id,
+            'importance' => 'major',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'timeline')
+            ->set('selectedTimelineId', $timeline->id)
+            ->assertSee('The Grand Eclipse')
+            ->assertDontSee('No Events in this Timeline')
+            ->set('timelineImportanceFilter', 'minor')
+            ->assertSee('No Events Match Filter')
+            ->assertSee('Reset Filters')
+            ->assertDontSee('No Events in this Timeline');
+    }
+
+    public function test_worldbuilding_settings_empty_state_distinguishes_filtered_vs_empty_collection(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->assertSee('No settings recorded yet.')
+            ->assertSee('Create first setting')
+            ->assertDontSee('No settings match your search.');
+
+        $setting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Sunken Observatory',
+            'setting_type' => 'Historical Location',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->call('setWorldCategory', 'settings')
+            ->assertSee('Sunken Observatory')
+            ->assertDontSee('No settings recorded yet.')
+            ->set('worldSearch', 'Skyhold')
+            ->assertSee('No settings match your search.')
+            ->assertSee('Clear search')
+            ->assertDontSee('No settings recorded yet.');
+    }
+
+    public function test_outline_empty_state_distinguishes_filtered_vs_empty_collection(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'outline')
+            ->assertSee('No outline records found.')
+            ->assertSee('Create first chapter');
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Prologue Awakening',
+            'slug' => 'prologue-awakening',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'outline')
+            ->assertSee('Prologue Awakening')
+            ->assertSee('No scenes in this chapter yet.')
+            ->set('outlineSearch', 'Nonexistent')
+            ->assertSee('No scenes in this chapter match')
+            ->assertDontSee('No scenes in this chapter yet.');
+    }
+
+    public function test_delete_chapter_and_storyline_and_timeline_dispatch_toasts(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Temporary Chapter',
+            'slug' => 'temporary-chapter',
+            'sort_order' => 99,
+        ]);
+
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Secondary Romance Arc',
+            'color' => '#f43f5e',
+        ]);
+
+        $timeline = Timeline::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'novel_id' => $this->novel->id,
+            'name' => 'Temporary Timeline',
+            'scope' => 'novel',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('deleteSelectedChapter', $chapter->id)
+            ->assertDispatched('toast', message: 'Chapter deleted successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Chapter deleted.')
+            ->call('deleteStoryline', $storyline->id)
+            ->assertDispatched('toast', message: 'Storyline deleted successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Storyline deleted.')
+            ->call('deleteTimeline', $timeline->id)
+            ->assertDispatched('toast', message: 'Timeline deleted successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Timeline deleted.');
     }
 }

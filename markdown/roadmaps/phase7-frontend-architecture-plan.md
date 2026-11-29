@@ -1601,3 +1601,30 @@ Continue backend-first with the next small query responsibility that has clear t
 | `git diff --check`                                            | Passed                                                                   |
 
 Browser-level visual and accessibility verification was not performed.
+
+### Novel Workspace Empty States and Mutation Feedback Standardization
+
+- Audited empty-state patterns and mutation toast feedback across all workspace organisms (`character-workspace`, `worldbuilding-workspace`, `timeline-chronology`, `outline`, `corkboard`, `storylines`, `editor-canvas`, `premise-development`).
+- Identified key discrepancies between zero-record collections vs. zero-match filter/search states:
+  - `character-workspace.blade.php`: Character roster now distinguishes between no characters created yet (prompting `Create first character`) and filtered/searched states (prompting `Reset character filters`).
+  - `worldbuilding-workspace.blade.php`: Location settings list now distinguishes between no locations recorded yet (prompting `Create first setting`) and active search filters (prompting `Clear search`).
+  - `timeline-chronology.blade.php`: Event chronology now differentiates between empty timelines (prompting `Add First Event`) and active importance/search filters (prompting `Reset Filters`).
+  - `outline.blade.php`: Chapter empty table state now distinguishes between empty outlines and filtered search results; inside chapters, scenes loop now cleanly displays informative empty rows for filtered scene searches.
+- Standardized mutation feedback in `Workspace.php`:
+  - `deleteSelectedChapter()` now sets `$this->saveNotification = 'Chapter deleted.'` and dispatches `toast` ('Chapter deleted successfully.').
+  - `deleteStoryline()` now sets `$this->saveNotification = 'Storyline deleted.'` and dispatches `toast` ('Storyline deleted successfully.').
+  - `deleteTimeline()` now dispatches `toast` ('Timeline deleted successfully.').
+- Added targeted feature tests in `NovelWorkspaceTest.php` covering:
+  - Character roster empty state distinction (filtered vs empty collection).
+  - Timeline chronology empty state distinction (filtered vs empty collection).
+  - Worldbuilding settings empty state distinction (filtered vs empty collection).
+  - Outline empty state distinction (filtered vs empty collection).
+  - Chapter, storyline, and timeline deletion toast dispatches and notification state.
+- Automated verification completed:
+  - `php -l`: Syntax check clean across modified files.
+  - `vendor\bin\pint`: Formatted and compliant.
+  - `vendor\bin\phpstan`: 0 errors.
+  - `php artisan view:cache`: Cached without errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 75 passed / 680 assertions.
+  - `php artisan test`: 124 passed / 887 assertions.
+  - `git diff --check`: Clean.
