@@ -168,12 +168,12 @@ The first bulk extraction moved three cohesive workspace sections out of the mon
 
 The existing Livewire properties, actions, validation, DOM ownership, conditional rendering, loops, `wire:*` directives, and Alpine state were preserved in their original markup. No PHP application logic was changed.
 
-| File | Before | After | Lines removed |
-| --- | ---: | ---: | ---: |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 854 | 688 |
-| `resources/views/components/organisms/workspace/editor-canvas.blade.php` | 0 | 244 | — |
-| `resources/views/components/organisms/workspace/character-workspace.blade.php` | 0 | 233 | — |
-| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` | 0 | 316 | — |
+| File                                                                               | Before | After | Lines removed |
+| ---------------------------------------------------------------------------------- | -----: | ----: | ------------: |
+| `resources/views/livewire/pages/novels/workspace.blade.php`                        |  1,542 |   854 |           688 |
+| `resources/views/components/organisms/workspace/editor-canvas.blade.php`           |      0 |   244 |             — |
+| `resources/views/components/organisms/workspace/character-workspace.blade.php`     |      0 |   233 |             — |
+| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` |      0 |   316 |             — |
 
 **Extraction metrics:** 3 substantial sections extracted; 11 existing specialized organism boundaries reused across the three sections; 3 new organism files created.
 
@@ -191,18 +191,18 @@ The interrupted editor/character/worldbuilding partial work was recovered and ve
 
 The modal organism owns the complete presentation cluster for quick-edit cards, chapters, storylines, characters, settings/world entities, timelines, timeline events, and franchise-event linking. All modal visibility state, selected record values, collections, and the existing editor revision are passed explicitly. Livewire model/action bindings remain on the original `Workspace` component scope, preserving modal placement and behavior.
 
-| File | Before | After | Lines removed |
-| --- | ---: | ---: | ---: |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 854 | 194 | 660 |
-| `resources/views/components/organisms/workspace/modals.blade.php` | 0 | 712 | — |
+| File                                                              | Before | After | Lines removed |
+| ----------------------------------------------------------------- | -----: | ----: | ------------: |
+| `resources/views/livewire/pages/novels/workspace.blade.php`       |    854 |   194 |           660 |
+| `resources/views/components/organisms/workspace/modals.blade.php` |      0 |   712 |             — |
 
 The recovered editor, character, and worldbuilding organisms remain:
 
-| File | Line count |
-| --- | ---: |
-| `resources/views/components/organisms/workspace/editor-canvas.blade.php` | 244 |
-| `resources/views/components/organisms/workspace/character-workspace.blade.php` | 233 |
-| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` | 316 |
+| File                                                                               | Line count |
+| ---------------------------------------------------------------------------------- | ---------: |
+| `resources/views/components/organisms/workspace/editor-canvas.blade.php`           |        244 |
+| `resources/views/components/organisms/workspace/character-workspace.blade.php`     |        233 |
+| `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php` |        316 |
 
 **Extraction metrics:** 1 additional substantial section extracted; 660 meaningful lines removed from the root in this shot; 688 lines removed in Shot 1. Combined root reduction from 1,542 lines to 194 lines is 1,348 lines. Three existing workspace sections and the complete modal cluster are now delegated.
 
@@ -226,14 +226,14 @@ The 712-line workspace modal organism was decomposed into five cohesive domain o
 
 All Livewire properties, actions, validation messages, collections, option lists, modal visibility conditions, confirmation text, and fixed HTML/Tailwind structure were preserved. The parent workspace Blade remains a lightweight composition root and no PHP application logic changed.
 
-| File | Before | After | Lines relocated/removed |
-| --- | ---: | ---: | ---: |
-| `resources/views/components/organisms/workspace/modals.blade.php` | 712 | 61 | 651 |
-| `resources/views/components/organisms/workspace/manuscript-modals.blade.php` | 0 | 109 | 109 |
-| `resources/views/components/organisms/workspace/storyline-modals.blade.php` | 0 | 56 | 56 |
-| `resources/views/components/organisms/workspace/character-modals.blade.php` | 0 | 84 | 84 |
-| `resources/views/components/organisms/workspace/world-modals.blade.php` | 0 | 107 | 107 |
-| `resources/views/components/organisms/workspace/timeline-modals.blade.php` | 0 | 156 | 156 |
+| File                                                                         | Before | After | Lines relocated/removed |
+| ---------------------------------------------------------------------------- | -----: | ----: | ----------------------: |
+| `resources/views/components/organisms/workspace/modals.blade.php`            |    712 |    61 |                     651 |
+| `resources/views/components/organisms/workspace/manuscript-modals.blade.php` |      0 |   109 |                     109 |
+| `resources/views/components/organisms/workspace/storyline-modals.blade.php`  |      0 |    56 |                      56 |
+| `resources/views/components/organisms/workspace/character-modals.blade.php`  |      0 |    84 |                      84 |
+| `resources/views/components/organisms/workspace/world-modals.blade.php`      |      0 |   107 |                     107 |
+| `resources/views/components/organisms/workspace/timeline-modals.blade.php`   |      0 |   156 |                     156 |
 
 **Extraction metrics:** 5 substantial modal domains extracted; 651 meaningful lines relocated from the modal monolith; the orchestrator retains 61 lines. The resulting modal components are 56–156 lines each. Fourteen existing modal visibility boundaries remain represented across the domain components.
 
@@ -256,22 +256,22 @@ Four cohesive persistence responsibilities were extracted from `app/Livewire/Pag
 
 `Workspace.php` retains public Livewire state, authorization, validation, modal/UI state, notifications, selection transitions, and revision orchestration. Public Livewire method names and frontend bindings remain unchanged.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,953 | 1,749 |
-| Existing Actions | 3 | 7 |
-| Existing Queries | 5 | 5 |
-| New extracted classes | 0 | 4 |
-| Net lines removed from `Workspace.php` | — | 204 |
+| Metric                                 | Before | After |
+| -------------------------------------- | -----: | ----: |
+| `Workspace.php` lines                  |  1,953 | 1,749 |
+| Existing Actions                       |      3 |     7 |
+| Existing Queries                       |      5 |     5 |
+| New extracted classes                  |      0 |     4 |
+| Net lines removed from `Workspace.php` |      — |   204 |
 
 New class line counts:
 
-| File | Lines |
-| --- | ---: |
-| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterSceneMutationAction.php` | 150 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/CharacterMutationAction.php` | 126 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/WorldbuildingMutationAction.php` | 110 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/TimelineMutationAction.php` | 117 |
+| File                                                                          | Lines |
+| ----------------------------------------------------------------------------- | ----: |
+| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterSceneMutationAction.php`  |   150 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/CharacterMutationAction.php`     |   126 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/WorldbuildingMutationAction.php` |   110 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/TimelineMutationAction.php`      |   117 |
 
 **Verified:** PHP syntax checks passed for `Workspace.php` and all four new Action classes. `vendor/bin/pint --test app/Livewire/Pages/Novels/Workspace.php app/Livewire/Pages/Novels/Workspace/Actions` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
 
@@ -289,17 +289,17 @@ Confirmed-unused model imports were removed from `Workspace.php`: `Character`, `
 
 `StorylineMutationAction` now owns storyline creation, update, and deletion. `Workspace.php` retains Livewire authorization, validation, modal/edit state, and UI feedback.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,749 | 1,740 |
-| Existing Actions | 7 | 8 |
-| Existing Queries | 5 | 5 |
-| New extracted classes | 0 | 1 |
-| Net lines removed from `Workspace.php` | — | 9 |
+| Metric                                 | Before | After |
+| -------------------------------------- | -----: | ----: |
+| `Workspace.php` lines                  |  1,749 | 1,740 |
+| Existing Actions                       |      7 |     8 |
+| Existing Queries                       |      5 |     5 |
+| New extracted classes                  |      0 |     1 |
+| Net lines removed from `Workspace.php` |      — |     9 |
 
-| File | Responsibility | Lines |
-| --- | --- | ---: |
-| `app/Livewire/Pages/Novels/Workspace/Actions/StorylineMutationAction.php` | Storyline create/update/delete mutations | 31 |
+| File                                                                      | Responsibility                           | Lines |
+| ------------------------------------------------------------------------- | ---------------------------------------- | ----: |
+| `app/Livewire/Pages/Novels/Workspace/Actions/StorylineMutationAction.php` | Storyline create/update/delete mutations |    31 |
 
 **Verified:** PHP syntax checks passed for all modified/new PHP files. Laravel Pint passed for `Workspace.php` and the Workspace Actions directory. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `npm run build` passed and restored the missing Vite manifest. The full `php artisan test` suite then passed with 112 tests and 787 assertions. `git diff --check` passed.
 
@@ -315,11 +315,11 @@ The starting `Workspace.php` line count was 1,740. Manuscript persistence was ex
 
 The Action owns transactional owned-chapter updates and scene persistence through the existing `SceneUpdateAction`, preserving lock, stale-deleted, and storyline-synchronization behavior. `Workspace.php` retains Livewire authorization, component validation, stale revision checks, relationship ownership validation, save status, notifications, browser events, and UI coordination.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,740 | 1,732 |
-| Net lines removed | — | 8 |
-| New Action lines | 0 | 40 |
+| Metric                | Before | After |
+| --------------------- | -----: | ----: |
+| `Workspace.php` lines |  1,740 | 1,732 |
+| Net lines removed     |      — |     8 |
+| New Action lines      |      0 |    40 |
 
 **Verified:** PHP syntax checks passed. Laravel Pint passed for relevant PHP files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. `npm run build` passed. The full `php artisan test` suite passed sequentially with 112 tests and 787 assertions. `git diff --check` passed.
 
@@ -333,11 +333,11 @@ The Action owns transactional owned-chapter updates and scene persistence throug
 
 Premise and book-information persistence were extracted into `app/Livewire/Pages/Novels/Workspace/Actions/PremiseBookInfoMutationAction.php`. The Action owns the two direct Novel update operations. `Workspace.php` retains Livewire authorization, validation, save status, notifications, browser events, and public UI state.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,732 | 1,733 |
-| Net lines removed | — | -1 |
-| New Action lines | 0 | 50 |
+| Metric                | Before | After |
+| --------------------- | -----: | ----: |
+| `Workspace.php` lines |  1,732 | 1,733 |
+| Net lines removed     |      — |    -1 |
+| New Action lines      |      0 |    50 |
 
 The parent line count increased slightly because explicit action attribute arrays replace compact update blocks. This extraction improves responsibility separation rather than optimizing raw line count.
 
@@ -357,12 +357,12 @@ View-data assembly was moved from `Workspace.php::workspaceViewData()` into `app
 
 Import/export service orchestration was moved into `app/Livewire/Pages/Novels/Workspace/Actions/WorkspaceImportExportAction.php`. Livewire remains responsible for uploaded-file state, component validation, previews, notifications, selection reset, active-tab changes, and streamed download responses.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,733 | 1,605 |
-| Net lines removed | — | 128 |
-| New view-data builder lines | 0 | 231 |
-| New import/export Action lines | 0 | 57 |
+| Metric                         | Before | After |
+| ------------------------------ | -----: | ----: |
+| `Workspace.php` lines          |  1,733 | 1,605 |
+| Net lines removed              |      — |   128 |
+| New view-data builder lines    |      0 |   231 |
+| New import/export Action lines |      0 |    57 |
 
 The PHP language server now reports no PHP6613 diagnostic for `Workspace.php::workspaceViewData()` or the new view-data builder. The remaining Workspace PHP language-server findings are the existing PHP6602/PHP6616-style inference and global-function suggestions; configured PHPStan passes without errors.
 
@@ -385,11 +385,11 @@ The existing `ManuscriptEditorPersistenceAction` was extended to own owned chapt
 
 The public methods `selectChapter`, `selectScene`, and `saveEditor` remain unchanged. Their stale-revision behavior and deleted-record handling are preserved.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,605 | 1,546 |
-| Net lines removed | — | 59 |
-| `ManuscriptEditorPersistenceAction` lines | 40 | 112 |
+| Metric                                    | Before | After |
+| ----------------------------------------- | -----: | ----: |
+| `Workspace.php` lines                     |  1,605 | 1,546 |
+| Net lines removed                         |      — |    59 |
+| `ManuscriptEditorPersistenceAction` lines |     40 |   112 |
 
 **PHP6613:** The workspace view-data builder remains free of PHP6613 and PHPStan passes. `Workspace.php` has no PHP6613 diagnostic.
 
@@ -413,11 +413,11 @@ Following the previous recommendation, character workspace state population and 
 
 `Workspace.php` retains all public Livewire properties, authorization, validation, modal visibility, and client-facing methods.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,951 | 1,988 |
-| New methods extracted across Query/Action classes | 0 | 10 |
-| Component state population methods added | 0 | 3 (`populateCharacterState`, `populateSettingState`, `populateTimelineState`) |
+| Metric                                            | Before |                                                                         After |
+| ------------------------------------------------- | -----: | ----------------------------------------------------------------------------: |
+| `Workspace.php` lines                             |  1,951 |                                                                         1,988 |
+| New methods extracted across Query/Action classes |      0 |                                                                            10 |
+| Component state population methods added          |      0 | 3 (`populateCharacterState`, `populateSettingState`, `populateTimelineState`) |
 
 **Verified:** PHP syntax checks passed. Laravel Pint passed across all modified files. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=NovelWorkspaceTest` passed with 63 tests and 580 assertions. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
 
@@ -439,11 +439,11 @@ Following the roadmap recommendation, file reading, parsing preparation, and res
 
 `Workspace.php` retains all Livewire authorization checks (`view`/`update`), Livewire property state (`$importFile`, `$projectImportFile`, `$manuscriptPreview`, `$projectPreview`), validation rules (`max:10240`, `max:20480`), error recording (`addError`), UI notifications, selection resets, and active tab transitions.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,988 | 1,956 |
-| Net lines removed from `Workspace.php` | — | 32 |
-| `WorkspaceImportExportAction.php` lines | 66 | 136 |
+| Metric                                  | Before | After |
+| --------------------------------------- | -----: | ----: |
+| `Workspace.php` lines                   |  1,988 | 1,956 |
+| Net lines removed from `Workspace.php`  |      — |    32 |
+| `WorkspaceImportExportAction.php` lines |     66 |   136 |
 
 **Verified:** PHP syntax checks passed for all modified files. Laravel Pint passed. Configured PHPStan passed with zero errors. `php artisan view:cache` passed. `php artisan test --filter=ImportExportTest` (4 tests, 41 assertions) and `php artisan test --filter=NovelWorkspaceTest` (63 tests, 580 assertions) passed. Full `php artisan test` passed with 112 tests and 787 assertions. `git diff --check` passed.
 
@@ -466,11 +466,11 @@ A comprehensive investigation into `Workspace::saveEditor()`, `Workspace::autoSa
    - The current structure is deliberately preserved. No artificial extraction or delegation layers were introduced.
    - Code formatting in `ManuscriptEditorPersistenceAction.php` was verified and aligned with Laravel Pint.
 
-| Metric | Measurement |
-| --- | ---: |
-| `Workspace.php` lines | 1,956 |
-| `ManuscriptEditorPersistenceAction.php` lines | 143 |
-| Artificial abstractions introduced | 0 |
+| Metric                                        | Measurement |
+| --------------------------------------------- | ----------: |
+| `Workspace.php` lines                         |       1,956 |
+| `ManuscriptEditorPersistenceAction.php` lines |         143 |
+| Artificial abstractions introduced            |           0 |
 
 **Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed. `ImportExportTest` (4 tests, 41 assertions), `NovelWorkspaceTest` (63 tests, 580 assertions), and full application test suite (112 tests, 787 assertions) passed. `git diff --check` passed.
 
@@ -493,11 +493,11 @@ A comprehensive trace of scene and chapter navigation state synchronization was 
    - Retained component ownership for selection state and transitions, avoiding artificial navigation managers or extra state classes.
    - Added regression assertion in `NovelWorkspaceTest` verifying that deleting a novel's sole chapter resets selection and editor fields to empty defaults.
 
-| Metric | Measurement |
-| --- | ---: |
-| `Workspace.php` lines | 1,979 |
-| Tests added/updated | `test_workspace_livewire_can_delete_chapter_and_its_scenes` (+3 assertions) |
-| Artificial abstractions introduced | 0 |
+| Metric                             |                                                                 Measurement |
+| ---------------------------------- | --------------------------------------------------------------------------: |
+| `Workspace.php` lines              |                                                                       1,979 |
+| Tests added/updated                | `test_workspace_livewire_can_delete_chapter_and_its_scenes` (+3 assertions) |
+| Artificial abstractions introduced |                                                                           0 |
 
 **Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed. `Phase3WorkspaceAndSecurityTest` (11 tests, 44 assertions), `NovelWorkspaceTest` (63 tests, 583 assertions), and full application test suite (112 tests, 790 assertions) passed. `git diff --check` passed.
 
@@ -523,12 +523,12 @@ A comprehensive trace of filter state management (`$filterChapterId`, `$filterSt
    - Avoided artificial filter DTOs or external manager classes; kept filter state cohesive to the Livewire component.
    - Added 3 new regression tests in `NovelWorkspaceTest` covering filter reset actions and deletion stale-ID cleanup.
 
-| Metric | Measurement |
-| --- | ---: |
-| `Workspace.php` lines | 1,998 |
-| Tests added | 3 (`test_workspace_corkboard_and_outline_filter_state_management`, `test_deleting_filtered_chapter_clears_filter_chapter_id`, `test_deleting_filtered_storyline_clears_filter_storyline_id`) |
-| Total tests / assertions | 115 tests / 804 assertions (all passing) |
-| Artificial abstractions introduced | 0 |
+| Metric                             |                                                                                                                                                                                  Measurement |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| `Workspace.php` lines              |                                                                                                                                                                                        1,998 |
+| Tests added                        | 3 (`test_workspace_corkboard_and_outline_filter_state_management`, `test_deleting_filtered_chapter_clears_filter_chapter_id`, `test_deleting_filtered_storyline_clears_filter_storyline_id`) |
+| Total tests / assertions           |                                                                                                                                                     115 tests / 804 assertions (all passing) |
+| Artificial abstractions introduced |                                                                                                                                                                                            0 |
 
 **Verified:** PHP syntax passed on all classes. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors. Blade template caching passed (`view:cache`). `NovelWorkspaceTest` (66 tests, 597 assertions) and full application test suite (115 tests, 804 assertions) passed. `git diff --check` passed.
 
@@ -553,13 +553,13 @@ A comprehensive, evidence-driven architectural audit of `Workspace.php`, `Worksp
    - Updated existing tests in `NovelWorkspaceTest` to assert that `franchiseEvents` is returned empty outside active tabs and correctly loaded when active.
    - Kept Livewire component reactivity and view contracts 100% intact.
 
-| Metric | Before | After |
-| --- | ---: | ---: |
-| `Workspace.php` lines | 1,998 | 1,998 |
-| `WorkspaceViewDataBuilder.php` lines | 257 | 247 |
-| `TimelineQuery.php` lines | 128 | 139 |
-| Tests / assertions | 115 tests / 804 assertions | 115 tests / 807 assertions |
-| New classes or abstractions | 0 | 0 |
+| Metric                               |                     Before |                      After |
+| ------------------------------------ | -------------------------: | -------------------------: |
+| `Workspace.php` lines                |                      1,998 |                      1,998 |
+| `WorkspaceViewDataBuilder.php` lines |                        257 |                        247 |
+| `TimelineQuery.php` lines            |                        128 |                        139 |
+| Tests / assertions                   | 115 tests / 804 assertions | 115 tests / 807 assertions |
+| New classes or abstractions          |                          0 |                          0 |
 
 **Verified:** PHP syntax passed on all modified files. Laravel Pint passed with 0 violations. PHPStan (Level 5) passed with 0 errors across modified files and `Workspace.php`. Blade view caching passed (`view:cache`). `NovelWorkspaceTest` (66 tests, 600 assertions) and full application test suite (115 tests, 807 assertions) passed cleanly. `git diff --check` passed.
 
@@ -592,12 +592,12 @@ A comprehensive investigation of reported Intelephense diagnostics (P1014, P1133
 
 2. **Metrics & Verification:**
 
-| Metric | Before | After | Delta |
-| --- | ---: | ---: | ---: |
-| `NovelWorkspaceTest.php` lines | 2,691 | 2,701 | +10 |
-| `WorkspaceViewDataBuilder.php` lines | 247 | 247 | 0 |
-| `TimelineQuery.php` lines | 139 | 139 | 0 |
-| Total tests / assertions | 115 tests / 807 assertions | 115 tests / 807 assertions | 0 |
+| Metric                               |                     Before |                      After | Delta |
+| ------------------------------------ | -------------------------: | -------------------------: | ----: |
+| `NovelWorkspaceTest.php` lines       |                      2,691 |                      2,701 |   +10 |
+| `WorkspaceViewDataBuilder.php` lines |                        247 |                        247 |     0 |
+| `TimelineQuery.php` lines            |                        139 |                        139 |     0 |
+| Total tests / assertions             | 115 tests / 807 assertions | 115 tests / 807 assertions |     0 |
 
 **Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed on all target files with 0 errors. `NovelWorkspaceTest` passed (66 tests, 600 assertions). Full test suite passed (115 tests, 807 assertions). `git diff --check` passed cleanly.
 
@@ -637,10 +637,10 @@ An audit of filter state management in the Character Workspace (`character-works
 
 3. **Metrics & Verification:**
 
-| Metric | Before | After | Delta |
-| --- | ---: | ---: | ---: |
-| `Workspace.php` lines | 1,998 | 2,011 | +13 |
-| `NovelWorkspaceTest.php` lines | 2,701 | 2,755 | +54 |
+| Metric                               |                     Before |                      After |                     Delta |
+| ------------------------------------ | -------------------------: | -------------------------: | ------------------------: |
+| `Workspace.php` lines                |                      1,998 |                      2,011 |                       +13 |
+| `NovelWorkspaceTest.php` lines       |                      2,701 |                      2,755 |                       +54 |
 | Total application tests / assertions | 115 tests / 807 assertions | 117 tests / 831 assertions | +2 tests / +24 assertions |
 
 **Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed on all target files with 0 errors. Blade template caching passed (`view:cache`). Full `NovelWorkspaceTest` passed (68 tests, 624 assertions). Full test suite passed (117 tests, 831 assertions in ~51.4s). `git diff --check` passed cleanly.
@@ -676,10 +676,10 @@ An audit of search and filtering in the Worldbuilding Workspace (`worldbuilding-
 
 3. **Metrics & Verification:**
 
-| Metric | Before | After | Delta |
-| --- | ---: | ---: | ---: |
-| `Workspace.php` lines | 2,011 | 2,016 | +5 |
-| `NovelWorkspaceTest.php` lines | 2,768 | 2,823 | +55 |
+| Metric                               |                     Before |                      After |                     Delta |
+| ------------------------------------ | -------------------------: | -------------------------: | ------------------------: |
+| `Workspace.php` lines                |                      2,011 |                      2,016 |                        +5 |
+| `NovelWorkspaceTest.php` lines       |                      2,768 |                      2,823 |                       +55 |
 | Total application tests / assertions | 117 tests / 831 assertions | 119 tests / 850 assertions | +2 tests / +19 assertions |
 
 **Verified:** PHP syntax passed on all files. Laravel Pint passed with 0 violations. PHPStan Level 5 passed with 0 errors. Blade template caching passed (`view:cache`). Full `NovelWorkspaceTest` passed (70 tests, 643 assertions in ~10.8s). Complete test suite passed (119 tests, 850 assertions in ~25.9s). `git diff --check` passed cleanly.
@@ -1113,22 +1113,22 @@ Browser-level visual and accessibility verification was not performed.
 
 #### Save workflow verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused chapter/scene save, autosave, revision, and relationship tests | Passed: 8 tests / 36 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 63 tests / 580 assertions |
-| `php artisan test` | Passed: 112 tests / 787 assertions |
-| PHP syntax checks | Passed for `Workspace.php`, `SceneCreationAction.php`, and `NovelWorkspaceTest.php` |
-| `vendor/bin/pint --test` for modified PHP files | Passed |
-| `git diff --check` | Passed |
+| Command                                                                | Actual result                                                                       |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Focused chapter/scene save, autosave, revision, and relationship tests | Passed: 8 tests / 36 assertions                                                     |
+| `php artisan test --filter=NovelWorkspaceTest`                         | Passed: 63 tests / 580 assertions                                                   |
+| `php artisan test`                                                     | Passed: 112 tests / 787 assertions                                                  |
+| PHP syntax checks                                                      | Passed for `Workspace.php`, `SceneCreationAction.php`, and `NovelWorkspaceTest.php` |
+| `vendor/bin/pint --test` for modified PHP files                        | Passed                                                                              |
+| `git diff --check`                                                     | Passed                                                                              |
 
 Line-count comparison:
 
-| File | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `app/Livewire/Pages/Novels/Workspace.php` | 2,476 | 2,467 | -9 |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,620 | 1,620 | 0 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/SceneCreationAction.php` | N/A | 26 | New extracted Action |
+| File                                                                  | Before | After |               Change |
+| --------------------------------------------------------------------- | -----: | ----: | -------------------: |
+| `app/Livewire/Pages/Novels/Workspace.php`                             |  2,476 | 2,467 |                   -9 |
+| `resources/views/livewire/pages/novels/workspace.blade.php`           |  1,620 | 1,620 |                    0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/SceneCreationAction.php` |    N/A |    26 | New extracted Action |
 
 No commit was created.
 
@@ -1150,22 +1150,22 @@ The next highest-value target is a chapter editor update action only if modal ti
 
 #### Scene persistence verification
 
-| Command | Actual result |
-| --- | --- |
-| Focused scene creation/update/revision/autosave filter | Passed: 6 tests / 23 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 62 tests / 572 assertions |
-| `php artisan test` | Passed: 111 tests / 779 assertions |
-| PHP syntax checks | Passed for `Workspace.php`, `SceneUpdateAction.php`, and `NovelWorkspaceTest.php` |
-| Laravel Pint | Passed for changed PHP files |
-| `git diff --check` | Passed |
+| Command                                                | Actual result                                                                     |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Focused scene creation/update/revision/autosave filter | Passed: 6 tests / 23 assertions                                                   |
+| `php artisan test --filter=NovelWorkspaceTest`         | Passed: 62 tests / 572 assertions                                                 |
+| `php artisan test`                                     | Passed: 111 tests / 779 assertions                                                |
+| PHP syntax checks                                      | Passed for `Workspace.php`, `SceneUpdateAction.php`, and `NovelWorkspaceTest.php` |
+| Laravel Pint                                           | Passed for changed PHP files                                                      |
+| `git diff --check`                                     | Passed                                                                            |
 
 Line-count comparison using `Get-Content | Measure-Object -Line`:
 
-| File | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `app/Livewire/Pages/Novels/Workspace.php` | 2,485 | 2,476 | -9 |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,620 | 1,620 | 0 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/SceneUpdateAction.php` | N/A | 36 | New extracted Action |
+| File                                                                | Before | After |               Change |
+| ------------------------------------------------------------------- | -----: | ----: | -------------------: |
+| `app/Livewire/Pages/Novels/Workspace.php`                           |  2,485 | 2,476 |                   -9 |
+| `resources/views/livewire/pages/novels/workspace.blade.php`         |  1,620 | 1,620 |                    0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/SceneUpdateAction.php` |    N/A |    36 | New extracted Action |
 
 No commit was created.
 
@@ -1186,23 +1186,23 @@ The next highest-value modularization target is scene creation if and only if a 
 
 #### Chapter creation action verification
 
-| Command | Actual result |
-| --- | --- |
-| PHP syntax checks | Passed for modified PHP files |
-| Focused chapter/scene/revision tests | Passed: 6 tests / 26 assertions |
-| Neighboring chapter/scene/editor tests | Passed: 9 tests / 35 assertions |
-| `php artisan test --filter=NovelWorkspaceTest` | Passed: 61 tests / 567 assertions |
-| `php artisan test` | Passed: 110 tests / 774 assertions |
-| `vendor/bin/pint --test` | Passed for modified PHP files |
-| `git diff --check` | Passed |
+| Command                                        | Actual result                      |
+| ---------------------------------------------- | ---------------------------------- |
+| PHP syntax checks                              | Passed for modified PHP files      |
+| Focused chapter/scene/revision tests           | Passed: 6 tests / 26 assertions    |
+| Neighboring chapter/scene/editor tests         | Passed: 9 tests / 35 assertions    |
+| `php artisan test --filter=NovelWorkspaceTest` | Passed: 61 tests / 567 assertions  |
+| `php artisan test`                             | Passed: 110 tests / 774 assertions |
+| `vendor/bin/pint --test`                       | Passed for modified PHP files      |
+| `git diff --check`                             | Passed                             |
 
 Line-count comparison using `Get-Content | Measure-Object -Line`:
 
-| File | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `app/Livewire/Pages/Novels/Workspace.php` | 1,984 | 1,967 | -17 |
-| `resources/views/livewire/pages/novels/workspace.blade.php` | 1,542 | 1,542 | 0 |
-| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterCreationAction.php` | N/A | 38 lines | New action class |
+| File                                                                    | Before |    After |           Change |
+| ----------------------------------------------------------------------- | -----: | -------: | ---------------: |
+| `app/Livewire/Pages/Novels/Workspace.php`                               |  1,984 |    1,967 |              -17 |
+| `resources/views/livewire/pages/novels/workspace.blade.php`             |  1,542 |    1,542 |                0 |
+| `app/Livewire/Pages/Novels/Workspace/Actions/ChapterCreationAction.php` |    N/A | 38 lines | New action class |
 
 Browser-level visual and accessibility verification was not performed.
 
@@ -1700,4 +1700,38 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan view:cache`: Cached without errors.
   - `php artisan test --filter=NovelWorkspaceTest`: 84 passed / 726 assertions.
   - `php artisan test`: 133 passed / 933 assertions.
+  - `git diff --check`: Clean.
+
+### Unsaved Manuscript Changes Browser Navigation & Unload Warning Protection
+
+- **Navigation Protection Gap:**
+  - Authors composing narrative drafts in the manuscript editor faced risk of accidental tab closure, browser reload, or external navigation during the 800ms debounce interval or while a persistence request was pending/failed.
+  - Server-side `$saveStatus` is updated upon Livewire request receipt, but local client-side typing occurs before the network debounce timer fires.
+- **Client-Side Alpine Protection Implementation (`editor-canvas.blade.php`):**
+  - Integrated `isLocallyDirty: false` into the writing surface Alpine component.
+  - Added `markDirty()` called immediately on `@input="record($event.target.value)"` (content) and `@input="markDirty()"` (title).
+  - Registered `window.addEventListener('beforeunload', this.beforeUnloadHandler)` on `init()`, and detached it on `destroy()`.
+  - Handler checks:
+
+    ```javascript
+    if (this.isLocallyDirty || $wire.saveStatus === 'unsaved' || $wire.saveStatus === 'saving' || $wire.saveStatus === 'error') {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+    ```
+
+  - Automatically resets `isLocallyDirty = false` via Alpine `$watch('$wire.saveStatus')` when status returns to `'saved'`.
+  - Preserves standard Livewire internal navigation (`selectScene`, `selectChapter`, `setTab`), which flushes pending state quietly through `saveEditor()`.
+- **Browser Compatibility:**
+  - Follows modern HTML standard (`e.preventDefault()` and `e.returnValue = ''`). Browsers control dialogue text natively without custom strings.
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - `test_editor_canvas_contains_beforeunload_navigation_protection_script()`: asserts script elements, `beforeunload` listener, `isLocallyDirty` tracker, and status conditions are rendered in the canvas.
+  - `test_editor_title_and_content_changes_transition_to_unsaved_state()`: asserts that modifying title or content transitions `$saveStatus` to `'unsaved'`, successful save resets to `'saved'`, and validation failure holds `'error'` status.
+- **Sequential Verification Results:**
+  - `php -l`: Clean across modified PHP and test files.
+  - `vendor\bin\pint`: Passed.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached without errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 86 passed / 740 assertions.
+  - `php artisan test`: 135 passed / 947 assertions.
   - `git diff --check`: Clean.

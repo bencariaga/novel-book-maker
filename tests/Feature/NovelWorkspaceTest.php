@@ -3178,4 +3178,69 @@ TEXT;
             ->assertSet('saveStatus', 'unsaved')
             ->assertSee('Unsaved changes');
     }
+
+    public function test_editor_canvas_contains_beforeunload_navigation_protection_script(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Guard Chapter',
+            'slug' => 'guard-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Guard Scene',
+            'content' => 'Protected text',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->assertSee('beforeunload', false)
+            ->assertSee('isLocallyDirty', false)
+            ->assertSee('markDirty()', false)
+            ->assertSee('saveStatus === \'unsaved\'', false);
+    }
+
+    public function test_editor_title_and_content_changes_transition_to_unsaved_state(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Dirty State Chapter',
+            'slug' => 'dirty-state-chapter',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Original Scene Title',
+            'content' => 'Original content',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->assertSet('saveStatus', 'saved');
+
+        // Modifying editorTitle transitions saveStatus to unsaved
+        $component->set('editorTitle', 'Modified Scene Title')
+            ->assertSet('saveStatus', 'unsaved')
+            ->assertSet('saveNotification', 'Unsaved changes');
+
+        // Saving returns saveStatus to saved
+        $component->call('saveEditor')
+            ->assertSet('saveStatus', 'saved');
+
+        // Modifying editorContent transitions saveStatus to unsaved
+        $component->set('editorContent', 'Modified manuscript content')
+            ->assertSet('saveStatus', 'unsaved')
+            ->assertSet('saveNotification', 'Unsaved changes');
+
+        // Failed validation retains error/unsaved protection
+        $component->set('editorTitle', '')
+            ->call('saveEditor')
+            ->assertHasErrors(['editorTitle' => 'required'])
+            ->assertSet('saveStatus', 'error');
+    }
 }

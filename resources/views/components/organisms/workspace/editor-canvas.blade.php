@@ -72,9 +72,34 @@
                         history: [$wire.editorContent],
                         historyIndex: 0,
                         isUpdating: false,
+                        isLocallyDirty: false,
+                        beforeUnloadHandler: null,
+                        init() {
+                            this.beforeUnloadHandler = (e) => {
+                                if (this.isLocallyDirty || $wire.saveStatus === 'unsaved' || $wire.saveStatus === 'saving' || $wire.saveStatus === 'error') {
+                                    e.preventDefault();
+                                    e.returnValue = '';
+                                }
+                            };
+                            window.addEventListener('beforeunload', this.beforeUnloadHandler);
+                            this.$watch('$wire.saveStatus', (status) => {
+                                if (status === 'saved') {
+                                    this.isLocallyDirty = false;
+                                }
+                            });
+                        },
+                        destroy() {
+                            if (this.beforeUnloadHandler) {
+                                window.removeEventListener('beforeunload', this.beforeUnloadHandler);
+                            }
+                        },
+                        markDirty() {
+                            this.isLocallyDirty = true;
+                        },
                         get canUndo() { return this.historyIndex > 0; },
                         get canRedo() { return this.historyIndex < this.history.length - 1; },
                         record(content) {
+                            this.markDirty();
                             if (this.isUpdating) return;
                             if (this.history[this.historyIndex] === content) return;
                             this.history = this.history.slice(0, this.historyIndex + 1);
@@ -87,6 +112,7 @@
                             this.isUpdating = true;
                             this.historyIndex--;
                             $wire.set('editorContent', this.history[this.historyIndex]);
+                            this.markDirty();
                             this.$nextTick(() => { this.isUpdating = false; });
                         },
                         redo() {
@@ -94,6 +120,7 @@
                             this.isUpdating = true;
                             this.historyIndex++;
                             $wire.set('editorContent', this.history[this.historyIndex]);
+                            this.markDirty();
                             this.$nextTick(() => { this.isUpdating = false; });
                         }
                     }"
@@ -154,6 +181,7 @@
                             <input
                                 type="text"
                                 wire:model.live.debounce.500ms="editorTitle"
+                                @input="markDirty()"
                                 placeholder="{{ $selectedSceneId ? 'Scene title...' : 'Chapter title...' }}"
                                 class="font-display w-full border-0 bg-transparent p-0 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:ring-0 sm:text-3xl dark:text-slate-100 dark:placeholder:text-slate-600"
                             />
