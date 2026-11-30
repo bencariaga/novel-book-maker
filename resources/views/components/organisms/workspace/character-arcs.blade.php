@@ -53,8 +53,15 @@
                         <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{{ $arc->description }}</p>
                     @endif
                 </div>
-                <button type="button" wire:click="deleteCharacterArc({{ $arc->id }})" wire:confirm="Delete this arc milestone?" class="p-1 text-slate-400 hover:text-rose-500">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
+                <button
+                    type="button"
+                    wire:click="deleteCharacterArc({{ $arc->id }})"
+                    wire:confirm="Delete this arc milestone?"
+                    class="p-1 text-slate-400 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500"
+                    aria-label="Delete arc milestone {{ $arc->title }}"
+                    title="Delete arc milestone"
+                >
+                    <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
                 </button>
             </div>
         @empty

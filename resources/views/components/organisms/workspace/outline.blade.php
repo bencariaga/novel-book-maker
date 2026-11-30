@@ -75,19 +75,21 @@
                         <td class="space-x-2 p-3 text-right">
                             <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'up')" title="Move up"
                                 aria-label="Move chapter {{ $chapter->title }} up"
-                                class="text-slate-400 hover:text-slate-700">
+                                class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
                                 <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
                             </button>
                             <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'down')"
                                 title="Move down" aria-label="Move chapter {{ $chapter->title }} down"
-                                class="text-slate-400 hover:text-slate-700">
+                                class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
                                 <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
                             </button>
                             <button type="button" wire:click="editChapter({{ $chapter->id }})"
-                                class="text-slate-600 hover:underline">Rename</button>
+                                aria-label="Rename chapter {{ $chapter->title }}"
+                                class="text-slate-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Rename</button>
                             <button type="button"
                                 wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
-                                class="font-semibold text-teal-600 hover:underline">+ Scene</button>
+                                aria-label="Add scene to chapter {{ $chapter->title }}"
+                                class="font-semibold text-teal-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">+ Scene</button>
                         </td>
                     </tr>
 
@@ -108,7 +110,8 @@
                                     @endif
                                     <button type="button"
                                         wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
-                                        class="truncate font-medium hover:text-teal-600">{{ $scene->title }}</button>
+                                        aria-label="Open scene {{ $scene->title }} in editor"
+                                        class="truncate font-medium hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">{{ $scene->title }}</button>
                                 </div>
                                 @if ($scene->summary)
                                     <p class="mt-0.5 line-clamp-1 pl-4 text-[11px] text-slate-500">
@@ -132,22 +135,24 @@
                             <td class="space-x-2 p-3 text-right">
                                 <button type="button" wire:click="moveScene({{ $scene->id }}, 'up')"
                                     title="Move up" aria-label="Move scene {{ $scene->title }} up"
-                                    class="text-slate-400 hover:text-slate-700">
+                                    class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
                                     <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
                                 </button>
                                 <button type="button" wire:click="moveScene({{ $scene->id }}, 'down')"
                                     title="Move down" aria-label="Move scene {{ $scene->title }} down"
-                                    class="text-slate-400 hover:text-slate-700">
+                                    class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
                                     <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
                                 </button>
                                 <button type="button" wire:click="openQuickEditCard({{ $scene->id }})"
-                                    class="text-slate-600 hover:underline">Edit</button>
+                                    aria-label="Edit index card for scene {{ $scene->title }}"
+                                    class="text-slate-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Edit</button>
                                 <button type="button"
                                     wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
-                                    class="font-bold text-teal-600 hover:underline">Write</button>
+                                    aria-label="Write scene {{ $scene->title }} in editor"
+                                    class="font-bold text-teal-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Write</button>
                                 <button type="button" wire:click="deleteSelectedScene({{ $scene->id }})"
                                     wire:confirm="Are you sure you want to delete this scene?"
-                                    class="font-bold text-rose-600 hover:underline" title="Delete scene"
+                                    class="font-bold text-rose-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500" title="Delete scene"
                                     aria-label="Delete scene {{ $scene->title }}">Delete</button>
                             </td>
                         </tr>

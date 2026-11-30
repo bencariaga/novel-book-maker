@@ -3335,4 +3335,78 @@ TEXT;
             ->assertSee('aria-labelledby="attach-event-title"', false)
             ->assertSee('aria-label="Close link canon event modal"', false);
     }
+
+    public function test_workspace_interactive_lists_and_tables_render_accessible_roles_and_controls(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Accessible Hero',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Protagonist',
+            'significance' => 'Main',
+        ]);
+
+        $setting = Setting::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Accessible Citadel',
+            'slug' => 'accessible-citadel-' . uniqid(),
+            'setting_type' => 'City',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Keyboard Chapter',
+            'slug' => 'keyboard-chapter-' . uniqid(),
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Keyboard Scene',
+            'content' => 'Accessible scene content',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        // 1. Character Workspace: roster rendered as accessible list with button controls
+        $component->set('activeTab', 'characters')
+            ->assertSee('role="list"', false)
+            ->assertSee('aria-label="Character roster"', false)
+            ->assertSee('role="listitem"', false)
+            ->assertSee('aria-label="Select character Accessible Hero"', false)
+            ->assertSee('focus-visible:outline-teal-600', false);
+
+        // 2. Character Dossier: tablist with accessible tab/tabpanel semantics
+        $component->call('selectCharacter', $character->id)
+            ->assertSee('role="tablist"', false)
+            ->assertSee('aria-label="Character dossier sections"', false)
+            ->assertSee('role="tab"', false)
+            ->assertSee('id="character-tab-identity"', false)
+            ->assertSee('aria-controls="character-tabpanel-identity"', false)
+            ->assertSee('id="character-tabpanel-identity"', false)
+            ->assertSee('role="tabpanel"', false);
+
+        // 3. Worldbuilding Workspace: settings list rendered as accessible list with button items
+        $component->set('activeTab', 'world')
+            ->set('worldCategory', 'settings')
+            ->assertSee('aria-label="Novel settings and locations"', false)
+            ->assertSee('aria-label="Select location Accessible Citadel"', false);
+
+        // 4. Outline: accessible action button labels and focus rings
+        $component->set('activeTab', 'outline')
+            ->assertSee('aria-label="Move chapter Keyboard Chapter up"', false)
+            ->assertSee('aria-label="Rename chapter Keyboard Chapter"', false)
+            ->assertSee('aria-label="Open scene Keyboard Scene in editor"', false)
+            ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false);
+
+        // 5. Corkboard: accessible action button labels on scene cards
+        $component->set('activeTab', 'corkboard')
+            ->assertSee('aria-label="Edit index card for scene Keyboard Scene"', false)
+            ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false)
+            ->assertSee('aria-label="Delete scene card Keyboard Scene"', false);
+    }
 }

@@ -34,33 +34,37 @@
                             type="button"
                             wire:click="moveChapter({{ $chapter->id }}, 'up')"
                             title="Move chapter up"
-                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                            aria-label="Move chapter {{ $chapter->title }} up"
+                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
                         >
-                            <i class="fa-solid fa-chevron-up text-[9px]"></i>
+                            <i class="fa-solid fa-chevron-up text-[9px]" aria-hidden="true"></i>
                         </button>
                         <button
                             type="button"
                             wire:click="moveChapter({{ $chapter->id }}, 'down')"
                             title="Move chapter down"
-                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                            aria-label="Move chapter {{ $chapter->title }} down"
+                            class="flex h-6 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
                         >
-                            <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                            <i class="fa-solid fa-chevron-down text-[9px]" aria-hidden="true"></i>
                         </button>
                         <button
                             type="button"
                             wire:click="editChapter({{ $chapter->id }})"
                             title="Rename chapter"
-                            class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                            aria-label="Rename chapter {{ $chapter->title }}"
+                            class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
                         >
-                            <i class="fa-solid fa-pen text-[9px]"></i>
+                            <i class="fa-solid fa-pen text-[9px]" aria-hidden="true"></i>
                         </button>
                         <button
                             type="button"
                             wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})"
                             title="Add scene"
-                            class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-teal-700 dark:hover:bg-slate-800"
+                            aria-label="Add scene to chapter {{ $chapter->title }}"
+                            class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
                         >
-                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -91,27 +95,30 @@
                                     <button
                                         type="button"
                                         wire:click.stop="moveScene({{ $scene->id }}, 'up')"
-                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 hover:text-teal-400"
+                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-teal-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-400"
                                         title="Move scene up"
+                                        aria-label="Move scene {{ $scene->title }} up"
                                     >
-                                        <i class="fa-solid fa-chevron-up"></i>
+                                        <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                                     </button>
                                     <button
                                         type="button"
                                         wire:click.stop="moveScene({{ $scene->id }}, 'down')"
-                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 hover:text-teal-400"
+                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-teal-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-400"
                                         title="Move scene down"
+                                        aria-label="Move scene {{ $scene->title }} down"
                                     >
-                                        <i class="fa-solid fa-chevron-down"></i>
+                                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                                     </button>
                                     <button
                                         type="button"
                                         wire:click.stop="deleteSelectedScene({{ $scene->id }})"
                                         wire:confirm="Are you sure you want to delete this scene?"
-                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 hover:text-rose-400"
+                                        class="p-0.5 text-[9px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-400"
                                         title="Delete scene"
+                                        aria-label="Delete scene {{ $scene->title }}"
                                     >
-                                        <i class="fa-solid fa-trash-can"></i>
+                                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </div>

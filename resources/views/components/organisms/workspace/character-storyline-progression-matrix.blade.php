@@ -49,8 +49,14 @@
                                     <div class="space-y-1">
                                         <div class="flex items-center justify-between">
                                             <span class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ $mRow['character']->name }}</span>
-                                            <button type="button" wire:click="selectCharacter({{ $mRow['character']->id }})" class="text-[11px] text-teal-600 hover:text-teal-700" title="Inspect Character">
-                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            <button
+                                                type="button"
+                                                wire:click="selectCharacter({{ $mRow['character']->id }})"
+                                                class="text-[11px] text-teal-600 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600"
+                                                title="Inspect Character"
+                                                aria-label="Inspect character {{ $mRow['character']->name }}"
+                                            >
+                                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                         <p class="text-[11px] font-medium text-teal-700 dark:text-teal-400">{{ $mRow['character']->pivot->role ?: 'Cast Member' }}</p>
@@ -81,10 +87,15 @@
 
                                                 <div class="space-y-1">
                                                     @foreach ($povScenes as $sc)
-                                                        <div wire:click="selectScene({{ $sc->id }}, {{ $editorRevision }})" class="cursor-pointer rounded bg-slate-100 px-2 py-1 text-[11px] hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-teal-950/60">
+                                                        <button
+                                                            type="button"
+                                                            wire:click="selectScene({{ $sc->id }}, {{ $editorRevision }})"
+                                                            aria-label="Open scene {{ $sc->title ?: 'Untitled Scene' }} in editor"
+                                                            class="w-full text-left rounded bg-slate-100 px-2 py-1 text-[11px] hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:bg-slate-800 dark:hover:bg-teal-950/60"
+                                                        >
                                                             <p class="truncate font-medium text-slate-800 dark:text-slate-200">{{ $sc->title ?: 'Untitled Scene' }}</p>
                                                             <p class="text-[9px] text-slate-400">{{ $sc->chapter->title ?? '' }}</p>
-                                                        </div>
+                                                        </button>
                                                     @endforeach
                                                 </div>
                                             </div>

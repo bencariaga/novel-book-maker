@@ -20,8 +20,13 @@
                     </div>
                     <p class="mt-0.5 text-xs text-slate-500">Status: {{ ucfirst($scene->status) }} &bull; {{ $scene->word_count }} words</p>
                 </div>
-                <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }})" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-teal-600 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600">
-                    <i class="fa-solid fa-pen-nib text-[10px]"></i>
+                <button
+                    type="button"
+                    wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }})"
+                    aria-label="Open scene {{ $scene->title ?: 'Untitled Scene' }} in Editor"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-teal-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-600"
+                >
+                    <i class="fa-solid fa-pen-nib text-[10px]" aria-hidden="true"></i>
                     <span>Open in Editor</span>
                 </button>
             </div>

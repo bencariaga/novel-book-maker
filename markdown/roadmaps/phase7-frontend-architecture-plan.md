@@ -1773,3 +1773,36 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 87 passed / 782 assertions.
   - `php artisan test`: 136 passed / 989 assertions.
   - `git diff --check`: Clean without whitespace or trailing line errors.
+
+### Novel Workspace Interactive List & Table Keyboard Accessibility Audit
+
+- **Audit Findings & Component Classification:**
+  - Audited interactive multi-item lists, tables, matrices, and card collections across Novel Workspace organisms:
+    - **Selectable Lists / Collections:**
+      - `character-workspace.blade.php`: Character roster list was implemented as non-semantic `<div>` elements with `wire:click`. Not keyboard-activatable and missing list semantics.
+      - `character-workspace.blade.php`: Character dossier sub-tab navigation lacked semantic `role="tablist"`, `role="tab"`, and `role="tabpanel"` associations with active tab selection states.
+      - `worldbuilding-workspace.blade.php`: Settings and locations roster list used non-semantic `<div>` wrappers with `wire:click` without keyboard focusability.
+      - `character-storyline-progression-matrix.blade.php`: Character inspect buttons and POV scene intersection items lacked semantic button tags, accessible labels, and visible focus rings.
+      - `character-scene-pov-log.blade.php`: Scene editor links lacked explicit accessible labels identifying the scene name.
+      - `character-relationships.blade.php` & `character-arcs.blade.php`: Delete/remove action buttons had generic text without accessible labels naming the related character or milestone.
+      - `outline.blade.php`: Table action buttons (move up/down, edit, write, delete) and scene links lacked explicit accessible labels and visible keyboard focus rings.
+      - `corkboard.blade.php`: Action buttons on scene cards (edit, write, delete) lacked accessible labels specifying the scene context.
+      - `editor-structure.blade.php`: Scene row action buttons (move up, move down, delete) had `opacity-0` without `focus-visible:opacity-100`, making them completely invisible during keyboard navigation.
+    - **Static Informational / Native Collections:**
+      - Storylines overview (`storylines.blade.php`) and World encyclopedia grid (`world-encyclopedia-grid.blade.php`) contain native semantic `<article>` and `<button>` controls and already support natural tab navigation.
+- **Accessible Implementation Standardized:**
+  - Converted character and location rosters to semantic `<button>` elements with `role="listitem"` inside accessible `role="list"` containers, with `aria-label` specifying the selected entity and visible focus rings (`focus-visible:outline-2 focus-visible:outline-teal-600`).
+  - Added full WAI-ARIA tab pattern to character dossier sub-tabs: `role="tablist"` on container, `role="tab"` on buttons with `aria-selected`, `aria-controls`, and `id`, and matching `role="tabpanel"` wrappers with `aria-labelledby`.
+  - Upgraded progression matrix cells to use semantic `<button>` elements with `focus-visible:outline-2` and `aria-label` identifying each scene.
+  - Standardized character arc, relationship, and timeline chronology action buttons with contextual accessible labels (`aria-label`) and visible focus indicators.
+  - Ensured editor structure secondary action buttons display on keyboard focus (`focus-visible:opacity-100`) rather than only on mouse hover (`group-hover:opacity-100`).
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - Added `test_workspace_interactive_lists_and_tables_render_accessible_roles_and_controls()` asserting accessible list semantics, character dossier tablist/tabpanel attributes, world settings list items, outline action labels, and corkboard scene card button labels.
+- **Verification Results:**
+  - `php -l`: Clean across modified PHP and test files.
+  - `vendor\bin\pint`: Passed style check on modified files.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 88 passed / 803 assertions.
+  - `php artisan test`: 137 passed / 1010 assertions.
+  - `git diff --check`: Clean.

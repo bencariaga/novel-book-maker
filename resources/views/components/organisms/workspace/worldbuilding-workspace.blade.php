@@ -135,15 +135,23 @@
                                 Novel Settings & Locations ({{ $settings->count() }})
                             </h4>
 
-                            <div class="max-h-[650px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                            <div
+                                class="max-h-[650px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800"
+                                role="list"
+                                aria-label="Novel settings and locations"
+                            >
                                 @forelse ($settings as $setItem)
                                     @php
                                         $isSelected = $selectedSettingId === $setItem->id;
                                         $sceneCount = ($scenesGroupedBySetting[$setItem->id] ?? collect())->count();
                                     @endphp
-                                    <div
+                                    <button
+                                        type="button"
                                         wire:click="selectSetting({{ $setItem->id }})"
-                                        class="cursor-pointer p-3  rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
+                                        role="listitem"
+                                        @if ($isSelected) aria-current="true" @endif
+                                        aria-label="Select location {{ $setItem->name }}"
+                                        class="w-full text-left p-3 rounded-xl my-1 flex items-start justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
                                     >
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2">
@@ -163,6 +171,7 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    </button>
                                     </div>
                                 @empty
                                     <div class="py-8 text-center text-xs text-slate-500">

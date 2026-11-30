@@ -93,15 +93,23 @@
                         </div>
 
                         {{-- Character List --}}
-                        <div class="max-h-[650px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                        <div
+                            class="max-h-[650px] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800"
+                            role="list"
+                            aria-label="Character roster"
+                        >
                             @forelse ($characters as $charItem)
                                 @php
                                     $isSelected = $selectedCharacterId === $charItem->id;
                                     $povCount = $characterPovSceneCounts->get($charItem->id, 0);
                                 @endphp
-                                <div
+                                <button
+                                    type="button"
                                     wire:click="selectCharacter({{ $charItem->id }})"
-                                    class="cursor-pointer p-3  rounded-xl my-1 flex items-start justify-between gap-3 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
+                                    role="listitem"
+                                    @if ($isSelected) aria-current="true" @endif
+                                    aria-label="Select character {{ $charItem->name }}"
+                                    class="w-full text-left p-3 rounded-xl my-1 flex items-start justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}"
                                 >
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-1.5">
@@ -124,7 +132,7 @@
                                     <div class="shrink-0 text-right">
                                         <span class="inline-flex h-2 w-2 rounded-full {{ $charItem->status === 'active' || $charItem->status?->value === 'active' ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
                                     </div>
-                                </div>
+                                </button>
                             @empty
                                 <div class="py-8 text-center text-xs text-slate-500">
                                     <i class="fa-solid fa-user-slash mb-2 text-2xl text-slate-300 dark:text-slate-600"></i>
@@ -201,7 +209,11 @@
                             </div>
 
                             {{-- Sub-tab Bar --}}
-                            <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 pb-3 dark:border-slate-800">
+                            <div
+                                class="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 pb-3 dark:border-slate-800"
+                                role="tablist"
+                                aria-label="Character dossier sections"
+                            >
                                 @php
                                     $cTabs = [
                                         ['id' => 'identity', 'label' => 'Identity & Bio', 'icon' => 'fa-id-badge'],
@@ -213,12 +225,18 @@
                                     ];
                                 @endphp
                                 @foreach ($cTabs as $ct)
+                                    @php $isTabActive = $characterSubTab === $ct['id']; @endphp
                                     <button
                                         type="button"
+                                        role="tab"
+                                        id="character-tab-{{ $ct['id'] }}"
+                                        aria-controls="character-tabpanel-{{ $ct['id'] }}"
+                                        aria-selected="{{ $isTabActive ? 'true' : 'false' }}"
+                                        tabindex="{{ $isTabActive ? '0' : '-1' }}"
                                         wire:click="setCharacterSubTab('{{ $ct['id'] }}')"
-                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium  {{ $characterSubTab === $ct['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isTabActive ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}"
                                     >
-                                        <i class="fa-solid {{ $ct['icon'] }} text-[11px]"></i>
+                                        <i class="fa-solid {{ $ct['icon'] }} text-[11px]" aria-hidden="true"></i>
                                         <span>{{ $ct['label'] }}</span>
                                     </button>
                                 @endforeach
@@ -226,43 +244,55 @@
 
                             {{-- SUB-TAB 1: IDENTITY & BIO --}}
                             @if ($characterSubTab === 'identity')
-                                <x-organisms.workspace.character-identity-bio />
+                                <div id="character-tabpanel-identity" role="tabpanel" aria-labelledby="character-tab-identity">
+                                    <x-organisms.workspace.character-identity-bio />
+                                </div>
                             @endif
 
                             {{-- SUB-TAB 2: PERSONALITY --}}
                             @if ($characterSubTab === 'personality')
-                                <x-organisms.workspace.character-personality
-                                    :selected-character="$selectedCharacter"
-                                />
+                                <div id="character-tabpanel-personality" role="tabpanel" aria-labelledby="character-tab-personality">
+                                    <x-organisms.workspace.character-personality
+                                        :selected-character="$selectedCharacter"
+                                    />
+                                </div>
                             @endif
 
                             {{-- SUB-TAB 3: INTERNAL MOTIVATIONS --}}
                             @if ($characterSubTab === 'motivations')
-                                <x-organisms.workspace.character-internal-motivations
-                                    :selected-character="$selectedCharacter"
-                                />
+                                <div id="character-tabpanel-motivations" role="tabpanel" aria-labelledby="character-tab-motivations">
+                                    <x-organisms.workspace.character-internal-motivations
+                                        :selected-character="$selectedCharacter"
+                                    />
+                                </div>
                             @endif
 
                             {{-- SUB-TAB 4: CHARACTER ARCS --}}
                             @if ($characterSubTab === 'arcs')
-                                <x-organisms.workspace.character-arcs :selected-character="$selectedCharacter" />
+                                <div id="character-tabpanel-arcs" role="tabpanel" aria-labelledby="character-tab-arcs">
+                                    <x-organisms.workspace.character-arcs :selected-character="$selectedCharacter" />
+                                </div>
                             @endif
 
                             {{-- SUB-TAB 5: RELATIONSHIPS --}}
                             @if ($characterSubTab === 'relationships')
-                                <x-organisms.workspace.character-relationships
-                                    :related-characters="$novel->characters"
-                                    :selected-character="$selectedCharacter"
-                                />
+                                <div id="character-tabpanel-relationships" role="tabpanel" aria-labelledby="character-tab-relationships">
+                                    <x-organisms.workspace.character-relationships
+                                        :related-characters="$novel->characters"
+                                        :selected-character="$selectedCharacter"
+                                    />
+                                </div>
                             @endif
 
                             {{-- SUB-TAB 6: SCENE POV & LOG --}}
                             @if ($characterSubTab === 'appearances')
-                                <x-organisms.workspace.character-scene-pov-log
-                                    :selected-character="$selectedCharacter"
-                                    :character-pov-scenes="$characterPovScenes"
-                                    :editor-revision="$editorRevision"
-                                />
+                                <div id="character-tabpanel-appearances" role="tabpanel" aria-labelledby="character-tab-appearances">
+                                    <x-organisms.workspace.character-scene-pov-log
+                                        :selected-character="$selectedCharacter"
+                                        :character-pov-scenes="$characterPovScenes"
+                                        :editor-revision="$editorRevision"
+                                    />
+                                </div>
                             @endif
                         </div>
                     @else

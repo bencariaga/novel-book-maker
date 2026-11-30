@@ -143,9 +143,7 @@
                         class="field-input text-xs" placeholder="What happened? Consequences, historical aftermath..."></textarea>
                 </div>
                 <div>
-                    <x-atoms.label for="new-event-scene-select"
-                        class="mb-1 text-xs font-bold uppercase text-slate-500">Associated Scene
-                        (Optional)</x-atoms.label>
+                    <x-atoms.label for="new-event-scene-select" class="mb-1 text-xs font-bold uppercase text-slate-500">Associated Scene (Optional)</x-atoms.label>
                     <select id="new-event-scene-select" wire:model.defer="newEventSceneId"
                         class="field-input text-xs">
                         <option value="">None (Historical / Lore only)</option>
