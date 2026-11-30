@@ -314,74 +314,138 @@ XML;
                 'premise_one_page' => $novel->premise_one_page,
                 'full_synopsis' => $novel->full_synopsis,
             ],
-            'narrative_settings' => $novel->narrativeSettings ? [
-                'point_of_view' => $novel->narrativeSettings->point_of_view,
-                'narrative_person' => $novel->narrativeSettings->narrative_person,
-                'tense' => $novel->narrativeSettings->tense,
-                'narrative_style' => $novel->narrativeSettings->narrative_style,
-                'description' => $novel->narrativeSettings->description,
-            ] : null,
-            'metadata' => $novel->metadata->map(fn ($m) => [
-                'key' => $m->key,
-                'value' => $m->value,
-            ])->values()->all(),
-            'chapters' => $novel->chapters->map(fn ($c) => [
-                'title' => $c->title,
-                'content' => $c->content,
-                'summary' => $c->summary,
-                'sort_order' => $c->sort_order,
-                'status' => $c->status,
-                'scenes' => $c->scenes->map(fn ($s) => [
-                    'title' => $s->title,
-                    'content' => $s->content,
-                    'summary' => $s->summary,
-                    'notes' => $s->notes,
-                    'sort_order' => $s->sort_order,
-                    'target_words' => $s->target_words,
-                    'status' => $s->status,
-                    'pov_character_name' => $s->povCharacter?->name,
-                    'setting_name' => $s->setting?->name,
-                    'event_name' => $s->event?->name,
-                    'storyline_names' => $s->storylines->pluck('title')->all(),
-                ])->values()->all(),
-            ])->values()->all(),
-            'storylines' => $novel->storylines->map(fn ($sl) => [
-                'title' => $sl->title,
-                'color' => $sl->color,
-                'description' => $sl->description,
-                'sort_order' => $sl->sort_order,
-            ])->values()->all(),
-            'plot_points' => $novel->plotPoints->map(fn ($pp) => [
-                'plot_point_type' => $pp->plot_point_type,
-                'title' => $pp->title,
-                'description' => $pp->description,
-                'sort_order' => $pp->sort_order,
-            ])->values()->all(),
-            'characters' => $novel->characters->map(fn ($ch) => [
-                'name' => $ch->name,
-                'role' => $ch->pivot?->getAttribute('role') ?: $ch->role ?: 'Supporting',
-                'significance' => $ch->pivot?->getAttribute('significance') ?: 'major',
-                'description' => $ch->pivot?->getAttribute('description') ?: $ch->summary ?: '',
-            ])->values()->all(),
-            'settings' => $novel->settings->map(fn ($st) => [
-                'name' => $st->name,
-                'setting_type' => $st->setting_type,
-                'description' => $st->description,
-            ])->values()->all(),
-            'timelines' => $novel->timelines->map(fn ($tl) => [
-                'name' => $tl->name,
-                'description' => $tl->description,
-                'scope' => $tl->scope ?? 'novel',
-                'events' => $tl->events->map(fn ($te) => [
-                    'event_name' => $te->event?->name,
-                    'event_description' => $te->event?->description,
-                    'date_label' => $te->date_label,
-                    'sort_order' => $te->sort_order,
-                    'importance' => $te->importance ?? 'normal',
-                    'notes' => $te->notes,
-                ])->values()->all(),
-            ])->values()->all(),
+            'narrative_settings' => $this->exportNarrativeSettingsData($novel),
+            'metadata' => $this->exportMetadataData($novel),
+            'chapters' => $this->exportChaptersData($novel),
+            'storylines' => $this->exportStorylinesData($novel),
+            'plot_points' => $this->exportPlotPointsData($novel),
+            'characters' => $this->exportCharactersData($novel),
+            'settings' => $this->exportSettingsData($novel),
+            'timelines' => $this->exportTimelinesData($novel),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected function exportNarrativeSettingsData(Novel $novel): ?array
+    {
+        return $novel->narrativeSettings ? [
+            'point_of_view' => $novel->narrativeSettings->point_of_view,
+            'narrative_person' => $novel->narrativeSettings->narrative_person,
+            'tense' => $novel->narrativeSettings->tense,
+            'narrative_style' => $novel->narrativeSettings->narrative_style,
+            'description' => $novel->narrativeSettings->description,
+        ] : null;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportMetadataData(Novel $novel): array
+    {
+        return $novel->metadata->map(fn ($m) => [
+            'key' => $m->key,
+            'value' => $m->value,
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportChaptersData(Novel $novel): array
+    {
+        return $novel->chapters->map(fn ($c) => [
+            'title' => $c->title,
+            'content' => $c->content,
+            'summary' => $c->summary,
+            'sort_order' => $c->sort_order,
+            'status' => $c->status,
+            'scenes' => $c->scenes->map(fn ($s) => [
+                'title' => $s->title,
+                'content' => $s->content,
+                'summary' => $s->summary,
+                'notes' => $s->notes,
+                'sort_order' => $s->sort_order,
+                'target_words' => $s->target_words,
+                'status' => $s->status,
+                'pov_character_name' => $s->povCharacter?->name,
+                'setting_name' => $s->setting?->name,
+                'event_name' => $s->event?->name,
+                'storyline_names' => $s->storylines->pluck('title')->all(),
+            ])->values()->all(),
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportStorylinesData(Novel $novel): array
+    {
+        return $novel->storylines->map(fn ($sl) => [
+            'title' => $sl->title,
+            'color' => $sl->color,
+            'description' => $sl->description,
+            'sort_order' => $sl->sort_order,
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportPlotPointsData(Novel $novel): array
+    {
+        return $novel->plotPoints->map(fn ($pp) => [
+            'plot_point_type' => $pp->plot_point_type,
+            'title' => $pp->title,
+            'description' => $pp->description,
+            'sort_order' => $pp->sort_order,
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportCharactersData(Novel $novel): array
+    {
+        return $novel->characters->map(fn ($ch) => [
+            'name' => $ch->name,
+            'role' => $ch->pivot?->getAttribute('role') ?: $ch->role ?: 'Supporting',
+            'significance' => $ch->pivot?->getAttribute('significance') ?: 'major',
+            'description' => $ch->pivot?->getAttribute('description') ?: $ch->summary ?: '',
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportSettingsData(Novel $novel): array
+    {
+        return $novel->settings->map(fn ($st) => [
+            'name' => $st->name,
+            'setting_type' => $st->setting_type,
+            'description' => $st->description,
+        ])->values()->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportTimelinesData(Novel $novel): array
+    {
+        return $novel->timelines->map(fn ($tl) => [
+            'name' => $tl->name,
+            'description' => $tl->description,
+            'scope' => $tl->scope ?? 'novel',
+            'events' => $tl->events->map(fn ($te) => [
+                'event_name' => $te->event?->name,
+                'event_description' => $te->event?->description,
+                'date_label' => $te->date_label,
+                'sort_order' => $te->sort_order,
+                'importance' => $te->importance ?? 'normal',
+                'notes' => $te->notes,
+            ])->values()->all(),
+        ])->values()->all();
     }
 
     /**

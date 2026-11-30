@@ -23,12 +23,12 @@ class Event extends Model
 
     public function getTitleAttribute(): ?string
     {
-        return $this->attributes['name'] ?? null;
+        return $this->getAttribute('name');
     }
 
     public function setTitleAttribute(?string $value): void
     {
-        $this->attributes['name'] = $value;
+        $this->setAttribute('name', $value);
     }
 
     public function franchise(): BelongsTo

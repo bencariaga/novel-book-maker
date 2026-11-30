@@ -179,7 +179,7 @@ class ImportService
 
             if ($mode === 'replace') {
                 // Safely delete existing chapters and their scenes
-                $novel->chapters()->each(function (Chapter $chapter) {
+                $novel->chapters->each(function (Chapter $chapter) {
                     $chapter->scenes()->delete();
                     $chapter->delete();
                 });
@@ -354,11 +354,11 @@ class ImportService
     {
         return DB::transaction(function () use ($targetNovel, $projectData, $options) {
             $mode = $options['mode'] ?? 'merge'; // 'merge' or 'replace'
-            $franchise = $targetNovel->franchise;
+            $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
 
             if ($mode === 'replace') {
                 // Delete existing novel chapters, plot points, timelines
-                $targetNovel->chapters()->each(function (Chapter $chapter) {
+                $targetNovel->chapters->each(function (Chapter $chapter) {
                     $chapter->scenes()->delete();
                     $chapter->delete();
                 });
@@ -388,7 +388,7 @@ class ImportService
 
                 $character = Character::firstOrCreate(
                     [
-                        'franchise_id' => $franchise->id,
+                        'franchise_id' => $franchiseId,
                         'name' => $charData['name'],
                     ],
                     [
@@ -415,7 +415,7 @@ class ImportService
 
                 $setting = Setting::firstOrCreate(
                     [
-                        'franchise_id' => $franchise->id,
+                        'franchise_id' => $franchiseId,
                         'name' => $setData['name'],
                     ],
                     [
@@ -460,7 +460,7 @@ class ImportService
 
                 $timeline = Timeline::firstOrCreate(
                     [
-                        'franchise_id' => $franchise->id,
+                        'franchise_id' => $franchiseId,
                         'novel_id' => $targetNovel->id,
                         'name' => $tlData['name'],
                     ],
@@ -477,7 +477,7 @@ class ImportService
 
                     $canonicalEvent = Event::firstOrCreate(
                         [
-                            'franchise_id' => $franchise->id,
+                            'franchise_id' => $franchiseId,
                             'name' => $teData['event_name'],
                         ],
                         [
@@ -526,18 +526,18 @@ class ImportService
                     $povId = null;
                     if (!empty($scData['pov_character_name'])) {
                         $povId = $characterMap[$scData['pov_character_name']]->id ??
-                            Character::where('franchise_id', $franchise->id)->where('name', $scData['pov_character_name'])->value('id');
+                            Character::where('franchise_id', $franchiseId)->where('name', $scData['pov_character_name'])->value('id');
                     }
 
                     $settingId = null;
                     if (!empty($scData['setting_name'])) {
                         $settingId = $settingMap[$scData['setting_name']]->id ??
-                            Setting::where('franchise_id', $franchise->id)->where('name', $scData['setting_name'])->value('id');
+                            Setting::where('franchise_id', $franchiseId)->where('name', $scData['setting_name'])->value('id');
                     }
 
                     $eventId = null;
                     if (!empty($scData['event_name'])) {
-                        $eventId = Event::where('franchise_id', $franchise->id)->where('name', $scData['event_name'])->value('id');
+                        $eventId = Event::where('franchise_id', $franchiseId)->where('name', $scData['event_name'])->value('id');
                     }
 
                     $scene = Scene::create([

@@ -31,7 +31,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $premise_one_paragraph
  * @property string|null $premise_one_page
  * @property string|null $full_synopsis
+ * @property-read Franchise|null $franchise
+ * @property-read Collection<int, Chapter> $chapters
  * @property-read Collection<int, Character> $characters
+ * @property-read Collection<int, Storyline> $storylines
+ * @property-read Collection<int, PlotPoint> $plotPoints
+ * @property-read NarrativeSetting|null $narrativeSettings
+ * @property-read Collection<int, Setting> $settings
+ * @property-read Collection<int, Timeline> $timelines
+ * @property-read Collection<int, NovelMetadata> $metadata
  */
 class Novel extends Model
 {
