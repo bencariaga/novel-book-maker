@@ -4,7 +4,7 @@
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
             <h2 class="font-display text-2xl font-bold">Manuscript Outline</h2>
-            <p class="text-xs text-slate-500">Complete story structure table with status, word counts, POV tracking, and
+            <p class="text-xs text-slate-600 dark:text-slate-400">Complete story structure table with status, word counts, POV tracking, and
                 hierarchy ordering.</p>
         </div>
 
@@ -14,7 +14,7 @@
                     aria-hidden="true"></i>
                 <input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..."
                     aria-label="Filter outline"
-                    class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100" />
+                    class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400" />
             </div>
 
             @if ($outlineSearch !== '')
@@ -60,15 +60,15 @@
                         <td class="flex items-center gap-2 p-3">
                             <i class="fa-regular fa-folder-open text-teal-600" aria-hidden="true"></i>
                             <span>{{ $chapter->title }}</span>
-                            <span class="text-[10px] font-normal text-slate-400">({{ $chapter->scenes->count() }}
+                            <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">({{ $chapter->scenes->count() }}
                                 scenes)</span>
                         </td>
                         <td class="p-3">
                             <x-atoms.badge :variant="$chapter->status" size="sm">{{ $chapter->status }}</x-atoms.badge>
                         </td>
-                        <td class="p-3 text-slate-400">—</td>
-                        <td class="p-3 text-slate-400">—</td>
-                        <td class="p-3 text-slate-400">—</td>
+                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
+                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
+                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
                         <td class="p-3">
                             {{ $chapter->scenes->sum(fn($scene) => $scene->word_count ?: $calculateWordCount($scene->content ?? '')) }}w
                         </td>
@@ -158,7 +158,7 @@
                         </tr>
                     @empty
                         <tr x-show="! collapsedChapters[{{ $chapter->id }}]">
-                            <td colspan="8" class="px-8 py-3 text-xs italic text-slate-400">
+                            <td colspan="8" class="px-8 py-3 text-xs italic text-slate-500 dark:text-slate-400">
                                 @if ($outlineSearch !== '')
                                     No scenes in this chapter match '{{ $outlineSearch }}'.
                                 @else
@@ -169,7 +169,7 @@
                     @endforelse
                 @empty
                     <tr>
-                        <td colspan="8" class="p-6 text-center text-slate-400">
+                        <td colspan="8" class="p-6 text-center text-slate-500 dark:text-slate-400">
                             @if ($outlineSearch !== '')
                                 <p>No outline records match your search filter.</p>
                                 <button type="button" wire:click="resetOutlineSearch"

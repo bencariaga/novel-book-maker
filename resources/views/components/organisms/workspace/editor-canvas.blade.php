@@ -167,7 +167,7 @@
                                     @endif
                                 </div>
 
-                                <span class="text-xs text-slate-400">
+                                <span class="text-xs text-slate-500 dark:text-slate-400">
                                     Words:
                                     <strong class="text-slate-800 dark:text-slate-200">{{ $currentSceneWordCount }}</strong>
                                 </span>
@@ -276,7 +276,7 @@
                     @endif
 
                     {{-- Metrics and word goal footer --}}
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-3">
                             <span
                                 >{{ $selectedSceneId ? 'Scene' : 'Chapter' }} Words:

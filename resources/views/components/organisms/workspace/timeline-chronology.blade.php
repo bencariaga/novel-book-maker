@@ -227,23 +227,23 @@
                                         <span>{{ $tEvent->scene->chapter->title ?? 'Chapter' }}: {{ $tEvent->scene->title ?: 'Scene' }} &rarr;</span>
                                     </button>
                                 @else
-                                    <span class="text-[11px] text-slate-400 italic">Historical lore event (no scene)</span>
+                                    <span class="text-[11px] text-slate-500 dark:text-slate-400 italic">Historical lore event (no scene)</span>
                                 @endif
                             </div>
                         </div>
                     </div>
                 @empty
                     <div class="surface-card p-12 text-center text-slate-500">
-                        <i class="fa-solid fa-timeline mb-3 text-4xl text-slate-300 dark:text-slate-700"></i>
+                        <i class="fa-solid fa-timeline mb-3 text-4xl text-slate-400 dark:text-slate-600"></i>
                         @if ($timelineImportanceFilter !== 'all' || $timelineSearch !== '')
                             <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Events Match Filter</h4>
-                            <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">No timeline events match your current search or importance filter.</p>
+                            <p class="mx-auto mt-1 max-w-sm text-xs text-slate-600 dark:text-slate-400">No timeline events match your current search or importance filter.</p>
                             <div class="mt-4">
                                 <x-atoms.button type="button" wire:click="resetTimelineFilters" variant="secondary" icon="fa-xmark">Reset Filters</x-atoms.button>
                             </div>
                         @else
                             <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No Events in this Timeline</h4>
-                            <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">Click "Add Event" to record historical turning points, battles, or pivotal moments, or link existing canon events.</p>
+                            <p class="mx-auto mt-1 max-w-sm text-xs text-slate-600 dark:text-slate-400">Click "Add Event" to record historical turning points, battles, or pivotal moments, or link existing canon events.</p>
                             <div class="mt-4">
                                 <x-atoms.button type="button" wire:click="$set('showNewEventModal', true)" variant="primary" icon="fa-plus">Add First Event</x-atoms.button>
                             </div>

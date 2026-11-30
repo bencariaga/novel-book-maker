@@ -3514,4 +3514,46 @@ TEXT;
             ->assertDispatched('toast', message: 'Event unlinked from timeline successfully.', type: 'success')
             ->assertSet('saveNotification', 'Event unlinked from timeline.');
     }
+
+    public function test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->getKey(),
+            'title' => 'Prologue',
+            'slug' => 'prologue',
+            'sort_order' => 1,
+            'status' => 'draft',
+        ]);
+
+        $scene = Scene::create([
+            'chapter_id' => $chapter->getKey(),
+            'title' => 'Opening Scene',
+            'sort_order' => 1,
+            'status' => 'draft',
+            'content' => 'Initial words.',
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        // 1. Header contrast classes
+        $component->assertSee('text-slate-500 uppercase dark:text-slate-400', false);
+        $component->assertSee('Total Words');
+
+        // 2. Badge atom high-contrast classes
+        $component->assertSee('bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300', false);
+
+        // 3. Form input and label classes
+        $component->assertSee('field-input', false);
+        $component->assertSee('text-slate-700 dark:text-slate-200', false);
+
+        // 4. Outline tab high-contrast classes
+        $component->call('setTab', 'outline');
+        $component->assertSee('text-xs text-slate-600 dark:text-slate-400', false);
+        $component->assertSee('text-[10px] font-normal text-slate-500 dark:text-slate-400', false);
+
+        // 5. Editor footer and metric contrast classes
+        $component->call('setTab', 'editor');
+        $component->assertSee('text-xs text-slate-500 dark:text-slate-400', false);
+    }
 }

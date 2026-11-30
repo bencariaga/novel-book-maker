@@ -131,7 +131,7 @@
                     {{-- Left: Settings List (4 Cols) --}}
                     <div class="space-y-4 lg:col-span-4">
                         <div class="surface-card space-y-3 p-4">
-                            <h4 class="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                            <h4 class="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                                 Novel Settings & Locations ({{ $settings->count() }})
                             </h4>
 
@@ -159,14 +159,14 @@
                                                     {{ $setItem->name }}
                                                 </h4>
                                                 @if ($setItem->parent)
-                                                    <span class="truncate text-[10px] text-slate-400">in {{ $setItem->parent->name }}</span>
+                                                    <span class="truncate text-[10px] text-slate-500 dark:text-slate-400">in {{ $setItem->parent->name }}</span>
                                                 @endif
                                             </div>
                                             <div class="mt-1 flex items-center gap-2">
-                                                <span class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                                                <span class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                                                     {{ is_object($setItem->setting_type) ? $setItem->setting_type->value : ($setItem->setting_type ?: 'Location') }}
                                                 </span>
-                                                <span class="text-[10px] text-slate-400">
+                                                <span class="text-[10px] text-slate-500 dark:text-slate-400">
                                                     {{ $sceneCount }} {{ Str::plural('scene', $sceneCount) }}
                                                 </span>
                                             </div>
@@ -175,9 +175,9 @@
                                     </div>
                                 @empty
                                     <div class="py-8 text-center text-xs text-slate-500">
-                                        <i class="fa-solid fa-map-location-dot mb-2 text-2xl text-slate-300 dark:text-slate-600"></i>
+                                        <i class="fa-solid fa-map-location-dot mb-2 text-2xl text-slate-400 dark:text-slate-500"></i>
                                         @if ($worldSearch !== '')
-                                            <p class="font-medium text-slate-600 dark:text-slate-400">No settings match your search.</p>
+                                            <p class="font-medium text-slate-700 dark:text-slate-300">No settings match your search.</p>
                                             <button
                                                 type="button"
                                                 wire:click="resetWorldSearch"
@@ -187,7 +187,7 @@
                                                 Clear search
                                             </button>
                                         @else
-                                            <p class="font-medium text-slate-600 dark:text-slate-400">No settings recorded yet.</p>
+                                            <p class="font-medium text-slate-700 dark:text-slate-300">No settings recorded yet.</p>
                                             <button
                                                 type="button"
                                                 wire:click="$set('showNewSettingModal', true)"

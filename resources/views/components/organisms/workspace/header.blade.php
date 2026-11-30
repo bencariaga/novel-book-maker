@@ -17,7 +17,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] font-bold tracking-wider text-teal-700 uppercase sm:text-xs dark:text-teal-400">{{ $novel->franchise?->name ?? 'Standalone Project' }}</span>
                 @if ($novel->genre)
-                    <span class="text-xs text-slate-400">· {{ $novel->genre }}</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">· {{ $novel->genre }}</span>
                 @endif
             </div>
             <h1 class="font-display truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl dark:text-slate-100">{{ $novel->title }}</h1>
@@ -34,10 +34,10 @@
                 <span class="absolute text-[9px] font-bold">{{ $progressPercent }}%</span>
             </div>
             <div>
-                <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Total Words</div>
+                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">Total Words</div>
                 <div class="text-xs font-bold text-slate-900 dark:text-slate-100">
                     {{ number_format($totalWords) }}
-                    <span class="text-[10px] font-normal text-slate-400">/ {{ number_format($novel->target_words) }}</span>
+                    <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">/ {{ number_format($novel->target_words) }}</span>
                 </div>
             </div>
         </div>

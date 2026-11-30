@@ -14,13 +14,13 @@
     <div class="surface-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
         <div>
             <h2 class="font-display text-2xl font-bold">Corkboard / Index Cards</h2>
-            <p class="text-xs text-slate-500">Visual index cards for rapid scene drafting, plot planning, and reordering.</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Visual index cards for rapid scene drafting, plot planning, and reordering.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
             <div class="relative w-44 sm:w-56">
                 <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400" aria-hidden="true"></i>
-                <input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Search cards..." aria-label="Search corkboard cards" class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100" />
+                <input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Search cards..." aria-label="Search corkboard cards" class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400" />
             </div>
 
             <select wire:model.live="filterChapterId" class="field-input w-auto px-2.5 py-1.5 text-xs" aria-label="Filter by chapter">
@@ -79,7 +79,7 @@
                 <div class="flex items-center gap-3">
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-100 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">{{ $loop->iteration }}</span>
                     <h3 class="font-display text-lg font-bold">{{ $chapter->title }}</h3>
-                    <span class="text-xs text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -170,8 +170,8 @@
                     </div>
                 @empty
                     <div class="col-span-full rounded-xl border-2 border-dashed border-slate-200 py-8 text-center dark:border-slate-800">
-                        <p class="text-xs text-slate-400">No scenes matching the current filter.</p>
-                        <button type="button" wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})" class="mt-2 text-xs font-bold text-teal-600 hover:underline">+ Create first scene card</button>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">No scenes matching the current filter.</p>
+                        <button type="button" wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})" class="mt-2 text-xs font-bold text-teal-600 hover:underline dark:text-teal-400">+ Create first scene card</button>
                     </div>
                 @endforelse
             </div>

@@ -69,7 +69,7 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-medium text-slate-400">Significance:</span>
+                                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Significance:</span>
                                 <select wire:model.live="characterSignificanceFilter" class="field-input py-1 text-xs">
                                     <option value="all">All Roles</option>
                                     <option value="Main">Main Cast</option>
@@ -117,14 +117,14 @@
                                                 {{ $charItem->name }}
                                             </h4>
                                             @if ($charItem->alias)
-                                                <span class="truncate text-[11px] text-slate-400">"{{ $charItem->alias }}"</span>
+                                                <span class="truncate text-[11px] text-slate-500 dark:text-slate-400">"{{ $charItem->alias }}"</span>
                                             @endif
                                         </div>
                                         <div class="mt-1 flex items-center gap-2">
-                                            <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $charItem->pivot->significance === 'Main' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' }}">
+                                            <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $charItem->pivot->significance === 'Main' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }}">
                                                 {{ $charItem->pivot->role ?: 'Cast Member' }}
                                             </span>
-                                            <span class="text-[10px] text-slate-400">
+                                            <span class="text-[10px] text-slate-500 dark:text-slate-400">
                                                 {{ $povCount }} POV {{ Str::plural('scene', $povCount) }}
                                             </span>
                                         </div>
@@ -135,9 +135,9 @@
                                 </button>
                             @empty
                                 <div class="py-8 text-center text-xs text-slate-500">
-                                    <i class="fa-solid fa-user-slash mb-2 text-2xl text-slate-300 dark:text-slate-600"></i>
+                                    <i class="fa-solid fa-user-slash mb-2 text-2xl text-slate-400 dark:text-slate-500"></i>
                                     @if ($characterSignificanceFilter !== 'all' || $characterSearch !== '')
-                                        <p class="font-medium text-slate-600 dark:text-slate-400">No characters match your current filter.</p>
+                                        <p class="font-medium text-slate-700 dark:text-slate-300">No characters match your current filter.</p>
                                         <button
                                             type="button"
                                             wire:click="resetCharacterFilters"
@@ -147,7 +147,7 @@
                                             Reset character filters
                                         </button>
                                     @else
-                                        <p class="font-medium text-slate-600 dark:text-slate-400">No characters created yet.</p>
+                                        <p class="font-medium text-slate-700 dark:text-slate-300">No characters created yet.</p>
                                         <button
                                             type="button"
                                             wire:click="$set('showNewCharacterModal', true)"

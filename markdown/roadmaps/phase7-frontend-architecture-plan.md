@@ -1833,3 +1833,32 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 89 passed / 834 assertions.
   - `php artisan test`: 138 passed / 1041 assertions.
   - `git diff --check`: Clean without whitespace or merge conflict issues.
+
+### Workspace Color Contrast & Dark Mode Consistency Audit
+
+- **Audit Findings & Relative Luminance Measurements (WCAG 2.2 Level AA Targets: >= 4.5:1 normal text, >= 3:1 large/UI):**
+  - Evaluated color tokens and CSS variables in `resources/css/app.css` across light (`--color-page: #f4efe6`, `--color-surface: rgba(255, 255, 255, 0.85)`) and dark modes (`--color-page: #0f1722`, `--color-surface: rgba(19, 29, 43, 0.85)`).
+  - Calculated exact relative luminance contrast ratios:
+    - Failing light-mode text: `text-slate-400` (`#94a3b8`) on white (`#ffffff`) produced **2.56:1** (FAIL < 4.5:1) and on parchment (`#f4efe6`) produced **2.24:1** (FAIL < 4.5:1).
+    - Upgrading to `text-slate-500` (`#64748b` on white: **4.76:1** PASS) or `text-slate-600` (`#475569` on white: **7.58:1**, on parchment: **6.62:1** PASS) satisfies WCAG Level AA.
+    - Failing dark-mode text: `dark:text-slate-500` (`#64748b`) on dark cards (`#131d2b`) produced **3.56:1** (FAIL < 4.5:1).
+    - Upgrading to `dark:text-slate-400` (`#94a3b8` on dark card: **6.61:1** PASS) or `dark:text-slate-300` (`#cbd5e1` on dark card: **11.42:1** PASS) satisfies Level AA.
+    - Failing status badge text: `bg-slate-100 text-slate-600` in light mode is **6.92:1** (PASS), but `dark:bg-slate-800 dark:text-slate-400` was **5.71:1**; upgraded pill texts to `text-slate-700` (light: **9.45:1**) and `dark:text-slate-300` (dark: **9.85:1**).
+    - Form placeholders: `placeholder:text-slate-400` upgraded to `placeholder:text-slate-500 dark:placeholder:text-slate-400` to ensure readability.
+- **Accessible Implementation Standardized:**
+  - `header.blade.php`: Upgraded word count metadata subheadings, genre badges, and progress counters to `text-slate-500 dark:text-slate-400`.
+  - `outline.blade.php`: Upgraded table descriptions, chapter scene counters, empty state text, and filter input placeholders to `text-slate-600 dark:text-slate-400`.
+  - `corkboard.blade.php`: Upgraded card count indicators, empty filter states, and search input placeholders to `text-slate-600 dark:text-slate-400`.
+  - `editor-canvas.blade.php`: Upgraded word count metrics, metrics footer, and chapter manuscript notes to `text-slate-500 dark:text-slate-400`.
+  - `character-workspace.blade.php`: Upgraded cast significance labels, alias subtext, character count pills, and empty filter states to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
+  - `worldbuilding-workspace.blade.php`: Upgraded novel settings headers, parent realm labels, scene count indicators, and empty state text to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
+  - `timeline-chronology.blade.php`: Upgraded historical event subtext, timeline empty state descriptions, and minor beat milestone contrast.
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - Added `test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes()` verifying high-contrast color classes across headers, badge atoms, form inputs, outline views, and editor footers.
+- **Verification Results:**
+  - `php -l`: Clean across modified PHP and Blade files.
+  - `vendor\bin\pint`: Passed style checks on modified files.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 90 passed / 842 assertions.
+  - `git diff --check`: Clean.
