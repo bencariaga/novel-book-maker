@@ -1806,3 +1806,30 @@ Browser-level visual and accessibility verification was not performed.
   - `php artisan test --filter=NovelWorkspaceTest`: 88 passed / 803 assertions.
   - `php artisan test`: 137 passed / 1010 assertions.
   - `git diff --check`: Clean.
+
+### Screen Reader Announcements & Live Region Accessibility Audit
+
+- **Audit Findings:**
+  - Audited asynchronous operations across the Novel Workspace: chapter/scene creation, deletion, reordering; quick-edit updates; character creation, attachment, and detachment; arc/relationship mutations; world entity and location creation/editing/deletion; timeline creation, editing, event creation, attachment, moving, and deletion.
+  - Identified that while visual toast notifications existed, several key asynchronous workspace mutations (chapter creation, chapter rename, scene creation, chapter/scene moving, character creation, character linking, arc deletion, relationship removal, character detachment, location creation, location updating, location linking, world lore creation/deletion, timeline creation, timeline update, timeline event addition/linking/moving/deletion) failed to dispatch notifications or update live status announcements.
+  - In `toast.blade.php`, the live-region was placed on the parent wrapper with `role="status"` and `aria-live="polite"` containing an Alpine `<template x-for="...">`. Screen readers frequently fail to announce dynamic template content when entire container subtrees are re-rendered without static live region anchors. Furthermore, error messages were not routed to an assertive `role="alert"` region.
+- **Accessible Implementation Standardized:**
+  - **Dedicated Dual Live Regions (`toast.blade.php`):**
+    - Introduced persistent static live region anchors present in the DOM:
+      - `role="status" aria-live="polite" aria-atomic="true"` for non-disruptive informational and success announcements.
+      - `role="alert" aria-live="assertive" aria-atomic="true"` for critical errors requiring immediate assistive technology attention.
+    - Preserved visual toast cards, dismissal controls, and animations without visual interruption.
+  - **Comprehensive Mutation Announcements (`Workspace.php`):**
+    - Extended all primary mutation endpoints across manuscript, character, worldbuilding, and timeline operations to dispatch explicit, contextual toast events with human-readable titles (e.g., `"Chapter '{title}' created successfully."`, `"Scene moved up."`, `"Location '{name}' created successfully."`, `"Event '{name}' added to chronology successfully."`).
+    - Synchronized `$saveNotification` state across mutations to maintain continuous status visibility in the workspace header's `role="status"` live region.
+- **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
+  - Added `test_asynchronous_mutations_expose_screen_reader_announcements_and_toasts()`:
+    - Verifies chapter creation, chapter renaming, scene creation, chapter/scene reordering, quick-edit card updates, character creation and detachment, world entity lore creation and deletion, timeline creation, and timeline event addition and deletion all dispatch appropriate toast announcements and update header status states.
+- **Verification Results:**
+  - `php -l`: Clean across modified PHP and test files.
+  - `vendor\bin\pint`: Passed style and import ordering checks.
+  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+  - `php artisan test --filter=NovelWorkspaceTest`: 89 passed / 834 assertions.
+  - `php artisan test`: 138 passed / 1041 assertions.
+  - `git diff --check`: Clean without whitespace or merge conflict issues.

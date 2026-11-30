@@ -874,9 +874,11 @@ class Workspace extends Component
         $chapter = app(ChapterCreationAction::class)
             ->createWithInitialScene($this->novel, $this->newChapterTitle);
 
+        $chapterTitle = $this->newChapterTitle;
         $this->newChapterTitle = '';
         $this->showNewChapterModal = false;
         $this->populateSceneState($chapter['scene']);
+        $this->dispatch('toast', message: "Chapter '{$chapterTitle}' created successfully.", type: 'success');
     }
 
     public function editChapter(int $chapterId): void
@@ -906,6 +908,8 @@ class Workspace extends Component
             if ($this->selectedChapterId === $chapter->id && !$this->selectedSceneId) {
                 $this->editorTitle = $chapter->title;
             }
+            $this->saveNotification = "Chapter renamed to '{$chapter->title}'.";
+            $this->dispatch('toast', message: "Chapter renamed to '{$chapter->title}' successfully.", type: 'success');
         }
 
         $this->showEditChapterModal = false;
@@ -917,6 +921,8 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
         app(ChapterSceneMutationAction::class)->moveChapter($this->novel, $chapterId, $direction);
+        $this->saveNotification = "Chapter moved {$direction}.";
+        $this->dispatch('toast', message: "Chapter moved {$direction}.", type: 'info');
     }
 
     public function reorderChapters(array $orderedIds): void
@@ -950,15 +956,20 @@ class Workspace extends Component
         $scene = app(SceneCreationAction::class)
             ->create($chapter, $this->newSceneTitle);
 
+        $sceneTitle = $scene->title;
         $this->newSceneTitle = '';
         $this->showNewSceneModal = false;
         $this->populateSceneState($scene);
+        $this->saveNotification = "Scene '{$sceneTitle}' created.";
+        $this->dispatch('toast', message: "Scene '{$sceneTitle}' created successfully.", type: 'success');
     }
 
     public function moveScene(int $sceneId, string $direction): void
     {
         $this->authorize('update', $this->novel);
         app(ChapterSceneMutationAction::class)->moveScene($this->novel, $sceneId, $direction);
+        $this->saveNotification = "Scene moved {$direction}.";
+        $this->dispatch('toast', message: "Scene moved {$direction}.", type: 'info');
     }
 
     public function reorderScenes(int $chapterId, array $orderedIds): void
@@ -1068,7 +1079,8 @@ class Workspace extends Component
 
         $this->showQuickEditCardModal = false;
         $this->quickEditSceneId = null;
-        $this->saveNotification = 'Card updated';
+        $this->saveNotification = "Card '{$scene->title}' updated.";
+        $this->dispatch('toast', message: "Card '{$scene->title}' updated successfully.", type: 'success');
     }
 
     public function deleteSelectedScene(int $sceneId): void
@@ -1222,9 +1234,12 @@ class Workspace extends Component
             'summary' => $this->newCharacterSummary,
         ]);
 
+        $charName = $character->name;
         $this->newCharacterName = '';
         $this->newCharacterSummary = '';
         $this->showNewCharacterModal = false;
+        $this->saveNotification = "Character '{$charName}' created.";
+        $this->dispatch('toast', message: "Character '{$charName}' created successfully.", type: 'success');
         $this->selectCharacter($character->id);
     }
 
@@ -1247,6 +1262,8 @@ class Workspace extends Component
 
         $this->showAttachCharacterModal = false;
         $this->attachCharacterId = null;
+        $this->saveNotification = "Character '{$character->name}' linked to novel.";
+        $this->dispatch('toast', message: "Character '{$character->name}' linked to novel successfully.", type: 'success');
         $this->selectCharacter($character->id);
     }
 
@@ -1429,6 +1446,8 @@ class Workspace extends Component
             (int) $this->selectedCharacterId,
             $arcId,
         );
+        $this->saveNotification = 'Arc milestone deleted.';
+        $this->dispatch('toast', message: 'Arc milestone deleted successfully.', type: 'success');
     }
 
     public function addCharacterRelationship(): void
@@ -1468,6 +1487,8 @@ class Workspace extends Component
             (int) $this->selectedCharacterId,
             $relId,
         );
+        $this->saveNotification = 'Relationship removed.';
+        $this->dispatch('toast', message: 'Relationship removed successfully.', type: 'success');
     }
 
     public function detachCharacter(int $characterId): void
@@ -1478,6 +1499,9 @@ class Workspace extends Component
         if ($this->selectedCharacterId === $characterId) {
             $this->selectedCharacterId = null;
         }
+
+        $this->saveNotification = 'Character detached from novel.';
+        $this->dispatch('toast', message: 'Character detached from novel successfully.', type: 'success');
     }
 
     // Phase 4E: Worldbuilding & Setting Manager Methods
@@ -1535,6 +1559,7 @@ class Workspace extends Component
         $this->settingParentId = null;
         $this->selectSetting($setting->id);
         $this->saveNotification = "Setting '{$setting->name}' created and linked.";
+        $this->dispatch('toast', message: "Location '{$setting->name}' created successfully.", type: 'success');
     }
 
     public function updateSetting(): void
@@ -1564,6 +1589,7 @@ class Workspace extends Component
         );
 
         $this->saveNotification = "Setting '{$setting->name}' updated.";
+        $this->dispatch('toast', message: "Location '{$setting->name}' updated successfully.", type: 'success');
     }
 
     public function deleteSetting(int $settingId): void
@@ -1594,6 +1620,8 @@ class Workspace extends Component
 
         $this->showAttachSettingModal = false;
         $this->attachSettingId = null;
+        $this->saveNotification = "Location '{$setting->name}' linked to novel.";
+        $this->dispatch('toast', message: "Location '{$setting->name}' linked to novel successfully.", type: 'success');
         $this->selectSetting($setting->id);
     }
 
@@ -1671,12 +1699,15 @@ class Workspace extends Component
         $this->newWorldEntityName = '';
         $this->newWorldEntityDescription = '';
         $this->saveNotification = 'New encyclopedic entity recorded.';
+        $this->dispatch('toast', message: 'World lore entry created successfully.', type: 'success');
     }
 
     public function deleteWorldEntity(string $category, int $id): void
     {
         $this->authorize('update', $this->novel);
         app(WorldbuildingMutationAction::class)->deleteWorldEntity($this->novel, $category, $id);
+        $this->saveNotification = 'World lore entry deleted.';
+        $this->dispatch('toast', message: 'World lore entry deleted successfully.', type: 'success');
     }
 
     public function handleImport(): void
@@ -1831,6 +1862,7 @@ class Workspace extends Component
         $this->newTimelineDescription = '';
         $this->selectedTimelineId = $timeline->id;
         $this->saveNotification = "Timeline '{$timeline->name}' created.";
+        $this->dispatch('toast', message: "Timeline '{$timeline->name}' created successfully.", type: 'success');
     }
 
     public function updateTimeline(): void
@@ -1854,6 +1886,7 @@ class Workspace extends Component
 
         $this->showEditTimelineModal = false;
         $this->saveNotification = "Timeline '{$timeline->name}' updated.";
+        $this->dispatch('toast', message: "Timeline '{$timeline->name}' updated successfully.", type: 'success');
     }
 
     public function deleteTimeline(int $timelineId): void
@@ -1911,6 +1944,7 @@ class Workspace extends Component
         $this->newEventSettingId = null;
         $this->newEventCharacterIds = [];
         $this->saveNotification = "Event '{$event->name}' added to chronology.";
+        $this->dispatch('toast', message: "Event '{$event->name}' added to chronology successfully.", type: 'success');
     }
 
     public function attachExistingEvent(): void
@@ -1937,6 +1971,7 @@ class Workspace extends Component
         $this->attachEventId = null;
         $this->attachEventDateLabel = '';
         $this->saveNotification = "Event '{$event->name}' linked to timeline.";
+        $this->dispatch('toast', message: "Event '{$event->name}' linked to timeline successfully.", type: 'success');
     }
 
     public function deleteTimelineEvent(int $timelineEventId): void
@@ -1953,6 +1988,7 @@ class Workspace extends Component
         );
 
         $this->saveNotification = 'Event unlinked from timeline.';
+        $this->dispatch('toast', message: 'Event unlinked from timeline successfully.', type: 'success');
     }
 
     public function moveTimelineEvent(int $timelineEventId, string $direction): void
@@ -1968,6 +2004,8 @@ class Workspace extends Component
             $timelineEventId,
             $direction,
         );
+        $this->saveNotification = "Event moved {$direction}.";
+        $this->dispatch('toast', message: "Event moved {$direction}.", type: 'info');
     }
 
     public function handleExport(): StreamedResponse

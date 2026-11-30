@@ -49,9 +49,25 @@
         }
     "
     class="fixed top-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 pointer-events-none"
-    role="status"
-    aria-live="polite"
 >
+    {{-- Accessible Live Regions for Assistive Technologies --}}
+    <div
+        id="toast-live-region-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        class="sr-only"
+        x-text="notifications.filter(n => n.type !== 'error').map(n => n.message).join('. ')"
+    ></div>
+    <div
+        id="toast-live-region-alert"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        class="sr-only"
+        x-text="notifications.filter(n => n.type === 'error').map(n => n.message).join('. ')"
+    ></div>
+
     <template x-for="item in notifications" :key="item.id">
         <div
             class="pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-xl backdrop-blur-md  "

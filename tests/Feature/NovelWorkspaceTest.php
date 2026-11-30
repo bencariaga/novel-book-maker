@@ -12,6 +12,7 @@ use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
 use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
 use App\Models\Character;
+use App\Models\Culture;
 use App\Models\Event;
 use App\Models\Franchise;
 use App\Models\Item;
@@ -3408,5 +3409,109 @@ TEXT;
             ->assertSee('aria-label="Edit index card for scene Keyboard Scene"', false)
             ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false)
             ->assertSee('aria-label="Delete scene card Keyboard Scene"', false);
+    }
+
+    public function test_asynchronous_mutations_expose_screen_reader_announcements_and_toasts(): void
+    {
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        // 1. Chapter creation announcement
+        $component->set('newChapterTitle', 'Announced Act I')
+            ->call('createChapter')
+            ->assertDispatched('toast', message: "Chapter 'Announced Act I' created successfully.", type: 'success');
+
+        $chapter = Chapter::where('title', 'Announced Act I')->first();
+        $this->assertNotNull($chapter);
+
+        // 2. Chapter rename announcement
+        $component->call('editChapter', $chapter->id)
+            ->set('editingChapterTitle', 'Announced Act I (Revised)')
+            ->call('updateChapter')
+            ->assertDispatched('toast', message: "Chapter renamed to 'Announced Act I (Revised)' successfully.", type: 'success')
+            ->assertSet('saveNotification', "Chapter renamed to 'Announced Act I (Revised)'.");
+
+        // 3. Scene creation announcement
+        $component->set('newSceneTitle', 'Announced Opening')
+            ->call('createScene', $chapter->id)
+            ->assertDispatched('toast', message: "Scene 'Announced Opening' created successfully.", type: 'success')
+            ->assertSet('saveNotification', "Scene 'Announced Opening' created.");
+
+        $scene = Scene::where('title', 'Announced Opening')->first();
+        $this->assertNotNull($scene);
+
+        // 4. Scene and chapter reordering announcements
+        $component->call('moveScene', $scene->id, 'up')
+            ->assertDispatched('toast', message: 'Scene moved up.', type: 'info')
+            ->assertSet('saveNotification', 'Scene moved up.');
+
+        $component->call('moveChapter', $chapter->id, 'down')
+            ->assertDispatched('toast', message: 'Chapter moved down.', type: 'info')
+            ->assertSet('saveNotification', 'Chapter moved down.');
+
+        // 5. Quick edit card update announcement
+        $component->set('quickEditSceneId', $scene->id)
+            ->set('quickEditTitle', 'Announced Opening (Polished)')
+            ->set('quickEditStatus', 'outline')
+            ->set('quickEditImportance', 3)
+            ->set('quickEditChapterId', $chapter->id)
+            ->call('saveQuickEditCard')
+            ->assertDispatched('toast', message: "Card 'Announced Opening (Polished)' updated successfully.", type: 'success')
+            ->assertSet('saveNotification', "Card 'Announced Opening (Polished)' updated.");
+
+        // 6. Character creation & detach announcements
+        $component->set('newCharacterName', 'Announced Protagonist')
+            ->set('newCharacterRole', 'Hero')
+            ->set('newCharacterSignificance', 'Main')
+            ->call('createCharacter')
+            ->assertDispatched('toast', message: "Character 'Announced Protagonist' created successfully.", type: 'success')
+            ->assertSet('saveNotification', "Character 'Announced Protagonist' created.");
+
+        $character = Character::where('name', 'Announced Protagonist')->first();
+        $this->assertNotNull($character);
+
+        $component->call('detachCharacter', $character->id)
+            ->assertDispatched('toast', message: 'Character detached from novel successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Character detached from novel.');
+
+        // 7. World entity creation & deletion announcements
+        $component->set('newWorldEntityType', 'culture')
+            ->set('newWorldEntityName', 'Solar Nomads')
+            ->set('newWorldEntityDescription', 'Wanderers following solar cycles')
+            ->call('createWorldEntity')
+            ->assertDispatched('toast', message: 'World lore entry created successfully.', type: 'success')
+            ->assertSet('saveNotification', 'New encyclopedic entity recorded.');
+
+        $culture = Culture::where('name', 'Solar Nomads')->first();
+        $this->assertNotNull($culture);
+
+        $component->call('deleteWorldEntity', 'culture', $culture->id)
+            ->assertDispatched('toast', message: 'World lore entry deleted successfully.', type: 'success')
+            ->assertSet('saveNotification', 'World lore entry deleted.');
+
+        // 8. Timeline creation & event announcements
+        $component->set('newTimelineName', 'Announced Chronicle')
+            ->set('newTimelineScope', 'novel')
+            ->call('createTimeline')
+            ->assertDispatched('toast', message: "Timeline 'Announced Chronicle' created successfully.", type: 'success')
+            ->assertSet('saveNotification', "Timeline 'Announced Chronicle' created.");
+
+        $timeline = Timeline::where('name', 'Announced Chronicle')->first();
+        $this->assertNotNull($timeline);
+
+        $component->call('selectTimeline', $timeline->id)
+            ->set('newEventTitle', 'The Great Convergence')
+            ->set('newEventDateLabel', 'Year 100')
+            ->set('newEventImportance', 'major')
+            ->call('createTimelineEvent')
+            ->assertDispatched('toast', message: "Event 'The Great Convergence' added to chronology successfully.", type: 'success')
+            ->assertSet('saveNotification', "Event 'The Great Convergence' added to chronology.");
+
+        $timelineEvent = $timeline->events()->first();
+        $this->assertNotNull($timelineEvent);
+
+        $component->call('deleteTimelineEvent', $timelineEvent->id)
+            ->assertDispatched('toast', message: 'Event unlinked from timeline successfully.', type: 'success')
+            ->assertSet('saveNotification', 'Event unlinked from timeline.');
     }
 }
