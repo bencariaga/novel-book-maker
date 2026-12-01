@@ -7,7 +7,7 @@ use App\Models\User;
 
 class FranchisePolicy
 {
-    public function viewAny(User $user): bool
+    public function viewAny(): bool
     {
         return true;
     }
@@ -17,7 +17,7 @@ class FranchisePolicy
         return $franchise->user_id === $user->id;
     }
 
-    public function create(User $user): bool
+    public function create(): bool
     {
         return true;
     }
