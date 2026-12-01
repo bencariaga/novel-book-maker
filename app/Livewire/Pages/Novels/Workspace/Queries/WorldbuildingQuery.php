@@ -38,7 +38,7 @@ class WorldbuildingQuery
      */
     public function toSettingFormState(Setting $setting): array
     {
-        $settingType = is_object($setting->setting_type)
+        $settingType = \is_object($setting->setting_type)
             ? $setting->setting_type->value
             : ($setting->setting_type ?? 'City');
 
@@ -83,7 +83,7 @@ class WorldbuildingQuery
         $needsDetailedSettings = $activeTab === 'world'
             || $showNewSettingModal
             || $showNewEventModal;
-        $needsSettings = in_array($activeTab, ['editor', 'world'], true)
+        $needsSettings = \in_array($activeTab, ['editor', 'world'], true)
             || $showNewSettingModal
             || $showNewEventModal;
         $settings = collect();

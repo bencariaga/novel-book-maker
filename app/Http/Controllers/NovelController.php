@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Novel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -22,8 +22,8 @@ class NovelController extends Controller
 
         $franchiseId = $validated['franchise_id'] ?? null;
         if ($franchiseId) {
-            $franchise = auth()->user()->franchises()->find($franchiseId);
-            abort_unless($franchise, 403);
+            $franchise = auth()->user()->franchises()->whereKey($franchiseId)->first();
+            abort_unless($franchise !== null, 403);
             Gate::authorize('update', $franchise);
         }
 
@@ -31,7 +31,7 @@ class NovelController extends Controller
         $slug = $baseSlug;
         $counter = 2;
         while (Novel::withTrashed()->where('slug', $slug)->exists()) {
-            $slug = $baseSlug.'-'.$counter++;
+            $slug = $baseSlug . '-' . $counter++;
         }
 
         $novel = DB::transaction(fn () => Novel::create([
@@ -53,6 +53,7 @@ class NovelController extends Controller
 
         return redirect()->route('novels.index')->with('success', 'Novel moved to archive.');
     }
+
     public function index(): View
     {
         $franchiseIds = auth()->user()->franchises()->pluck('id')->all();
@@ -72,7 +73,10 @@ class NovelController extends Controller
 
         $novel->load([
             'franchise',
-            'chapters' => fn ($query) => $query->whereNull('parent_id')->with('scenes.povCharacter')->orderBy('sort_order'),
+            'chapters' => fn ($query) => $query
+                ->whereNull('parent_id')
+                ->with('scenes.povCharacter')
+                ->orderBy('sort_order'),
             'characters',
             'inspirations',
             'settings',

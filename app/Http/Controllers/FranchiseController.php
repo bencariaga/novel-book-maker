@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Franchise;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -23,7 +23,7 @@ class FranchiseController extends Controller
         $slug = $baseSlug;
         $counter = 2;
         while (Franchise::withTrashed()->where('user_id', auth()->id())->where('slug', $slug)->exists()) {
-            $slug = $baseSlug.'-'.$counter++;
+            $slug = $baseSlug . '-' . $counter++;
         }
 
         $franchise = DB::transaction(fn () => auth()->user()->franchises()->create([
@@ -43,6 +43,7 @@ class FranchiseController extends Controller
 
         return redirect()->route('franchises.index')->with('success', 'Franchise archived.');
     }
+
     public function index(): View
     {
         $franchises = auth()->user()->franchises()

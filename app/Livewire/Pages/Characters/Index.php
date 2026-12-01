@@ -10,8 +10,11 @@ use Livewire\Component;
 class Index extends Component
 {
     public bool $showCreateForm = false;
+
     public string $name = '';
+
     public string $summary = '';
+
     public ?int $franchiseId = null;
 
     public function createCharacter(): void
@@ -22,8 +25,8 @@ class Index extends Component
             'franchiseId' => ['required', 'integer'],
         ]);
 
-        $franchise = auth()->user()->franchises()->find($validated['franchiseId']);
-        abort_unless($franchise, 403);
+        $franchise = auth()->user()->franchises()->whereKey($validated['franchiseId'])->first();
+        abort_unless($franchise !== null, 403);
 
         Character::create([
             'franchise_id' => $franchise->id,

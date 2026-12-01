@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $franchise_id
  * @property int|null $parent_id
  * @property string|null $name
+ * @property string|null $summary
  * @property string|null $description
  * @property SettingType|null $setting_type
  */

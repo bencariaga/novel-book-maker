@@ -1479,10 +1479,28 @@ TEXT;
             ->assertSee('wire:model.live.debounce.1000ms="premiseOneSentence"', false)
             ->assertSee('wire:blur="autoSavePremise"', false)
             ->assertSee('wire:click="savePremise"', false)
-            ->set('premiseOneSentence', 'When an apprentice cartographer discovers a forged coastline, she must navigate uncharted reefs or let her civilization fall.')
-            ->set('premiseOneParagraph', 'A dedicated cartographer discovers anomalies in royal maps. She embarks on a dangerous ocean voyage with a rogue crew. At the outer barrier, they encounter ancient ruins. After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.')
-            ->set('premiseOnePage', 'The complete one-page synopsis detailing the 3-act narrative arc, character motives, turning points, and thematic resonance.')
-            ->set('fullSynopsis', 'Exhaustive master plot breakdown detailing character emotional journeys, lore rules, magic system constraints, and subplots.')
+            ->set(
+                'premiseOneSentence',
+                'When an apprentice cartographer discovers a forged coastline, '
+                    . 'she must navigate uncharted reefs or let her civilization fall.',
+            )
+            ->set(
+                'premiseOneParagraph',
+                'A dedicated cartographer discovers anomalies in royal maps. '
+                    . 'She embarks on a dangerous ocean voyage with a rogue crew. '
+                    . 'At the outer barrier, they encounter ancient ruins. '
+                    . 'After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.',
+            )
+            ->set(
+                'premiseOnePage',
+                'The complete one-page synopsis detailing the 3-act narrative arc, '
+                    . 'character motives, turning points, and thematic resonance.',
+            )
+            ->set(
+                'fullSynopsis',
+                'Exhaustive master plot breakdown detailing character emotional journeys, '
+                    . 'lore rules, magic system constraints, and subplots.',
+            )
             ->call('savePremise')
             ->assertHasNoErrors();
 
@@ -3428,7 +3446,11 @@ TEXT;
         $component->call('editChapter', $chapter->id)
             ->set('editingChapterTitle', 'Announced Act I (Revised)')
             ->call('updateChapter')
-            ->assertDispatched('toast', message: "Chapter renamed to 'Announced Act I (Revised)' successfully.", type: 'success')
+            ->assertDispatched(
+                'toast',
+                message: "Chapter renamed to 'Announced Act I (Revised)' successfully.",
+                type: 'success',
+            )
             ->assertSet('saveNotification', "Chapter renamed to 'Announced Act I (Revised)'.");
 
         // 3. Scene creation announcement
@@ -3456,7 +3478,11 @@ TEXT;
             ->set('quickEditImportance', 3)
             ->set('quickEditChapterId', $chapter->id)
             ->call('saveQuickEditCard')
-            ->assertDispatched('toast', message: "Card 'Announced Opening (Polished)' updated successfully.", type: 'success')
+            ->assertDispatched(
+                'toast',
+                message: "Card 'Announced Opening (Polished)' updated successfully.",
+                type: 'success',
+            )
             ->assertSet('saveNotification', "Card 'Announced Opening (Polished)' updated.");
 
         // 6. Character creation & detach announcements
@@ -3464,7 +3490,11 @@ TEXT;
             ->set('newCharacterRole', 'Hero')
             ->set('newCharacterSignificance', 'Main')
             ->call('createCharacter')
-            ->assertDispatched('toast', message: "Character 'Announced Protagonist' created successfully.", type: 'success')
+            ->assertDispatched(
+                'toast',
+                message: "Character 'Announced Protagonist' created successfully.",
+                type: 'success',
+            )
             ->assertSet('saveNotification', "Character 'Announced Protagonist' created.");
 
         $character = Character::where('name', 'Announced Protagonist')->first();
@@ -3493,7 +3523,11 @@ TEXT;
         $component->set('newTimelineName', 'Announced Chronicle')
             ->set('newTimelineScope', 'novel')
             ->call('createTimeline')
-            ->assertDispatched('toast', message: "Timeline 'Announced Chronicle' created successfully.", type: 'success')
+            ->assertDispatched(
+                'toast',
+                message: "Timeline 'Announced Chronicle' created successfully.",
+                type: 'success',
+            )
             ->assertSet('saveNotification', "Timeline 'Announced Chronicle' created.");
 
         $timeline = Timeline::where('name', 'Announced Chronicle')->first();
@@ -3504,7 +3538,11 @@ TEXT;
             ->set('newEventDateLabel', 'Year 100')
             ->set('newEventImportance', 'major')
             ->call('createTimelineEvent')
-            ->assertDispatched('toast', message: "Event 'The Great Convergence' added to chronology successfully.", type: 'success')
+            ->assertDispatched(
+                'toast',
+                message: "Event 'The Great Convergence' added to chronology successfully.",
+                type: 'success',
+            )
             ->assertSet('saveNotification', "Event 'The Great Convergence' added to chronology.");
 
         $timelineEvent = $timeline->events()->first();
@@ -3541,7 +3579,11 @@ TEXT;
         $component->assertSee('Total Words');
 
         // 2. Badge atom high-contrast classes
-        $component->assertSee('bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300', false);
+        $component->assertSee(
+            'bg-amber-50 text-amber-800 border-amber-200 '
+                . 'dark:bg-amber-950/70 dark:text-amber-300',
+            false,
+        );
 
         // 3. Form input and label classes
         $component->assertSee('field-input', false);

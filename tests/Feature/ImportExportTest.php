@@ -19,6 +19,7 @@ use App\Services\ExportService;
 use App\Services\ImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -305,5 +306,70 @@ TEXT;
         $this->actingAs($this->user)
             ->get(route('novels.write', $otherNovel))
             ->assertStatus(403);
+    }
+
+    public function test_project_import_rejects_franchise_data_without_a_franchise(): void
+    {
+        $standaloneNovel = Novel::create([
+            'title' => 'Standalone Novel',
+            'slug' => 'standalone-novel',
+            'author_name' => 'Independent Author',
+        ]);
+        $importService = app(ImportService::class);
+
+        foreach (
+            [
+            ['characters' => [['name' => 'Unassigned Character']]],
+            ['settings' => [['name' => 'Unassigned Setting']]],
+            [
+                'timelines' => [[
+                    'name' => 'Unassigned Timeline',
+                    'events' => [['event_name' => 'Unassigned Event']],
+                ]],
+            ],
+            ] as $projectData
+        ) {
+            try {
+                $importService->importProject($standaloneNovel, $projectData);
+                $this->fail('Expected importing franchise worldbuilding without a franchise to fail.');
+            } catch (\InvalidArgumentException $exception) {
+                $this->assertStringContainsString('without an associated franchise', $exception->getMessage());
+            }
+        }
+
+        $this->assertDatabaseMissing('characters', ['name' => 'Unassigned Character']);
+        $this->assertDatabaseMissing('settings', ['name' => 'Unassigned Setting']);
+        $this->assertDatabaseMissing('timelines', ['name' => 'Unassigned Timeline']);
+        $this->assertDatabaseMissing('events', ['name' => 'Unassigned Event']);
+    }
+
+    public function test_replace_import_deletes_chapters_across_query_chunks(): void
+    {
+        $now = now();
+        $chapters = [];
+
+        for ($chapter = 1; $chapter <= 1001; $chapter++) {
+            $chapters[] = [
+                'novel_id' => $this->novel->id,
+                'title' => "Chapter {$chapter}",
+                'slug' => "chapter-{$chapter}",
+                'sort_order' => $chapter,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        foreach (array_chunk($chapters, 100) as $chunk) {
+            DB::table('chapters')->insert($chunk);
+        }
+
+        app(ImportService::class)->importProject($this->novel, [], ['mode' => 'replace']);
+
+        $remainingChapters = Chapter::withTrashed()
+            ->where('novel_id', $this->novel->id)
+            ->whereNull('deleted_at')
+            ->count();
+
+        $this->assertSame(0, $remainingChapters);
     }
 }

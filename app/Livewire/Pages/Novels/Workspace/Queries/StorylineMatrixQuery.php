@@ -24,11 +24,15 @@ class StorylineMatrixQuery
      *     }>
      * }
      */
-    public function forWorkspace(Novel $novel, string $activeTab, bool $showNewEventModal, Collection $characters): array
-    {
-        $needsDetailedStorylines = in_array($activeTab, ['storylines', 'matrix'], true)
+    public function forWorkspace(
+        Novel $novel,
+        string $activeTab,
+        bool $showNewEventModal,
+        Collection $characters,
+    ): array {
+        $needsDetailedStorylines = \in_array($activeTab, ['storylines', 'matrix'], true)
             || $showNewEventModal;
-        $needsStorylines = in_array($activeTab, ['editor', 'corkboard', 'outline', 'storylines', 'matrix'], true)
+        $needsStorylines = \in_array($activeTab, ['editor', 'corkboard', 'outline', 'storylines', 'matrix'], true)
             || $showNewEventModal;
         $storylines = collect();
 

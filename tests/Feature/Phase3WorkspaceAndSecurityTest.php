@@ -87,7 +87,8 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             'significance' => 'Main',
         ]);
 
-        // Model::shouldBeStrict() is enabled in tests; this must not throw LazyLoadingViolationException or MissingAttributeException
+        // Model::shouldBeStrict() is enabled in tests; this must not throw
+        // LazyLoadingViolationException or MissingAttributeException.
         Livewire::actingAs($user)
             ->test(Workspace::class, ['novel' => $novel])
             ->assertOk()
@@ -272,7 +273,19 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(Workspace::class, ['novel' => $novel]);
 
-        $tabs = ['editor', 'corkboard', 'outline', 'premise', 'characters', 'storylines', 'matrix', 'timeline', 'world', 'infos', 'export'];
+        $tabs = [
+            'editor',
+            'corkboard',
+            'outline',
+            'premise',
+            'characters',
+            'storylines',
+            'matrix',
+            'timeline',
+            'world',
+            'infos',
+            'export',
+        ];
 
         foreach ($tabs as $tab) {
             $component->call('setTab', $tab)

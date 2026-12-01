@@ -16,7 +16,7 @@ class ExportService
             ->whereNull('parent_id')
             ->orderBy('sort_order');
 
-        if (!empty($options['chapter_ids']) && is_array($options['chapter_ids'])) {
+        if (!empty($options['chapter_ids']) && \is_array($options['chapter_ids'])) {
             $chapterQuery->whereIn('id', $options['chapter_ids']);
         }
 
@@ -25,9 +25,11 @@ class ExportService
             'scenes' => fn ($sq) => $sq->orderBy('sort_order'),
         ])->get();
 
-        if (!empty($options['scene_ids']) && is_array($options['scene_ids'])) {
+        if (!empty($options['scene_ids']) && \is_array($options['scene_ids'])) {
             foreach ($chapters as $chapter) {
-                $filteredScenes = $chapter->scenes->filter(fn ($s) => in_array($s->id, $options['scene_ids']));
+                $filteredScenes = $chapter->scenes->filter(
+                    fn ($s) => \in_array($s->id, $options['scene_ids']),
+                );
                 $chapter->setRelation('scenes', $filteredScenes);
             }
         }
@@ -132,7 +134,10 @@ class ExportService
             }
             $body .= "  <p style='font-style: italic; color: #777;'>By {$author}</p>\n";
             if (!empty($options['include_summary']) && $novel->blurb) {
-                $body .= "  <blockquote style='margin: 1.5rem auto; font-style: italic; max-width: 600px; color: #555;'>" . nl2br(e($novel->blurb)) . "</blockquote>\n";
+                $body .= "  <blockquote style='margin: 1.5rem auto; font-style: italic; "
+                    . "max-width: 600px; color: #555;'>"
+                    . nl2br(e($novel->blurb))
+                    . "</blockquote>\n";
             }
             $body .= "</header>\n<hr style='border: 0; border-top: 1px solid #ccc; margin: 2rem 0;'>\n";
         }
@@ -147,7 +152,9 @@ class ExportService
             $body .= "  <h2 style='font-size: 1.8rem; margin-top: 2rem;'>{$chapterTitle}</h2>\n";
 
             if ($chapter->content) {
-                $body .= "  <div style='line-height: 1.8; margin-top: 1rem;'>" . nl2br(e($chapter->content)) . "</div>\n";
+                $body .= "  <div style='line-height: 1.8; margin-top: 1rem;'>"
+                    . nl2br(e($chapter->content))
+                    . "</div>\n";
             }
 
             $scenes = $chapter->scenes;
@@ -156,18 +163,24 @@ class ExportService
                     $body .= "  <h3 style='font-size: 1.3rem; margin-top: 1.5rem;'>" . e($scene->title) . "</h3>\n";
                 }
                 if ($scene->content) {
-                    $body .= "  <div style='line-height: 1.8; margin-top: 0.75rem;'>" . nl2br(e($scene->content)) . "</div>\n";
+                    $body .= "  <div style='line-height: 1.8; margin-top: 0.75rem;'>"
+                        . nl2br(e($scene->content))
+                        . "</div>\n";
                 }
-                $body .= "  <div style='text-align: center; margin: 1.5rem 0; color: #888;'>&#10087; &#10087; &#10087;</div>\n";
+                $body .= "  <div style='text-align: center; margin: 1.5rem 0; color: #888;'>"
+                    . '&#10087; &#10087; &#10087;</div>' . "\n";
             }
 
             foreach ($chapter->children as $child) {
                 $childTitle = e($child->title ?? 'Scene');
                 $body .= "  <h3 style='font-size: 1.3rem; margin-top: 1.5rem;'>{$childTitle}</h3>\n";
                 if ($child->content) {
-                    $body .= "  <div style='line-height: 1.8; margin-top: 0.75rem;'>" . nl2br(e($child->content)) . "</div>\n";
+                    $body .= "  <div style='line-height: 1.8; margin-top: 0.75rem;'>"
+                        . nl2br(e($child->content))
+                        . "</div>\n";
                 }
-                $body .= "  <div style='text-align: center; margin: 1.5rem 0; color: #888;'>&#10087; &#10087; &#10087;</div>\n";
+                $body .= "  <div style='text-align: center; margin: 1.5rem 0; color: #888;'>"
+                    . '&#10087; &#10087; &#10087;</div>' . "\n";
             }
             $body .= "</section>\n";
         }
@@ -212,7 +225,9 @@ HTML;
         $paragraphs = '';
         if (!empty($options['include_title_page']) || !isset($options['include_title_page'])) {
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Title\"/></w:pPr><w:r><w:t>{$title}</w:t></w:r></w:p>\n";
-            $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Subtitle\"/></w:pPr><w:r><w:t>By {$author}</w:t></w:r></w:p>\n";
+            $paragraphs .= '<w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:t>By '
+                . $author
+                . "</w:t></w:r></w:p>\n";
             if (!empty($options['include_summary']) && $novel->blurb) {
                 $blurb = htmlspecialchars($novel->blurb, \ENT_QUOTES | \ENT_XML1, 'UTF-8');
                 $paragraphs .= "<w:p><w:r><w:rPr><w:i/></w:rPr><w:t>{$blurb}</w:t></w:r></w:p>\n";
@@ -223,7 +238,11 @@ HTML;
         foreach ($chapters as $chapter) {
             $chapterIndex++;
             $chapterNumPrefix = !empty($options['include_numbering']) ? "Chapter {$chapterIndex}: " : '';
-            $chTitle = htmlspecialchars($chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}", \ENT_QUOTES | \ENT_XML1, 'UTF-8');
+            $chTitle = htmlspecialchars(
+                $chapter->title ? $chapterNumPrefix . $chapter->title : "Chapter {$chapterIndex}",
+                \ENT_QUOTES | \ENT_XML1,
+                'UTF-8',
+            );
 
             $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr><w:r><w:t>{$chTitle}</w:t></w:r></w:p>\n";
 
@@ -241,7 +260,9 @@ HTML;
             foreach ($scenes as $scene) {
                 if (!empty($options['include_scene_titles']) && $scene->title) {
                     $scTitle = htmlspecialchars($scene->title, \ENT_QUOTES | \ENT_XML1, 'UTF-8');
-                    $paragraphs .= "<w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr><w:r><w:t>{$scTitle}</w:t></w:r></w:p>\n";
+                    $paragraphs .= '<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>'
+                        . $scTitle
+                        . "</w:t></w:r></w:p>\n";
                 }
                 if ($scene->content) {
                     $lines = explode("\n", $scene->content);
@@ -256,10 +277,13 @@ HTML;
             }
         }
 
+        $wordDocumentStartTag = '<w:wordDocument xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml" '
+            . 'xmlns:v="urn:schemas-microsoft-com:vml" xml:space="preserve">';
+
         return <<<XML
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <?mso-application progid="Word.Document"?>
-<w:wordDocument xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml" xmlns:v="urn:schemas-microsoft-com:vml" xml:space="preserve">
+{$wordDocumentStartTag}
   <w:body>
     {$paragraphs}
   </w:body>

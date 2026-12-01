@@ -86,8 +86,13 @@ class CharacterMutationAction
         return $character;
     }
 
-    public function addMotivation(Novel $novel, int $characterId, string $type, string $title, string $description): void
-    {
+    public function addMotivation(
+        Novel $novel,
+        int $characterId,
+        string $type,
+        string $title,
+        string $description,
+    ): void {
         $character = $novel->characters()->findOrFail($characterId);
         match ($type) {
             'goal' => $character->goals()->create(compact('title', 'description')),
@@ -125,8 +130,13 @@ class CharacterMutationAction
         $novel->characters()->findOrFail($characterId)->arcs()->whereKey($arcId)->delete();
     }
 
-    public function addRelationship(Novel $novel, int $characterId, int $relatedId, string $type, string $description): void
-    {
+    public function addRelationship(
+        Novel $novel,
+        int $characterId,
+        int $relatedId,
+        string $type,
+        string $description,
+    ): void {
         $character = $novel->characters()->findOrFail($characterId);
         Character::where('franchise_id', $novel->franchise_id)->findOrFail($relatedId);
         $character->relationships()->create([

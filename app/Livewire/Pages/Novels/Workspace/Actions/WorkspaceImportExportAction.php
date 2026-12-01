@@ -14,7 +14,8 @@ class WorkspaceImportExportAction
     public function __construct(
         private readonly ImportService $importService,
         private readonly ExportService $exportService,
-    ) {}
+    ) {
+    }
 
     /**
      * Preview manuscript contents from an uploaded file or raw text.

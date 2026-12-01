@@ -13,6 +13,8 @@ use App\Models\Storyline;
 use App\Models\Timeline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
+use LogicException;
 
 class ImportService
 {
@@ -155,12 +157,12 @@ class ImportService
             $chapters[] = $currentChapter;
         }
 
-        $totalScenes = array_sum(array_map(fn ($c) => count($c['scenes']), $chapters));
+        $totalScenes = array_sum(array_map(fn ($c) => \count($c['scenes']), $chapters));
 
         return [
             'filename' => $filename,
-            'file_size' => strlen($rawText),
-            'chapter_count' => count($chapters),
+            'file_size' => \strlen($rawText),
+            'chapter_count' => \count($chapters),
             'scene_count' => $totalScenes,
             'total_words' => $totalWords,
             'chapters' => $chapters,
@@ -179,10 +181,7 @@ class ImportService
 
             if ($mode === 'replace') {
                 // Safely delete existing chapters and their scenes
-                $novel->chapters->each(function (Chapter $chapter) {
-                    $chapter->scenes()->delete();
-                    $chapter->delete();
-                });
+                $this->deleteChapters($novel);
             }
 
             $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
@@ -210,7 +209,9 @@ class ImportService
                     $currentScene->word_count = str_word_count(strip_tags($currentScene->content));
                     $currentScene->save();
                 } elseif ($currentChapter) {
-                    $currentChapter->content = ($currentChapter->content ? $currentChapter->content . "\n\n" : '') . $text;
+                    $currentChapter->content = (
+                        $currentChapter->content ? $currentChapter->content . "\n\n" : ''
+                    ) . $text;
                     $currentChapter->save();
                 }
                 $buffer = [];
@@ -304,14 +305,14 @@ class ImportService
     {
         $data = json_decode($jsonString, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+        if (json_last_error() !== JSON_ERROR_NONE || !\is_array($data)) {
             return [
                 'valid' => false,
                 'error' => 'Invalid JSON archive: ' . json_last_error_msg(),
             ];
         }
 
-        if (empty($data['format_version']) || !in_array($data['format_version'], ['1.0'])) {
+        if (empty($data['format_version']) || !\in_array($data['format_version'], ['1.0'])) {
             return [
                 'valid' => false,
                 'error' => 'Unsupported project format version: ' . ($data['format_version'] ?? 'unknown'),
@@ -328,7 +329,7 @@ class ImportService
         $chapters = $data['chapters'] ?? [];
         $totalScenes = 0;
         foreach ($chapters as $ch) {
-            $totalScenes += count($ch['scenes'] ?? []);
+            $totalScenes += \count($ch['scenes'] ?? []);
         }
 
         return [
@@ -336,13 +337,13 @@ class ImportService
             'title' => $data['novel']['title'] ?? 'Untitled',
             'author' => $data['novel']['author_name'] ?? 'Unknown',
             'exported_at' => $data['exported_at'] ?? 'Unknown',
-            'chapter_count' => count($chapters),
+            'chapter_count' => \count($chapters),
             'scene_count' => $totalScenes,
-            'storyline_count' => count($data['storylines'] ?? []),
-            'character_count' => count($data['characters'] ?? []),
-            'setting_count' => count($data['settings'] ?? []),
-            'timeline_count' => count($data['timelines'] ?? []),
-            'plot_point_count' => count($data['plot_points'] ?? []),
+            'storyline_count' => \count($data['storylines'] ?? []),
+            'character_count' => \count($data['characters'] ?? []),
+            'setting_count' => \count($data['settings'] ?? []),
+            'timeline_count' => \count($data['timelines'] ?? []),
+            'plot_point_count' => \count($data['plot_points'] ?? []),
             'data' => $data,
         ];
     }
@@ -356,12 +357,21 @@ class ImportService
             $mode = $options['mode'] ?? 'merge'; // 'merge' or 'replace'
             $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
 
+            if ($franchiseId === null) {
+                foreach (['characters', 'settings', 'timelines'] as $collection) {
+                    foreach ($projectData[$collection] ?? [] as $entityData) {
+                        if (!empty($entityData['name'])) {
+                            throw new InvalidArgumentException(
+                                "Cannot import {$collection} into a novel without an associated franchise.",
+                            );
+                        }
+                    }
+                }
+            }
+
             if ($mode === 'replace') {
                 // Delete existing novel chapters, plot points, timelines
-                $targetNovel->chapters->each(function (Chapter $chapter) {
-                    $chapter->scenes()->delete();
-                    $chapter->delete();
-                });
+                $this->deleteChapters($targetNovel);
                 $targetNovel->plotPoints()->delete();
                 $targetNovel->timelines()->delete();
             }
@@ -373,7 +383,8 @@ class ImportService
                     'subtitle' => $novelData['subtitle'] ?? $targetNovel->subtitle,
                     'blurb' => $novelData['blurb'] ?? $targetNovel->blurb,
                     'premise_one_sentence' => $novelData['premise_one_sentence'] ?? $targetNovel->premise_one_sentence,
-                    'premise_one_paragraph' => $novelData['premise_one_paragraph'] ?? $targetNovel->premise_one_paragraph,
+                    'premise_one_paragraph' => $novelData['premise_one_paragraph']
+                        ?? $targetNovel->premise_one_paragraph,
                     'premise_one_page' => $novelData['premise_one_page'] ?? $targetNovel->premise_one_page,
                     'full_synopsis' => $novelData['full_synopsis'] ?? $targetNovel->full_synopsis,
                 ]);
@@ -525,19 +536,25 @@ class ImportService
                     // Resolve foreign links by name
                     $povId = null;
                     if (!empty($scData['pov_character_name'])) {
-                        $povId = $characterMap[$scData['pov_character_name']]->id ??
-                            Character::where('franchise_id', $franchiseId)->where('name', $scData['pov_character_name'])->value('id');
+                        $povId = $characterMap[$scData['pov_character_name']]->id
+                            ?? Character::where('franchise_id', $franchiseId)
+                                ->where('name', $scData['pov_character_name'])
+                                ->value('id');
                     }
 
                     $settingId = null;
                     if (!empty($scData['setting_name'])) {
-                        $settingId = $settingMap[$scData['setting_name']]->id ??
-                            Setting::where('franchise_id', $franchiseId)->where('name', $scData['setting_name'])->value('id');
+                        $settingId = $settingMap[$scData['setting_name']]->id
+                            ?? Setting::where('franchise_id', $franchiseId)
+                                ->where('name', $scData['setting_name'])
+                                ->value('id');
                     }
 
                     $eventId = null;
                     if (!empty($scData['event_name'])) {
-                        $eventId = Event::where('franchise_id', $franchiseId)->where('name', $scData['event_name'])->value('id');
+                        $eventId = Event::where('franchise_id', $franchiseId)
+                            ->where('name', $scData['event_name'])
+                            ->value('id');
                     }
 
                     $scene = Scene::create([
@@ -589,9 +606,26 @@ class ImportService
             return [
                 'chapters_imported' => $importedChapters,
                 'scenes_imported' => $importedScenes,
-                'storylines_imported' => count($storylineMap),
-                'characters_imported' => count($characterMap),
+                'storylines_imported' => \count($storylineMap),
+                'characters_imported' => \count($characterMap),
             ];
         });
+    }
+
+    private function deleteChapters(Novel $novel): void
+    {
+        $novel->chapters()->getQuery()->eachById(function (object $chapter): void {
+            $this->deleteChapter($chapter);
+        });
+    }
+
+    private function deleteChapter(object $chapter): void
+    {
+        if (!$chapter instanceof Chapter) {
+            throw new LogicException('Expected chapter models while deleting novel chapters.');
+        }
+
+        $chapter->scenes()->delete();
+        $chapter->delete();
     }
 }

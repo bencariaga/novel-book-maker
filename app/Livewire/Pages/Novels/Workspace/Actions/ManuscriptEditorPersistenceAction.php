@@ -13,7 +13,8 @@ class ManuscriptEditorPersistenceAction
 {
     public function __construct(
         private readonly SceneUpdateAction $sceneUpdateAction,
-    ) {}
+    ) {
+    }
 
     public function findOwnedChapter(Novel $novel, int $chapterId): ?Chapter
     {

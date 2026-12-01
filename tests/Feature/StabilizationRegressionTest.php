@@ -8,10 +8,11 @@ use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class StabilizationRegressionTest extends TestCase
@@ -147,11 +148,16 @@ class StabilizationRegressionTest extends TestCase
             'password' => 'old-password',
         ]);
 
+        Notification::fake();
+
         $this->from(route('login'))
             ->post(route('password.email'), ['email' => $user->email])
             ->assertRedirect(route('login'));
 
-        $token = Password::broker()->createToken($user);
+        Notification::assertSentTo($user, ResetPassword::class);
+        $notification = Notification::sent($user, ResetPassword::class)->first();
+        $this->assertInstanceOf(ResetPassword::class, $notification);
+        $token = $notification->token;
 
         $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
             ->assertOk();

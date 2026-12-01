@@ -28,7 +28,8 @@ return new class extends Migration {
             $table->text('notes')->nullable()->after('content');
             $table->unsignedInteger('word_count')->default(0)->after('notes');
             $table->unsignedInteger('target_words')->nullable()->after('word_count');
-            $table->string('status', 30)->default('idea')->after('target_words'); // idea, outline, draft, revised, finished
+            // idea, outline, draft, revised, finished
+            $table->string('status', 30)->default('idea')->after('target_words');
             $table->unsignedTinyInteger('importance')->default(1)->after('status'); // 1-5 scale
         });
 

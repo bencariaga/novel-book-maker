@@ -114,8 +114,12 @@ class ChapterSceneMutationAction
         });
     }
 
-    public function moveSceneToChapter(Novel $novel, int $sceneId, int $newChapterId, ?int $targetOrder = null): ?Chapter
-    {
+    public function moveSceneToChapter(
+        Novel $novel,
+        int $sceneId,
+        int $newChapterId,
+        ?int $targetOrder = null,
+    ): ?Chapter {
         $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))->find($sceneId);
         $targetChapter = Chapter::where('novel_id', $novel->id)->find($newChapterId);
 

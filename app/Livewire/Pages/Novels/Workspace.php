@@ -1263,7 +1263,11 @@ class Workspace extends Component
         $this->showAttachCharacterModal = false;
         $this->attachCharacterId = null;
         $this->saveNotification = "Character '{$character->name}' linked to novel.";
-        $this->dispatch('toast', message: "Character '{$character->name}' linked to novel successfully.", type: 'success');
+        $this->dispatch(
+            'toast',
+            message: "Character '{$character->name}' linked to novel successfully.",
+            type: 'success',
+        );
         $this->selectCharacter($character->id);
     }
 

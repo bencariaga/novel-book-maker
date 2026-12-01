@@ -44,7 +44,9 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Welcome to Novel Book Maker! Your account has been created.');
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Welcome to Novel Book Maker! Your account has been created.');
     }
 
     public function showForgotPassword(): View
@@ -67,10 +69,19 @@ class AuthController extends Controller
             ])->setRememberToken(Str::random(60));
             $user->save();
 
-            return redirect()->route('login')->with('status', 'Your password has been reset successfully. Please sign in with your new password.');
+            return redirect()
+                ->route('login')
+                ->with(
+                    'status',
+                    'Your password has been reset successfully. Please sign in with your new password.',
+                );
         }
 
-        abort_if(app()->isProduction() && $request->filled('password'), 403, 'Direct password replacement is restricted to local development.');
+        abort_if(
+            app()->isProduction() && $request->filled('password'),
+            403,
+            'Direct password replacement is restricted to local development.',
+        );
 
         $request->validate([
             'email' => ['required', 'email'],

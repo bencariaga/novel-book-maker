@@ -21,7 +21,7 @@ class ChapterSceneQuery
         ?int $selectedCharacterId,
     ): Collection {
         $chapterTabs = ['editor', 'outline', 'corkboard'];
-        $needsChapterScenes = in_array($activeTab, $chapterTabs, true)
+        $needsChapterScenes = \in_array($activeTab, $chapterTabs, true)
             || ($activeTab === 'characters' && $selectedCharacterId !== null);
 
         if (!$needsChapterScenes) {
@@ -43,7 +43,10 @@ class ChapterSceneQuery
                 }
 
                 if ($filterStorylineId !== null) {
-                    $query->whereHas('storylines', fn ($storylineQuery) => $storylineQuery->where('storylines.id', $filterStorylineId));
+                    $query->whereHas(
+                        'storylines',
+                        fn ($storylineQuery) => $storylineQuery->where('storylines.id', $filterStorylineId),
+                    );
                 }
 
                 if (!empty($outlineSearch)) {
@@ -63,9 +66,12 @@ class ChapterSceneQuery
     /**
      * @return Collection<int, Chapter>
      */
-    public function chapterOptionsForWorkspace(Novel $novel, string $activeTab, bool $showQuickEditCardModal): Collection
-    {
-        $needsChapterOptions = in_array($activeTab, ['corkboard', 'export'], true)
+    public function chapterOptionsForWorkspace(
+        Novel $novel,
+        string $activeTab,
+        bool $showQuickEditCardModal,
+    ): Collection {
+        $needsChapterOptions = \in_array($activeTab, ['corkboard', 'export'], true)
             || $showQuickEditCardModal;
 
         if (!$needsChapterOptions) {

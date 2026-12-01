@@ -22,9 +22,16 @@ class DashboardController extends Controller
             'franchises' => $franchises,
             'novels' => $novels,
             'stats' => [
-                'words' => $novels->sum(fn (Novel $novel) => $novel->chapters->sum(fn ($chapter) => str_word_count(strip_tags($chapter->content ?? '')))),
+                'words' => $novels->sum(
+                    fn (Novel $novel) => $novel->chapters->sum(
+                        fn ($chapter) => str_word_count(strip_tags($chapter->content ?? '')),
+                    ),
+                ),
                 'chapters' => $novels->sum(fn (Novel $novel) => $novel->chapters->count()),
-                'active' => $novels->filter(fn (Novel $novel) => $novel->getAttribute('updated_at')?->isAfter(now()->subDays(14)))->count(),
+                'active' => $novels->filter(
+                    fn (Novel $novel) => $novel->getAttribute('updated_at')
+                        ?->isAfter(now()->subDays(14)),
+                )->count(),
             ],
         ]);
     }

@@ -19,7 +19,8 @@ class WorkspaceViewDataBuilder
         private readonly StorylineMatrixQuery $storylineMatrixQuery,
         private readonly WorldbuildingQuery $worldbuildingQuery,
         private readonly TimelineQuery $timelineQuery,
-    ) {}
+    ) {
+    }
 
     /**
      * @param  array<string, mixed>  $state

@@ -35,6 +35,7 @@
             "sort_algorithm": "alpha"
         },
         "phpdoc_summary": false,
+        "single_line_empty_body": false,
         "single_import_per_statement": {
             "group_to_single_imports": false
         },
