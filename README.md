@@ -20,6 +20,14 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Application Architecture
+
+- HTTP controllers and full-page Livewire components are application entry points. They coordinate requests, UI state, authorization, and feature workflows.
+- Feature-owned workflows live under `app/Features/<Feature>/`. Keep cohesive Actions, Queries, Data builders, and Services with the feature that owns them; entry points may compose these classes.
+- Feature implementations should not depend on page implementations or private internals of unrelated features. Put genuinely shared infrastructure in the existing Laravel application areas.
+- Keep shared Blade components in the Atomic Design component groups. Group feature-specific organisms under `resources/views/components/organisms/<feature>/`.
+- Keep Livewire page views alongside the existing `resources/views/livewire/pages/` convention.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.

@@ -2,20 +2,20 @@
 
 namespace App\Livewire\Pages\Novels;
 
-use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\ChapterSceneMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\CharacterMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\PremiseBookInfoMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\StorylineMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\TimelineMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\WorkspaceImportExportAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\WorldbuildingMutationAction;
-use App\Livewire\Pages\Novels\Workspace\Data\WorkspaceViewDataBuilder;
-use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
+use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Features\Novels\Workspace\Actions\ChapterSceneMutationAction;
+use App\Features\Novels\Workspace\Actions\CharacterMutationAction;
+use App\Features\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
+use App\Features\Novels\Workspace\Actions\PremiseBookInfoMutationAction;
+use App\Features\Novels\Workspace\Actions\SceneCreationAction;
+use App\Features\Novels\Workspace\Actions\StorylineMutationAction;
+use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
+use App\Features\Novels\Workspace\Actions\WorkspaceImportExportAction;
+use App\Features\Novels\Workspace\Actions\WorldbuildingMutationAction;
+use App\Features\Novels\Workspace\Data\WorkspaceViewDataBuilder;
+use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
+use App\Features\Novels\Workspace\Queries\TimelineQuery;
+use App\Features\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Novel;

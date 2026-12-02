@@ -2,14 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Features\Novels\Workspace\Actions\SceneCreationAction;
+use App\Features\Novels\Workspace\Actions\SceneUpdateAction;
+use App\Features\Novels\Workspace\Queries\ChapterSceneQuery;
+use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
+use App\Features\Novels\Workspace\Queries\TimelineQuery;
+use App\Features\Novels\Workspace\Queries\WorldbuildingQuery;
+use App\Features\Novels\Workspace\Services\ExportService;
+use App\Features\Novels\Workspace\Services\ImportService;
 use App\Livewire\Pages\Novels\Workspace;
-use App\Livewire\Pages\Novels\Workspace\Actions\ChapterCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\SceneCreationAction;
-use App\Livewire\Pages\Novels\Workspace\Actions\SceneUpdateAction;
-use App\Livewire\Pages\Novels\Workspace\Queries\ChapterSceneQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\CharacterWorkspaceQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\TimelineQuery;
-use App\Livewire\Pages\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Culture;
@@ -24,8 +26,6 @@ use App\Models\Storyline;
 use App\Models\Timeline;
 use App\Models\TimelineEvent;
 use App\Models\User;
-use App\Services\ExportService;
-use App\Services\ImportService;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

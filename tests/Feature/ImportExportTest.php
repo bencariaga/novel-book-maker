@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Features\Novels\Workspace\Services\ExportService;
+use App\Features\Novels\Workspace\Services\ImportService;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
 use App\Models\Character;
@@ -15,8 +17,6 @@ use App\Models\Storyline;
 use App\Models\Timeline;
 use App\Models\TimelineEvent;
 use App\Models\User;
-use App\Services\ExportService;
-use App\Services\ImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

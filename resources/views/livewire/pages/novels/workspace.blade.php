@@ -27,19 +27,19 @@
         </div>
     </div>
     @if (!$distractionFree)
-        <x-organisms.workspace.header
+        <x-organisms.novels.workspace.header
             :novel="$novel"
             :progress-percent="$progressPercent"
             :total-words="$totalWords"
             :save-status="$saveStatus"
             :save-notification="$saveNotification"
         />
-        <x-organisms.workspace.navigation :active-tab="$activeTab" :editor-revision="$editorRevision" />
+        <x-organisms.novels.workspace.navigation :active-tab="$activeTab" :editor-revision="$editorRevision" />
     @endif
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
     @if ($activeTab === 'editor')
-        <x-organisms.workspace.editor-canvas
+        <x-organisms.novels.workspace.editor-canvas
             :distraction-free="$distractionFree"
             :selected-scene-id="$selectedSceneId"
             :selected-chapter-id="$selectedChapterId"
@@ -66,7 +66,7 @@
     @endif
     {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}
     @if ($activeTab === 'corkboard')
-        <x-organisms.workspace.corkboard
+        <x-organisms.novels.workspace.corkboard
             :chapters="$chapters"
             :all-chapters="$allChapters"
             :storylines="$storylines"
@@ -81,7 +81,7 @@
 
     {{-- TAB 3: HIERARCHICAL OUTLINE VIEW --}}
     @if ($activeTab === 'outline')
-        <x-organisms.workspace.outline
+        <x-organisms.novels.workspace.outline
             :chapters="$chapters"
             :editor-revision="$editorRevision"
             :calculate-word-count="fn ($text) => $this->calculateWordCount($text)"
@@ -91,7 +91,7 @@
 
     {{-- TAB 4: PREMISE & STORY DEVELOPMENT --}}
     @if ($activeTab === 'premise')
-        <x-organisms.workspace.premise-development
+        <x-organisms.novels.workspace.premise-development
             :novel="$novel"
             :premise-stage="$premiseStage"
             :premise-words="$premiseWords"
@@ -102,7 +102,7 @@
 
     {{-- TAB 5: CHARACTERS (MASTER-DETAIL DEVELOPMENT WORKSPACE) --}}
     @if ($activeTab === 'characters')
-        <x-organisms.workspace.character-workspace
+        <x-organisms.novels.workspace.character-workspace
             :franchise-characters="$franchiseCharacters"
             :characters="$characters"
             :character-pov-scene-counts="$characterPovSceneCounts"
@@ -118,12 +118,12 @@
     @endif
     {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
     @if ($activeTab === 'storylines')
-        <x-organisms.workspace.storylines :storylines="$storylines" :editor-revision="$editorRevision" />
+        <x-organisms.novels.workspace.storylines :storylines="$storylines" :editor-revision="$editorRevision" />
     @endif
 
     {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
     @if ($activeTab === 'matrix')
-        <x-organisms.workspace.character-storyline-progression-matrix
+        <x-organisms.novels.workspace.character-storyline-progression-matrix
             :characters="$characters"
             :storylines="$storylines"
             :matrix-data="$matrixData"
@@ -133,7 +133,7 @@
 
     {{-- TAB 8: WORLD & SETTINGS --}}
     @if ($activeTab === 'world')
-        <x-organisms.workspace.worldbuilding-workspace
+        <x-organisms.novels.workspace.worldbuilding-workspace
             :franchise-settings="$franchiseSettings"
             :world-counts="$worldCounts"
             :world-category="$worldCategory"
@@ -156,7 +156,7 @@
     {{-- TAB: TIMELINE & CHRONOLOGY SEQUENCER --}}
     {{-- TAB 9: TIMELINE & CHRONOLOGY --}}
     @if ($activeTab === 'timeline')
-        <x-organisms.workspace.timeline-chronology
+        <x-organisms.novels.workspace.timeline-chronology
             :selected-timeline="$selectedTimeline"
             :franchise-events="$franchiseEvents"
             :timelines="$timelines"
@@ -172,12 +172,12 @@
 
     {{-- TAB 10: METADATA & GOALS --}}
     @if ($activeTab === 'infos')
-        <x-organisms.workspace.metadata-goals />
+        <x-organisms.novels.workspace.metadata-goals />
     @endif
 
     {{-- TAB 11: IMPORT / EXPORT ENGINE --}}
     @if ($activeTab === 'export')
-        <x-organisms.workspace.import-export
+        <x-organisms.novels.workspace.import-export
             :export-format="$exportFormat"
             :export-scope="$exportScope"
             :all-chapters="$allChapters"
@@ -186,7 +186,7 @@
         />
     @endif
 
-    <x-organisms.workspace.modals
+    <x-organisms.novels.workspace.modals
         :all-chapters="$allChapters"
         :editor-revision="$editorRevision"
         :event-scene-chapters="$eventSceneChapters"

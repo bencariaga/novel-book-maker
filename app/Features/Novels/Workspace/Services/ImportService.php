@@ -1,0 +1,631 @@
+<?php
+
+namespace App\Features\Novels\Workspace\Services;
+
+use App\Models\Chapter;
+use App\Models\Character;
+use App\Models\Event;
+use App\Models\Novel;
+use App\Models\PlotPoint;
+use App\Models\Scene;
+use App\Models\Setting;
+use App\Models\Storyline;
+use App\Models\Timeline;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use LogicException;
+
+class ImportService
+{
+    /**
+     * Preview extracted structure from raw manuscript text without writing to database.
+     */
+    public function previewContent(string $rawText, string $filename = ''): array
+    {
+        $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
+        $chapters = [];
+        /** @var array<string,mixed>|null $currentChapter */
+        $currentChapter = null;
+        /** @var array<string,mixed>|null $currentScene */
+        $currentScene = null;
+        $chapterNumber = 0;
+        $sceneNumber = 0;
+        $totalWords = 0;
+
+        $flushSceneBuffer = function () use (&$currentScene, &$totalWords) {
+            if ($currentScene && !empty($currentScene['buffer'])) {
+                $content = trim(implode("\n", $currentScene['buffer']));
+                $wc = str_word_count(strip_tags($content));
+                $currentScene['word_count'] = $wc;
+                $currentScene['content_preview'] = Str::limit($content, 120);
+                $totalWords += $wc;
+                unset($currentScene['buffer']);
+            }
+        };
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+
+            // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
+            if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+                $chapterTitle = trim($matches[1]);
+            } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                $chapterTitle = trim($matches[1]);
+            } else {
+                $chapterTitle = null;
+            }
+
+            if ($chapterTitle !== null) {
+                $flushSceneBuffer();
+                if ($currentScene && $currentChapter) {
+                    $currentChapter['scenes'][] = $currentScene;
+                    $currentScene = null;
+                }
+                if ($currentChapter) {
+                    $chapters[] = $currentChapter;
+                }
+
+                $chapterNumber++;
+                $currentChapter = [
+                    'number' => $chapterNumber,
+                    'title' => $chapterTitle,
+                    'scenes' => [],
+                ];
+                $sceneNumber = 0;
+
+                continue;
+            }
+
+            // Level 3 heading or scene break (* * * or ---) -> New Scene
+            if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+                $sceneTitle = trim($matches[1]);
+            } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                $sceneTitle = null;
+            } else {
+                $sceneTitle = null;
+            }
+
+            if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                $flushSceneBuffer();
+                if ($currentScene && $currentChapter) {
+                    $currentChapter['scenes'][] = $currentScene;
+                }
+
+                if (!$currentChapter) {
+                    $chapterNumber++;
+                    $currentChapter = [
+                        'number' => $chapterNumber,
+                        'title' => 'Chapter ' . $chapterNumber,
+                        'scenes' => [],
+                    ];
+                }
+
+                $sceneNumber++;
+                $sceneTitle = $sceneTitle ?: 'Scene ' . $sceneNumber;
+                $currentScene = [
+                    'number' => $sceneNumber,
+                    'title' => $sceneTitle,
+                    'word_count' => 0,
+                    'content_preview' => '',
+                    'buffer' => [],
+                ];
+
+                continue;
+            }
+
+            if ($currentScene) {
+                $currentScene['buffer'][] = $line;
+            } elseif ($currentChapter) {
+                // If there's content under chapter before first explicit scene, create a default scene
+                if ($trimmed !== '') {
+                    $sceneNumber++;
+                    $currentScene = [
+                        'number' => $sceneNumber,
+                        'title' => 'Scene ' . $sceneNumber,
+                        'word_count' => 0,
+                        'content_preview' => '',
+                        'buffer' => [$line],
+                    ];
+                }
+            } else {
+                // Initial content before any chapter heading
+                if ($trimmed !== '') {
+                    $chapterNumber++;
+                    $currentChapter = [
+                        'number' => $chapterNumber,
+                        'title' => 'Chapter 1',
+                        'scenes' => [],
+                    ];
+                    $sceneNumber = 1;
+                    $currentScene = [
+                        'number' => $sceneNumber,
+                        'title' => 'Scene 1',
+                        'word_count' => 0,
+                        'content_preview' => '',
+                        'buffer' => [$line],
+                    ];
+                }
+            }
+        }
+
+        $flushSceneBuffer();
+        if ($currentScene && $currentChapter) {
+            $currentChapter['scenes'][] = $currentScene;
+        }
+        if ($currentChapter) {
+            $chapters[] = $currentChapter;
+        }
+
+        $totalScenes = array_sum(array_map(fn ($c) => \count($c['scenes']), $chapters));
+
+        return [
+            'filename' => $filename,
+            'file_size' => \strlen($rawText),
+            'chapter_count' => \count($chapters),
+            'scene_count' => $totalScenes,
+            'total_words' => $totalWords,
+            'chapters' => $chapters,
+        ];
+    }
+
+    /**
+     * Import a text/markdown file into a novel, automatically splitting chapters on headers or scene breaks.
+     * Options:
+     * - mode: 'append' (default) or 'replace' (replaces existing chapters/scenes)
+     */
+    public function importContent(Novel $novel, string $rawText, array $options = []): array
+    {
+        return DB::transaction(function () use ($novel, $rawText, $options) {
+            $mode = $options['mode'] ?? 'append';
+
+            if ($mode === 'replace') {
+                // Safely delete existing chapters and their scenes
+                $this->deleteChapters($novel);
+            }
+
+            $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
+            $chaptersCreated = 0;
+            $scenesCreated = 0;
+
+            /** @var Chapter|null $currentChapter */
+            $currentChapter = null;
+            /** @var Scene|null $currentScene */
+            $currentScene = null;
+            $chapterSortOrder = (int) ($novel->chapters()->max('sort_order') ?? 0);
+            $sceneSortOrder = 0;
+            $buffer = [];
+
+            $flushBuffer = function () use (&$currentScene, &$currentChapter, &$buffer) {
+                $text = trim(implode("\n", $buffer));
+                if ($text === '') {
+                    $buffer = [];
+
+                    return;
+                }
+
+                if ($currentScene) {
+                    $currentScene->content = ($currentScene->content ? $currentScene->content . "\n\n" : '') . $text;
+                    $currentScene->word_count = str_word_count(strip_tags($currentScene->content));
+                    $currentScene->save();
+                } elseif ($currentChapter) {
+                    $currentChapter->content = (
+                        $currentChapter->content ? $currentChapter->content . "\n\n" : ''
+                    ) . $text;
+                    $currentChapter->save();
+                }
+                $buffer = [];
+            };
+
+            foreach ($lines as $line) {
+                $trimmed = trim($line);
+
+                // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
+                if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+                    $chapterTitle = trim($matches[1]);
+                } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                    $chapterTitle = trim($matches[1]);
+                } else {
+                    $chapterTitle = null;
+                }
+
+                if ($chapterTitle !== null) {
+                    $flushBuffer();
+                    $chapterSortOrder++;
+                    $slug = Str::slug($chapterTitle) . '-' . uniqid();
+
+                    $currentChapter = Chapter::create([
+                        'novel_id' => $novel->id,
+                        'title' => $chapterTitle,
+                        'slug' => $slug,
+                        'sort_order' => $chapterSortOrder,
+                        'status' => 'draft',
+                    ]);
+                    $chaptersCreated++;
+                    $currentScene = null;
+                    $sceneSortOrder = 0;
+
+                    continue;
+                }
+
+                // Level 3 heading or scene break (* * * or ---) -> New Scene
+                if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+                    $sceneTitle = trim($matches[1]);
+                } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                    $sceneTitle = null;
+                } else {
+                    $sceneTitle = null;
+                }
+
+                if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
+                    $flushBuffer();
+
+                    if (!$currentChapter) {
+                        $chapterSortOrder++;
+                        $currentChapter = Chapter::create([
+                            'novel_id' => $novel->id,
+                            'title' => 'Chapter ' . $chapterSortOrder,
+                            'slug' => 'chapter-' . $chapterSortOrder . '-' . uniqid(),
+                            'sort_order' => $chapterSortOrder,
+                            'status' => 'draft',
+                        ]);
+                        $chaptersCreated++;
+                    }
+
+                    $sceneSortOrder++;
+                    $sceneTitle = $sceneTitle ?: 'Scene ' . $sceneSortOrder;
+
+                    $currentScene = Scene::create([
+                        'chapter_id' => $currentChapter->id,
+                        'title' => $sceneTitle,
+                        'sort_order' => $sceneSortOrder,
+                        'status' => 'draft',
+                    ]);
+                    $scenesCreated++;
+
+                    continue;
+                }
+
+                $buffer[] = $line;
+            }
+
+            $flushBuffer();
+
+            return [
+                'chapters_created' => $chaptersCreated,
+                'scenes_created' => $scenesCreated,
+            ];
+        });
+    }
+
+    /**
+     * Validate project JSON structure and return parsed summary info or error.
+     */
+    public function validateProjectJson(string $jsonString): array
+    {
+        $data = json_decode($jsonString, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || !\is_array($data)) {
+            return [
+                'valid' => false,
+                'error' => 'Invalid JSON archive: ' . json_last_error_msg(),
+            ];
+        }
+
+        if (empty($data['format_version']) || !\in_array($data['format_version'], ['1.0'])) {
+            return [
+                'valid' => false,
+                'error' => 'Unsupported project format version: ' . ($data['format_version'] ?? 'unknown'),
+            ];
+        }
+
+        if (empty($data['novel']['title'])) {
+            return [
+                'valid' => false,
+                'error' => 'Malformed project archive: missing novel title.',
+            ];
+        }
+
+        $chapters = $data['chapters'] ?? [];
+        $totalScenes = 0;
+        foreach ($chapters as $ch) {
+            $totalScenes += \count($ch['scenes'] ?? []);
+        }
+
+        return [
+            'valid' => true,
+            'title' => $data['novel']['title'] ?? 'Untitled',
+            'author' => $data['novel']['author_name'] ?? 'Unknown',
+            'exported_at' => $data['exported_at'] ?? 'Unknown',
+            'chapter_count' => \count($chapters),
+            'scene_count' => $totalScenes,
+            'storyline_count' => \count($data['storylines'] ?? []),
+            'character_count' => \count($data['characters'] ?? []),
+            'setting_count' => \count($data['settings'] ?? []),
+            'timeline_count' => \count($data['timelines'] ?? []),
+            'plot_point_count' => \count($data['plot_points'] ?? []),
+            'data' => $data,
+        ];
+    }
+
+    /**
+     * Restore a complete novel project archive into a target novel or create as new novel.
+     */
+    public function importProject(Novel $targetNovel, array $projectData, array $options = []): array
+    {
+        return DB::transaction(function () use ($targetNovel, $projectData, $options) {
+            $mode = $options['mode'] ?? 'merge'; // 'merge' or 'replace'
+            $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
+
+            if ($franchiseId === null) {
+                foreach (['characters', 'settings', 'timelines'] as $collection) {
+                    foreach ($projectData[$collection] ?? [] as $entityData) {
+                        if (!empty($entityData['name'])) {
+                            throw new InvalidArgumentException(
+                                "Cannot import {$collection} into a novel without an associated franchise.",
+                            );
+                        }
+                    }
+                }
+            }
+
+            if ($mode === 'replace') {
+                // Delete existing novel chapters, plot points, timelines
+                $this->deleteChapters($targetNovel);
+                $targetNovel->plotPoints()->delete();
+                $targetNovel->timelines()->delete();
+            }
+
+            // 1. Update Novel attributes (premise, blurb, etc)
+            $novelData = $projectData['novel'] ?? [];
+            if (!empty($novelData)) {
+                $targetNovel->update([
+                    'subtitle' => $novelData['subtitle'] ?? $targetNovel->subtitle,
+                    'blurb' => $novelData['blurb'] ?? $targetNovel->blurb,
+                    'premise_one_sentence' => $novelData['premise_one_sentence'] ?? $targetNovel->premise_one_sentence,
+                    'premise_one_paragraph' => $novelData['premise_one_paragraph']
+                        ?? $targetNovel->premise_one_paragraph,
+                    'premise_one_page' => $novelData['premise_one_page'] ?? $targetNovel->premise_one_page,
+                    'full_synopsis' => $novelData['full_synopsis'] ?? $targetNovel->full_synopsis,
+                ]);
+            }
+
+            // 2. Resolve or associate franchise Characters
+            $characterMap = []; // name => Character model
+            foreach ($projectData['characters'] ?? [] as $charData) {
+                if (empty($charData['name'])) {
+                    continue;
+                }
+
+                $character = Character::firstOrCreate(
+                    [
+                        'franchise_id' => $franchiseId,
+                        'name' => $charData['name'],
+                    ],
+                    [
+                        'summary' => $charData['description'] ?? null,
+                    ],
+                );
+                $characterMap[$charData['name']] = $character;
+
+                // Attach to novel if not attached
+                if (!$targetNovel->characters()->where('character_id', $character->id)->exists()) {
+                    $targetNovel->characters()->attach($character->id, [
+                        'role' => $charData['role'] ?? 'Supporting',
+                        'significance' => $charData['significance'] ?? 'major',
+                    ]);
+                }
+            }
+
+            // 3. Resolve or associate Settings
+            $settingMap = [];
+            foreach ($projectData['settings'] ?? [] as $setData) {
+                if (empty($setData['name'])) {
+                    continue;
+                }
+
+                $setting = Setting::firstOrCreate(
+                    [
+                        'franchise_id' => $franchiseId,
+                        'name' => $setData['name'],
+                    ],
+                    [
+                        'slug' => Str::slug($setData['name']) . '-' . uniqid(),
+                        'setting_type' => $setData['setting_type'] ?? 'Location',
+                        'description' => $setData['description'] ?? null,
+                    ],
+                );
+                $settingMap[$setData['name']] = $setting;
+
+                if (!$targetNovel->settings()->where('setting_id', $setting->id)->exists()) {
+                    $targetNovel->settings()->attach($setting->id);
+                }
+            }
+
+            // 4. Storylines
+            $storylineMap = [];
+            foreach ($projectData['storylines'] ?? [] as $slData) {
+                if (empty($slData['title'])) {
+                    continue;
+                }
+
+                $storyline = Storyline::firstOrCreate(
+                    [
+                        'novel_id' => $targetNovel->id,
+                        'title' => $slData['title'],
+                    ],
+                    [
+                        'color' => $slData['color'] ?? '#0d9488',
+                        'description' => $slData['description'] ?? null,
+                        'sort_order' => $slData['sort_order'] ?? 1,
+                    ],
+                );
+                $storylineMap[$slData['title']] = $storyline;
+            }
+
+            // 5. Timelines & Events
+            foreach ($projectData['timelines'] ?? [] as $tlData) {
+                if (empty($tlData['name'])) {
+                    continue;
+                }
+
+                $timeline = Timeline::firstOrCreate(
+                    [
+                        'franchise_id' => $franchiseId,
+                        'novel_id' => $targetNovel->id,
+                        'name' => $tlData['name'],
+                    ],
+                    [
+                        'description' => $tlData['description'] ?? null,
+                        'scope' => 'novel',
+                    ],
+                );
+
+                foreach ($tlData['events'] ?? [] as $teData) {
+                    if (empty($teData['event_name'])) {
+                        continue;
+                    }
+
+                    $canonicalEvent = Event::firstOrCreate(
+                        [
+                            'franchise_id' => $franchiseId,
+                            'name' => $teData['event_name'],
+                        ],
+                        [
+                            'slug' => Str::slug($teData['event_name']) . '-' . uniqid(),
+                            'description' => $teData['event_description'] ?? null,
+                        ],
+                    );
+
+                    $timeline->events()->firstOrCreate(
+                        [
+                            'event_id' => $canonicalEvent->id,
+                        ],
+                        [
+                            'date_label' => $teData['date_label'] ?? 'Unknown date',
+                            'sort_order' => $teData['sort_order'] ?? 1,
+                            'importance' => $teData['importance'] ?? 'normal',
+                            'notes' => $teData['notes'] ?? null,
+                        ],
+                    );
+                }
+            }
+
+            // 6. Chapters & Scenes
+            $importedChapters = 0;
+            $importedScenes = 0;
+            $chapterSort = (int) ($targetNovel->chapters()->max('sort_order') ?? 0);
+
+            foreach ($projectData['chapters'] ?? [] as $chData) {
+                $chapterSort++;
+                $chapter = Chapter::create([
+                    'novel_id' => $targetNovel->id,
+                    'title' => $chData['title'] ?? "Chapter {$chapterSort}",
+                    'slug' => Str::slug($chData['title'] ?? 'chapter') . '-' . uniqid(),
+                    'content' => $chData['content'] ?? null,
+                    'summary' => $chData['summary'] ?? null,
+                    'sort_order' => $chapterSort,
+                    'status' => $chData['status'] ?? 'draft',
+                ]);
+                $importedChapters++;
+
+                $sceneSort = 0;
+                foreach ($chData['scenes'] ?? [] as $scData) {
+                    $sceneSort++;
+
+                    // Resolve foreign links by name
+                    $povId = null;
+                    if (!empty($scData['pov_character_name'])) {
+                        $povId = $characterMap[$scData['pov_character_name']]->id
+                            ?? Character::where('franchise_id', $franchiseId)
+                                ->where('name', $scData['pov_character_name'])
+                                ->value('id');
+                    }
+
+                    $settingId = null;
+                    if (!empty($scData['setting_name'])) {
+                        $settingId = $settingMap[$scData['setting_name']]->id
+                            ?? Setting::where('franchise_id', $franchiseId)
+                                ->where('name', $scData['setting_name'])
+                                ->value('id');
+                    }
+
+                    $eventId = null;
+                    if (!empty($scData['event_name'])) {
+                        $eventId = Event::where('franchise_id', $franchiseId)
+                            ->where('name', $scData['event_name'])
+                            ->value('id');
+                    }
+
+                    $scene = Scene::create([
+                        'chapter_id' => $chapter->id,
+                        'title' => $scData['title'] ?? "Scene {$sceneSort}",
+                        'content' => $scData['content'] ?? null,
+                        'summary' => $scData['summary'] ?? null,
+                        'notes' => $scData['notes'] ?? null,
+                        'sort_order' => $sceneSort,
+                        'target_words' => $scData['target_words'] ?? 0,
+                        'word_count' => str_word_count(strip_tags($scData['content'] ?? '')),
+                        'status' => $scData['status'] ?? 'draft',
+                        'pov_character_id' => $povId,
+                        'setting_id' => $settingId,
+                        'event_id' => $eventId,
+                    ]);
+                    $importedScenes++;
+
+                    // Attach storylines
+                    if (!empty($scData['storyline_names'])) {
+                        $storylineIds = [];
+                        foreach ($scData['storyline_names'] as $slName) {
+                            if (isset($storylineMap[$slName])) {
+                                $storylineIds[] = $storylineMap[$slName]->id;
+                            }
+                        }
+                        if (!empty($storylineIds)) {
+                            $scene->storylines()->sync($storylineIds);
+                        }
+                    }
+                }
+            }
+
+            // 7. Plot points
+            foreach ($projectData['plot_points'] ?? [] as $ppData) {
+                if (empty($ppData['title'])) {
+                    continue;
+                }
+
+                PlotPoint::create([
+                    'novel_id' => $targetNovel->id,
+                    'title' => $ppData['title'],
+                    'plot_point_type' => $ppData['plot_point_type'] ?? 'Major Plot Point',
+                    'description' => $ppData['description'] ?? null,
+                    'sort_order' => $ppData['sort_order'] ?? 0,
+                ]);
+            }
+
+            return [
+                'chapters_imported' => $importedChapters,
+                'scenes_imported' => $importedScenes,
+                'storylines_imported' => \count($storylineMap),
+                'characters_imported' => \count($characterMap),
+            ];
+        });
+    }
+
+    private function deleteChapters(Novel $novel): void
+    {
+        $novel->chapters()->getQuery()->eachById(function (object $chapter): void {
+            $this->deleteChapter($chapter);
+        });
+    }
+
+    private function deleteChapter(object $chapter): void
+    {
+        if (!$chapter instanceof Chapter) {
+            throw new LogicException('Expected chapter models while deleting novel chapters.');
+        }
+
+        $chapter->scenes()->delete();
+        $chapter->delete();
+    }
+}
