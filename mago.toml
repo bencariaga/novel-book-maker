@@ -1,3 +1,12 @@
+php-version = "8.5"
+
+[source]
+paths = ["app", "artisan", "bootstrap", "config", "database", "public", "routes", "tests"]
+includes = ["vendor"]
+
+[linter]
+integrations = ["laravel", "phpunit"]
+
 [formatter]
 preset = "laravel"
 

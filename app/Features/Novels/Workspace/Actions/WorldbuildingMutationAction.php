@@ -23,7 +23,7 @@ class WorldbuildingMutationAction
         return DB::transaction(function () use ($novel, $attributes) {
             $setting = Setting::create([
                 'franchise_id' => $novel->franchise_id,
-                'parent_id' => $attributes['parent_id'],
+                'parent_id' => $this->findParentSettingId($novel, $attributes['parent_id']),
                 'name' => $attributes['name'],
                 'slug' => Str::slug($attributes['name']),
                 'setting_type' => $attributes['type'],
@@ -42,12 +42,23 @@ class WorldbuildingMutationAction
         $setting->update([
             'name' => $attributes['name'],
             'setting_type' => $attributes['type'],
-            'parent_id' => $attributes['parent_id'],
+            'parent_id' => $this->findParentSettingId($novel, $attributes['parent_id']),
             'summary' => $attributes['summary'],
             'description' => $attributes['description'],
         ]);
 
         return $setting;
+    }
+
+    private function findParentSettingId(Novel $novel, ?int $parentId): ?int
+    {
+        if ($parentId === null) {
+            return null;
+        }
+
+        return Setting::where('franchise_id', $novel->franchise_id)
+            ->findOrFail($parentId)
+            ->id;
     }
 
     public function deleteSetting(Novel $novel, int $settingId): bool

@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
+use App\Models\Storyline;
 use App\Models\Timeline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -42,6 +43,13 @@ class TimelineMutationAction
     {
         return DB::transaction(function () use ($novel, $timelineId, $attributes) {
             $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+            $scene = $attributes['scene_id'] !== null
+                ? Scene::whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
+                    ->findOrFail($attributes['scene_id'])
+                : null;
+            $storyline = $attributes['storyline_id'] !== null
+                ? Storyline::where('novel_id', $novel->id)->findOrFail($attributes['storyline_id'])
+                : null;
             $event = Event::create([
                 'franchise_id' => $novel->franchise_id,
                 'name' => $attributes['title'],
@@ -69,18 +77,14 @@ class TimelineMutationAction
                 'event_id' => $event->id,
                 'date_label' => $attributes['date_label'] ?: 'Unspecified date',
                 'sort_order' => $maxOrder + 1,
-                'scene_id' => $attributes['scene_id'],
-                'storyline_id' => $attributes['storyline_id'],
+                'scene_id' => $scene?->id,
+                'storyline_id' => $storyline?->id,
                 'importance' => $attributes['importance'],
                 'notes' => $attributes['description'],
             ]);
 
-            if ($attributes['scene_id']) {
-                $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
-                    ->find($attributes['scene_id']);
-                if ($scene) {
-                    $scene->update(['event_id' => $event->id]);
-                }
+            if ($scene !== null) {
+                $scene->update(['event_id' => $event->id]);
             }
 
             return $event;

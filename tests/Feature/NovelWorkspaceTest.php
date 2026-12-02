@@ -17,7 +17,6 @@ use App\Models\Character;
 use App\Models\Culture;
 use App\Models\Event;
 use App\Models\Franchise;
-use App\Models\Item;
 use App\Models\MagicSystem;
 use App\Models\Novel;
 use App\Models\Scene;
