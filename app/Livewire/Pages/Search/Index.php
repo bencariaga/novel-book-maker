@@ -62,7 +62,7 @@ class Index extends Component
 
     private function resolveResults(array $franchiseIds, string $baseQuery)
     {
-        $novels = $this->searchNovels($franchiseIds, $baseQuery);
+        $novels = $this->searchNovels($baseQuery);
         $characters = $this->searchCharacters($franchiseIds, $baseQuery);
         $settings = $this->searchSettings($franchiseIds, $baseQuery);
         $franchises = $this->searchFranchises($franchiseIds, $baseQuery);
@@ -81,10 +81,10 @@ class Index extends Component
         };
     }
 
-    private function searchNovels(array $franchiseIds, string $baseQuery): Builder
+    private function searchNovels(string $baseQuery): Builder
     {
         return Novel::query()
-            ->where(fn (Builder $query) => $query->whereNull('franchise_id')->orWhereIn('franchise_id', $franchiseIds))
+            ->accessibleTo(auth()->user())
             ->where(function (Builder $query) use ($baseQuery) {
                 $query->where('title', 'like', "%{$baseQuery}%")
                     ->orWhere('subtitle', 'like', "%{$baseQuery}%")

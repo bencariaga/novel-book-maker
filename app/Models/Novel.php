@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\NovelType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property int $id
+ * @property int|null $user_id
  * @property int|null $franchise_id
  * @property string|null $title
  * @property string|null $subtitle
@@ -32,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $premise_one_page
  * @property string|null $full_synopsis
  * @property-read Franchise|null $franchise
+ * @property-read User|null $user
  * @property-read Collection<int, Chapter> $chapters
  * @property-read Collection<int, Character> $characters
  * @property-read Collection<int, Storyline> $storylines
@@ -40,6 +43,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read Collection<int, Setting> $settings
  * @property-read Collection<int, Timeline> $timelines
  * @property-read Collection<int, NovelMetadata> $metadata
+ *
+ * @method static Builder<Novel> accessibleTo(User $user)
  */
 class Novel extends Model
 {
@@ -58,6 +63,25 @@ class Novel extends Model
     public function franchise(): BelongsTo
     {
         return $this->belongsTo(Franchise::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeAccessibleTo(Builder $query, User $user): Builder
+    {
+        return $query->where(function (Builder $query) use ($user) {
+            $query->whereHas('franchise', fn (Builder $franchiseQuery) => $franchiseQuery
+                ->where('user_id', $user->id))
+                ->orWhere(fn (Builder $standaloneQuery) => $standaloneQuery
+                    ->whereDoesntHave('franchise')
+                    ->where('user_id', $user->id));
+        });
     }
 
     /**

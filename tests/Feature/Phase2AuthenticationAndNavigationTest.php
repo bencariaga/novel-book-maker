@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Pages\Characters\Index as CharacterIndex;
+use App\Livewire\Pages\Search\Index as SearchIndex;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use App\Livewire\Pages\Characters\Index as CharacterIndex;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -312,11 +313,20 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'author_name' => 'User Author',
         ]);
 
-        $standaloneNovel = Novel::create([
+        Novel::create([
+            'user_id' => $user->id,
             'franchise_id' => null,
             'title' => 'Standalone Masterpiece',
             'slug' => 'standalone-masterpiece',
             'author_name' => 'Anon Author',
+        ]);
+
+        Novel::create([
+            'user_id' => $otherUser->id,
+            'franchise_id' => null,
+            'title' => 'Other Standalone Novel',
+            'slug' => 'other-standalone-novel',
+            'author_name' => 'Other Author',
         ]);
 
         $forbiddenNovel = Novel::create([
@@ -331,7 +341,117 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $response->assertOk()
             ->assertSee('My Personal Opus')
             ->assertSee('Standalone Masterpiece')
+            ->assertDontSee('Other Standalone Novel')
             ->assertDontSee('Forbidden Realm');
+    }
+
+    public function test_an_unowned_standalone_novel_is_not_accessible_to_other_users(): void
+    {
+        $otherUser = User::factory()->create();
+        $novel = Novel::create([
+            'franchise_id' => null,
+            'title' => 'Private Standalone Novel',
+            'slug' => 'private-standalone-novel',
+            'author_name' => 'Private Author',
+        ]);
+
+        $this->actingAs($otherUser)
+            ->get(route('novels.show', $novel))
+            ->assertForbidden();
+
+        $this->actingAs($otherUser)
+            ->get(route('novels.write', $novel))
+            ->assertForbidden();
+
+        $this->actingAs($otherUser)
+            ->delete(route('novels.destroy', $novel))
+            ->assertForbidden();
+    }
+
+    public function test_novel_ownership_migration_backfills_franchise_owners_only(): void
+    {
+        $owner = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Legacy Franchise',
+            'slug' => 'legacy-franchise',
+        ]);
+        $franchisedNovel = Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'Legacy Franchise Novel',
+            'slug' => 'legacy-franchise-novel',
+            'author_name' => 'Owner',
+        ]);
+        $standaloneNovel = Novel::create([
+            'title' => 'Legacy Standalone Novel',
+            'slug' => 'legacy-standalone-novel',
+            'author_name' => 'Unknown',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_02_120000_add_user_id_to_novels_table.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertDatabaseHas('novels', ['id' => $franchisedNovel->id, 'user_id' => $owner->id]);
+        $this->assertDatabaseHas('novels', ['id' => $standaloneNovel->id, 'user_id' => null]);
+    }
+
+    public function test_standalone_novels_from_soft_deleted_franchises_remain_private(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Archived Franchise',
+            'slug' => 'archived-franchise',
+        ]);
+        $novel = Novel::create([
+            'user_id' => $owner->id,
+            'franchise_id' => $franchise->id,
+            'title' => 'Archived Franchise Novel',
+            'slug' => 'archived-franchise-novel',
+            'author_name' => 'Owner',
+        ]);
+        $franchise->delete();
+
+        $this->actingAs($owner)
+            ->get(route('novels.show', $novel))
+            ->assertOk();
+
+        $this->actingAs($otherUser)
+            ->get(route('novels.show', $novel))
+            ->assertForbidden();
+    }
+
+    public function test_standalone_novel_search_and_sidebar_are_owner_scoped(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        Novel::create([
+            'user_id' => $owner->id,
+            'title' => 'Owner Standalone Novel',
+            'slug' => 'owner-standalone-novel',
+            'author_name' => $owner->name,
+        ]);
+        Novel::create([
+            'user_id' => $otherUser->id,
+            'title' => 'Private Standalone Novel',
+            'slug' => 'private-standalone-novel',
+            'author_name' => $otherUser->name,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Owner Standalone Novel')
+            ->assertDontSee('Private Standalone Novel');
+
+        Livewire::actingAs($owner)
+            ->test(SearchIndex::class)
+            ->set('query', 'Standalone Novel')
+            ->set('entity', 'novels')
+            ->assertSee('Owner Standalone Novel')
+            ->assertDontSee('Private Standalone Novel');
     }
 
     public function test_franchises_index_renders_only_authenticated_users_franchises(): void
@@ -415,6 +535,15 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $this->assertNotNull($novel);
         $response->assertRedirect(route('novels.write', $novel));
         $this->assertNull($novel->franchise_id);
+        $this->assertSame($user->id, $novel->user_id);
+
+        $this->actingAs($user)
+            ->get(route('novels.show', $novel))
+            ->assertOk();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('novels.show', $novel))
+            ->assertForbidden();
     }
 
     public function test_authenticated_user_cannot_create_novel_in_another_users_franchise(): void

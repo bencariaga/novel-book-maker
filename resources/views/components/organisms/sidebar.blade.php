@@ -65,9 +65,7 @@
         {{-- Writing Shortcuts & Franchise Quick Access --}}
         @php
             $recentNovels = \App\Models\Novel::query()
-                ->where(fn ($query) => $query
-                    ->whereNull('franchise_id')
-                    ->orWhereHas('franchise', fn ($franchiseQuery) => $franchiseQuery->where('user_id', auth()->id())))
+                ->accessibleTo(auth()->user())
                 ->latest()
                 ->take(3)
                 ->get();

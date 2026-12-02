@@ -19,6 +19,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string $email
  * @property string $password
  * @property-read Collection<int, Franchise> $franchises
+ * @property-read Collection<int, Novel> $novels
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -35,6 +36,14 @@ class User extends Authenticatable
     public function franchises(): HasMany
     {
         return $this->hasMany(Franchise::class);
+    }
+
+    /**
+     * @return HasMany<Novel, $this>
+     */
+    public function novels(): HasMany
+    {
+        return $this->hasMany(Novel::class);
     }
 
     /**

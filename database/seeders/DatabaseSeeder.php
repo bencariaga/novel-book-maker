@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
         $novel = Novel::query()->updateOrCreate(
             ['slug' => 'the-city-beneath-glass'],
             [
+                'user_id' => $user->id,
                 'franchise_id' => $franchise->id,
                 'title' => 'The City Beneath Glass',
                 'subtitle' => 'Book One of The Lantern Archives',

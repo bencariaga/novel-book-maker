@@ -126,6 +126,7 @@ class StabilizationRegressionTest extends TestCase
             'author_name' => 'Another Author',
         ]);
         Novel::create([
+            'user_id' => $user->id,
             'title' => 'Standalone Novel',
             'slug' => 'standalone-novel',
             'author_name' => 'Mara Vale',

@@ -311,6 +311,7 @@ TEXT;
     public function test_project_import_rejects_franchise_data_without_a_franchise(): void
     {
         $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
             'title' => 'Standalone Novel',
             'slug' => 'standalone-novel',
             'author_name' => 'Independent Author',

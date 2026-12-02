@@ -20,8 +20,7 @@ class NovelPolicy
      */
     public function view(User $user, Novel $novel): bool
     {
-        // Accessible if franchise belongs to user, or franchise is null and user is authenticated
-        return $novel->franchise === null || $novel->franchise->user_id === $user->id;
+        return $this->isOwnedBy($user, $novel);
     }
 
     /**
@@ -37,7 +36,7 @@ class NovelPolicy
      */
     public function update(User $user, Novel $novel): bool
     {
-        return $novel->franchise === null || $novel->franchise->user_id === $user->id;
+        return $this->isOwnedBy($user, $novel);
     }
 
     /**
@@ -45,7 +44,7 @@ class NovelPolicy
      */
     public function delete(User $user, Novel $novel): bool
     {
-        return $novel->franchise === null || $novel->franchise->user_id === $user->id;
+        return $this->isOwnedBy($user, $novel);
     }
 
     /**
@@ -53,7 +52,7 @@ class NovelPolicy
      */
     public function restore(User $user, Novel $novel): bool
     {
-        return $novel->franchise === null || $novel->franchise->user_id === $user->id;
+        return $this->isOwnedBy($user, $novel);
     }
 
     /**
@@ -61,6 +60,15 @@ class NovelPolicy
      */
     public function forceDelete(User $user, Novel $novel): bool
     {
-        return $novel->franchise === null || $novel->franchise->user_id === $user->id;
+        return $this->isOwnedBy($user, $novel);
+    }
+
+    private function isOwnedBy(User $user, Novel $novel): bool
+    {
+        $franchise = $novel->franchise;
+
+        return $franchise !== null
+            ? $franchise->user_id === $user->id
+            : $novel->user_id === $user->id;
     }
 }

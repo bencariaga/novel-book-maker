@@ -10,10 +10,8 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         $franchises = auth()->user()->franchises()->withCount('novels')->latest()->get();
-        $franchiseIds = $franchises->modelKeys();
-
         $novels = Novel::query()
-            ->where(fn ($query) => $query->whereNull('franchise_id')->orWhereIn('franchise_id', $franchiseIds))
+            ->accessibleTo(auth()->user())
             ->with(['franchise', 'chapters'])
             ->latest()
             ->get();

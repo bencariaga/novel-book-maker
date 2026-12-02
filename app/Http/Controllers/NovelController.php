@@ -35,6 +35,7 @@ class NovelController extends Controller
         }
 
         $novel = DB::transaction(fn () => Novel::create([
+            'user_id' => $request->user()->id,
             'franchise_id' => $franchiseId,
             'title' => $validated['title'],
             'slug' => $slug,
@@ -56,10 +57,8 @@ class NovelController extends Controller
 
     public function index(): View
     {
-        $franchiseIds = auth()->user()->franchises()->pluck('id')->all();
-
         $novels = Novel::query()
-            ->where(fn ($query) => $query->whereNull('franchise_id')->orWhereIn('franchise_id', $franchiseIds))
+            ->accessibleTo(auth()->user())
             ->with(['franchise', 'chapters'])
             ->latest()
             ->get();

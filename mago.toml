@@ -3,6 +3,7 @@ php-version = "8.5"
 [source]
 paths = ["app", "artisan", "bootstrap", "config", "database", "public", "routes", "tests"]
 includes = ["vendor"]
+excludes = ["bootstrap/cache", "public/build"]
 
 [linter]
 integrations = ["laravel", "phpunit"]
