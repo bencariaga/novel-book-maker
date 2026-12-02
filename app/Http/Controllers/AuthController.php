@@ -96,7 +96,7 @@ class AuthController extends Controller
         return back()->withErrors(['email' => __($status)])->onlyInput('email');
     }
 
-    public function showResetPassword(Request $request, string $token): View
+    public function showResetPassword(Request $request, #[\SensitiveParameter] string $token): View
     {
         return view('pages.reset-password', [
             'token' => $token,
@@ -114,7 +114,7 @@ class AuthController extends Controller
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user, string $password) {
+            function (User $user, #[\SensitiveParameter] string $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),
                 ])->setRememberToken(Str::random(60));
