@@ -18,6 +18,9 @@
     "editor.codeActionsOnSave": {
         "source.fixAll.eslint": "explicit"
     },
+    "php.version": "8.5.9",
+    "php.validate.enable": false,
+    "php.validate.run": "onSave",
     "eslint.validate": ["javascript"],
     "prettier.requireConfig": true,
     "errorLens.enabled": true,
@@ -30,6 +33,9 @@
     "intelephense.diagnostics.undefinedProperties": true,
     "intelephense.diagnostics.undefinedConstants": true,
     "intelephense.diagnostics.undefinedTypes": true,
+    "intelephense.diagnostics.undefinedClasses": true,
+    "intelephense.diagnostics.undefinedSymbols": true,
+    "intelephense.files.maxSize": 2000000,
     "intelephense.files.exclude": [
         "**/.git/**",
         "**/.svn/**",
@@ -38,7 +44,10 @@
         "**/.DS_Store/**",
         "**/node_modules/**",
         "**/bower_components/**",
-        "**/stubs/*.stub"
+        "**/stubs/*.stub",
+        "**/bootstrap/cache/**",
+        "**/storage/framework/cache/**",
+        "**/storage/framework/views/**"
     ],
     "intelephense.stubs": [
         "apache",
