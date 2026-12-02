@@ -33,6 +33,11 @@
     "intelephense.diagnostics.undefinedProperties": true,
     "intelephense.diagnostics.undefinedConstants": true,
     "intelephense.diagnostics.undefinedTypes": true,
+    "intelephense.diagnostics.exclude": {
+        "**/*.php": [
+            "P1009"
+        ]
+    },
     "intelephense.diagnostics.undefinedClasses": true,
     "intelephense.diagnostics.undefinedSymbols": true,
     "intelephense.files.maxSize": 2000000,
