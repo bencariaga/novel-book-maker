@@ -368,10 +368,10 @@ XML;
      */
     protected function exportMetadataData(Novel $novel): array
     {
-        return $novel->metadata->map(fn ($m) => [
-            'key' => $m->key,
-            'value' => $m->value,
-        ])->values()->all();
+        return array_values($novel->metadata->map(fn ($m) => [
+            'key' => $m->meta_key,
+            'value' => $m->meta_value,
+        ])->all());
     }
 
     /**
@@ -379,7 +379,7 @@ XML;
      */
     protected function exportChaptersData(Novel $novel): array
     {
-        return $novel->chapters->map(fn ($c) => [
+        return array_values($novel->chapters->map(fn ($c) => [
             'title' => $c->title,
             'content' => $c->content,
             'summary' => $c->summary,
@@ -398,7 +398,7 @@ XML;
                 'event_name' => $s->event?->name,
                 'storyline_names' => $s->storylines->pluck('title')->all(),
             ])->values()->all(),
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -406,12 +406,12 @@ XML;
      */
     protected function exportStorylinesData(Novel $novel): array
     {
-        return $novel->storylines->map(fn ($sl) => [
+        return array_values($novel->storylines->map(fn ($sl) => [
             'title' => $sl->title,
             'color' => $sl->color,
             'description' => $sl->description,
             'sort_order' => $sl->sort_order,
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -419,12 +419,12 @@ XML;
      */
     protected function exportPlotPointsData(Novel $novel): array
     {
-        return $novel->plotPoints->map(fn ($pp) => [
+        return array_values($novel->plotPoints->map(fn ($pp) => [
             'plot_point_type' => $pp->plot_point_type,
             'title' => $pp->title,
             'description' => $pp->description,
             'sort_order' => $pp->sort_order,
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -432,12 +432,12 @@ XML;
      */
     protected function exportCharactersData(Novel $novel): array
     {
-        return $novel->characters->map(fn ($ch) => [
+        return array_values($novel->characters->map(fn ($ch) => [
             'name' => $ch->name,
             'role' => $ch->pivot?->getAttribute('role') ?: $ch->role ?: 'Supporting',
             'significance' => $ch->pivot?->getAttribute('significance') ?: 'major',
             'description' => $ch->pivot?->getAttribute('description') ?: $ch->summary ?: '',
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -445,11 +445,11 @@ XML;
      */
     protected function exportSettingsData(Novel $novel): array
     {
-        return $novel->settings->map(fn ($st) => [
+        return array_values($novel->settings->map(fn ($st) => [
             'name' => $st->name,
             'setting_type' => $st->setting_type,
             'description' => $st->description,
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -457,7 +457,7 @@ XML;
      */
     protected function exportTimelinesData(Novel $novel): array
     {
-        return $novel->timelines->map(fn ($tl) => [
+        return array_values($novel->timelines->map(fn ($tl) => [
             'name' => $tl->name,
             'description' => $tl->description,
             'scope' => $tl->scope ?? 'novel',
@@ -469,7 +469,7 @@ XML;
                 'importance' => $te->importance ?? 'normal',
                 'notes' => $te->notes,
             ])->values()->all(),
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -479,6 +479,9 @@ XML;
     {
         $data = $this->exportProjectData($novel);
 
-        return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return json_encode(
+            $data,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+        );
     }
 }

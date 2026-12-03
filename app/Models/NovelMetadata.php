@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $novel_id
- * @property string|null $key
- * @property string|null $value
+ * @property string $meta_key
+ * @property string|null $meta_value
  */
 class NovelMetadata extends Model
 {

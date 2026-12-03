@@ -4,9 +4,9 @@ Popular Laravel packages, ecosystem tools, and package development.
 
 ## Core Modules
 
-### Package Development
+### Vendor Packages and Dependency Updates
 
-[rules/package-development.md](rules/package-development.md) - Creating, maintaining, and contributing to Laravel packages.
+[rules/vendor-packages-in-laravel.md](rules/vendor-packages-in-laravel.md) - Managing Laravel dependencies and updating selected Composer packages.
 
 ### Spatie Packages
 

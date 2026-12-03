@@ -396,6 +396,14 @@ class ImportService
                 $this->deleteChapters($targetNovel);
                 $targetNovel->plotPoints()->delete();
                 $targetNovel->timelines()->delete();
+
+                if (\array_key_exists('narrative_settings', $projectData)) {
+                    $targetNovel->narrativeSettings()->delete();
+                }
+
+                if (\array_key_exists('metadata', $projectData)) {
+                    $targetNovel->metadata()->delete();
+                }
             }
 
             // 1. Update Novel attributes (premise, blurb, etc)
@@ -410,6 +418,20 @@ class ImportService
                     'premise_one_page' => $novelData['premise_one_page'] ?? $targetNovel->premise_one_page,
                     'full_synopsis' => $novelData['full_synopsis'] ?? $targetNovel->full_synopsis,
                 ]);
+            }
+
+            if (\is_array($projectData['narrative_settings'] ?? null)) {
+                $targetNovel->narrativeSettings()->updateOrCreate(
+                    [],
+                    $projectData['narrative_settings'],
+                );
+            }
+
+            foreach ($projectData['metadata'] ?? [] as $metadata) {
+                $targetNovel->metadata()->updateOrCreate(
+                    ['meta_key' => $metadata['key']],
+                    ['meta_value' => $metadata['value'] ?? null],
+                );
             }
 
             // 2. Resolve or associate franchise Characters
@@ -654,6 +676,16 @@ class ImportService
             'novel.premise_one_paragraph' => ['sometimes', 'nullable', 'string'],
             'novel.premise_one_page' => ['sometimes', 'nullable', 'string'],
             'novel.full_synopsis' => ['sometimes', 'nullable', 'string'],
+            'narrative_settings' => ['sometimes', 'nullable', 'array'],
+            'narrative_settings.point_of_view' => ['sometimes', 'nullable', 'string'],
+            'narrative_settings.narrative_person' => ['sometimes', 'nullable', 'string'],
+            'narrative_settings.tense' => ['sometimes', 'nullable', 'string'],
+            'narrative_settings.narrative_style' => ['sometimes', 'nullable', 'string'],
+            'narrative_settings.description' => ['sometimes', 'nullable', 'string'],
+            'metadata' => ['sometimes', 'nullable', 'list'],
+            'metadata.*' => ['array'],
+            'metadata.*.key' => ['required', 'string'],
+            'metadata.*.value' => ['sometimes', 'nullable', 'string'],
             'chapters' => ['sometimes', 'nullable', 'list'],
             'chapters.*' => ['array'],
             'chapters.*.title' => ['sometimes', 'nullable', 'string'],

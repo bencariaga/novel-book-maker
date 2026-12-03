@@ -9,7 +9,9 @@ use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
 use App\Models\Franchise;
+use App\Models\NarrativeSetting;
 use App\Models\Novel;
+use App\Models\NovelMetadata;
 use App\Models\PlotPoint;
 use App\Models\Scene;
 use App\Models\Setting;
@@ -174,9 +176,32 @@ TEXT;
         ]);
     }
 
+    public function test_project_export_throws_for_invalid_json_encoding_data(): void
+    {
+        $this->novel->title = "\xB1";
+
+        $this->expectException(\JsonException::class);
+
+        app(ExportService::class)->exportProjectJson($this->novel);
+    }
+
     public function test_complete_project_export_and_restoration(): void
     {
         // Set up rich novel data
+        NarrativeSetting::create([
+            'novel_id' => $this->novel->id,
+            'point_of_view' => 'First person',
+            'narrative_person' => 'First',
+            'tense' => 'Past',
+            'narrative_style' => 'Lyrical',
+            'description' => 'An intimate narration.',
+        ]);
+        NovelMetadata::create([
+            'novel_id' => $this->novel->id,
+            'meta_key' => 'editor',
+            'meta_value' => 'A. Editor',
+        ]);
+
         $ch = Chapter::create([
             'novel_id' => $this->novel->id,
             'title' => 'Prologue',
@@ -277,6 +302,19 @@ TEXT;
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $targetNovel->id,
             'title' => 'Prologue',
+        ]);
+        $this->assertDatabaseHas('narrative_settings', [
+            'novel_id' => $targetNovel->id,
+            'point_of_view' => 'First person',
+            'narrative_person' => 'First',
+            'tense' => 'Past',
+            'narrative_style' => 'Lyrical',
+            'description' => 'An intimate narration.',
+        ]);
+        $this->assertDatabaseHas('novel_metadata', [
+            'novel_id' => $targetNovel->id,
+            'meta_key' => 'editor',
+            'meta_value' => 'A. Editor',
         ]);
 
         $restoredScene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $targetNovel->id))->first();

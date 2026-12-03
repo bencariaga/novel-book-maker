@@ -14,4 +14,4 @@ Code quality, testing practices, and refactoring guidance for Laravel projects.
 
 ### Testing Reviews
 
-[testing-reviews.md](testing-reviews.md) - Testing best practices, test review strategies, and testing patterns.
+[testing-reviews.md](rules/testing-reviews.md) - Testing best practices, test review strategies, and testing patterns.

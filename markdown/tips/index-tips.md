@@ -64,13 +64,13 @@ Laravel code quality tips, refactoring snippets, and best practices.
 
 ### Miscellaneous
 
-#### 2024 Tips
+#### 2024 Monthly Tips
 
-[rules/miscellaneous/2024-tips.md](rules/miscellaneous/2024-tips.md) - Laravel tips curated throughout the year 2024 (May to December)
+[rules/miscellaneous/2024-monthly-tips.md](rules/miscellaneous/2024-monthly-tips.md) - Laravel tips curated throughout the year 2024 (May to December)
 
-#### 2025 Tips
+#### 2025 Monthly Tips
 
-[rules/miscellaneous/2025-tips.md](rules/miscellaneous/2025-tips.md) - Laravel tips curated throughout the year 2025 (January to October)
+[rules/miscellaneous/2025-monthly-tips.md](rules/miscellaneous/2025-monthly-tips.md) - Laravel tips curated throughout the year 2025 (January to October)
 
 #### Miscellaneous Tips
 
