@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Storyline;
 use App\Models\Timeline;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
@@ -312,17 +313,32 @@ class ImportService
             ];
         }
 
-        if (empty($data['format_version']) || !\in_array($data['format_version'], ['1.0'])) {
+        $version = $data['format_version'] ?? null;
+
+        if ($version !== '1.0') {
+            $version ??= 'unknown';
+
             return [
                 'valid' => false,
-                'error' => 'Unsupported project format version: ' . ($data['format_version'] ?? 'unknown'),
+                'error' => 'Unsupported project format version: '
+                    . (\is_scalar($version) ? (string) $version : 'unknown'),
             ];
         }
 
-        if (empty($data['novel']['title'])) {
+        $novel = $data['novel'] ?? null;
+        if (!\is_array($novel) || !\is_string($novel['title'] ?? null) || trim($novel['title']) === '') {
             return [
                 'valid' => false,
                 'error' => 'Malformed project archive: missing novel title.',
+            ];
+        }
+
+        $error = $this->validateProjectData($data);
+
+        if ($error !== null) {
+            return [
+                'valid' => false,
+                'error' => $error,
             ];
         }
 
@@ -353,6 +369,12 @@ class ImportService
      */
     public function importProject(Novel $targetNovel, array $projectData, array $options = []): array
     {
+        $error = $this->validateProjectData($projectData);
+
+        if ($error !== null) {
+            throw new InvalidArgumentException($error);
+        }
+
         return DB::transaction(function () use ($targetNovel, $projectData, $options) {
             $mode = $options['mode'] ?? 'merge'; // 'merge' or 'replace'
             $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
@@ -610,6 +632,86 @@ class ImportService
                 'characters_imported' => \count($characterMap),
             ];
         });
+    }
+
+    /**
+     * Validate the record collections used by project import before they are iterated or persisted.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function validateProjectData(array $data): ?string
+    {
+        $rules = [
+            'novel' => ['sometimes', 'nullable', 'array'],
+            'novel.title' => ['sometimes', 'nullable', 'string'],
+            'novel.subtitle' => ['sometimes', 'nullable', 'string'],
+            'novel.author_name' => ['sometimes', 'nullable', 'string'],
+            'novel.slug' => ['sometimes', 'nullable', 'string'],
+            'novel.blurb' => ['sometimes', 'nullable', 'string'],
+            'novel.status' => ['sometimes', 'nullable', 'string'],
+            'novel.novel_type' => ['sometimes', 'nullable', 'string'],
+            'novel.premise_one_sentence' => ['sometimes', 'nullable', 'string'],
+            'novel.premise_one_paragraph' => ['sometimes', 'nullable', 'string'],
+            'novel.premise_one_page' => ['sometimes', 'nullable', 'string'],
+            'novel.full_synopsis' => ['sometimes', 'nullable', 'string'],
+            'chapters' => ['sometimes', 'nullable', 'list'],
+            'chapters.*' => ['array'],
+            'chapters.*.title' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.content' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.summary' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.status' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes' => ['sometimes', 'nullable', 'list'],
+            'chapters.*.scenes.*' => ['array'],
+            'chapters.*.scenes.*.title' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.content' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.summary' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.notes' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.status' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.pov_character_name' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.setting_name' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.event_name' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.storyline_names' => ['sometimes', 'nullable', 'list'],
+            'chapters.*.scenes.*.storyline_names.*' => ['string'],
+            'storylines' => ['sometimes', 'nullable', 'list'],
+            'storylines.*' => ['array'],
+            'storylines.*.title' => ['sometimes', 'nullable', 'string'],
+            'storylines.*.color' => ['sometimes', 'nullable', 'string'],
+            'storylines.*.description' => ['sometimes', 'nullable', 'string'],
+            'plot_points' => ['sometimes', 'nullable', 'list'],
+            'plot_points.*' => ['array'],
+            'plot_points.*.title' => ['sometimes', 'nullable', 'string'],
+            'plot_points.*.plot_point_type' => ['sometimes', 'nullable', 'string'],
+            'plot_points.*.description' => ['sometimes', 'nullable', 'string'],
+            'characters' => ['sometimes', 'nullable', 'list'],
+            'characters.*' => ['array'],
+            'characters.*.name' => ['sometimes', 'nullable', 'string'],
+            'characters.*.role' => ['sometimes', 'nullable', 'string'],
+            'characters.*.significance' => ['sometimes', 'nullable', 'string'],
+            'characters.*.description' => ['sometimes', 'nullable', 'string'],
+            'settings' => ['sometimes', 'nullable', 'list'],
+            'settings.*' => ['array'],
+            'settings.*.name' => ['sometimes', 'nullable', 'string'],
+            'settings.*.setting_type' => ['sometimes', 'nullable', 'string'],
+            'settings.*.description' => ['sometimes', 'nullable', 'string'],
+            'timelines' => ['sometimes', 'nullable', 'list'],
+            'timelines.*' => ['array'],
+            'timelines.*.name' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.description' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.scope' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events' => ['sometimes', 'nullable', 'list'],
+            'timelines.*.events.*' => ['array'],
+            'timelines.*.events.*.event_name' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events.*.event_description' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events.*.date_label' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events.*.importance' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events.*.notes' => ['sometimes', 'nullable', 'string'],
+        ];
+
+        $errors = Validator::make($data, $rules)->errors();
+
+        return $errors->isNotEmpty()
+            ? 'Malformed project data: ' . $errors->first()
+            : null;
     }
 
     private function deleteChapters(Novel $novel): void

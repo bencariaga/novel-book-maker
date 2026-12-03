@@ -344,6 +344,57 @@ TEXT;
         $this->assertDatabaseMissing('events', ['name' => 'Unassigned Event']);
     }
 
+    public function test_project_archive_validation_rejects_malformed_record_collections(): void
+    {
+        $importService = app(ImportService::class);
+        $malformedCollections = [
+            ['chapters' => 'not-a-list'],
+            ['chapters' => [['title' => 'Chapter', 'scenes' => 'not-a-list']]],
+            ['chapters' => ['not-an-object']],
+            ['timelines' => [['name' => 'Timeline', 'events' => 'not-a-list']]],
+            ['characters' => [['name' => ['not-a-string']]]],
+            ['novel' => ['title' => 'Valid Novel', 'subtitle' => ['not-a-string']]],
+        ];
+
+        foreach ($malformedCollections as $malformedCollection) {
+            $archive = array_merge([
+                'format_version' => '1.0',
+                'novel' => ['title' => 'Valid Novel'],
+            ], $malformedCollection);
+
+            $validation = $importService->validateProjectJson(json_encode($archive));
+
+            $this->assertFalse($validation['valid']);
+            $this->assertStringContainsString('Malformed project data:', $validation['error']);
+        }
+    }
+
+    public function test_malformed_project_data_is_rejected_before_replace_import_changes_data(): void
+    {
+        $existingChapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Keep This Chapter',
+            'slug' => 'keep-this-chapter',
+            'sort_order' => 1,
+        ]);
+
+        try {
+            app(ImportService::class)->importProject(
+                $this->novel,
+                ['chapters' => 'not-a-list'],
+                ['mode' => 'replace'],
+            );
+            $this->fail('Expected malformed project data to be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString('Malformed project data:', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('chapters', [
+            'id' => $existingChapter->id,
+            'deleted_at' => null,
+        ]);
+    }
+
     public function test_replace_import_deletes_chapters_across_query_chunks(): void
     {
         $now = now();
