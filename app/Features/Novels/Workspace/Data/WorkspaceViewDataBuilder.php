@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Features\Novels\Workspace\Data;
 
 use App\Features\Novels\Workspace\Queries\ChapterSceneQuery;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Livewire\Pages\Characters\Index as CharacterIndex;
@@ -105,7 +107,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             break;
         }
 
-        $this->assertTrue($cookieFound, 'Remember web cookie was not set when Remember Me was checked.');
+        static::assertTrue($cookieFound, 'Remember web cookie was not set when Remember Me was checked.');
     }
 
     public function test_login_without_remember_me_does_not_set_remember_cookie(): void
@@ -133,7 +135,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             break;
         }
 
-        $this->assertFalse($cookieFound, 'Remember web cookie was unexpectedly set when Remember Me was omitted.');
+        static::assertFalse($cookieFound, 'Remember web cookie was unexpectedly set when Remember Me was omitted.');
     }
 
     public function test_logout_invalidates_session_and_clears_auth(): void
@@ -181,7 +183,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $updateResponse->assertRedirect(route('login'));
-        $this->assertTrue(Hash::check('NewPassword123!', $user->fresh()?->password));
+        static::assertTrue(Hash::check('NewPassword123!', $user->fresh()?->password));
     }
 
     public function test_password_reset_fails_with_invalid_token(): void
@@ -199,7 +201,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email']);
-        $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()?->password));
+        static::assertTrue(Hash::check('OldPassword123!', $user->fresh()?->password));
     }
 
     public function test_profile_page_requires_authentication(): void
@@ -257,7 +259,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email']);
-        $this->assertEquals('second@example.com', $user2->fresh()?->email);
+        static::assertSame('second@example.com', $user2->fresh()?->email);
     }
 
     public function test_user_can_update_password_with_correct_current_password(): void
@@ -276,8 +278,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $response->assertRedirect(route('profile.edit'))
             ->assertSessionHas('status', 'Password changed successfully.');
 
-        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()?->password));
-        $this->assertNotSame('old-remember-token', $user->fresh()?->remember_token);
+        static::assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()?->password));
+        static::assertNotSame('old-remember-token', $user->fresh()?->remember_token);
     }
 
     public function test_profile_password_update_fails_with_incorrect_current_password(): void
@@ -293,7 +295,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['current_password']);
-        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
+        static::assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
 
     public function test_profile_password_update_fails_with_mismatched_confirmation(): void
@@ -309,7 +311,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['password']);
-        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
+        static::assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
 
     public function test_novels_index_renders_standalone_and_authorized_franchise_novels(): void
@@ -565,10 +567,10 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $novel = Novel::query()->where('title', 'The Brass Horizon')->first();
 
-        $this->assertNotNull($novel);
+        static::assertNotNull($novel);
         $response->assertRedirect(route('novels.write', $novel));
-        $this->assertNull($novel->franchise_id);
-        $this->assertSame($user->id, $novel->user_id);
+        static::assertNull($novel->franchise_id);
+        static::assertSame($user->id, $novel->user_id);
 
         $this
             ->actingAs($user)
@@ -655,8 +657,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $franchise = Franchise::query()->where('name', 'The Astral Chronicles')->first();
 
-        $this->assertNotNull($franchise);
-        $this->assertSame($user->id, $franchise->user_id);
+        static::assertNotNull($franchise);
+        static::assertSame($user->id, $franchise->user_id);
         $response->assertRedirect(route('franchises.show', $franchise));
     }
 

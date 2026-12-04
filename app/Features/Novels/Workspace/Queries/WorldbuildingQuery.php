@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Features\Novels\Workspace\Queries;
 
 use App\Models\Culture;
@@ -42,7 +44,7 @@ class WorldbuildingQuery
     {
         $settingType = \is_object($setting->setting_type)
             ? $setting->setting_type->value
-            : $setting->setting_type ?? 'City';
+            : 'City';
 
         return [
             'settingName' => $setting->name ?? '',

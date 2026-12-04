@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Chapter;
@@ -163,7 +165,7 @@ class StabilizationRegressionTest extends TestCase
 
         Notification::assertSentTo($user, ResetPassword::class);
         $notification = Notification::sent($user, ResetPassword::class)->first();
-        $this->assertInstanceOf(ResetPassword::class, $notification);
+        static::assertInstanceOf(ResetPassword::class, $notification);
         $token = $notification->token;
 
         $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
@@ -179,7 +181,7 @@ class StabilizationRegressionTest extends TestCase
             ])
             ->assertRedirect(route('login'));
 
-        $this->assertTrue(Auth::attempt([
+        static::assertTrue(Auth::attempt([
             'email' => $user->email,
             'password' => 'new-password-123',
         ]));

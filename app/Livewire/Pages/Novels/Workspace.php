@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire\Pages\Novels;
 
 use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
@@ -1355,6 +1357,7 @@ class Workspace extends Component
         $this->characterSubTab = in_array(
             $subTab,
             ['identity', 'personality', 'motivations', 'arcs', 'relationships', 'appearances'],
+            strict: true,
         )
             ? $subTab
             : 'identity';
@@ -1921,7 +1924,7 @@ class Workspace extends Component
 
     public function setTimelineScope(string $scope): void
     {
-        $this->timelineScope = in_array($scope, ['novel', 'franchise']) ? $scope : 'novel';
+        $this->timelineScope = in_array($scope, ['novel', 'franchise'], strict: true) ? $scope : 'novel';
     }
 
     public function createTimeline(): void

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
@@ -160,8 +162,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('The editor target words field must be at least 0.');
 
         $scene->refresh();
-        $this->assertSame(900, $scene->target_words);
-        $this->assertSame('revised', $scene->status);
+        static::assertSame(900, $scene->target_words);
+        static::assertSame('revised', $scene->status);
     }
 
     public function test_metadata_goals_organism_renders_and_preserves_saved_book_info(): void
@@ -268,7 +270,7 @@ class NovelWorkspaceTest extends TestCase
         ];
 
         foreach ($worldbuildingTables as $table) {
-            $this->assertNotContains($table, $queriedTables);
+            static::assertNotContains($table, $queriedTables);
         }
 
         $this->assertInactiveWorldbuildingData();
@@ -276,8 +278,8 @@ class NovelWorkspaceTest extends TestCase
         $queriedTables = [];
         $component->call('setTab', 'world')->assertSet('activeTab', 'world');
 
-        $this->assertContains('cultures', $queriedTables);
-        $this->assertContains('magic_systems', $queriedTables);
+        static::assertContains('cultures', $queriedTables);
+        static::assertContains('magic_systems', $queriedTables);
 
         $this->assertActiveWorldbuildingData();
     }
@@ -349,12 +351,12 @@ class NovelWorkspaceTest extends TestCase
 
         $queries = [];
         $component->set('activeTab', 'premise');
-        $this->assertFalse(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
+        static::assertFalse(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
 
         $queries = [];
         $component->set('activeTab', 'matrix')->assertSet('activeTab', 'matrix');
-        $this->assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
-        $this->assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'scene_storylines')));
+        static::assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
+        static::assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'scene_storylines')));
     }
 
     public function test_workspace_chapter_scene_query_only_loads_for_relevant_tabs(): void
@@ -374,15 +376,15 @@ class NovelWorkspaceTest extends TestCase
 
         $query = app(ChapterSceneQuery::class);
 
-        $this->assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, '', null));
+        static::assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, '', null));
 
         $editorChapters = $query->chaptersForWorkspace($this->novel, 'editor', null, 'all', null, '', null);
         $editorChapter = $editorChapters->sole();
         $editorScene = $editorChapter->scenes->sole();
-        $this->assertSame('A Quiet Clue', $editorScene->title);
+        static::assertSame('A Quiet Clue', $editorScene->title);
 
-        $this->assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
-        $this->assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
+        static::assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
+        static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
     }
 
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
@@ -407,7 +409,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
 
         $chapter = Chapter::query()->where('novel_id', $this->novel->id)->first();
-        $this->assertNotNull($chapter);
+        static::assertNotNull($chapter);
 
         // Verify scene was auto-created
         $this->assertDatabaseHas('scenes', [
@@ -429,12 +431,12 @@ class NovelWorkspaceTest extends TestCase
         $created = app(ChapterCreationAction::class)
             ->createWithInitialScene($this->novel, 'Chapter 2: The Discovery');
 
-        $this->assertSame('Chapter 2: The Discovery', $created['chapter']->title);
-        $this->assertSame(4, $created['chapter']->sort_order);
-        $this->assertSame('draft', $created['chapter']->status);
-        $this->assertSame('Scene 1', $created['scene']->title);
-        $this->assertSame(1, $created['scene']->sort_order);
-        $this->assertSame($created['chapter']->id, $created['scene']->chapter_id);
+        static::assertSame('Chapter 2: The Discovery', $created['chapter']->title);
+        static::assertSame(4, $created['chapter']->sort_order);
+        static::assertSame('draft', $created['chapter']->status);
+        static::assertSame('Scene 1', $created['scene']->title);
+        static::assertSame(1, $created['scene']->sort_order);
+        static::assertSame($created['chapter']->id, $created['scene']->chapter_id);
         $this->assertDatabaseHas('chapters', [
             'id' => $created['chapter']->id,
             'novel_id' => $this->novel->id,
@@ -492,9 +494,9 @@ class NovelWorkspaceTest extends TestCase
             [$newStoryline->id],
         );
 
-        $this->assertSame('Updated Scene', $updated->title);
-        $this->assertSame('Updated content', $updated->content);
-        $this->assertSame([$newStoryline->id], $updated->storylines()->pluck('storylines.id')->all());
+        static::assertSame('Updated Scene', $updated->title);
+        static::assertSame('Updated content', $updated->content);
+        static::assertSame([$newStoryline->id], $updated->storylines()->pluck('storylines.id')->all());
         $this->assertDatabaseHas('scenes', [
             'id' => $scene->id,
             'title' => 'Updated Scene',
@@ -528,17 +530,17 @@ class NovelWorkspaceTest extends TestCase
         $created = app(SceneCreationAction::class)
             ->create($chapter, 'Custom Scene');
 
-        $this->assertSame($chapter->id, $created->chapter_id);
-        $this->assertSame('Custom Scene', $created->title);
-        $this->assertSame(4, $created->sort_order);
-        $this->assertSame('idea', $created->status);
-        $this->assertSame(0, $created->word_count);
+        static::assertSame($chapter->id, $created->chapter_id);
+        static::assertSame('Custom Scene', $created->title);
+        static::assertSame(4, $created->sort_order);
+        static::assertSame('idea', $created->status);
+        static::assertSame(0, $created->word_count);
 
         $defaulted = app(SceneCreationAction::class)
             ->create($chapter, '   ');
 
-        $this->assertSame('Scene 5', $defaulted->title);
-        $this->assertSame(5, $defaulted->sort_order);
+        static::assertSame('Scene 5', $defaulted->title);
+        static::assertSame(5, $defaulted->sort_order);
         $this->assertDatabaseCount('scenes', 4);
     }
 
@@ -585,7 +587,7 @@ class NovelWorkspaceTest extends TestCase
             ->call('updateChapter');
 
         $chapter->refresh();
-        $this->assertEquals('Chapter 1: The Unmapped', $chapter->title);
+        static::assertSame('Chapter 1: The Unmapped', $chapter->title);
     }
 
     public function test_workspace_livewire_can_reorder_chapters(): void
@@ -611,8 +613,8 @@ class NovelWorkspaceTest extends TestCase
         $ch1->refresh();
         $ch2->refresh();
 
-        $this->assertEquals(2, $ch1->sort_order);
-        $this->assertEquals(1, $ch2->sort_order);
+        static::assertSame(2, $ch1->sort_order);
+        static::assertSame(1, $ch2->sort_order);
 
         // Test batch reordering array
         Livewire::actingAs($this->user)
@@ -622,8 +624,8 @@ class NovelWorkspaceTest extends TestCase
         $ch1->refresh();
         $ch2->refresh();
 
-        $this->assertEquals(1, $ch1->sort_order);
-        $this->assertEquals(2, $ch2->sort_order);
+        static::assertSame(1, $ch1->sort_order);
+        static::assertSame(2, $ch2->sort_order);
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -657,10 +659,10 @@ class NovelWorkspaceTest extends TestCase
             ->assertDispatched('content-saved');
 
         $scene->refresh();
-        $this->assertEquals('New rich draft text for the novel scene.', $scene->content);
-        $this->assertEquals('revised', $scene->status);
-        $this->assertEquals(4, $scene->importance);
-        $this->assertEquals(8, $scene->word_count);
+        static::assertSame('New rich draft text for the novel scene.', $scene->content);
+        static::assertSame('revised', $scene->status);
+        static::assertSame(4, $scene->importance);
+        static::assertSame(8, $scene->word_count);
     }
 
     public function test_chapter_content_remains_visible_and_independently_editable_when_scenes_exist(): void
@@ -692,8 +694,8 @@ class NovelWorkspaceTest extends TestCase
 
         $chapter->refresh();
         $scene->refresh();
-        $this->assertSame('Updated chapter-level manuscript.', $chapter->content);
-        $this->assertSame('Distinct scene-level manuscript.', $scene->content);
+        static::assertSame('Updated chapter-level manuscript.', $chapter->content);
+        static::assertSame('Distinct scene-level manuscript.', $scene->content);
     }
 
     public function test_creating_scene_flushes_pending_chapter_content_without_changing_existing_scenes(): void
@@ -722,8 +724,8 @@ class NovelWorkspaceTest extends TestCase
 
         $chapter->refresh();
         $existingScene->refresh();
-        $this->assertSame('Pending chapter text.', $chapter->content);
-        $this->assertSame('Existing scene text.', $existingScene->content);
+        static::assertSame('Pending chapter text.', $chapter->content);
+        static::assertSame('Existing scene text.', $existingScene->content);
         $this->assertDatabaseHas('scenes', [
             'chapter_id' => $chapter->id,
             'title' => 'Scene 2',
@@ -755,7 +757,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('editorContent', '');
 
         $scene->refresh();
-        $this->assertSame('Pending scene text.', $scene->content);
+        static::assertSame('Pending scene text.', $scene->content);
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $this->novel->id,
             'title' => 'Next Chapter',
@@ -831,8 +833,8 @@ class NovelWorkspaceTest extends TestCase
 
         $sceneA->refresh();
         $sceneB->refresh();
-        $this->assertSame('Saved before the newer selection', $sceneA->content);
-        $this->assertSame('Original B', $sceneB->content);
+        static::assertSame('Saved before the newer selection', $sceneA->content);
+        static::assertSame('Original B', $sceneB->content);
     }
 
     public function test_switching_scenes_saves_pending_dirty_content_automatically(): void
@@ -868,8 +870,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('editorContent', 'Initial text in B');
 
         $sceneA->refresh();
-        $this->assertEquals('Updated text in Scene A before switching', $sceneA->content);
-        $this->assertEquals(7, $sceneA->word_count);
+        static::assertSame('Updated text in Scene A before switching', $sceneA->content);
+        static::assertSame(7, $sceneA->word_count);
     }
 
     public function test_switching_chapters_saves_pending_scene_content_before_selection_changes(): void
@@ -904,7 +906,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('editorTitle', 'Chapter B');
 
         $sceneA->refresh();
-        $this->assertSame('Saved before changing chapter', $sceneA->content);
+        static::assertSame('Saved before changing chapter', $sceneA->content);
     }
 
     public function test_stale_editor_revision_cannot_save_after_selection_changes(): void
@@ -938,8 +940,8 @@ class NovelWorkspaceTest extends TestCase
 
         $sceneA->refresh();
         $sceneB->refresh();
-        $this->assertSame('Do not save', $sceneA->content);
-        $this->assertSame('Original B', $sceneB->content);
+        static::assertSame('Do not save', $sceneA->content);
+        static::assertSame('Original B', $sceneB->content);
     }
 
     public function test_deleted_scene_reference_reports_save_error(): void
@@ -1005,7 +1007,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasErrors(['editorPovCharacterId']);
 
         $scene->refresh();
-        $this->assertNull($scene->pov_character_id);
+        static::assertNull($scene->pov_character_id);
     }
 
     public function test_can_reorder_scenes_within_chapter_and_batch_reorder(): void
@@ -1036,8 +1038,8 @@ class NovelWorkspaceTest extends TestCase
         $scene1->refresh();
         $scene2->refresh();
 
-        $this->assertEquals(2, $scene1->sort_order);
-        $this->assertEquals(1, $scene2->sort_order);
+        static::assertSame(2, $scene1->sort_order);
+        static::assertSame(1, $scene2->sort_order);
 
         // Test batch reorder
         Livewire::actingAs($this->user)
@@ -1047,8 +1049,8 @@ class NovelWorkspaceTest extends TestCase
         $scene1->refresh();
         $scene2->refresh();
 
-        $this->assertEquals(1, $scene1->sort_order);
-        $this->assertEquals(2, $scene2->sort_order);
+        static::assertSame(1, $scene1->sort_order);
+        static::assertSame(2, $scene2->sort_order);
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -1083,8 +1085,8 @@ class NovelWorkspaceTest extends TestCase
             ->call('moveSceneToChapter', $scene->id, $ch2->id);
 
         $scene->refresh();
-        $this->assertEquals($ch2->id, $scene->chapter_id);
-        $this->assertEquals(1, $scene->sort_order);
+        static::assertEquals($ch2->id, $scene->chapter_id);
+        static::assertSame(1, $scene->sort_order);
     }
 
     public function test_corkboard_quick_edit_card_updates_scene_data(): void
@@ -1125,11 +1127,11 @@ class NovelWorkspaceTest extends TestCase
             ->call('saveQuickEditCard');
 
         $scene->refresh();
-        $this->assertEquals('Updated Index Card Title', $scene->title);
-        $this->assertEquals('New detailed synopsis for corkboard', $scene->summary);
-        $this->assertEquals('draft', $scene->status);
-        $this->assertEquals(3, $scene->importance);
-        $this->assertEquals($ch2->id, $scene->chapter_id);
+        static::assertSame('Updated Index Card Title', $scene->title);
+        static::assertSame('New detailed synopsis for corkboard', $scene->summary);
+        static::assertSame('draft', $scene->status);
+        static::assertSame(3, $scene->importance);
+        static::assertEquals($ch2->id, $scene->chapter_id);
     }
 
     public function test_quick_edit_requires_scene_and_destination_chapter_ids(): void
@@ -1193,7 +1195,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertDontSee('Searchable Key Scene');
 
         // Verify total records in DB remain completely unchanged
-        $this->assertEquals(2, $ch->scenes()->count());
+        static::assertSame(2, $ch->scenes()->count());
     }
 
     public function test_corkboard_organism_renders_cards_and_preserves_filters(): void
@@ -1383,17 +1385,17 @@ class NovelWorkspaceTest extends TestCase
         $exportService = app(ExportService::class);
 
         $markdown = $exportService->exportMarkdown($this->novel);
-        $this->assertStringContainsString('# The City Beneath Glass', $markdown);
-        $this->assertStringContainsString('## Chapter One', $markdown);
-        $this->assertStringContainsString('They met at the edge of the river.', $markdown);
+        static::assertStringContainsString('# The City Beneath Glass', $markdown);
+        static::assertStringContainsString('## Chapter One', $markdown);
+        static::assertStringContainsString('They met at the edge of the river.', $markdown);
 
         $html = $exportService->exportHtml($this->novel);
-        $this->assertStringContainsString('The City Beneath Glass</h1>', $html);
-        $this->assertStringContainsString('Chapter One', $html);
+        static::assertStringContainsString('The City Beneath Glass</h1>', $html);
+        static::assertStringContainsString('Chapter One', $html);
 
         $plain = $exportService->exportPlainText($this->novel);
-        $this->assertStringContainsString('The City Beneath Glass', $plain);
-        $this->assertStringContainsString('Chapter One', $plain);
+        static::assertStringContainsString('The City Beneath Glass', $plain);
+        static::assertStringContainsString('Chapter One', $plain);
     }
 
     public function test_workspace_import_export_tab_renders_controls_and_previews(): void
@@ -1461,7 +1463,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasErrors(['projectImportFile'])
             ->assertSee('Invalid JSON archive:');
 
-        $this->assertSame($chapterCount, Chapter::query()->where('novel_id', $this->novel->id)->count());
+        static::assertSame($chapterCount, Chapter::query()->where('novel_id', $this->novel->id)->count());
     }
 
     public function test_workspace_export_actions_preserve_download_contracts(): void
@@ -1531,8 +1533,8 @@ class NovelWorkspaceTest extends TestCase
         $importService = app(ImportService::class);
         $result = $importService->importContent($this->novel, $rawText);
 
-        $this->assertEquals(2, $result['chapters_created']);
-        $this->assertGreaterThanOrEqual(1, $result['scenes_created']);
+        static::assertSame(2, $result['chapters_created']);
+        static::assertGreaterThanOrEqual(1, $result['scenes_created']);
 
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $this->novel->id,
@@ -1621,7 +1623,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $this->novel->refresh();
-        $this->assertEquals('Original logline before switching', $this->novel->premise_one_sentence);
+        static::assertSame('Original logline before switching', $this->novel->premise_one_sentence);
     }
 
     public function test_editing_earlier_premise_stage_does_not_overwrite_downstream_stages(): void
@@ -1640,10 +1642,10 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $this->novel->refresh();
-        $this->assertEquals('Updated only the sentence hook', $this->novel->premise_one_sentence);
-        $this->assertEquals('Initial paragraph', $this->novel->premise_one_paragraph);
-        $this->assertEquals('Initial one-page synopsis', $this->novel->premise_one_page);
-        $this->assertEquals('Initial full breakdown', $this->novel->full_synopsis);
+        static::assertSame('Updated only the sentence hook', $this->novel->premise_one_sentence);
+        static::assertSame('Initial paragraph', $this->novel->premise_one_paragraph);
+        static::assertSame('Initial one-page synopsis', $this->novel->premise_one_page);
+        static::assertSame('Initial full breakdown', $this->novel->full_synopsis);
     }
 
     public function test_premise_updates_do_not_modify_existing_chapters_or_scenes(): void
@@ -1670,8 +1672,8 @@ class NovelWorkspaceTest extends TestCase
         $scene->refresh();
         $chapter->refresh();
 
-        $this->assertEquals('Untouched scene manuscript text.', $scene->content);
-        $this->assertEquals('Prologue', $chapter->title);
+        static::assertSame('Untouched scene manuscript text.', $scene->content);
+        static::assertSame('Prologue', $chapter->title);
     }
 
     public function test_unauthorized_user_cannot_access_or_update_novel_premise(): void
@@ -1699,7 +1701,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
 
         $character = Character::query()->where('name', 'Kaelen Drake')->first();
-        $this->assertNotNull($character);
+        static::assertNotNull($character);
 
         $this->assertDatabaseHas('novel_characters', [
             'novel_id' => $this->novel->id,
@@ -1740,9 +1742,9 @@ class NovelWorkspaceTest extends TestCase
             null,
             false,
         );
-        $this->assertCount(0, $inactiveData['characters']);
-        $this->assertCount(0, $inactiveData['characterPovScenes']);
-        $this->assertCount(0, $inactiveData['franchiseCharacters']);
+        static::assertCount(0, $inactiveData['characters']);
+        static::assertCount(0, $inactiveData['characterPovScenes']);
+        static::assertCount(0, $inactiveData['franchiseCharacters']);
 
         $characterData = app(CharacterWorkspaceQuery::class)->forWorkspace(
             $this->novel,
@@ -1752,10 +1754,10 @@ class NovelWorkspaceTest extends TestCase
             $character->id,
             false,
         );
-        $this->assertCount(1, $characterData['characters']);
-        $this->assertSame($character->id, $characterData['selectedCharacter']?->id);
-        $this->assertSame(1, (int) $characterData['characterPovSceneCounts']->get($character->id));
-        $this->assertSame($scene->id, $characterData['characterPovScenes']->first()?->id);
+        static::assertCount(1, $characterData['characters']);
+        static::assertSame($character->id, $characterData['selectedCharacter']?->id);
+        static::assertSame(1, (int) $characterData['characterPovSceneCounts']->get($character->id));
+        static::assertSame($scene->id, $characterData['characterPovScenes']->first()?->id);
 
         $fallbackData = app(CharacterWorkspaceQuery::class)->forWorkspace(
             $this->novel,
@@ -1765,9 +1767,9 @@ class NovelWorkspaceTest extends TestCase
             $character->id,
             false,
         );
-        $this->assertCount(0, $fallbackData['characters']);
-        $this->assertSame($character->id, $fallbackData['selectedCharacter']?->id);
-        $this->assertSame($scene->id, $fallbackData['characterPovScenes']->first()?->id);
+        static::assertCount(0, $fallbackData['characters']);
+        static::assertSame($character->id, $fallbackData['selectedCharacter']?->id);
+        static::assertSame($scene->id, $fallbackData['characterPovScenes']->first()?->id);
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -1849,13 +1851,13 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $character->refresh();
-        $this->assertEquals('Vespera Cordelia Quinn', $character->full_name);
-        $this->assertEquals('The Ash Star', $character->alias);
-        $this->assertEquals('Born during the Great Alignment.', $character->profile->bio);
-        $this->assertEquals('31', $character->profile->age);
+        static::assertSame('Vespera Cordelia Quinn', $character->full_name);
+        static::assertSame('The Ash Star', $character->alias);
+        static::assertSame('Born during the Great Alignment.', $character->profile->bio);
+        static::assertSame('31', $character->profile->age);
 
         $pivot = $this->novel->characters()->where('characters.id', $character->id)->first()?->pivot;
-        $this->assertEquals('Chief Astrologer', $pivot?->role);
+        static::assertSame('Chief Astrologer', $pivot?->role);
     }
 
     public function test_workspace_livewire_can_save_character_personality(): void
@@ -1889,9 +1891,9 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $character->refresh();
-        $this->assertNotNull($character->personality);
-        $this->assertEquals('Calculating, quiet, observant.', $character->personality->overview);
-        $this->assertEquals('Taps brass coin against knuckles when impatient.', $character->personality->mannerisms);
+        static::assertNotNull($character->personality);
+        static::assertSame('Calculating, quiet, observant.', $character->personality->overview);
+        static::assertSame('Taps brass coin against knuckles when impatient.', $character->personality->mannerisms);
     }
 
     public function test_workspace_livewire_can_manage_character_motivations(): void
@@ -2179,7 +2181,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $storyline->refresh();
-        $this->assertEquals('The Guild Coup', $storyline->title);
+        static::assertSame('The Guild Coup', $storyline->title);
     }
 
     public function test_workspace_livewire_can_create_and_manage_settings(): void
@@ -2200,7 +2202,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
 
         $setting = Setting::query()->where('name', 'Solas Archipelago')->first();
-        $this->assertNotNull($setting);
+        static::assertNotNull($setting);
 
         // Verify linked to novel
         $this->assertDatabaseHas('novel_settings', [
@@ -2260,7 +2262,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $setting->refresh();
-        $this->assertEquals('The Solas Archipelago Realm', $setting->name);
+        static::assertSame('The Solas Archipelago Realm', $setting->name);
 
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -2460,11 +2462,11 @@ class NovelWorkspaceTest extends TestCase
             'asc',
         );
 
-        $this->assertCount(0, $data['timelines']);
-        $this->assertNull($data['selectedTimeline']);
-        $this->assertCount(0, $data['timelineEvents']);
-        $this->assertCount(0, $data['franchiseEvents']);
-        $this->assertNull($data['selectedTimelineId']);
+        static::assertCount(0, $data['timelines']);
+        static::assertNull($data['selectedTimeline']);
+        static::assertCount(0, $data['timelineEvents']);
+        static::assertCount(0, $data['franchiseEvents']);
+        static::assertNull($data['selectedTimelineId']);
     }
 
     public function test_timeline_query_preserves_scope_search_and_sort_behavior(): void
@@ -2505,13 +2507,13 @@ class NovelWorkspaceTest extends TestCase
             'desc',
         );
 
-        $this->assertCount(1, $novelData['timelines']);
-        $this->assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
-        $this->assertSame($novelTimeline->id, $novelData['selectedTimeline']?->id);
-        $this->assertCount(1, $novelData['timelineEvents']);
-        $this->assertCount(1, $novelData['franchiseEvents']);
-        $this->assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()?->id);
-        $this->assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()?->id);
+        static::assertCount(1, $novelData['timelines']);
+        static::assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
+        static::assertSame($novelTimeline->id, $novelData['selectedTimeline']?->id);
+        static::assertCount(1, $novelData['timelineEvents']);
+        static::assertCount(1, $novelData['franchiseEvents']);
+        static::assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()?->id);
+        static::assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()?->id);
 
         $franchiseData = app(TimelineQuery::class)->forWorkspace(
             $this->novel,
@@ -2523,9 +2525,9 @@ class NovelWorkspaceTest extends TestCase
             'asc',
         );
 
-        $this->assertCount(1, $franchiseData['timelines']);
-        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimelineId']);
-        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']?->id);
+        static::assertCount(1, $franchiseData['timelines']);
+        static::assertSame($franchiseTimeline->id, $franchiseData['selectedTimelineId']);
+        static::assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']?->id);
     }
 
     public function test_timeline_event_creation_and_scene_linking(): void
@@ -2600,7 +2602,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
 
         $scene->refresh();
-        $this->assertEquals($event->id, $scene->event_id);
+        static::assertEquals($event->id, $scene->event_id);
     }
 
     public function test_timeline_event_scene_options_are_loaded_when_modal_opens(): void
@@ -2689,14 +2691,14 @@ class NovelWorkspaceTest extends TestCase
         $te2->refresh();
         $te1->refresh();
 
-        $this->assertEquals(1, $te2->sort_order);
-        $this->assertEquals(2, $te1->sort_order);
+        static::assertSame(1, $te2->sort_order);
+        static::assertSame(2, $te1->sort_order);
 
         // Verify that scene reading order in the chapter was completely untouched
         $scene1->refresh();
         $scene2->refresh();
-        $this->assertEquals(1, $scene1->sort_order);
-        $this->assertEquals(2, $scene2->sort_order);
+        static::assertSame(1, $scene1->sort_order);
+        static::assertSame(2, $scene2->sort_order);
     }
 
     public function test_editor_can_link_and_persist_historical_event_to_scene(): void
@@ -2728,7 +2730,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $scene->refresh();
-        $this->assertEquals($event->id, $scene->event_id);
+        static::assertEquals($event->id, $scene->event_id);
     }
 
     public function test_unauthorized_user_cannot_modify_or_delete_another_users_timeline(): void
@@ -3127,7 +3129,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', 'Storyline created.');
 
         $storyline = Storyline::query()->where('title', 'Rebellion in the Core')->first();
-        $this->assertNotNull($storyline);
+        static::assertNotNull($storyline);
 
         $component
             ->call('editStoryline', $storyline->id)
@@ -3241,8 +3243,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertNotDispatched('content-saved');
 
         $scene->refresh();
-        $this->assertSame('Draft in progress...', $scene->content);
-        $this->assertSame(3, $scene->word_count);
+        static::assertSame('Draft in progress...', $scene->content);
+        static::assertSame(3, $scene->word_count);
     }
 
     public function test_editor_stale_revision_rejected_during_autosave(): void
@@ -3271,7 +3273,7 @@ class NovelWorkspaceTest extends TestCase
             ->call('autoSaveEditor', $staleRevision);
 
         $scene->refresh();
-        $this->assertSame('Base text', $scene->content);
+        static::assertSame('Base text', $scene->content);
     }
 
     public function test_editor_distraction_free_mode_renders_live_save_status_indicator(): void
@@ -3565,7 +3567,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertDispatched('toast', message: "Chapter 'Announced Act I' created successfully.", type: 'success');
 
         $chapter = Chapter::query()->where('title', 'Announced Act I')->first();
-        $this->assertNotNull($chapter);
+        static::assertNotNull($chapter);
 
         // 2. Chapter rename announcement
         $component
@@ -3587,7 +3589,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', "Scene 'Announced Opening' created.");
 
         $scene = Scene::query()->where('title', 'Announced Opening')->first();
-        $this->assertNotNull($scene);
+        static::assertNotNull($scene);
 
         // 4. Scene and chapter reordering announcements
         $component
@@ -3629,7 +3631,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', "Character 'Announced Protagonist' created.");
 
         $character = Character::query()->where('name', 'Announced Protagonist')->first();
-        $this->assertNotNull($character);
+        static::assertNotNull($character);
 
         $component
             ->call('detachCharacter', $character->id)
@@ -3646,7 +3648,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', 'New encyclopedic entity recorded.');
 
         $culture = Culture::query()->where('name', 'Solar Nomads')->first();
-        $this->assertNotNull($culture);
+        static::assertNotNull($culture);
 
         $component
             ->call('deleteWorldEntity', 'culture', $culture->id)
@@ -3666,7 +3668,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', "Timeline 'Announced Chronicle' created.");
 
         $timeline = Timeline::query()->where('name', 'Announced Chronicle')->first();
-        $this->assertNotNull($timeline);
+        static::assertNotNull($timeline);
 
         $component
             ->call('selectTimeline', $timeline->id)
@@ -3682,7 +3684,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveNotification', "Event 'The Great Convergence' added to chronology.");
 
         $timelineEvent = $timeline->events()->first();
-        $this->assertNotNull($timelineEvent);
+        static::assertNotNull($timelineEvent);
 
         $component
             ->call('deleteTimelineEvent', $timelineEvent->id)

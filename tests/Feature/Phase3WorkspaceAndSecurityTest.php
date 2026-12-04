@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
@@ -44,7 +46,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
 
         $response->assertRedirect(route('login'));
         Notification::assertSentTo($user, ResetPassword::class);
-        $this->assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()?->password));
+        static::assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()?->password));
     }
 
     public function test_password_recovery_validates_the_email_address(): void
@@ -176,7 +178,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             ->call('saveEditor')
             ->assertHasNoErrors();
 
-        $this->assertEquals('Updated Scene Title', $scene->fresh()->title);
+        static::assertSame('Updated Scene Title', $scene->fresh()->title);
 
         Livewire::actingAs($user)
             ->test(Workspace::class, ['novel' => $novel])
@@ -221,7 +223,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             ->call('saveCharacterIdentity')
             ->assertHasNoErrors();
 
-        $this->assertEquals('Kaelen Swift', $character->fresh()->name);
+        static::assertSame('Kaelen Swift', $character->fresh()->name);
 
         // Detach character from novel
         Livewire::actingAs($user)
@@ -471,7 +473,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             $createRejected = true;
         }
 
-        $this->assertTrue($createRejected);
+        static::assertTrue($createRejected);
         $this->assertDatabaseMissing('settings', [
             'franchise_id' => $franchise->id,
             'name' => 'New Setting',
@@ -491,8 +493,8 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             $updateRejected = true;
         }
 
-        $this->assertTrue($updateRejected);
-        $this->assertNull($setting->fresh()->parent_id);
+        static::assertTrue($updateRejected);
+        static::assertNull($setting->fresh()->parent_id);
     }
 
     public function test_timeline_event_cannot_reference_another_franchises_scene_or_storyline(): void
@@ -563,7 +565,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
                 $rejected = true;
             }
 
-            $this->assertTrue($rejected);
+            static::assertTrue($rejected);
         }
 
         $this->assertDatabaseMissing('events', [

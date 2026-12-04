@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Features\Novels\Workspace\Services;
 
 use App\Enums\NovelType;
@@ -35,7 +37,7 @@ class ExportService
         if (! empty($options['scene_ids']) && \is_array($options['scene_ids'])) {
             foreach ($chapters as $chapter) {
                 $filteredScenes = $chapter->scenes->filter(
-                    static fn ($s) => \in_array($s->id, $options['scene_ids']),
+                    static fn ($s) => \in_array($s->id, $options['scene_ids'], strict: true),
                 );
                 $chapter->setRelation('scenes', $filteredScenes);
             }

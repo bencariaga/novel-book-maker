@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Features\Novels\Workspace\Actions\WorkspaceImportExportAction;
@@ -103,31 +105,31 @@ class ImportExportTest extends TestCase
             'include_scene_titles' => true,
         ]);
 
-        $this->assertStringContainsString('# Starlight Odyssey', $md);
-        $this->assertStringContainsString('## Chapter 1: Departure', $md);
-        $this->assertStringContainsString('### The Shipyard', $md);
-        $this->assertStringContainsString('Engines humming in the quiet bay.', $md);
-        $this->assertStringContainsString('## Chapter 2: Deep Void', $md);
+        static::assertStringContainsString('# Starlight Odyssey', $md);
+        static::assertStringContainsString('## Chapter 1: Departure', $md);
+        static::assertStringContainsString('### The Shipyard', $md);
+        static::assertStringContainsString('Engines humming in the quiet bay.', $md);
+        static::assertStringContainsString('## Chapter 2: Deep Void', $md);
 
         // 2. Filtered chapters (only ch2)
         $filteredMd = $exportService->exportMarkdown($this->novel, [
             'chapter_ids' => [$ch2->id],
         ]);
-        $this->assertStringNotContainsString('Departure', $filteredMd);
-        $this->assertStringContainsString('Deep Void', $filteredMd);
+        static::assertStringNotContainsString('Departure', $filteredMd);
+        static::assertStringContainsString('Deep Void', $filteredMd);
 
         // 3. Plain text
         $plain = $exportService->exportPlainText($this->novel, ['include_numbering' => true]);
-        $this->assertStringContainsString('Chapter 1: Departure', $plain);
-        $this->assertStringContainsString('Engines humming in the quiet bay.', $plain);
+        static::assertStringContainsString('Chapter 1: Departure', $plain);
+        static::assertStringContainsString('Engines humming in the quiet bay.', $plain);
 
         // 4. HTML
         $html = $exportService->exportHtml($this->novel, ['include_numbering' => true]);
-        $this->assertStringContainsString('Chapter 1: Departure</h2>', $html);
+        static::assertStringContainsString('Chapter 1: Departure</h2>', $html);
 
         // 5. DOCX Word XML
         $docx = $exportService->exportDocx($this->novel, ['include_numbering' => true]);
-        $this->assertStringContainsString('Chapter 1: Departure', $docx);
+        static::assertStringContainsString('Chapter 1: Departure', $docx);
     }
 
     public function test_manuscript_import_preview_and_commit(): void
@@ -147,9 +149,9 @@ class ImportExportTest extends TestCase
 
         // Preview without DB write
         $preview = $importService->previewContent($rawText, 'manuscript.txt');
-        $this->assertEquals('manuscript.txt', $preview['filename']);
-        $this->assertEquals(2, $preview['chapter_count']);
-        $this->assertGreaterThanOrEqual(2, $preview['scene_count']);
+        static::assertSame('manuscript.txt', $preview['filename']);
+        static::assertSame(2, $preview['chapter_count']);
+        static::assertGreaterThanOrEqual(2, $preview['scene_count']);
         $this->assertDatabaseMissing('chapters', ['title' => 'Chapter One: The Awakening']);
 
         // Livewire UI action - Analyze and preview
@@ -160,8 +162,8 @@ class ImportExportTest extends TestCase
             ->call('analyzeManuscriptFile')
             ->assertHasNoErrors();
 
-        $this->assertNotNull($component->get('manuscriptPreview'));
-        $this->assertEquals(2, $component->get('manuscriptPreview')['chapter_count']);
+        static::assertNotNull($component->get('manuscriptPreview'));
+        static::assertSame(2, $component->get('manuscriptPreview')['chapter_count']);
 
         $component
             ->set('importMode', 'invalid')
@@ -352,15 +354,15 @@ class ImportExportTest extends TestCase
         // 1. Export project JSON
         $exportService = app(ExportService::class);
         $projectJson = $exportService->exportProjectJson($this->novel);
-        $this->assertJson($projectJson);
+        static::assertJson($projectJson);
 
         $data = json_decode($projectJson, true);
-        $this->assertEquals('1.0', $data['format_version']);
-        $this->assertEquals('Starlight Odyssey', $data['novel']['title']);
-        $this->assertCount(1, $data['chapters']);
-        $this->assertCount(1, $data['characters']);
-        $this->assertCount(1, $data['storylines']);
-        $this->assertCount(1, $data['timelines']);
+        static::assertSame('1.0', $data['format_version']);
+        static::assertSame('Starlight Odyssey', $data['novel']['title']);
+        static::assertCount(1, $data['chapters']);
+        static::assertCount(1, $data['characters']);
+        static::assertCount(1, $data['storylines']);
+        static::assertCount(1, $data['timelines']);
 
         // 2. Validate and Restore into a fresh novel
         $targetNovel = Novel::create([
@@ -372,13 +374,13 @@ class ImportExportTest extends TestCase
 
         $importService = app(ImportService::class);
         $validation = $importService->validateProjectJson($projectJson);
-        $this->assertTrue($validation['valid']);
-        $this->assertEquals(1, $validation['chapter_count']);
-        $this->assertEquals(1, $validation['scene_count']);
+        static::assertTrue($validation['valid']);
+        static::assertSame(1, $validation['chapter_count']);
+        static::assertSame(1, $validation['scene_count']);
 
         $result = $importService->importProject($targetNovel, $validation['data'], ['mode' => 'merge']);
-        $this->assertEquals(1, $result['chapters_imported']);
-        $this->assertEquals(1, $result['scenes_imported']);
+        static::assertSame(1, $result['chapters_imported']);
+        static::assertSame(1, $result['scenes_imported']);
 
         // Verify restored novel has chapters and scenes
         $this->assertDatabaseHas('chapters', [
@@ -402,11 +404,11 @@ class ImportExportTest extends TestCase
         $restoredScene = Scene::query()
             ->whereHas('chapter', static fn ($q) => $q->where('novel_id', $targetNovel->id))
             ->first();
-        $this->assertNotNull($restoredScene);
-        $this->assertEquals('Red Alert', $restoredScene->title);
-        $this->assertEquals($char->id, $restoredScene->pov_character_id);
-        $this->assertEquals($setting->id, $restoredScene->setting_id);
-        $this->assertEquals($event->id, $restoredScene->event_id);
+        static::assertNotNull($restoredScene);
+        static::assertSame('Red Alert', $restoredScene->title);
+        static::assertEquals($char->id, $restoredScene->pov_character_id);
+        static::assertEquals($setting->id, $restoredScene->setting_id);
+        static::assertEquals($event->id, $restoredScene->event_id);
     }
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
@@ -499,9 +501,9 @@ class ImportExportTest extends TestCase
         ] as $projectData) {
             try {
                 $importService->importProject($standaloneNovel, $projectData);
-                $this->fail('Expected importing franchise worldbuilding without a franchise to fail.');
+                static::fail('Expected importing franchise worldbuilding without a franchise to fail.');
             } catch (\InvalidArgumentException $exception) {
-                $this->assertStringContainsString('without an associated franchise', $exception->getMessage());
+                static::assertStringContainsString('without an associated franchise', $exception->getMessage());
             }
         }
 
@@ -538,8 +540,8 @@ class ImportExportTest extends TestCase
 
             $validation = $importService->validateProjectJson(json_encode($archive, JSON_THROW_ON_ERROR));
 
-            $this->assertFalse($validation['valid']);
-            $this->assertStringContainsString('Malformed project data:', $validation['error']);
+            static::assertFalse($validation['valid']);
+            static::assertStringContainsString('Malformed project data:', $validation['error']);
         }
     }
 
@@ -558,9 +560,9 @@ class ImportExportTest extends TestCase
                 ['chapters' => 'not-a-list'],
                 ['mode' => 'replace'],
             );
-            $this->fail('Expected malformed project data to be rejected.');
+            static::fail('Expected malformed project data to be rejected.');
         } catch (\InvalidArgumentException $exception) {
-            $this->assertStringContainsString('Malformed project data:', $exception->getMessage());
+            static::assertStringContainsString('Malformed project data:', $exception->getMessage());
         }
 
         $this->assertDatabaseHas('chapters', [
@@ -677,6 +679,6 @@ class ImportExportTest extends TestCase
             ->whereNull('deleted_at')
             ->count();
 
-        $this->assertSame(0, $remainingChapters);
+        static::assertSame(0, $remainingChapters);
     }
 }
