@@ -30,14 +30,23 @@ class ChapterSceneMutationAction
     public function moveChapter(Novel $novel, int $chapterId, string $direction): void
     {
         $chapters = $novel->chapters()->whereNull('parent_id')->orderBy('sort_order')->get();
-        $index = $chapters->search(fn (Chapter $chapter) => $chapter->id === $chapterId);
+        $position = 0;
+        $chapter = null;
+        foreach ($chapters as $candidate) {
+            if ($candidate->id === $chapterId) {
+                $chapter = $candidate;
+                break;
+            }
+            $position++;
+        }
 
-        if ($index === false) {
+        if ($chapter === null) {
             return;
         }
 
-        $chapter = $chapters[$index];
-        $target = $direction === 'up' ? ($chapters[$index - 1] ?? null) : ($chapters[$index + 1] ?? null);
+        $target = $direction === 'up'
+            ? ($chapters[$position - 1] ?? null)
+            : ($chapters[$position + 1] ?? null);
 
         if (!$target) {
             return;
@@ -51,6 +60,9 @@ class ChapterSceneMutationAction
         });
     }
 
+    /**
+     * @param list<int> $orderedIds
+     */
     public function reorderChapters(Novel $novel, array $orderedIds): void
     {
         $chapters = $novel->chapters()->whereNull('parent_id')->get()->keyBy('id');
@@ -70,18 +82,28 @@ class ChapterSceneMutationAction
             ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
             ->find($sceneId);
 
-        if (!$scene || !$scene->chapter) {
+        if (!$scene) {
             return;
         }
 
         $scenes = $scene->chapter->scenes()->orderBy('sort_order')->get();
-        $index = $scenes->search(fn (Scene $item) => $item->id === $scene->id);
+        $position = 0;
+        $sceneFound = false;
+        foreach ($scenes as $candidate) {
+            if ($candidate->id === $scene->id) {
+                $sceneFound = true;
+                break;
+            }
+            $position++;
+        }
 
-        if ($index === false) {
+        if (!$sceneFound) {
             return;
         }
 
-        $target = $direction === 'up' ? ($scenes[$index - 1] ?? null) : ($scenes[$index + 1] ?? null);
+        $target = $direction === 'up'
+            ? ($scenes[$position - 1] ?? null)
+            : ($scenes[$position + 1] ?? null);
 
         if (!$target) {
             return;
@@ -95,6 +117,9 @@ class ChapterSceneMutationAction
         });
     }
 
+    /**
+     * @param list<int> $orderedIds
+     */
     public function reorderScenes(Novel $novel, int $chapterId, array $orderedIds): void
     {
         $chapter = Chapter::where('novel_id', $novel->id)->find($chapterId);

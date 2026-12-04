@@ -24,6 +24,7 @@ use App\Models\Setting;
 use App\Models\Timeline;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -928,7 +929,10 @@ class Workspace extends Component
     public function reorderChapters(array $orderedIds): void
     {
         $this->authorize('update', $this->novel);
-        app(ChapterSceneMutationAction::class)->reorderChapters($this->novel, $orderedIds);
+        app(ChapterSceneMutationAction::class)->reorderChapters(
+            $this->novel,
+            $this->validatedOrderedIds($orderedIds),
+        );
     }
 
     public function createScene(?int $chapterId = null, ?int $expectedRevision = null): void
@@ -975,7 +979,30 @@ class Workspace extends Component
     public function reorderScenes(int $chapterId, array $orderedIds): void
     {
         $this->authorize('update', $this->novel);
-        app(ChapterSceneMutationAction::class)->reorderScenes($this->novel, $chapterId, $orderedIds);
+        app(ChapterSceneMutationAction::class)->reorderScenes(
+            $this->novel,
+            $chapterId,
+            $this->validatedOrderedIds($orderedIds),
+        );
+    }
+
+    /**
+     * @param array<array-key, mixed> $orderedIds
+     * @return list<int>
+     */
+    private function validatedOrderedIds(array $orderedIds): array
+    {
+        $orderedIds = \array_values($orderedIds);
+
+        Validator::make(
+            ['orderedIds' => $orderedIds],
+            [
+                'orderedIds' => ['array', 'list'],
+                'orderedIds.*' => ['required', 'integer', 'min:1'],
+            ],
+        )->validate();
+
+        return \array_map(static fn ($id): int => (int) $id, $orderedIds);
     }
 
     public function moveSceneToChapter(int $sceneId, int $newChapterId, ?int $targetOrder = null): void

@@ -375,9 +375,9 @@ class NovelWorkspaceTest extends TestCase
         $this->assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, '', null));
 
         $editorChapters = $query->chaptersForWorkspace($this->novel, 'editor', null, 'all', null, '', null);
-        $this->assertCount(1, $editorChapters);
-        $this->assertCount(1, $editorChapters->first()->scenes);
-        $this->assertSame('A Quiet Clue', $editorChapters->first()->scenes->first()->title);
+        $editorChapter = $editorChapters->sole();
+        $editorScene = $editorChapter->scenes->sole();
+        $this->assertSame('A Quiet Clue', $editorScene->title);
 
         $this->assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
         $this->assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
@@ -614,13 +614,18 @@ class NovelWorkspaceTest extends TestCase
         // Test batch reordering array
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('reorderChapters', [$ch1->id, $ch2->id]);
+            ->call('reorderChapters', ['first' => $ch1->id, 'second' => $ch2->id]);
 
         $ch1->refresh();
         $ch2->refresh();
 
         $this->assertEquals(1, $ch1->sort_order);
         $this->assertEquals(2, $ch2->sort_order);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('reorderChapters', [['not-an-id']])
+            ->assertHasErrors(['orderedIds.0' => 'integer']);
     }
 
     public function test_workspace_livewire_can_save_editor_content(): void
@@ -1032,13 +1037,18 @@ class NovelWorkspaceTest extends TestCase
         // Test batch reorder
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('reorderScenes', $chapter->id, [$scene1->id, $scene2->id]);
+            ->call('reorderScenes', $chapter->id, ['first' => $scene1->id, 'second' => $scene2->id]);
 
         $scene1->refresh();
         $scene2->refresh();
 
         $this->assertEquals(1, $scene1->sort_order);
         $this->assertEquals(2, $scene2->sort_order);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('reorderScenes', $chapter->id, [['not-an-id']])
+            ->assertHasErrors(['orderedIds.0' => 'integer']);
     }
 
     public function test_can_move_scene_across_chapters(): void

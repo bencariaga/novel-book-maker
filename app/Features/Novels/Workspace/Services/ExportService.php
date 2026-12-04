@@ -3,14 +3,19 @@
 namespace App\Features\Novels\Workspace\Services;
 
 use App\Enums\NovelType;
+use App\Models\Chapter;
 use App\Models\Novel;
+use Illuminate\Database\Eloquent\Collection;
 
 class ExportService
 {
     /**
      * Filter chapters and scenes according to user options.
+     *
+     * @param  array<array-key, mixed>  $options
+     * @return Collection<int, Chapter>
      */
-    protected function getFilteredChapters(Novel $novel, array $options = [])
+    protected function getFilteredChapters(Novel $novel, array $options = []): Collection
     {
         $chapterQuery = $novel->chapters()
             ->whereNull('parent_id')
@@ -88,7 +93,7 @@ class ExportService
 
             // Child sub-chapters/scenes if structured as tree
             foreach ($chapter->children as $child) {
-                $output .= '### ' . ($child->title ?? 'Scene') . "\n\n";
+                $output .= '### ' . $child->title . "\n\n";
                 if ($child->content) {
                     $output .= trim($child->content) . "\n\n";
                 }
@@ -172,7 +177,7 @@ class ExportService
             }
 
             foreach ($chapter->children as $child) {
-                $childTitle = e($child->title ?? 'Scene');
+                $childTitle = e($child->title);
                 $body .= "  <h3 style='font-size: 1.3rem; margin-top: 1.5rem;'>{$childTitle}</h3>\n";
                 if ($child->content) {
                     $body .= "  <div style='line-height: 1.8; margin-top: 0.75rem;'>"

@@ -25,8 +25,9 @@ class ImportService
     public function previewContent(string $rawText, string $filename = ''): array
     {
         $lines = preg_split('/\r\n|\r|\n/', $rawText) ?: [];
+        /** @var list<array{number: int, title: string, scenes: list<array<string, mixed>>}> $chapters */
         $chapters = [];
-        /** @var array<string,mixed>|null $currentChapter */
+        /** @var array{number: int, title: string, scenes: list<array<string, mixed>>}|null $currentChapter */
         $currentChapter = null;
         /** @var array<string,mixed>|null $currentScene */
         $currentScene = null;
@@ -49,9 +50,10 @@ class ImportService
             $trimmed = trim($line);
 
             // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
-            if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+            $matches = [];
+            if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches) === 1) {
                 $chapterTitle = trim($matches[1]);
-            } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+            } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches) === 1) {
                 $chapterTitle = trim($matches[1]);
             } else {
                 $chapterTitle = null;
@@ -79,7 +81,8 @@ class ImportService
             }
 
             // Level 3 heading or scene break (* * * or ---) -> New Scene
-            if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+            $matches = [];
+            if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches) === 1) {
                 $sceneTitle = trim($matches[1]);
             } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                 $sceneTitle = null;
@@ -222,9 +225,10 @@ class ImportService
                 $trimmed = trim($line);
 
                 // Level 1 or 2 markdown heading or "Chapter X" detected -> New Chapter
-                if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches)) {
+                $matches = [];
+                if (preg_match('/^#{1,2}\s+(.+)$/', $trimmed, $matches) === 1) {
                     $chapterTitle = trim($matches[1]);
-                } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches)) {
+                } elseif (preg_match('/^(Chapter\s+[0-9IVXLCDM]+[:\s\-]*.*)$/i', $trimmed, $matches) === 1) {
                     $chapterTitle = trim($matches[1]);
                 } else {
                     $chapterTitle = null;
@@ -250,7 +254,8 @@ class ImportService
                 }
 
                 // Level 3 heading or scene break (* * * or ---) -> New Scene
-                if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches)) {
+                $matches = [];
+                if (preg_match('/^#{3}\s+(.+)$/', $trimmed, $matches) === 1) {
                     $sceneTitle = trim($matches[1]);
                 } elseif (preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                     $sceneTitle = null;

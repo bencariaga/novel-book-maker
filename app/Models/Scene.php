@@ -24,6 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $target_words
  * @property int|null $word_count
  * @property int $sort_order
+ * @property-read Chapter $chapter
+ * @property-read Character|null $povCharacter
+ * @property-read Setting|null $setting
+ * @property-read Event|null $event
  * @property-read Collection<int, Storyline> $storylines
  */
 class Scene extends Model
@@ -32,9 +36,6 @@ class Scene extends Model
 
     protected $guarded = [];
 
-    /**
-     * @return BelongsTo<Chapter, $this>
-     */
     /**
      * @return BelongsTo<Chapter, $this>
      */
