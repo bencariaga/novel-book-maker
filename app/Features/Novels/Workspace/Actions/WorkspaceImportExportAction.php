@@ -5,8 +5,9 @@ namespace App\Features\Novels\Workspace\Actions;
 use App\Features\Novels\Workspace\Services\ExportService;
 use App\Features\Novels\Workspace\Services\ImportService;
 use App\Models\Novel;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WorkspaceImportExportAction
@@ -21,9 +22,9 @@ class WorkspaceImportExportAction
      *
      * @return array<string, mixed>
      */
-    public function previewManuscriptFile(TemporaryUploadedFile $file): array
+    public function previewManuscriptFile(UploadedFile $file): array
     {
-        $content = (string) file_get_contents($file->getRealPath());
+        $content = $this->readUploadedFileContents($file);
         $filename = $file->getClientOriginalName();
 
         return $this->previewManuscript($content, $filename);
@@ -34,9 +35,9 @@ class WorkspaceImportExportAction
      *
      * @return array<string, int>
      */
-    public function commitManuscriptFile(Novel $novel, TemporaryUploadedFile $file, string $mode): array
+    public function commitManuscriptFile(Novel $novel, UploadedFile $file, string $mode): array
     {
-        $content = (string) file_get_contents($file->getRealPath());
+        $content = $this->readUploadedFileContents($file);
 
         return $this->commitManuscript($novel, $content, $mode);
     }
@@ -46,9 +47,9 @@ class WorkspaceImportExportAction
      *
      * @return array<string, mixed>
      */
-    public function validateProjectFile(TemporaryUploadedFile $file): array
+    public function validateProjectFile(UploadedFile $file): array
     {
-        $content = (string) file_get_contents($file->getRealPath());
+        $content = $this->readUploadedFileContents($file);
 
         return $this->validateProject($content);
     }
@@ -126,7 +127,7 @@ class WorkspaceImportExportAction
     }
 
     /**
-     * @param  array<string, mixed>  $projectData
+     * @param  array<array-key, mixed>  $projectData
      * @return array<string, int>
      */
     public function commitProject(Novel $novel, array $projectData, string $mode): array
@@ -150,5 +151,22 @@ class WorkspaceImportExportAction
             'docx' => $this->exportService->exportDocx($novel, $options),
             default => $this->exportService->exportMarkdown($novel, $options),
         };
+    }
+
+    private function readUploadedFileContents(UploadedFile $file): string
+    {
+        $path = $file->getRealPath();
+
+        if (! \is_string($path)) {
+            throw new RuntimeException('Unable to access the uploaded file.');
+        }
+
+        $content = file_get_contents($path);
+
+        if ($content === false) {
+            throw new RuntimeException('Unable to read the uploaded file.');
+        }
+
+        return $content;
     }
 }

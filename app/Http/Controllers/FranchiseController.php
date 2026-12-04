@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Franchise;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,11 @@ final class FranchiseController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:4000'],
@@ -22,12 +28,11 @@ final class FranchiseController extends Controller
         $baseSlug = Str::slug($validated['name']) ?: 'franchise';
         $slug = $baseSlug;
         $counter = 2;
-        while (Franchise::query()->withTrashed()->where('user_id', auth()->id())->where('slug', $slug)->exists()) {
+        while (Franchise::query()->withTrashed()->where('user_id', $user->id)->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
         }
 
-        $franchise = DB::transaction(static fn () => auth()
-            ->user()
+        $franchise = DB::transaction(static fn () => $user
             ->franchises()
             ->create([
                 'name' => $validated['name'],
@@ -46,10 +51,14 @@ final class FranchiseController extends Controller
         return redirect()->route('franchises.index')->with('success', 'Franchise archived.');
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $franchises = auth()
-            ->user()
+        $user = $request->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        $franchises = $user
             ->franchises()
             ->withCount('novels')
             ->latest()

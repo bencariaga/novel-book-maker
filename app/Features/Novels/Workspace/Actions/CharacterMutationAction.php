@@ -16,7 +16,7 @@ class CharacterMutationAction
         }
 
         return DB::transaction(static function () use ($novel, $attributes) {
-            $character = Character::create([
+            $character = Character::query()->create([
                 'franchise_id' => $novel->franchise_id,
                 'name' => $attributes['name'],
                 'summary' => $attributes['summary'],

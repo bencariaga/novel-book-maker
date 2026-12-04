@@ -52,8 +52,8 @@ class NovelWorkspaceTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
-        $this->otherUser = User::factory()->create();
+        $this->user = User::factory()->createOne();
+        $this->otherUser = User::factory()->createOne();
 
         $this->franchise = Franchise::create([
             'user_id' => $this->user->getKey(),
@@ -1132,6 +1132,31 @@ class NovelWorkspaceTest extends TestCase
         $this->assertEquals($ch2->id, $scene->chapter_id);
     }
 
+    public function test_quick_edit_requires_scene_and_destination_chapter_ids(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'slug' => 'ch-1',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Original scene',
+            'sort_order' => 1,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('quickEditTitle', 'Changed scene')
+            ->set('quickEditSceneId', null)
+            ->set('quickEditChapterId', null)
+            ->call('saveQuickEditCard')
+            ->assertHasErrors(['quickEditSceneId', 'quickEditChapterId']);
+
+        static::assertSame('Original scene', $scene->fresh()->title);
+    }
+
     public function test_corkboard_and_outline_filters_do_not_mutate_data(): void
     {
         $ch = Chapter::create([
@@ -1558,10 +1583,18 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         $this->novel->refresh();
-        $this->assertStringContainsString('apprentice cartographer', $this->novel->premise_one_sentence);
-        $this->assertStringContainsString('dangerous ocean voyage', $this->novel->premise_one_paragraph);
-        $this->assertStringContainsString('one-page synopsis', $this->novel->premise_one_page);
-        $this->assertStringContainsString('Exhaustive master plot', $this->novel->full_synopsis);
+        $premiseOneSentence = $this->novel->premise_one_sentence;
+        $premiseOneParagraph = $this->novel->premise_one_paragraph;
+        $premiseOnePage = $this->novel->premise_one_page;
+        $fullSynopsis = $this->novel->full_synopsis;
+        static::assertNotNull($premiseOneSentence);
+        static::assertNotNull($premiseOneParagraph);
+        static::assertNotNull($premiseOnePage);
+        static::assertNotNull($fullSynopsis);
+        static::assertStringContainsString('apprentice cartographer', $premiseOneSentence);
+        static::assertStringContainsString('dangerous ocean voyage', $premiseOneParagraph);
+        static::assertStringContainsString('one-page synopsis', $premiseOnePage);
+        static::assertStringContainsString('Exhaustive master plot', $fullSynopsis);
 
         $component
             ->set('premiseOneSentence', str_repeat('x', 10_001))
@@ -1570,7 +1603,9 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('10000 characters');
 
         $this->novel->refresh();
-        $this->assertStringContainsString('apprentice cartographer', $this->novel->premise_one_sentence);
+        $premiseOneSentence = $this->novel->premise_one_sentence;
+        static::assertNotNull($premiseOneSentence);
+        static::assertStringContainsString('apprentice cartographer', $premiseOneSentence);
     }
 
     public function test_workspace_livewire_auto_saves_premise_on_stage_switching(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Features\Novels\Workspace\Actions\WorkspaceImportExportAction;
 use App\Features\Novels\Workspace\Services\ExportService;
 use App\Features\Novels\Workspace\Services\ImportService;
 use App\Livewire\Pages\Novels\Workspace;
@@ -41,8 +42,8 @@ class ImportExportTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
-        $this->otherUser = User::factory()->create();
+        $this->user = User::factory()->createOne();
+        $this->otherUser = User::factory()->createOne();
 
         $this->franchise = Franchise::create([
             'user_id' => $this->user->id,
@@ -162,8 +163,17 @@ class ImportExportTest extends TestCase
         $this->assertNotNull($component->get('manuscriptPreview'));
         $this->assertEquals(2, $component->get('manuscriptPreview')['chapter_count']);
 
+        $component
+            ->set('importMode', 'invalid')
+            ->call('commitManuscriptImport')
+            ->assertHasErrors(['importMode']);
+        $this->assertDatabaseMissing('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One: The Awakening',
+        ]);
+
         // Commit import
-        $component->call('commitManuscriptImport')->assertHasNoErrors();
+        $component->set('importMode', 'append')->call('commitManuscriptImport')->assertHasNoErrors();
 
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $this->novel->id,
@@ -182,6 +192,79 @@ class ImportExportTest extends TestCase
         $this->expectException(\JsonException::class);
 
         app(ExportService::class)->exportProjectJson($this->novel);
+    }
+
+    public function test_uploaded_file_read_failures_are_reported(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('novel.md', 'A chapter.');
+        $path = $file->getRealPath();
+
+        if (! is_string($path)) {
+            static::fail('The uploaded test file should have a readable path.');
+        }
+
+        if (! unlink($path)) {
+            static::fail('The uploaded test file should be removable.');
+        }
+
+        $this->expectException(\RuntimeException::class);
+
+        app(WorkspaceImportExportAction::class)->previewManuscriptFile($file);
+    }
+
+    public function test_invalid_project_import_mode_is_rejected_before_restoring(): void
+    {
+        $archive = [
+            'format_version' => '1.0',
+            'novel' => ['title' => 'Imported novel'],
+            'chapters' => [['title' => 'Must not be restored']],
+        ];
+        $file = UploadedFile::fake()->createWithContent(
+            'project.json',
+            json_encode($archive, JSON_THROW_ON_ERROR),
+        );
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('projectImportFile', $file)
+            ->call('analyzeProjectFile')
+            ->assertHasNoErrors();
+
+        $component
+            ->set('projectImportMode', 'invalid')
+            ->call('commitProjectImport')
+            ->assertHasErrors(['projectImportMode']);
+
+        $this->assertDatabaseMissing('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Must not be restored',
+        ]);
+    }
+
+    public function test_import_services_reject_unsupported_modes_without_mutating_data(): void
+    {
+        $existingChapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Keep this chapter',
+            'slug' => 'keep-this-chapter',
+            'sort_order' => 1,
+        ]);
+        $importService = app(ImportService::class);
+
+        try {
+            $importService->importContent($this->novel, '# Replacement', ['mode' => 'unsupported']);
+            static::fail('Unsupported manuscript import modes should be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            static::assertSame('Unsupported manuscript import mode.', $exception->getMessage());
+        }
+
+        try {
+            $importService->importProject($this->novel, ['chapters' => []], ['mode' => 'unsupported']);
+            static::fail('Unsupported project import modes should be rejected.');
+        } catch (\InvalidArgumentException $exception) {
+            static::assertSame('Unsupported project import mode.', $exception->getMessage());
+        }
+
+        static::assertModelExists($existingChapter);
     }
 
     public function test_complete_project_export_and_restoration(): void
@@ -438,6 +521,13 @@ class ImportExportTest extends TestCase
             ['timelines' => [['name' => 'Timeline', 'events' => 'not-a-list']]],
             ['characters' => [['name' => ['not-a-string']]]],
             ['novel' => ['title' => 'Valid Novel', 'subtitle' => ['not-a-string']]],
+            ['storylines' => [['title' => 'Storyline', 'sort_order' => ['not-an-integer']]]],
+            [
+                'timelines' => [
+                    ['name' => 'Timeline', 'events' => [['event_name' => 'Event', 'sort_order' => ['not-an-integer']]]],
+                ],
+            ],
+            ['plot_points' => [['title' => 'Plot point', 'sort_order' => ['not-an-integer']]]],
         ];
 
         foreach ($malformedCollections as $malformedCollection) {
@@ -446,7 +536,7 @@ class ImportExportTest extends TestCase
                 'novel' => ['title' => 'Valid Novel'],
             ], $malformedCollection);
 
-            $validation = $importService->validateProjectJson(json_encode($archive));
+            $validation = $importService->validateProjectJson(json_encode($archive, JSON_THROW_ON_ERROR));
 
             $this->assertFalse($validation['valid']);
             $this->assertStringContainsString('Malformed project data:', $validation['error']);

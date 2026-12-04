@@ -1,12 +1,143 @@
-php-version = "8.5"
+php-version = "8.3.0"
 
 [source]
-paths = ["app", "artisan", "bootstrap", "config", "database", "public", "routes", "tests"]
+paths = ["app", "artisan", "bootstrap", "config", "database", "public", "resources", "routes", "tests"]
 includes = ["vendor"]
-excludes = ["bootstrap/cache", "public/build"]
+excludes = ["bootstrap/cache", "node_modules", "public/build", "storage"]
+extensions = ["php"]
 
 [linter]
 integrations = ["laravel", "phpunit"]
+
+[guard]
+mode = "default"
+
+[guard.perimeter]
+# Ordered from shared value/persistence code out to application and entry-point layers.
+# Database factories, seeders, and tests are outer layers that may depend on production code.
+layering = [
+    "App\\Enums",
+    "App\\Models",
+    "App\\Features",
+    "App\\Policies",
+    "App\\Http\\Controllers",
+    "App\\Livewire",
+    "App\\Providers",
+    "Database\\Seeders",
+    "Tests",
+]
+
+[guard.perimeter.layers]
+framework = [
+    "Carbon\\**",
+    "Illuminate\\**",
+    "Livewire\\**",
+    "Monolog\\**",
+    "Pdo\\**",
+    "Symfony\\**",
+]
+
+# Eloquent's conventional model/factory pair is a necessary cycle; keep it outside the
+# directional layer order and constrain each side to the expected Laravel boundary.
+
+[[guard.perimeter.rules]]
+namespace = "@global"
+permit = [
+    "@global",
+    "@native",
+    "@layer:framework",
+    "App\\Http\\Controllers\\**",
+    "App\\Livewire\\**",
+    "App\\Models\\User",
+    "App\\Providers\\AppServiceProvider",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Enums\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Models\\"
+permit = ["@self", "@global", "@native", "@layer:framework", "Database\\Factories\\UserFactory"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Features\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Policies\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Http\\Controllers\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Livewire\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Providers\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "Database\\Factories\\"
+permit = ["@self", "@global", "@native", "@layer:framework", "App\\Models\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Database\\Seeders\\"
+permit = ["@self", "@global", "@native", "@layer:framework"]
+
+[[guard.perimeter.rules]]
+namespace = "Tests\\"
+permit = ["@all"]
+
+# Authorization policy implementations must not reach into feature internals.
+[[guard.perimeter.restrictions]]
+dependency = "App\\Features\\**"
+deny-from = ["App\\Policies\\**"]
+kinds = ["class-like"]
+
+# HTTP controllers and Livewire pages are peer entry points, not dependencies of one another.
+[[guard.perimeter.restrictions]]
+dependency = "App\\Livewire\\**"
+deny-from = ["App\\Http\\Controllers\\**"]
+kinds = ["class-like"]
+
+[[guard.perimeter.restrictions]]
+dependency = "App\\Http\\Controllers\\**"
+deny-from = ["App\\Livewire\\**"]
+kinds = ["class-like"]
+
+# Production and database setup code must not import test-only classes.
+[[guard.perimeter.restrictions]]
+dependency = "Tests\\**"
+deny-from = ["App\\**", "Database\\**"]
+kinds = ["class-like"]
+
+[[guard.structural.rules]]
+on = "App\\Features\\Novels\\Workspace\\Actions\\**"
+target = "class"
+must-be-named = "*Action"
+reason = "Workspace action classes should name their operation role consistently."
+
+[[guard.structural.rules]]
+on = "App\\Features\\Novels\\Workspace\\Queries\\**"
+target = "class"
+must-be-named = "*Query"
+reason = "Workspace query classes should name their read-operation role consistently."
+
+[[guard.structural.rules]]
+on = "App\\Features\\Novels\\Workspace\\Services\\**"
+target = "class"
+must-be-named = "*Service"
+reason = "Workspace service classes should name their cohesive service role consistently."
+
+[[guard.structural.rules]]
+on = "App\\Features\\Novels\\Workspace\\Data\\**"
+target = "class"
+must-be-named = "*DataBuilder"
+reason = "Workspace data classes currently serve as view-data builders."
 
 [formatter]
 preset = "laravel"

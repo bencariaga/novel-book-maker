@@ -9,7 +9,9 @@ class StorylineMutationAction
 {
     public function findForEdit(Novel $novel, int $storylineId): ?Storyline
     {
-        return $novel->storylines()->find($storylineId);
+        return Storyline::query()
+            ->where('novel_id', $novel->id)
+            ->find($storylineId);
     }
 
     /**

@@ -45,7 +45,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $user = User::query()->where('email', 'jane@example.com')->first();
-        $this->assertTrue(Hash::check('Pride&Prejudice123', $user?->password));
+        static::assertNotNull($user);
+        static::assertTrue(Hash::check('Pride&Prejudice123', $user->password));
     }
 
     public function test_registration_requires_valid_data(): void

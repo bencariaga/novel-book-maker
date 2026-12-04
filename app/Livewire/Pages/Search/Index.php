@@ -6,7 +6,9 @@ use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -43,16 +45,17 @@ class Index extends Component
 
     public function render()
     {
-        $franchiseIds = auth()->user()?->franchises()->pluck('id')->all() ?? [];
+        $user = Auth::guard()->user();
 
-        if ($this->query === '') {
+        if (! $user instanceof User || $this->query === '') {
             return view('livewire.pages.search.index', [
                 'results' => collect(),
                 'hasFilters' => false,
             ]);
         }
 
-        $results = $this->resolveResults($franchiseIds, trim($this->query));
+        $franchiseIds = $user->franchises()->pluck('id')->all();
+        $results = $this->resolveResults($user, $franchiseIds, trim($this->query));
 
         return view('livewire.pages.search.index', [
             'results' => $results,
@@ -60,9 +63,9 @@ class Index extends Component
         ]);
     }
 
-    private function resolveResults(array $franchiseIds, string $baseQuery)
+    private function resolveResults(User $user, array $franchiseIds, string $baseQuery)
     {
-        $novels = $this->searchNovels($baseQuery);
+        $novels = $this->searchNovels($user, $baseQuery);
         $characters = $this->searchCharacters($franchiseIds, $baseQuery);
         $settings = $this->searchSettings($franchiseIds, $baseQuery);
         $franchises = $this->searchFranchises($franchiseIds, $baseQuery);
@@ -81,10 +84,10 @@ class Index extends Component
         };
     }
 
-    private function searchNovels(string $baseQuery): Builder
+    private function searchNovels(User $user, string $baseQuery): Builder
     {
         return Novel::query()
-            ->accessibleTo(auth()->user())
+            ->accessibleTo($user)
             ->where(static function (Builder $query) use ($baseQuery) {
                 $query
                     ->where('title', 'like', "%{$baseQuery}%")

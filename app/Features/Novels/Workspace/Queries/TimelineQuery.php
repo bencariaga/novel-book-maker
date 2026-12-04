@@ -16,7 +16,7 @@ class TimelineQuery
     public function findForSelection(Novel $novel, int $timelineId): ?Timeline
     {
         return $novel->franchise_id === null
-            ? $novel->timelines()->find($timelineId)
+            ? Timeline::query()->where('novel_id', $novel->id)->find($timelineId)
             : Timeline::query()->where('franchise_id', $novel->franchise_id)->find($timelineId);
     }
 
@@ -100,13 +100,20 @@ class TimelineQuery
             ->orderBy('name')
             ->get();
 
-        if ($selectedTimelineId === null && $timelines->isNotEmpty()) {
-            $selectedTimelineId = $timelines->first()?->id;
+        if ($selectedTimelineId === null) {
+            $firstTimeline = $timelines->first();
+
+            if ($firstTimeline !== null) {
+                $selectedTimelineId = $firstTimeline->id;
+            }
         }
 
         if ($selectedTimelineId !== null) {
             $selectedTimeline = $novel->franchise_id === null
-                ? $novel->timelines()->withCount('events')->find($selectedTimelineId)
+                ? Timeline::query()
+                    ->where('novel_id', $novel->id)
+                    ->withCount('events')
+                    ->find($selectedTimelineId)
                 : Timeline::query()
                     ->where('franchise_id', $novel->franchise_id)
                     ->withCount('events')

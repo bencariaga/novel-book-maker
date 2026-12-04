@@ -6,6 +6,7 @@ use App\Enums\NovelType;
 use App\Models\Chapter;
 use App\Models\Novel;
 use Illuminate\Database\Eloquent\Collection;
+use RuntimeException;
 
 class ExportService
 {
@@ -112,12 +113,23 @@ class ExportService
     {
         $markdown = $this->exportMarkdown($novel, $options);
         // Strip markdown headings and markers
-        $plain = preg_replace('/^#+\s+/m', '', $markdown);
-        $plain = preg_replace('/^\* \* \*/m', '----------------------------------------', $plain);
-        $plain = preg_replace('/^---\s*/m', '========================================', $plain);
+        $plain = $this->replacePattern('/^#+\s+/m', '', $markdown);
+        $plain = $this->replacePattern('/^\* \* \*/m', '----------------------------------------', $plain);
+        $plain = $this->replacePattern('/^---\s*/m', '========================================', $plain);
         $plain = str_replace(['*', '_', '`', '> '], '', $plain);
 
         return trim($plain);
+    }
+
+    private function replacePattern(string $pattern, string $replacement, string $subject): string
+    {
+        $result = preg_replace($pattern, $replacement, $subject);
+
+        if ($result === null) {
+            throw new RuntimeException('Unable to convert the manuscript to plain text.');
+        }
+
+        return $result;
     }
 
     /**

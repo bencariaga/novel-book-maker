@@ -9,9 +9,10 @@ use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
 use App\Livewire\Pages\Characters\Show as CharacterShowPage;
 use App\Livewire\Pages\Novels\Workspace as NovelWorkspacePage;
 use App\Livewire\Pages\Search\Index as SearchIndexPage;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('pages.login'));
+Route::get('/', fn () => Auth::guard()->check() ? redirect()->route('dashboard') : view('pages.login'));
 
 Route::middleware('guest')
     ->controller(AuthController::class)

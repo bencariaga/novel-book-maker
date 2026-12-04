@@ -180,9 +180,13 @@ class ImportService
      */
     public function importContent(Novel $novel, string $rawText, array $options = []): array
     {
-        return DB::transaction(function () use ($novel, $rawText, $options) {
-            $mode = $options['mode'] ?? 'append';
+        $mode = $options['mode'] ?? 'append';
 
+        if (! \is_string($mode) || ! \in_array($mode, ['append', 'replace'], true)) {
+            throw new InvalidArgumentException('Unsupported manuscript import mode.');
+        }
+
+        return DB::transaction(function () use ($novel, $rawText, $mode) {
             if ($mode === 'replace') {
                 // Safely delete existing chapters and their scenes
                 $this->deleteChapters($novel);
@@ -346,10 +350,10 @@ class ImportService
             ];
         }
 
-        $chapters = $data['chapters'] ?? [];
+        $chapters = $this->projectRecords($data, 'chapters');
         $totalScenes = 0;
         foreach ($chapters as $ch) {
-            $totalScenes += \count($ch['scenes'] ?? []);
+            $totalScenes += \count($this->projectRecords($ch, 'scenes'));
         }
 
         return [
@@ -370,6 +374,10 @@ class ImportService
 
     /**
      * Restore a complete novel project archive into a target novel or create as new novel.
+     *
+     * @param  array<array-key, mixed>  $projectData
+     * @param  array<array-key, mixed>  $options
+     * @return array<string, int>
      */
     public function importProject(Novel $targetNovel, array $projectData, array $options = []): array
     {
@@ -379,13 +387,24 @@ class ImportService
             throw new InvalidArgumentException($error);
         }
 
-        return DB::transaction(function () use ($targetNovel, $projectData, $options) {
-            $mode = $options['mode'] ?? 'merge'; // 'merge' or 'replace'
+        $mode = $options['mode'] ?? 'merge';
+
+        if (! \is_string($mode) || ! \in_array($mode, ['merge', 'replace'], true)) {
+            throw new InvalidArgumentException('Unsupported project import mode.');
+        }
+
+        return DB::transaction(function () use ($targetNovel, $projectData, $mode) {
             $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
 
             if ($franchiseId === null) {
-                foreach (['characters', 'settings', 'timelines'] as $collection) {
-                    foreach ($projectData[$collection] ?? [] as $entityData) {
+                $franchiseOwnedCollections = [
+                    'characters' => $this->projectRecords($projectData, 'characters'),
+                    'settings' => $this->projectRecords($projectData, 'settings'),
+                    'timelines' => $this->projectRecords($projectData, 'timelines'),
+                ];
+
+                foreach ($franchiseOwnedCollections as $collection => $entities) {
+                    foreach ($entities as $entityData) {
                         if (! empty($entityData['name'])) {
                             throw new InvalidArgumentException(
                                 "Cannot import {$collection} into a novel without an associated franchise.",
@@ -434,7 +453,7 @@ class ImportService
                 );
             }
 
-            foreach ($projectData['metadata'] ?? [] as $metadata) {
+            foreach ($this->projectRecords($projectData, 'metadata') as $metadata) {
                 $targetNovel->metadata()->updateOrCreate(
                     ['meta_key' => $metadata['key']],
                     ['meta_value' => $metadata['value'] ?? null],
@@ -443,7 +462,7 @@ class ImportService
 
             // 2. Resolve or associate franchise Characters
             $characterMap = []; // name => Character model
-            foreach ($projectData['characters'] ?? [] as $charData) {
+            foreach ($this->projectRecords($projectData, 'characters') as $charData) {
                 if (empty($charData['name'])) {
                     continue;
                 }
@@ -470,7 +489,7 @@ class ImportService
 
             // 3. Resolve or associate Settings
             $settingMap = [];
-            foreach ($projectData['settings'] ?? [] as $setData) {
+            foreach ($this->projectRecords($projectData, 'settings') as $setData) {
                 if (empty($setData['name'])) {
                     continue;
                 }
@@ -495,7 +514,7 @@ class ImportService
 
             // 4. Storylines
             $storylineMap = [];
-            foreach ($projectData['storylines'] ?? [] as $slData) {
+            foreach ($this->projectRecords($projectData, 'storylines') as $slData) {
                 if (empty($slData['title'])) {
                     continue;
                 }
@@ -508,14 +527,14 @@ class ImportService
                     [
                         'color' => $slData['color'] ?? '#0d9488',
                         'description' => $slData['description'] ?? null,
-                        'sort_order' => $slData['sort_order'] ?? 1,
+                        'sort_order' => (int) ($slData['sort_order'] ?? 1),
                     ],
                 );
                 $storylineMap[$slData['title']] = $storyline;
             }
 
             // 5. Timelines & Events
-            foreach ($projectData['timelines'] ?? [] as $tlData) {
+            foreach ($this->projectRecords($projectData, 'timelines') as $tlData) {
                 if (empty($tlData['name'])) {
                     continue;
                 }
@@ -532,7 +551,7 @@ class ImportService
                     ],
                 );
 
-                foreach ($tlData['events'] ?? [] as $teData) {
+                foreach ($this->projectRecords($tlData, 'events') as $teData) {
                     if (empty($teData['event_name'])) {
                         continue;
                     }
@@ -554,7 +573,7 @@ class ImportService
                         ],
                         [
                             'date_label' => $teData['date_label'] ?? 'Unknown date',
-                            'sort_order' => $teData['sort_order'] ?? 1,
+                            'sort_order' => (int) ($teData['sort_order'] ?? 1),
                             'importance' => $teData['importance'] ?? 'normal',
                             'notes' => $teData['notes'] ?? null,
                         ],
@@ -567,7 +586,7 @@ class ImportService
             $importedScenes = 0;
             $chapterSort = (int) ($targetNovel->chapters()->max('sort_order') ?? 0);
 
-            foreach ($projectData['chapters'] ?? [] as $chData) {
+            foreach ($this->projectRecords($projectData, 'chapters') as $chData) {
                 $chapterSort++;
                 $chapter = Chapter::create([
                     'novel_id' => $targetNovel->id,
@@ -581,7 +600,7 @@ class ImportService
                 $importedChapters++;
 
                 $sceneSort = 0;
-                foreach ($chData['scenes'] ?? [] as $scData) {
+                foreach ($this->projectRecords($chData, 'scenes') as $scData) {
                     $sceneSort++;
 
                     // Resolve foreign links by name
@@ -625,9 +644,11 @@ class ImportService
                     $importedScenes++;
 
                     // Attach storylines
-                    if (! empty($scData['storyline_names'])) {
+                    $storylineNames = $this->projectStrings($scData, 'storyline_names');
+
+                    if ($storylineNames !== []) {
                         $storylineIds = [];
-                        foreach ($scData['storyline_names'] as $slName) {
+                        foreach ($storylineNames as $slName) {
                             if (! isset($storylineMap[$slName])) {
                                 continue;
                             }
@@ -642,7 +663,7 @@ class ImportService
             }
 
             // 7. Plot points
-            foreach ($projectData['plot_points'] ?? [] as $ppData) {
+            foreach ($this->projectRecords($projectData, 'plot_points') as $ppData) {
                 if (empty($ppData['title'])) {
                     continue;
                 }
@@ -652,7 +673,7 @@ class ImportService
                     'title' => $ppData['title'],
                     'plot_point_type' => $ppData['plot_point_type'] ?? 'Major Plot Point',
                     'description' => $ppData['description'] ?? null,
-                    'sort_order' => $ppData['sort_order'] ?? 0,
+                    'sort_order' => (int) ($ppData['sort_order'] ?? 0),
                 ]);
             }
 
@@ -727,11 +748,13 @@ class ImportService
                 'regex:/\A#[0-9A-Fa-f]{6}\z/',
             ],
             'storylines.*.description' => ['sometimes', 'nullable', 'string'],
+            'storylines.*.sort_order' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'plot_points' => ['sometimes', 'nullable', 'list'],
             'plot_points.*' => ['array'],
             'plot_points.*.title' => ['sometimes', 'nullable', 'string'],
             'plot_points.*.plot_point_type' => ['sometimes', 'nullable', 'string'],
             'plot_points.*.description' => ['sometimes', 'nullable', 'string'],
+            'plot_points.*.sort_order' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'characters' => ['sometimes', 'nullable', 'list'],
             'characters.*' => ['array'],
             'characters.*.name' => ['sometimes', 'nullable', 'string'],
@@ -755,6 +778,7 @@ class ImportService
             'timelines.*.events.*.date_label' => ['sometimes', 'nullable', 'string'],
             'timelines.*.events.*.importance' => ['sometimes', 'nullable', 'string'],
             'timelines.*.events.*.notes' => ['sometimes', 'nullable', 'string'],
+            'timelines.*.events.*.sort_order' => ['sometimes', 'nullable', 'integer', 'min:0'],
         ];
 
         $errors = Validator::make($data, $rules)->errors();
@@ -762,6 +786,48 @@ class ImportService
         return $errors->isNotEmpty()
             ? 'Malformed project data: ' . $errors->first()
             : null;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $data
+     * @return list<array<array-key, mixed>>
+     */
+    private function projectRecords(array $data, string $key): array
+    {
+        $records = $data[$key] ?? [];
+
+        if (! \is_array($records) || ! \array_is_list($records)) {
+            throw new LogicException("Validated project collection {$key} was not a list.");
+        }
+
+        foreach ($records as $record) {
+            if (! \is_array($record)) {
+                throw new LogicException("Validated project collection {$key} contains a non-record value.");
+            }
+        }
+
+        return $records;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $data
+     * @return list<string>
+     */
+    private function projectStrings(array $data, string $key): array
+    {
+        $values = $data[$key] ?? [];
+
+        if (! \is_array($values) || ! \array_is_list($values)) {
+            throw new LogicException("Validated project collection {$key} was not a list.");
+        }
+
+        foreach ($values as $value) {
+            if (! \is_string($value)) {
+                throw new LogicException("Validated project collection {$key} contains a non-string value.");
+            }
+        }
+
+        return $values;
     }
 
     private function deleteChapters(Novel $novel): void

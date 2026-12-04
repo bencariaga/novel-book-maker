@@ -3,15 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Novel;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 final class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        $franchises = auth()->user()->franchises()->withCount('novels')->latest()->get();
+        $user = Auth::guard()->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        $franchises = $user->franchises()->withCount('novels')->latest()->get();
         $novels = Novel::query()
-            ->accessibleTo(auth()->user())
+            ->accessibleTo($user)
             ->with(['franchise', 'chapters'])
             ->latest()
             ->get();

@@ -210,7 +210,7 @@ class WorkspaceViewDataBuilder
      * @param  Collection<int, Chapter>  $wordCountChapters
      * @return array<string, mixed>
      */
-    private function metricsData(Novel $novel, array $state, $wordCountChapters): array
+    private function metricsData(Novel $novel, array $state, Collection $wordCountChapters): array
     {
         $totalWords = $wordCountChapters->sum(function ($chapter) {
             $chapterDirectWords = $this->wordCount($chapter->content ?? '');
@@ -220,8 +220,9 @@ class WorkspaceViewDataBuilder
 
             return $chapterDirectWords + $sceneWords;
         });
-        $progressPercent = $novel->target_words > 0
-            ? min(100, round(($totalWords / $novel->target_words) * 100))
+        $targetWords = $novel->target_words ?? 0;
+        $progressPercent = $targetWords > 0
+            ? min(100, round(($totalWords / $targetWords) * 100))
             : 0;
 
         $premiseWords = [

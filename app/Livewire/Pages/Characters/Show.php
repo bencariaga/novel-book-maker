@@ -3,6 +3,8 @@
 namespace App\Livewire\Pages\Characters;
 
 use App\Models\Character;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Show extends Component
@@ -11,8 +13,10 @@ class Show extends Component
 
     public function mount(Character $character): void
     {
+        $user = Auth::guard()->user();
+
         abort_unless(
-            auth()->check() && auth()->user()->franchises()->whereKey($character->franchise_id)->exists(),
+            $user instanceof User && $user->franchises()->whereKey($character->franchise_id)->exists(),
             403,
         );
     }

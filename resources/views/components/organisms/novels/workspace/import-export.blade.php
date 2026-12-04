@@ -147,6 +147,9 @@
                                     <span class="font-semibold text-rose-600 dark:text-rose-400">Replace existing chapters</span>
                                 </label>
                             </div>
+                            @error ('importMode')
+                                <span class="mt-1 block text-xs text-rose-600" role="alert">{{ $message }}</span>
+                            @enderror
                         </div>
 
                         <div class="flex gap-2">
@@ -247,6 +250,9 @@
                                     <span class="font-semibold text-rose-600 dark:text-rose-400">Clean replacement</span>
                                 </label>
                             </div>
+                            @error ('projectImportMode')
+                                <span class="mt-1 block text-xs text-rose-600" role="alert">{{ $message }}</span>
+                            @enderror
                         </div>
 
                         <div class="flex gap-2">

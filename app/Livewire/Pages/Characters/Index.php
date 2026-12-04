@@ -3,6 +3,8 @@
 namespace App\Livewire\Pages\Characters;
 
 use App\Models\Character;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -25,7 +27,12 @@ class Index extends Component
             'franchiseId' => ['required', 'integer'],
         ]);
 
-        $franchise = auth()->user()->franchises()->whereKey($validated['franchiseId'])->first();
+        $user = Auth::guard()->user();
+        if (! $user instanceof User) {
+            abort(401);
+        }
+
+        $franchise = $user->franchises()->whereKey($validated['franchiseId'])->first();
         abort_unless($franchise !== null, 403);
 
         Character::create([
@@ -41,7 +48,8 @@ class Index extends Component
 
     public function render()
     {
-        $franchiseIds = auth()->user()?->franchises()->pluck('id')->all() ?? [];
+        $user = Auth::guard()->user();
+        $franchiseIds = $user instanceof User ? $user->franchises()->pluck('id')->all() : [];
 
         $characters = Character::query()
             ->whereIn('franchise_id', $franchiseIds)

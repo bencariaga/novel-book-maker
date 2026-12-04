@@ -1073,16 +1073,31 @@ class Workspace extends Component
         $this->authorize('update', $this->novel);
 
         $this->validate([
+            'quickEditSceneId' => 'required|integer|min:1',
             'quickEditTitle' => 'required|string|max:255',
             'quickEditStatus' => 'required|in:idea,outline,draft,revised,finished',
             'quickEditImportance' => 'required|integer|between:1,5',
-            'quickEditChapterId' => 'required|integer',
+            'quickEditChapterId' => 'required|integer|min:1',
         ]);
+
+        $sceneId = $this->quickEditSceneId;
+        if ($sceneId === null) {
+            throw ValidationException::withMessages([
+                'quickEditSceneId' => 'Select a scene before saving.',
+            ]);
+        }
+
+        $chapterId = $this->quickEditChapterId;
+        if ($chapterId === null) {
+            throw ValidationException::withMessages([
+                'quickEditChapterId' => 'Select a destination chapter before saving.',
+            ]);
+        }
 
         $result = app(ChapterSceneMutationAction::class)->saveQuickEdit(
             $this->novel,
-            (int) $this->quickEditSceneId,
-            $this->quickEditChapterId,
+            $sceneId,
+            $chapterId,
             [
                 'title' => $this->quickEditTitle,
                 'summary' => $this->quickEditSummary,
@@ -1757,20 +1772,37 @@ class Workspace extends Component
             'importFile' => 'required|file|max:10240', // 10MB
         ]);
 
+        $file = $this->importFile;
+
+        if ($file === null) {
+            throw ValidationException::withMessages([
+                'importFile' => 'A manuscript file is required.',
+            ]);
+        }
+
         $this->manuscriptPreview = app(WorkspaceImportExportAction::class)
-            ->previewManuscriptFile($this->importFile);
+            ->previewManuscriptFile($file);
     }
 
     public function commitManuscriptImport(): void
     {
         $this->authorize('update', $this->novel);
 
-        if (! $this->importFile) {
-            return;
+        $this->validate([
+            'importFile' => 'required|file|max:10240',
+            'importMode' => 'required|in:append,replace',
+        ]);
+
+        $file = $this->importFile;
+
+        if ($file === null) {
+            throw ValidationException::withMessages([
+                'importFile' => 'A manuscript file is required.',
+            ]);
         }
 
         $result = app(WorkspaceImportExportAction::class)
-            ->commitManuscriptFile($this->novel, $this->importFile, $this->importMode);
+            ->commitManuscriptFile($this->novel, $file, $this->importMode);
 
         $this->saveNotification = sprintf(
             'Successfully imported %s chapters and %s scenes.',
@@ -1797,8 +1829,16 @@ class Workspace extends Component
             'projectImportFile' => 'required|file|max:20480', // 20MB
         ]);
 
+        $file = $this->projectImportFile;
+
+        if ($file === null) {
+            throw ValidationException::withMessages([
+                'projectImportFile' => 'A project archive is required.',
+            ]);
+        }
+
         $validation = app(WorkspaceImportExportAction::class)
-            ->validateProjectFile($this->projectImportFile);
+            ->validateProjectFile($file);
 
         if (! $validation['valid']) {
             $this->addError('projectImportFile', $validation['error']);
@@ -1814,13 +1854,21 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (! $this->projectPreview || empty($this->projectPreview['data'])) {
-            return;
+        $this->validate([
+            'projectImportMode' => 'required|in:merge,replace',
+        ]);
+
+        $projectData = $this->projectPreview['data'] ?? null;
+
+        if (! \is_array($projectData) || $projectData === []) {
+            throw ValidationException::withMessages([
+                'projectImportFile' => 'Review a valid project archive before restoring it.',
+            ]);
         }
 
         $result = app(WorkspaceImportExportAction::class)->commitProject(
             $this->novel,
-            $this->projectPreview['data'],
+            $projectData,
             $this->projectImportMode,
         );
 
