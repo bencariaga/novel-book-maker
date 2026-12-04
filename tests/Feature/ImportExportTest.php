@@ -327,13 +327,12 @@ TEXT;
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
     {
-        $otherFranchise = Franchise::create([
-            'user_id' => $this->otherUser->id,
+        $otherFranchise = $this->otherUser->franchises()->create([
             'name' => 'Alien Worlds',
             'slug' => 'alien-worlds',
         ]);
 
-        $otherNovel = Novel::create([
+        $otherNovel = Novel::query()->create([
             'franchise_id' => $otherFranchise->id,
             'title' => 'Secret Book',
             'slug' => 'secret-book',
@@ -344,6 +343,49 @@ TEXT;
         $this->actingAs($this->user)
             ->get(route('novels.write', $otherNovel))
             ->assertStatus(403);
+
+        $narrativeSetting = $this->novel->narrativeSettings()->create([
+            'point_of_view' => 'First person',
+        ]);
+        $projectData = [
+            'novel' => ['title' => 'Imported Novel'],
+            'narrative_settings' => [
+                'point_of_view' => 'Third person',
+                'novel_id' => $otherNovel->id,
+            ],
+        ];
+        $importService = app(ImportService::class);
+        $archive = json_encode([
+            'format_version' => '1.0',
+            ...$projectData,
+        ], JSON_THROW_ON_ERROR);
+        $validation = $importService->validateProjectJson($archive);
+
+        static::assertFalse($validation['valid']);
+        static::assertStringContainsString(
+            'Malformed project data:',
+            (string) ($validation['error'] ?? ''),
+        );
+
+        try {
+            $importService->importProject($this->novel, $projectData);
+            static::fail('Expected import with an unauthorized narrative-settings relationship to fail.');
+        } catch (\InvalidArgumentException $exception) {
+            static::assertStringContainsString('Malformed project data:', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('narrative_settings', [
+            'id' => $narrativeSetting->id,
+            'novel_id' => $this->novel->id,
+            'point_of_view' => 'First person',
+        ]);
+        $this->assertDatabaseMissing('narrative_settings', [
+            'novel_id' => $otherNovel->id,
+        ]);
+        $this->assertDatabaseHas('novels', [
+            'id' => $this->novel->id,
+            'title' => 'Starlight Odyssey',
+        ]);
     }
 
     public function test_project_import_rejects_franchise_data_without_a_franchise(): void

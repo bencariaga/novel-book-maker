@@ -12,6 +12,8 @@ Authenticated routes use Laravel's session-authentication middleware so a passwo
 
 Standalone novels are not owners of franchise records. Characters, settings, timelines, worldbuilding entities, and timeline events remain franchise-owned. Livewire and feature actions must reject franchise-record creation or attachment when the target novel has no franchise. Franchise-owned lookups must always stay within the novel's franchise; standalone attachment and mutation paths must not broaden to nullable-franchise records.
 
+Project archive imports must validate nested records against explicit allowed keys before persistence. Relationship and ownership keys such as `novel_id` are server-owned and must never be accepted from archive payloads or passed through to mass-assignment operations. Revalidate at import commit so tampered preview state cannot bypass the boundary.
+
 Hello guys! Today, I want to talk about Laravel security. Quite often, I see this question online on Twitter and elsewhere: "Is Laravel secure?"
 
 Laravel in itself isn't secure or not secure. It's similar to asking the question: "Is Laravel a fast or slow framework?" A framework in itself is not fast or slow—well, it is as fast as it can be and as secure as it can be, and it has a lot of security measures. But it's actually the developer's code that might make it insecure or slow!

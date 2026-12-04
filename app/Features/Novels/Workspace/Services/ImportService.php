@@ -679,7 +679,11 @@ class ImportService
             'novel.premise_one_paragraph' => ['sometimes', 'nullable', 'string'],
             'novel.premise_one_page' => ['sometimes', 'nullable', 'string'],
             'novel.full_synopsis' => ['sometimes', 'nullable', 'string'],
-            'narrative_settings' => ['sometimes', 'nullable', 'array'],
+            'narrative_settings' => [
+                'sometimes',
+                'nullable',
+                'array:point_of_view,narrative_person,tense,narrative_style,description',
+            ],
             'narrative_settings.point_of_view' => ['sometimes', 'nullable', 'string'],
             'narrative_settings.narrative_person' => ['sometimes', 'nullable', 'string'],
             'narrative_settings.tense' => ['sometimes', 'nullable', 'string'],
