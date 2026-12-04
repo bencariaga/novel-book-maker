@@ -25,7 +25,7 @@ class Show extends Component
 
     public function render()
     {
-        $this->character->load([
+        $this->character->loadMissing([
             'franchise',
             'profile',
             'traits',

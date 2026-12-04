@@ -397,6 +397,119 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_accessible_novel_scope_matches_franchise_and_standalone_ownership_exactly(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $ownedFranchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Owned Franchise',
+            'slug' => 'owned-franchise',
+        ]);
+        $foreignFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Foreign Franchise',
+            'slug' => 'foreign-franchise',
+        ]);
+
+        $ownedFranchiseNovel = Novel::create([
+            'franchise_id' => $ownedFranchise->id,
+            'user_id' => $otherUser->id,
+            'title' => 'Owned by Franchise',
+            'slug' => 'owned-by-franchise',
+            'author_name' => 'Owner',
+        ]);
+        $foreignFranchiseNovel = Novel::create([
+            'franchise_id' => $foreignFranchise->id,
+            'user_id' => $owner->id,
+            'title' => 'Foreign by Franchise',
+            'slug' => 'foreign-by-franchise',
+            'author_name' => 'Other',
+        ]);
+        $ownedStandalone = Novel::create([
+            'franchise_id' => null,
+            'user_id' => $owner->id,
+            'title' => 'Owned Standalone',
+            'slug' => 'owned-standalone',
+            'author_name' => 'Owner',
+        ]);
+        $foreignStandalone = Novel::create([
+            'franchise_id' => null,
+            'user_id' => $otherUser->id,
+            'title' => 'Foreign Standalone',
+            'slug' => 'foreign-standalone',
+            'author_name' => 'Other',
+        ]);
+
+        $visibleIds = Novel::query()
+            ->accessibleTo($owner)
+            ->pluck('id');
+
+        static::assertEqualsCanonicalizing(
+            [$ownedFranchiseNovel->id, $ownedStandalone->id],
+            $visibleIds->all(),
+        );
+
+        $this
+            ->actingAs($owner)
+            ->get(route('novels.show', $ownedFranchiseNovel))
+            ->assertOk();
+        $this
+            ->actingAs($owner)
+            ->get(route('novels.show', $foreignFranchiseNovel))
+            ->assertForbidden();
+        $this
+            ->actingAs($owner)
+            ->get(route('novels.show', $ownedStandalone))
+            ->assertOk();
+        $this
+            ->actingAs($owner)
+            ->get(route('novels.show', $foreignStandalone))
+            ->assertForbidden();
+    }
+
+    public function test_accessible_novel_scope_includes_soft_deleted_owned_franchises(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $ownedFranchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Archived Owned Franchise',
+            'slug' => 'archived-owned-franchise',
+        ]);
+        $ownedNovel = Novel::create([
+            'franchise_id' => $ownedFranchise->id,
+            'user_id' => $owner->id,
+            'title' => 'Archived Owned Novel',
+            'slug' => 'archived-owned-novel',
+            'author_name' => 'Owner',
+        ]);
+        $foreignFranchise = Franchise::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Archived Foreign Franchise',
+            'slug' => 'archived-foreign-franchise',
+        ]);
+        $foreignNovel = Novel::create([
+            'franchise_id' => $foreignFranchise->id,
+            'user_id' => $owner->id,
+            'title' => 'Archived Foreign Novel',
+            'slug' => 'archived-foreign-novel',
+            'author_name' => 'Owner',
+        ]);
+
+        $ownedFranchise->delete();
+        $foreignFranchise->delete();
+
+        $visibleIds = Novel::query()
+            ->accessibleTo($owner)
+            ->pluck('id');
+
+        static::assertEquals([$ownedNovel->id], $visibleIds->all());
+        static::assertFalse($visibleIds->contains($foreignNovel->id));
+    }
+
     public function test_novel_ownership_migration_backfills_franchise_owners_only(): void
     {
         $owner = User::factory()->create();

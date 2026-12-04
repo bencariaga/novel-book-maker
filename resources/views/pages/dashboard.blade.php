@@ -71,7 +71,7 @@
                                 <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                                     <span class="inline-flex items-center gap-1.5 font-medium">
                                         <i class="fa-solid fa-book-open text-[11px] text-teal-700 dark:text-teal-400"></i>
-                                        <span>{{ $novel->chapters->count() }} {{ \Illuminate\Support\Str::plural('chapter', $novel->chapters->count()) }}</span>
+                                        <span>{{ $novel->chapters_count }} {{ \Illuminate\Support\Str::plural('chapter', $novel->chapters_count) }}</span>
                                     </span>
                                     <span class="text-[11px] text-slate-400">Updated {{ $novel->updated_at->diffForHumans() }}</span>
                                 </div>

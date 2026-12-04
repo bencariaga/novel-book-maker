@@ -51,16 +51,21 @@ class Index extends Component
     public function render()
     {
         $user = Auth::guard()->user();
-        $franchiseIds = $user instanceof User ? $user->franchises()->pluck('id')->all() : [];
+        $franchises = $user instanceof User
+            ? $user->franchises()->orderBy('name')->get(['id', 'name'])
+            : collect();
+        $franchiseIds = $franchises->pluck('id')->all();
 
         $characters = Character::query()
             ->whereIn('franchise_id', $franchiseIds)
-            ->with(['franchise', 'profile', 'novels'])
+            ->with(['franchise:id,name'])
+            ->withCount('novels')
             ->latest()
             ->get();
 
         return view('livewire.pages.characters.index', [
             'characters' => $characters,
+            'franchises' => $franchises,
         ]);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\User;
 
@@ -67,10 +68,12 @@ class NovelPolicy
 
     private function isOwnedBy(User $user, Novel $novel): bool
     {
-        $franchise = $novel->franchise;
+        if ($novel->franchise_id !== null) {
+            $franchise = Franchise::withTrashed()->whereKey($novel->franchise_id)->first();
 
-        return $franchise !== null
-            ? $franchise->user_id === $user->id
-            : $novel->user_id === $user->id;
+            return $franchise !== null && $franchise->user_id === $user->id;
+        }
+
+        return $novel->user_id === $user->id;
     }
 }

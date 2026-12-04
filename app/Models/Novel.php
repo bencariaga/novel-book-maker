@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -80,10 +81,11 @@ class Novel extends Model
         return $query->where(static function (Builder $query) use ($user) {
             $query
                 ->whereHas('franchise', static fn (Builder $franchiseQuery) => $franchiseQuery
-                    ->where('user_id', $user->id))
+                    ->withoutGlobalScope(SoftDeletingScope::class)
+                    ->where('franchises.user_id', $user->id))
                 ->orWhere(static fn (Builder $standaloneQuery) => $standaloneQuery
-                    ->whereDoesntHave('franchise')
-                    ->where('user_id', $user->id));
+                    ->whereNull('novels.franchise_id')
+                    ->where('novels.user_id', $user->id));
         });
     }
 

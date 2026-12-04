@@ -1,6 +1,6 @@
 @php
         $activeCharacters = $characters->filter(fn ($character) => $character->status?->value === 'active')->count();
-        $featuredCharacters = $characters->filter(fn ($character) => $character->novels->isNotEmpty())->count();
+        $featuredCharacters = $characters->filter(fn ($character) => (int) $character->novels_count > 0)->count();
     @endphp
 
 <div class="space-y-6">
@@ -38,7 +38,7 @@
                     <label for="character-franchise" class="text-xs font-bold text-slate-500 dark:text-slate-400">Franchise</label>
                     <select id="character-franchise" wire:model="franchiseId" class="field-input mt-1.5">
                         <option value="">Select franchise</option>
-                        @foreach (auth()->user()->franchises()->orderBy('name')->get(['id', 'name']) as $franchise)
+                        @foreach ($franchises as $franchise)
                             <option value="{{ $franchise->id }}">{{ $franchise->name }}</option>
                         @endforeach
                     </select>
@@ -125,7 +125,7 @@
                     <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
                         <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
                             <i class="fa-solid fa-book mr-1.5"></i>
-                            {{ $character->novels->count() }} appearances
+                            {{ $character->novels_count }} appearances
                         </span>
                         <span class="chip">{{ $character->status?->value ?? 'unknown' }}</span>
                     </div>
