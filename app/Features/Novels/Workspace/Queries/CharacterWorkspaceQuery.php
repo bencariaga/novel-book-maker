@@ -173,12 +173,12 @@ class CharacterWorkspaceQuery
                     ->whereHas('novels', static fn ($query) => $query
                         ->whereNull('franchise_id')
                         ->where('user_id', $novel->user_id))
-                    ->whereNotIn('id', $novel->characters->pluck('id'))
+                    ->whereDoesntHave('novels', static fn ($query) => $query->whereKey($novel->id))
                     ->orderBy('name')
                     ->get()
                 : Character::query()
                     ->where('franchise_id', $novel->franchise_id)
-                    ->whereNotIn('id', $novel->characters->pluck('id'))
+                    ->whereDoesntHave('novels', static fn ($query) => $query->whereKey($novel->id))
                     ->orderBy('name')
                     ->get();
         }

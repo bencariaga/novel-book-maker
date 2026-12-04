@@ -405,7 +405,6 @@ class Workspace extends Component
     public function mount(Novel $novel): void
     {
         $this->novel = $novel;
-        $this->novel->loadMissing('characters');
         $this->authorize('view', $novel);
 
         if (! in_array($this->activeTab, self::VALID_TABS, true)) {
@@ -495,7 +494,7 @@ class Workspace extends Component
         }
 
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            if (! $this->saveEditor(quiet: true, revision: $this->editorRevision)) {
+            if ($this->saveStatus !== 'saved' && ! $this->saveEditor(quiet: true, revision: $this->editorRevision)) {
                 return;
             }
         }

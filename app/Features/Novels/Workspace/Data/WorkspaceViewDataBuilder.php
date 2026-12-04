@@ -29,8 +29,6 @@ class WorkspaceViewDataBuilder
      */
     public function build(Novel $novel, array $state): array
     {
-        $novel->loadMissing('characters');
-
         $manuscript = $this->manuscriptData($novel, $state);
         $characters = $this->characterData($novel, $state);
         $storylines = $this->storylineData($novel, $state, $characters);
@@ -64,7 +62,6 @@ class WorkspaceViewDataBuilder
             $state['filterStatus'],
             $state['filterStorylineId'],
             $state['outlineSearch'],
-            $state['selectedCharacterId'],
         );
         $allChapters = $this->chapterSceneQuery->chapterOptionsForWorkspace(
             $novel,
@@ -75,7 +72,14 @@ class WorkspaceViewDataBuilder
         $wordCountChapters = $novel
             ->chapters()
             ->select(['id', 'content'])
-            ->with(['scenes' => static fn ($query) => $query->select(['id', 'chapter_id', 'content', 'word_count'])])
+            ->withSum('scenes', 'word_count')
+            ->with([
+                'scenes' => static fn ($query) => $query
+                    ->select(['id', 'chapter_id', 'content'])
+                    ->where('word_count', 0)
+                    ->whereNotNull('content')
+                    ->where('content', '<>', ''),
+            ])
             ->get();
         $selectedChapter = $state['selectedChapterId']
             ? $wordCountChapters->firstWhere('id', $state['selectedChapterId'])
@@ -216,9 +220,8 @@ class WorkspaceViewDataBuilder
     {
         $totalWords = $wordCountChapters->sum(function ($chapter) {
             $chapterDirectWords = $this->wordCount($chapter->content ?? '');
-            $sceneWords = $chapter->scenes->sum(
-                fn ($scene) => $scene->word_count ?: $this->wordCount($scene->content ?? ''),
-            );
+            $sceneWords = (int) $chapter->getAttribute('scenes_sum_word_count')
+                + $chapter->scenes->sum(fn ($scene) => $this->wordCount($scene->content));
 
             return $chapterDirectWords + $sceneWords;
         });

@@ -284,6 +284,31 @@ class NovelWorkspaceTest extends TestCase
         $this->assertActiveWorldbuildingData();
     }
 
+    public function test_workspace_does_not_hydrate_all_novel_characters_for_editor_options(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Attached Character',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Lead']);
+
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = strtolower($query->sql);
+        });
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        $characterOptionQueries = collect($queries)
+            ->filter(static fn (string $sql): bool => str_contains($sql, 'from "characters" inner join "novel_characters"'))
+            ->values();
+
+        static::assertCount(1, $characterOptionQueries);
+        static::assertStringContainsString('select "characters"."id", "characters"."name"', $characterOptionQueries[0]);
+    }
+
     private function assertInactiveWorldbuildingData(): void
     {
         $worldbuildingQuery = app(WorldbuildingQuery::class);
@@ -376,15 +401,85 @@ class NovelWorkspaceTest extends TestCase
 
         $query = app(ChapterSceneQuery::class);
 
-        static::assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, '', null));
+        static::assertCount(0, $query->chaptersForWorkspace($this->novel, 'premise', null, 'all', null, ''));
 
-        $editorChapters = $query->chaptersForWorkspace($this->novel, 'editor', null, 'all', null, '', null);
+        $editorChapters = $query->chaptersForWorkspace($this->novel, 'editor', null, 'all', null, '');
         $editorChapter = $editorChapters->sole();
         $editorScene = $editorChapter->scenes->sole();
         static::assertSame('A Quiet Clue', $editorScene->title);
+        static::assertNull($editorScene->content);
 
         static::assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
         static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
+    }
+
+    public function test_workspace_word_counts_use_cached_scene_totals_and_preserve_legacy_fallback(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+            'content' => 'chapter text',
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Cached Scene',
+            'content' => 'one two three',
+            'word_count' => 3,
+            'sort_order' => 1,
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Legacy Scene',
+            'content' => 'four five',
+            'word_count' => 0,
+            'sort_order' => 2,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        static::assertSame(7, $component->viewData('totalWords'));
+    }
+
+    public function test_workspace_tab_switch_skips_clean_editor_saves_and_flushes_unsaved_content(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Scene One',
+            'content' => 'Existing content.',
+            'word_count' => 2,
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel]);
+
+        $queries = [];
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        $component->call('setTab', 'premise')->assertSet('activeTab', 'premise');
+
+        static::assertFalse(collect($queries)->contains(
+            static fn (string $sql): bool => preg_match('/^\s*(?:insert|update|delete)\b/i', $sql) === 1,
+        ));
+
+        $component
+            ->call('setTab', 'editor')
+            ->set('editorContent', 'Unsaved manuscript text.')
+            ->call('setTab', 'premise')
+            ->assertSet('activeTab', 'premise');
+
+        static::assertSame('Unsaved manuscript text.', $scene->refresh()->content);
     }
 
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void

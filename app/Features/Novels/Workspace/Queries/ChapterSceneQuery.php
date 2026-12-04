@@ -20,13 +20,10 @@ class ChapterSceneQuery
         ?string $filterStatus,
         ?int $filterStorylineId,
         string $outlineSearch,
-        ?int $selectedCharacterId,
     ): Collection {
         $chapterTabs = ['editor', 'outline', 'corkboard'];
-        $needsChapterScenes =
-            \in_array($activeTab, $chapterTabs, true) || $activeTab === 'characters' && $selectedCharacterId !== null;
 
-        if (! $needsChapterScenes) {
+        if (! \in_array($activeTab, $chapterTabs, true)) {
             return collect();
         }
 
@@ -41,6 +38,20 @@ class ChapterSceneQuery
 
         return $chaptersQuery->with([
             'scenes' => static function ($query) use ($filterStatus, $filterStorylineId, $outlineSearch) {
+                $query
+                    ->select([
+                        'id',
+                        'chapter_id',
+                        'title',
+                        'summary',
+                        'status',
+                        'sort_order',
+                        'pov_character_id',
+                        'setting_id',
+                        'word_count',
+                    ])
+                    ->selectRaw('CASE WHEN word_count = 0 THEN content END AS content');
+
                 if ($filterStatus && $filterStatus !== 'all') {
                     $query->where('status', $filterStatus);
                 }
@@ -60,7 +71,9 @@ class ChapterSceneQuery
                     });
                 }
 
-                $query->with(['povCharacter', 'setting', 'storylines'])->orderBy('sort_order');
+                $query
+                    ->with(['povCharacter', 'setting', 'storylines'])
+                    ->orderBy('sort_order');
             },
             'children' => static fn ($query) => $query->orderBy('sort_order'),
         ])->get();
