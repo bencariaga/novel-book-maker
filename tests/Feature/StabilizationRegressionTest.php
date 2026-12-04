@@ -149,6 +149,78 @@ class StabilizationRegressionTest extends TestCase
             ->assertDontSee('Other Novel');
     }
 
+    public function test_dashboard_counts_words_without_hydrating_chapter_or_scene_models(): void
+    {
+        $owner = User::factory()->create();
+        $foreignOwner = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'Owned World',
+            'slug' => 'owned-world',
+        ]);
+        $novel = Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'Owned Story',
+            'slug' => 'owned-story',
+            'author_name' => 'Owner',
+        ]);
+        $chapter = Chapter::create([
+            'novel_id' => $novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'content' => '<p>chapter words</p>',
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Cached Scene',
+            'content' => 'scene words here',
+            'word_count' => 3,
+        ]);
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Legacy Scene',
+            'content' => 'legacy scene',
+            'word_count' => 0,
+        ]);
+        $foreignNovel = Novel::create([
+            'user_id' => $foreignOwner->id,
+            'title' => 'Foreign Story',
+            'slug' => 'foreign-story',
+            'author_name' => 'Other',
+        ]);
+        Chapter::create([
+            'novel_id' => $foreignNovel->id,
+            'title' => 'Foreign Chapter',
+            'slug' => 'foreign-chapter',
+            'content' => 'not included',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('stats', static fn (array $stats): bool => $stats['words'] === 7)
+            ->assertViewHas('novels', static function ($novels) use ($novel): bool {
+                $visibleNovel = $novels->sole();
+
+                return $visibleNovel->is($novel)
+                    && $visibleNovel->getAttribute('chapters_count') === 1
+                    && ! $visibleNovel->relationLoaded('chapters');
+            });
+    }
+
+    public function test_empty_dashboard_returns_zero_metrics(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('novels', static fn ($novels): bool => $novels->isEmpty())
+            ->assertViewHas('stats', [
+                'words' => 0,
+                'chapters' => 0,
+                'active' => 0,
+            ]);
+    }
+
     public function test_users_can_request_and_complete_a_password_reset(): void
     {
         $user = User::factory()->create([

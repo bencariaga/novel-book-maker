@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -467,6 +468,15 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->actingAs($owner)
             ->get(route('novels.show', $foreignStandalone))
             ->assertForbidden();
+
+        $ownedStandalone->delete();
+
+        static::assertFalse(
+            Novel::query()->accessibleTo($owner)->whereKey($ownedStandalone->id)->exists(),
+        );
+        static::assertTrue(
+            Novel::withTrashed()->accessibleTo($owner)->whereKey($ownedStandalone->id)->exists(),
+        );
     }
 
     public function test_accessible_novel_scope_includes_soft_deleted_owned_franchises(): void
@@ -534,6 +544,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $migration->down();
         $migration->up();
 
+        static::assertTrue(Schema::hasColumn('novels', 'user_id'));
         $this->assertDatabaseHas('novels', ['id' => $franchisedNovel->id, 'user_id' => $owner->id]);
         $this->assertDatabaseHas('novels', ['id' => $standaloneNovel->id, 'user_id' => null]);
     }

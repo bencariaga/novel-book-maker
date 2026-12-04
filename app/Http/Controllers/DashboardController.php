@@ -40,6 +40,8 @@ final class DashboardController extends Controller
             ? 0
             : DB::table('chapters')
                 ->whereIn('novel_id', $novelIds)
+                ->whereNotNull('content')
+                ->where('content', '<>', '')
                 ->pluck('content')
                 ->sum(static fn (?string $content): int => str_word_count(strip_tags($content ?? '')));
         $sceneWords = $novelIds === []
@@ -55,8 +57,10 @@ final class DashboardController extends Controller
                 ->whereIn('chapters.novel_id', $novelIds)
                 ->where('scenes.word_count', 0)
                 ->whereNotNull('scenes.content')
+                ->where('scenes.content', '<>', '')
                 ->pluck('scenes.content')
                 ->sum(static fn (?string $content): int => str_word_count(strip_tags($content ?? '')));
+        $activeSince = now()->subDays(14);
 
         return view('pages.dashboard', [
             'franchises' => $franchises,
@@ -66,7 +70,7 @@ final class DashboardController extends Controller
                 'chapters' => $novels->sum('chapters_count'),
                 'active' => $novels
                     ->filter(
-                        static fn (Novel $novel) => $novel->getAttribute('updated_at')?->isAfter(now()->subDays(14)),
+                        static fn (Novel $novel) => $novel->getAttribute('updated_at')?->isAfter($activeSince),
                     )
                     ->count(),
             ],
