@@ -6,6 +6,8 @@ Novel Book Maker uses Laravel's token-based password-reset flow for every enviro
 
 Do not add direct password replacement based on `APP_ENV`, `app()->isProduction()`, or another environment check. Environment flags must not turn a public route into an authentication bypass. Tests must verify that reset links are issued and that arbitrary password fields do not change an existing password.
 
+Public authentication endpoints use Laravel route throttling. Login and registration allow 5 attempts per minute per route key, password-reset requests allow 3, and reset completion allows 5. Profile password changes must validate the current password, rotate the remember token, and invalidate other authenticated devices.
+
 Hello guys! Today, I want to talk about Laravel security. Quite often, I see this question online on Twitter and elsewhere: "Is Laravel secure?"
 
 Laravel in itself isn't secure or not secure. It's similar to asking the question: "Is Laravel a fast or slow framework?" A framework in itself is not fast or slow—well, it is as fast as it can be and as secure as it can be, and it has a lot of security measures. But it's actually the developer's code that might make it insecure or slow!

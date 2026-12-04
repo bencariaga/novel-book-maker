@@ -433,6 +433,43 @@ TEXT;
         ]);
     }
 
+    public function test_replace_import_removes_stale_novel_associations(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Stale Character',
+            'status' => 'active',
+        ]);
+        $setting = Setting::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Stale Setting',
+            'slug' => 'stale-setting',
+            'setting_type' => 'Planet',
+        ]);
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Stale Storyline',
+            'sort_order' => 1,
+        ]);
+
+        $this->novel->characters()->attach($character);
+        $this->novel->settings()->attach($setting);
+
+        app(ImportService::class)->importProject($this->novel, [], ['mode' => 'replace']);
+
+        $this->assertDatabaseMissing('novel_characters', [
+            'novel_id' => $this->novel->id,
+            'character_id' => $character->id,
+        ]);
+        $this->assertDatabaseMissing('novel_settings', [
+            'novel_id' => $this->novel->id,
+            'setting_id' => $setting->id,
+        ]);
+        $this->assertDatabaseMissing('storylines', [
+            'id' => $storyline->id,
+        ]);
+    }
+
     public function test_replace_import_deletes_chapters_across_query_chunks(): void
     {
         $now = now();

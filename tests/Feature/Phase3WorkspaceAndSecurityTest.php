@@ -58,6 +58,36 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         $response->assertSessionHasErrors(['email']);
     }
 
+    public function test_login_endpoint_is_throttled_after_repeated_failed_attempts(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login.store'), [
+                'email' => 'nobody@example.com',
+                'password' => 'incorrect-password',
+            ]);
+        }
+
+        $this->post(route('login.store'), [
+            'email' => 'nobody@example.com',
+            'password' => 'incorrect-password',
+        ])
+            ->assertTooManyRequests();
+    }
+
+    public function test_password_reset_request_endpoint_is_throttled(): void
+    {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $this->post(route('password.email'), [
+                'email' => 'nobody@example.com',
+            ]);
+        }
+
+        $this->post(route('password.email'), [
+            'email' => 'nobody@example.com',
+        ])
+            ->assertTooManyRequests();
+    }
+
     public function test_workspace_mount_eager_loads_chapters_scenes_and_characters_without_lazy_load_exception(): void
     {
         $user = User::factory()->create();

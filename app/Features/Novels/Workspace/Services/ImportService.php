@@ -396,6 +396,9 @@ class ImportService
                 $this->deleteChapters($targetNovel);
                 $targetNovel->plotPoints()->delete();
                 $targetNovel->timelines()->delete();
+                $targetNovel->storylines()->delete();
+                $targetNovel->characters()->detach();
+                $targetNovel->settings()->detach();
 
                 if (\array_key_exists('narrative_settings', $projectData)) {
                     $targetNovel->narrativeSettings()->delete();

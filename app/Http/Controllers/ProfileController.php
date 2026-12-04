@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -54,9 +56,14 @@ class ProfileController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $user = $request->user();
+
+        Auth::logoutOtherDevices($validated['current_password']);
+
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+        ])->setRememberToken(Str::random(60));
+        $user->save();
 
         return redirect()->route('profile.edit')
             ->with('status', 'Password changed successfully.')

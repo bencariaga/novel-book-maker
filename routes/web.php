@@ -15,13 +15,13 @@ Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
-    Route::post('/login', 'login')->name('login.store');
+    Route::post('/login', 'login')->middleware('throttle:5,1')->name('login.store');
     Route::get('/register', 'showRegister')->name('register');
-    Route::post('/register', 'register')->name('register.store');
+    Route::post('/register', 'register')->middleware('throttle:5,1')->name('register.store');
     Route::get('/forgot-password', 'showForgotPassword')->name('password.request');
-    Route::post('/forgot-password', 'sendResetLink')->name('password.email');
+    Route::post('/forgot-password', 'sendResetLink')->middleware('throttle:3,1')->name('password.email');
     Route::get('/reset-password/{token}', 'showResetPassword')->name('password.reset');
-    Route::post('/reset-password', 'resetPassword')->name('password.update');
+    Route::post('/reset-password', 'resetPassword')->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');

@@ -243,6 +243,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
     {
         $user = User::factory()->create([
             'password' => Hash::make('CurrentSecret123!'),
+            'remember_token' => 'old-remember-token',
         ]);
 
         $response = $this->actingAs($user)->put(route('profile.password'), [
@@ -255,6 +256,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertSessionHas('status', 'Password changed successfully.');
 
         $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()->password));
+        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
     }
 
     public function test_profile_password_update_fails_with_incorrect_current_password(): void
