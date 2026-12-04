@@ -85,85 +85,88 @@ class Index extends Component
     {
         return Novel::query()
             ->accessibleTo(auth()->user())
-            ->where(function (Builder $query) use ($baseQuery) {
-                $query->where('title', 'like', "%{$baseQuery}%")
+            ->where(static function (Builder $query) use ($baseQuery) {
+                $query
+                    ->where('title', 'like', "%{$baseQuery}%")
                     ->orWhere('subtitle', 'like', "%{$baseQuery}%")
                     ->orWhere('blurb', 'like', "%{$baseQuery}%");
             })
             ->with('franchise')
-            ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('title'))
-            ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
+            ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('title'))
+            ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
                 $this->sort === 'relevance',
-                fn (Builder $query) => $query->orderByRaw(
+                static fn (Builder $query) => $query->orderByRaw(
                     'CASE WHEN title LIKE ? THEN 0 ELSE 1 END',
                     ["%{$baseQuery}%"],
                 ),
             )
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('title'));
+            ->when($this->sort === 'relevance', static fn (Builder $query) => $query->orderBy('title'));
     }
 
     private function searchCharacters(array $franchiseIds, string $baseQuery): Builder
     {
         return Character::query()
             ->whereIn('franchise_id', $franchiseIds)
-            ->where(function (Builder $query) use ($baseQuery) {
-                $query->where('name', 'like', "%{$baseQuery}%")
+            ->where(static function (Builder $query) use ($baseQuery) {
+                $query
+                    ->where('name', 'like', "%{$baseQuery}%")
                     ->orWhere('full_name', 'like', "%{$baseQuery}%")
                     ->orWhere('summary', 'like', "%{$baseQuery}%");
             })
             ->with('franchise')
-            ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
-            ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
+            ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('name'))
+            ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
                 $this->sort === 'relevance',
-                fn (Builder $query) => $query->orderByRaw(
+                static fn (Builder $query) => $query->orderByRaw(
                     'CASE WHEN name LIKE ? THEN 0 ELSE 1 END',
                     ["%{$baseQuery}%"],
                 ),
             )
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
+            ->when($this->sort === 'relevance', static fn (Builder $query) => $query->orderBy('name'));
     }
 
     private function searchSettings(array $franchiseIds, string $baseQuery): Builder
     {
         return Setting::query()
             ->whereIn('franchise_id', $franchiseIds)
-            ->where(function (Builder $query) use ($baseQuery) {
-                $query->where('name', 'like', "%{$baseQuery}%")
+            ->where(static function (Builder $query) use ($baseQuery) {
+                $query
+                    ->where('name', 'like', "%{$baseQuery}%")
                     ->orWhere('summary', 'like', "%{$baseQuery}%")
                     ->orWhere('description', 'like', "%{$baseQuery}%");
             })
             ->with('franchise')
-            ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
-            ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
+            ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('name'))
+            ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
                 $this->sort === 'relevance',
-                fn (Builder $query) => $query->orderByRaw(
+                static fn (Builder $query) => $query->orderByRaw(
                     'CASE WHEN name LIKE ? THEN 0 ELSE 1 END',
                     ["%{$baseQuery}%"],
                 ),
             )
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
+            ->when($this->sort === 'relevance', static fn (Builder $query) => $query->orderBy('name'));
     }
 
     private function searchFranchises(array $franchiseIds, string $baseQuery): Builder
     {
         return Franchise::query()
             ->whereIn('id', $franchiseIds)
-            ->where(function (Builder $query) use ($baseQuery) {
+            ->where(static function (Builder $query) use ($baseQuery) {
                 $query->where('name', 'like', "%{$baseQuery}%")
                     ->orWhere('description', 'like', "%{$baseQuery}%");
             })
-            ->when($this->sort === 'name', fn (Builder $query) => $query->orderBy('name'))
-            ->when($this->sort === 'latest', fn (Builder $query) => $query->latest())
+            ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('name'))
+            ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
                 $this->sort === 'relevance',
-                fn (Builder $query) => $query->orderByRaw(
+                static fn (Builder $query) => $query->orderByRaw(
                     'CASE WHEN name LIKE ? THEN 0 ELSE 1 END',
                     ["%{$baseQuery}%"],
                 ),
             )
-            ->when($this->sort === 'relevance', fn (Builder $query) => $query->orderBy('name'));
+            ->when($this->sort === 'relevance', static fn (Builder $query) => $query->orderBy('name'));
     }
 }

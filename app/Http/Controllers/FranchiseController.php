@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-class FranchiseController extends Controller
+final class FranchiseController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
@@ -22,18 +22,20 @@ class FranchiseController extends Controller
         $baseSlug = Str::slug($validated['name']) ?: 'franchise';
         $slug = $baseSlug;
         $counter = 2;
-        while (Franchise::withTrashed()->where('user_id', auth()->id())->where('slug', $slug)->exists()) {
+        while (Franchise::query()->withTrashed()->where('user_id', auth()->id())->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
         }
 
-        $franchise = DB::transaction(fn () => auth()->user()->franchises()->create([
-            'name' => $validated['name'],
-            'slug' => $slug,
-            'description' => $validated['description'] ?? null,
-        ]));
+        $franchise = DB::transaction(static fn () => auth()
+            ->user()
+            ->franchises()
+            ->create([
+                'name' => $validated['name'],
+                'slug' => $slug,
+                'description' => $validated['description'] ?? null,
+            ]));
 
-        return redirect()->route('franchises.show', $franchise)
-            ->with('success', 'Franchise created.');
+        return redirect()->route('franchises.show', $franchise)->with('success', 'Franchise created.');
     }
 
     public function destroy(Franchise $franchise): RedirectResponse
@@ -46,7 +48,9 @@ class FranchiseController extends Controller
 
     public function index(): View
     {
-        $franchises = auth()->user()->franchises()
+        $franchises = auth()
+            ->user()
+            ->franchises()
             ->withCount('novels')
             ->latest()
             ->get();
@@ -58,7 +62,7 @@ class FranchiseController extends Controller
     {
         Gate::authorize('view', $franchise);
 
-        $franchise->load(['novels' => fn ($query) => $query->withCount('chapters')->latest()]);
+        $franchise->load(['novels' => static fn ($query) => $query->withCount('chapters')->latest()]);
 
         return view('franchises.show', compact('franchise'));
     }
@@ -68,16 +72,16 @@ class FranchiseController extends Controller
         Gate::authorize('view', $franchise);
 
         $franchise->load([
-            'settings' => fn ($query) => $query->orderBy('name'),
-            'species' => fn ($query) => $query->orderBy('name'),
-            'cultures' => fn ($query) => $query->orderBy('name'),
-            'languages' => fn ($query) => $query->orderBy('name'),
-            'religions' => fn ($query) => $query->orderBy('name'),
-            'organizations' => fn ($query) => $query->orderBy('name'),
-            'items' => fn ($query) => $query->orderBy('name'),
-            'events' => fn ($query) => $query->orderBy('name'),
-            'technologies' => fn ($query) => $query->orderBy('name'),
-            'magicSystems' => fn ($query) => $query->orderBy('name'),
+            'settings' => static fn ($query) => $query->orderBy('name'),
+            'species' => static fn ($query) => $query->orderBy('name'),
+            'cultures' => static fn ($query) => $query->orderBy('name'),
+            'languages' => static fn ($query) => $query->orderBy('name'),
+            'religions' => static fn ($query) => $query->orderBy('name'),
+            'organizations' => static fn ($query) => $query->orderBy('name'),
+            'items' => static fn ($query) => $query->orderBy('name'),
+            'events' => static fn ($query) => $query->orderBy('name'),
+            'technologies' => static fn ($query) => $query->orderBy('name'),
+            'magicSystems' => static fn ($query) => $query->orderBy('name'),
         ]);
 
         return view('franchises.worldbuilding', compact('franchise'));
@@ -88,12 +92,12 @@ class FranchiseController extends Controller
         Gate::authorize('view', $franchise);
 
         $franchise->load([
-            'novels.storyArcs.characters' => fn ($query) => $query->orderBy('name'),
-            'novels.plotPoints' => fn ($query) => $query->orderBy('sort_order'),
+            'novels.storyArcs.characters' => static fn ($query) => $query->orderBy('name'),
+            'novels.plotPoints' => static fn ($query) => $query->orderBy('sort_order'),
             'novels.narrativeSettings',
-            'timelines.events' => fn ($query) => $query->orderBy('sort_order'),
-            'themes' => fn ($query) => $query->orderBy('name'),
-            'genres' => fn ($query) => $query->orderBy('name'),
+            'timelines.events' => static fn ($query) => $query->orderBy('sort_order'),
+            'themes' => static fn ($query) => $query->orderBy('name'),
+            'genres' => static fn ($query) => $query->orderBy('name'),
         ]);
 
         return view('franchises.story-planning', compact('franchise'));

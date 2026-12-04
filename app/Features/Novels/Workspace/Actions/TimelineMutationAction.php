@@ -19,7 +19,7 @@ class TimelineMutationAction
     {
         return $novel->franchise_id === null
             ? $novel->timelines()->findOrFail($timelineId)
-            : Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+            : Timeline::query()->where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
     }
 
     public function create(Novel $novel, array $attributes): Timeline
@@ -56,11 +56,12 @@ class TimelineMutationAction
         return DB::transaction(function () use ($novel, $timelineId, $attributes) {
             $timeline = $this->findTimeline($novel, $timelineId);
             $scene = $attributes['scene_id'] !== null
-                ? Scene::whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
+                ? Scene::query()
+                    ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                     ->findOrFail($attributes['scene_id'])
                 : null;
             $storyline = $attributes['storyline_id'] !== null
-                ? Storyline::where('novel_id', $novel->id)->findOrFail($attributes['storyline_id'])
+                ? Storyline::query()->where('novel_id', $novel->id)->findOrFail($attributes['storyline_id'])
                 : null;
             $event = Event::create([
                 'franchise_id' => $novel->franchise_id,
@@ -69,16 +70,17 @@ class TimelineMutationAction
                 'description' => $attributes['description'],
             ]);
 
-            if (!empty($attributes['character_ids'])) {
+            if (! empty($attributes['character_ids'])) {
                 $validIds = $novel->franchise_id === null
                     ? Character::query()
                         ->whereNull('franchise_id')
-                        ->whereHas('novels', fn ($query) => $query
+                        ->whereHas('novels', static fn ($query) => $query
                             ->whereNull('franchise_id')
                             ->where('user_id', $novel->user_id))
                         ->whereIn('id', $attributes['character_ids'])
                         ->pluck('id')
-                    : Character::where('franchise_id', $novel->franchise_id)
+                    : Character::query()
+                        ->where('franchise_id', $novel->franchise_id)
                         ->whereIn('id', $attributes['character_ids'])
                         ->pluck('id');
                 $event->characters()->sync($validIds);
@@ -87,23 +89,24 @@ class TimelineMutationAction
             if ($attributes['setting_id']) {
                 $setting = $novel->franchise_id === null
                     ? $novel->settings()->find($attributes['setting_id'])
-                    : Setting::where('franchise_id', $novel->franchise_id)
-                        ->find($attributes['setting_id']);
+                    : Setting::query()->where('franchise_id', $novel->franchise_id)->find($attributes['setting_id']);
                 if ($setting) {
                     $event->locations()->sync([$setting->id]);
                 }
             }
 
             $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
-            $timeline->events()->create([
-                'event_id' => $event->id,
-                'date_label' => $attributes['date_label'] ?: 'Unspecified date',
-                'sort_order' => $maxOrder + 1,
-                'scene_id' => $scene?->id,
-                'storyline_id' => $storyline?->id,
-                'importance' => $attributes['importance'],
-                'notes' => $attributes['description'],
-            ]);
+            $timeline
+                ->events()
+                ->create([
+                    'event_id' => $event->id,
+                    'date_label' => $attributes['date_label'] ?: 'Unspecified date',
+                    'sort_order' => $maxOrder + 1,
+                    'scene_id' => $scene?->id,
+                    'storyline_id' => $storyline?->id,
+                    'importance' => $attributes['importance'],
+                    'notes' => $attributes['description'],
+                ]);
 
             if ($scene !== null) {
                 $scene->update(['event_id' => $event->id]);
@@ -122,12 +125,14 @@ class TimelineMutationAction
         $timeline = $this->findTimeline($novel, $timelineId);
         $event = Event::where('franchise_id', $novel->franchise_id)->findOrFail($eventId);
         $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
-        $timeline->events()->create([
-            'event_id' => $event->id,
-            'date_label' => $dateLabel ?: 'Unspecified date',
-            'sort_order' => $maxOrder + 1,
-            'importance' => 'normal',
-        ]);
+        $timeline
+            ->events()
+            ->create([
+                'event_id' => $event->id,
+                'date_label' => $dateLabel ?: 'Unspecified date',
+                'sort_order' => $maxOrder + 1,
+                'importance' => 'normal',
+            ]);
 
         return $event;
     }
@@ -142,7 +147,7 @@ class TimelineMutationAction
     {
         $timeline = $this->findTimeline($novel, $timelineId);
         $events = $timeline->events()->orderBy('sort_order')->get();
-        $targetIndex = $events->search(fn ($event) => $event->id === $timelineEventId);
+        $targetIndex = $events->search(static fn ($event) => $event->id === $timelineEventId);
 
         if ($targetIndex === false) {
             return;

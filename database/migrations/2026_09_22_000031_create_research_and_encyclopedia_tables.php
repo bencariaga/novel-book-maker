@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('inspirations', function (Blueprint $table) {
+        Schema::create('inspirations', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->enum('category', ['real_life', 'works']);
@@ -20,7 +20,7 @@ return new class extends Migration {
             $table->index(['franchise_id', 'category']);
         });
 
-        Schema::create('real_life_inspirations', function (Blueprint $table) {
+        Schema::create('real_life_inspirations', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('inspiration_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('person_or_subject')->nullable();
@@ -29,7 +29,7 @@ return new class extends Migration {
             $table->text('notes')->nullable();
         });
 
-        Schema::create('work_inspirations', function (Blueprint $table) {
+        Schema::create('work_inspirations', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('inspiration_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('work_title')->nullable();
@@ -39,7 +39,7 @@ return new class extends Migration {
             $table->text('notes')->nullable();
         });
 
-        Schema::create('inspiration_links', function (Blueprint $table) {
+        Schema::create('inspiration_links', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('inspiration_id')->constrained()->cascadeOnDelete();
             $table->morphs('inspirationable');
@@ -48,7 +48,7 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        Schema::create('trivia', function (Blueprint $table) {
+        Schema::create('trivia', static function (Blueprint $table) {
             $table->id();
             $table->morphs('triviable');
             $table->string('title')->nullable();
@@ -59,14 +59,14 @@ return new class extends Migration {
             $table->index('sort_order');
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', static function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             $table->text('description')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('taggables', function (Blueprint $table) {
+        Schema::create('taggables', static function (Blueprint $table) {
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
             $table->morphs('taggable');
             $table->timestamps();

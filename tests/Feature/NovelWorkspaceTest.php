@@ -66,15 +66,16 @@ class NovelWorkspaceTest extends TestCase
             'title' => 'The City Beneath Glass',
             'slug' => 'the-city-beneath-glass',
             'author_name' => 'Mara Vale',
-            'target_words' => 50000,
+            'target_words' => 50_000,
         ]);
     }
 
     public function test_authenticated_user_can_access_novel_workspace(): void
     {
-        $this->actingAs($this->user)
+        $this
+            ->actingAs($this->user)
             ->get(route('novels.write', $this->novel))
-            ->assertStatus(200)
+            ->assertOk()
             ->assertSee('The City Beneath Glass')
             ->assertSee('class="grid grid-cols-1 gap-4 sm:gap-6"', false)
             ->assertSee('id="structure-panel"', false)
@@ -194,7 +195,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('novelSeries', 'The Lantern Archives')
             ->assertSet('novelVolume', 2)
             ->assertSet('novelGenre', 'Fantasy')
-            ->assertSet('novelTargetWords', 50000)
+            ->assertSet('novelTargetWords', 50_000)
             ->assertSet('novelBlurb', 'A cartographer uncovers a buried city.')
             ->set('novelTitle', 'The City Under Glass')
             ->set('novelSubtitle', 'A New Archive')
@@ -202,7 +203,7 @@ class NovelWorkspaceTest extends TestCase
             ->set('novelSeries', 'The Glass Cartographers')
             ->set('novelVolume', 3)
             ->set('novelGenre', 'Speculative Fiction')
-            ->set('novelTargetWords', 62000)
+            ->set('novelTargetWords', 62_000)
             ->set('novelBlurb', 'A revised backcover description.')
             ->call('saveBookInfo')
             ->assertHasNoErrors()
@@ -218,14 +219,15 @@ class NovelWorkspaceTest extends TestCase
             'volume_number' => 3,
             'genre' => 'Speculative Fiction',
             'author_name' => 'Mara Vale',
-            'target_words' => 62000,
+            'target_words' => 62_000,
             'blurb' => 'A revised backcover description.',
         ]);
     }
 
     public function test_authenticated_layout_has_accessible_livewire_navigation(): void
     {
-        $this->actingAs($this->user)
+        $this
+            ->actingAs($this->user)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('href="#main-content"', false)
@@ -244,7 +246,7 @@ class NovelWorkspaceTest extends TestCase
         /** @var list<string> $queriedTables */
         $queriedTables = [];
 
-        DB::listen(function (QueryExecuted $query) use (&$queriedTables): void {
+        DB::listen(static function (QueryExecuted $query) use (&$queriedTables): void {
             if (preg_match('/\b(?:from|join)\s+["`]?([a-z0-9_]+)/i', $query->sql, $matches) === 1) {
                 $queriedTables[] = strtolower($matches[1]);
             }
@@ -338,7 +340,7 @@ class NovelWorkspaceTest extends TestCase
 
         $queries = [];
 
-        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
             $queries[] = $query->sql;
         });
 
@@ -347,12 +349,12 @@ class NovelWorkspaceTest extends TestCase
 
         $queries = [];
         $component->set('activeTab', 'premise');
-        $this->assertFalse(collect($queries)->contains(fn ($sql) => str_contains($sql, 'storylines')));
+        $this->assertFalse(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
 
         $queries = [];
         $component->set('activeTab', 'matrix')->assertSet('activeTab', 'matrix');
-        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'storylines')));
-        $this->assertTrue(collect($queries)->contains(fn ($sql) => str_contains($sql, 'scene_storylines')));
+        $this->assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
+        $this->assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'scene_storylines')));
     }
 
     public function test_workspace_chapter_scene_query_only_loads_for_relevant_tabs(): void
@@ -385,9 +387,10 @@ class NovelWorkspaceTest extends TestCase
 
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
     {
-        $this->actingAs($this->otherUser)
+        $this
+            ->actingAs($this->otherUser)
             ->get(route('novels.write', $this->novel))
-            ->assertStatus(403);
+            ->assertForbidden();
     }
 
     public function test_workspace_livewire_can_create_chapter_and_scene(): void
@@ -403,7 +406,7 @@ class NovelWorkspaceTest extends TestCase
             'title' => 'Chapter 1: The Beginning',
         ]);
 
-        $chapter = Chapter::where('novel_id', $this->novel->id)->first();
+        $chapter = Chapter::query()->where('novel_id', $this->novel->id)->first();
         $this->assertNotNull($chapter);
 
         // Verify scene was auto-created
@@ -819,7 +822,8 @@ class NovelWorkspaceTest extends TestCase
             ->call('selectScene', $sceneA->id);
         $staleRevision = $component->get('editorRevision');
 
-        $component->set('editorContent', 'Saved before the newer selection')
+        $component
+            ->set('editorContent', 'Saved before the newer selection')
             ->call('selectScene', $sceneB->id, $staleRevision)
             ->call('selectScene', $sceneA->id, $staleRevision)
             ->assertSet('selectedSceneId', $sceneB->id)
@@ -959,7 +963,8 @@ class NovelWorkspaceTest extends TestCase
 
         $scene->delete();
 
-        $component->set('editorContent', 'Unsaved deleted scene')
+        $component
+            ->set('editorContent', 'Unsaved deleted scene')
             ->call('saveEditor')
             ->assertSet('saveStatus', 'error')
             ->assertSet('saveNotification', 'Scene not found or was deleted.');
@@ -1423,14 +1428,15 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('wire:click="commitProjectImport"', false)
             ->assertHasNoErrors();
 
-        $chapterCount = Chapter::where('novel_id', $this->novel->id)->count();
+        $chapterCount = Chapter::query()->where('novel_id', $this->novel->id)->count();
 
-        $component->set('projectImportFile', UploadedFile::fake()->createWithContent('invalid.json', 'not json'))
+        $component
+            ->set('projectImportFile', UploadedFile::fake()->createWithContent('invalid.json', 'not json'))
             ->call('analyzeProjectFile')
             ->assertHasErrors(['projectImportFile'])
             ->assertSee('Invalid JSON archive:');
 
-        $this->assertSame($chapterCount, Chapter::where('novel_id', $this->novel->id)->count());
+        $this->assertSame($chapterCount, Chapter::query()->where('novel_id', $this->novel->id)->count());
     }
 
     public function test_workspace_export_actions_preserve_download_contracts(): void
@@ -1449,16 +1455,17 @@ class NovelWorkspaceTest extends TestCase
         ];
 
         $formats = [
-            ['markdown', 'md', 'text/markdown', 'exportMarkdown'],
-            ['txt', 'txt', 'text/plain', 'exportPlainText'],
-            ['html', 'html', 'text/html', 'exportHtml'],
-            ['docx', 'doc', 'application/msword', 'exportDocx'],
+            ['markdown', 'md',   'text/markdown',      'exportMarkdown'],
+            ['txt',      'txt',  'text/plain',         'exportPlainText'],
+            ['html',     'html', 'text/html',          'exportHtml'],
+            ['docx',     'doc',  'application/msword', 'exportDocx'],
         ];
 
         foreach ($formats as [$format, $extension, $contentType, $method]) {
             $content = $exportService->{$method}($this->novel, $options);
 
-            $component->set('exportFormat', $format)
+            $component
+                ->set('exportFormat', $format)
                 ->call('handleExport')
                 ->assertFileDownloaded(
                     "the-city-beneath-glass.{$extension}",
@@ -1469,7 +1476,8 @@ class NovelWorkspaceTest extends TestCase
 
         $projectContent = '{"title":"Project archive payload"}';
         $projectExportService = \Mockery::mock(ExportService::class);
-        $projectExportService->shouldReceive('exportProjectJson')
+        $projectExportService
+            ->shouldReceive('exportProjectJson')
             ->once()
             ->andReturn($projectContent);
         $this->app->instance(ExportService::class, $projectExportService);
@@ -1485,15 +1493,15 @@ class NovelWorkspaceTest extends TestCase
     public function test_import_service_splits_chapters_and_scenes(): void
     {
         $rawText = <<<'TEXT'
-# Chapter 1: The Dark Gate
-The night was cold and silent.
+            # Chapter 1: The Dark Gate
+            The night was cold and silent.
 
-***
-Inside the fortress, fires were burning.
+            ***
+            Inside the fortress, fires were burning.
 
-## Chapter 2: The Return
-They returned at dawn with the message.
-TEXT;
+            ## Chapter 2: The Return
+            They returned at dawn with the message.
+            TEXT;
 
         $importService = app(ImportService::class);
         $result = $importService->importContent($this->novel, $rawText);
@@ -1527,24 +1535,24 @@ TEXT;
             ->set(
                 'premiseOneSentence',
                 'When an apprentice cartographer discovers a forged coastline, '
-                    . 'she must navigate uncharted reefs or let her civilization fall.',
+                . 'she must navigate uncharted reefs or let her civilization fall.',
             )
             ->set(
                 'premiseOneParagraph',
                 'A dedicated cartographer discovers anomalies in royal maps. '
-                    . 'She embarks on a dangerous ocean voyage with a rogue crew. '
-                    . 'At the outer barrier, they encounter ancient ruins. '
-                    . 'After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.',
+                . 'She embarks on a dangerous ocean voyage with a rogue crew. '
+                . 'At the outer barrier, they encounter ancient ruins. '
+                . 'After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.',
             )
             ->set(
                 'premiseOnePage',
                 'The complete one-page synopsis detailing the 3-act narrative arc, '
-                    . 'character motives, turning points, and thematic resonance.',
+                . 'character motives, turning points, and thematic resonance.',
             )
             ->set(
                 'fullSynopsis',
                 'Exhaustive master plot breakdown detailing character emotional journeys, '
-                    . 'lore rules, magic system constraints, and subplots.',
+                . 'lore rules, magic system constraints, and subplots.',
             )
             ->call('savePremise')
             ->assertHasNoErrors();
@@ -1556,7 +1564,7 @@ TEXT;
         $this->assertStringContainsString('Exhaustive master plot', $this->novel->full_synopsis);
 
         $component
-            ->set('premiseOneSentence', str_repeat('x', 10001))
+            ->set('premiseOneSentence', str_repeat('x', 10_001))
             ->call('savePremise')
             ->assertHasErrors(['premiseOneSentence'])
             ->assertSee('10000 characters');
@@ -1633,9 +1641,10 @@ TEXT;
 
     public function test_unauthorized_user_cannot_access_or_update_novel_premise(): void
     {
-        $this->actingAs($this->otherUser)
+        $this
+            ->actingAs($this->otherUser)
             ->get(route('novels.write', $this->novel))
-            ->assertStatus(403);
+            ->assertForbidden();
     }
 
     public function test_workspace_livewire_can_create_and_select_character(): void
@@ -1654,7 +1663,7 @@ TEXT;
             'name' => 'Kaelen Drake',
         ]);
 
-        $character = Character::where('name', 'Kaelen Drake')->first();
+        $character = Character::query()->where('name', 'Kaelen Drake')->first();
         $this->assertNotNull($character);
 
         $this->assertDatabaseHas('novel_characters', [
@@ -1709,9 +1718,9 @@ TEXT;
             false,
         );
         $this->assertCount(1, $characterData['characters']);
-        $this->assertSame($character->id, $characterData['selectedCharacter']->id);
+        $this->assertSame($character->id, $characterData['selectedCharacter']?->id);
         $this->assertSame(1, (int) $characterData['characterPovSceneCounts']->get($character->id));
-        $this->assertSame($scene->id, $characterData['characterPovScenes']->first()->id);
+        $this->assertSame($scene->id, $characterData['characterPovScenes']->first()?->id);
 
         $fallbackData = app(CharacterWorkspaceQuery::class)->forWorkspace(
             $this->novel,
@@ -1722,8 +1731,8 @@ TEXT;
             false,
         );
         $this->assertCount(0, $fallbackData['characters']);
-        $this->assertSame($character->id, $fallbackData['selectedCharacter']->id);
-        $this->assertSame($scene->id, $fallbackData['characterPovScenes']->first()->id);
+        $this->assertSame($character->id, $fallbackData['selectedCharacter']?->id);
+        $this->assertSame($scene->id, $fallbackData['characterPovScenes']->first()?->id);
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -1739,7 +1748,8 @@ TEXT;
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
             ->assertDontSee('No scenes currently assigned');
 
-        $component->call('selectScene', $scene->id)
+        $component
+            ->call('selectScene', $scene->id)
             ->assertSet('selectedSceneId', $scene->id)
             ->assertSet('selectedChapterId', $chapter->id);
 
@@ -1753,7 +1763,8 @@ TEXT;
             'significance' => 'Supporting',
         ]);
 
-        $component->call('selectCharacter', $emptyCharacter->id)
+        $component
+            ->call('selectCharacter', $emptyCharacter->id)
             ->call('setCharacterSubTab', 'appearances')
             ->assertSee('No scenes currently assigned with No POV Character as')
             ->assertSee('Assign POV characters inside the Manuscript Editor sidebar.');
@@ -1808,8 +1819,8 @@ TEXT;
         $this->assertEquals('Born during the Great Alignment.', $character->profile->bio);
         $this->assertEquals('31', $character->profile->age);
 
-        $pivot = $this->novel->characters()->where('characters.id', $character->id)->first()->pivot;
-        $this->assertEquals('Chief Astrologer', $pivot->role);
+        $pivot = $this->novel->characters()->where('characters.id', $character->id)->first()?->pivot;
+        $this->assertEquals('Chief Astrologer', $pivot?->role);
     }
 
     public function test_workspace_livewire_can_save_character_personality(): void
@@ -1899,8 +1910,7 @@ TEXT;
         $goal = $character->goals()->first();
 
         // Test deletion of motivation factor
-        $component->call('deleteCharacterMotivation', 'goal', $goal->id)
-            ->assertDontSee('Reach the Sunken Citadel');
+        $component->call('deleteCharacterMotivation', 'goal', $goal->id)->assertDontSee('Reach the Sunken Citadel');
 
         $this->assertDatabaseMissing('character_goals', ['id' => $goal->id]);
     }
@@ -1960,19 +1970,21 @@ TEXT;
             'title' => 'Discovery of Council Treason',
         ]);
 
-        $introductionArc = $character->arcs()
+        $introductionArc = $character
+            ->arcs()
             ->where('title', 'Blind Loyalty to the High Council')
             ->firstOrFail();
-        $crisisArc = $character->arcs()
+        $crisisArc = $character
+            ->arcs()
             ->where('title', 'Discovery of Council Treason')
             ->firstOrFail();
 
-        $component->call('deleteCharacterArc', $introductionArc->id)
+        $component
+            ->call('deleteCharacterArc', $introductionArc->id)
             ->assertDontSee('Blind Loyalty to the High Council')
             ->assertSee('Discovery of Council Treason');
 
-        $component->call('deleteCharacterArc', $crisisArc->id)
-            ->assertSee('No character arc stages planned yet.');
+        $component->call('deleteCharacterArc', $crisisArc->id)->assertSee('No character arc stages planned yet.');
 
         $this->assertDatabaseMissing('character_arcs', ['id' => $introductionArc->id]);
         $this->assertDatabaseMissing('character_arcs', ['id' => $crisisArc->id]);
@@ -1983,13 +1995,14 @@ TEXT;
             'status' => 'active',
         ]);
         $this->novel->characters()->attach($unrelatedCharacter->id, ['role' => 'Supporting']);
-        $unrelatedArc = $unrelatedCharacter->arcs()->create([
-            'title' => 'Unrelated arc',
-            'stage' => 'Introduction',
-        ]);
+        $unrelatedArc = $unrelatedCharacter
+            ->arcs()
+            ->create([
+                'title' => 'Unrelated arc',
+                'stage' => 'Introduction',
+            ]);
 
-        $component->call('deleteCharacterArc', $unrelatedArc->id)
-            ->assertHasNoErrors();
+        $component->call('deleteCharacterArc', $unrelatedArc->id)->assertHasNoErrors();
 
         $this->assertDatabaseHas('character_arcs', ['id' => $unrelatedArc->id]);
     }
@@ -2041,13 +2054,15 @@ TEXT;
             'type' => 'Estranged Mentor',
         ]);
 
-        $relationship = $char1->relationships()
+        $relationship = $char1
+            ->relationships()
             ->where('related_character_id', $char2->id)
             ->firstOrFail();
-        $component->assertSee(
-            'wire:click="deleteCharacterRelationship(' . $relationship->id . ')"',
-            false,
-        )
+        $component
+            ->assertSee(
+                'wire:click="deleteCharacterRelationship(' . $relationship->id . ')"',
+                false,
+            )
             ->call('deleteCharacterRelationship', $relationship->id)
             ->assertHasNoErrors()
             ->assertSee('No character-to-character relationships linked yet.');
@@ -2114,7 +2129,8 @@ TEXT;
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
             ->assertHasNoErrors();
 
-        $component->call('selectCharacter', $character->id)
+        $component
+            ->call('selectCharacter', $character->id)
             ->assertSet('selectedCharacterId', $character->id)
             ->call('selectScene', $scene->id)
             ->assertSet('selectedSceneId', $scene->id);
@@ -2148,7 +2164,7 @@ TEXT;
             'setting_type' => 'Region',
         ]);
 
-        $setting = Setting::where('name', 'Solas Archipelago')->first();
+        $setting = Setting::query()->where('name', 'Solas Archipelago')->first();
         $this->assertNotNull($setting);
 
         // Verify linked to novel
@@ -2182,7 +2198,8 @@ TEXT;
             'attribute_value' => 'Tropical Monsoon',
         ]);
 
-        $attribute = $setting->attributes()
+        $attribute = $setting
+            ->attributes()
             ->where('attribute_name', 'Climate')
             ->firstOrFail();
 
@@ -2238,7 +2255,8 @@ TEXT;
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
             ->assertDontSee('No scenes currently set in');
 
-        $component->call('selectScene', $scene->id)
+        $component
+            ->call('selectScene', $scene->id)
             ->assertSet('selectedSceneId', $scene->id)
             ->assertSet('selectedChapterId', $chapter->id);
     }
@@ -2303,7 +2321,7 @@ TEXT;
             'name' => 'Tide Weaving',
         ]);
 
-        $magic = MagicSystem::where('name', 'Tide Weaving')->first();
+        $magic = MagicSystem::query()->where('name', 'Tide Weaving')->first();
 
         // Create an Item
         Livewire::actingAs($this->user)
@@ -2322,11 +2340,11 @@ TEXT;
         // Delete world entity
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('deleteWorldEntity', 'magic_system', $magic->id)
+            ->call('deleteWorldEntity', 'magic_system', $magic?->id)
             ->assertHasNoErrors();
 
         $this->assertDatabaseMissing('magic_systems', [
-            'id' => $magic->id,
+            'id' => $magic?->id,
         ]);
     }
 
@@ -2339,9 +2357,10 @@ TEXT;
             'setting_type' => 'Building',
         ]);
 
-        $this->actingAs($this->otherUser)
+        $this
+            ->actingAs($this->otherUser)
             ->get(route('novels.write', $this->novel))
-            ->assertStatus(403);
+            ->assertForbidden();
     }
 
     public function test_timeline_tab_renders_and_can_create_novel_and_franchise_timelines(): void
@@ -2453,11 +2472,11 @@ TEXT;
 
         $this->assertCount(1, $novelData['timelines']);
         $this->assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
-        $this->assertSame($novelTimeline->id, $novelData['selectedTimeline']->id);
+        $this->assertSame($novelTimeline->id, $novelData['selectedTimeline']?->id);
         $this->assertCount(1, $novelData['timelineEvents']);
         $this->assertCount(1, $novelData['franchiseEvents']);
-        $this->assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()->id);
-        $this->assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()->id);
+        $this->assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()?->id);
+        $this->assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()?->id);
 
         $franchiseData = app(TimelineQuery::class)->forWorkspace(
             $this->novel,
@@ -2471,7 +2490,7 @@ TEXT;
 
         $this->assertCount(1, $franchiseData['timelines']);
         $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimelineId']);
-        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']->id);
+        $this->assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']?->id);
     }
 
     public function test_timeline_event_creation_and_scene_linking(): void
@@ -2517,7 +2536,8 @@ TEXT;
             ->assertSee('wire:click="deleteTimelineEvent(', false)
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false);
 
-        $component->set('timelineSearch', 'unmatched chronology entry')
+        $component
+            ->set('timelineSearch', 'unmatched chronology entry')
             ->assertSee('No Events Match Filter')
             ->assertDontSee('Day 12 of Harvest')
             ->set('timelineSearch', 'Relic')
@@ -2699,7 +2719,7 @@ TEXT;
         Livewire::actingAs($this->otherUser)
             ->test(Workspace::class, ['novel' => $otherNovel])
             ->call('deleteTimeline', $timeline->id)
-            ->assertStatus(404);
+            ->assertNotFound();
 
         $this->assertDatabaseHas('timelines', [
             'id' => $timeline->id,
@@ -3071,17 +3091,19 @@ TEXT;
             ->assertDispatched('toast', message: 'Storyline created successfully.', type: 'success')
             ->assertSet('saveNotification', 'Storyline created.');
 
-        $storyline = Storyline::where('title', 'Rebellion in the Core')->first();
+        $storyline = Storyline::query()->where('title', 'Rebellion in the Core')->first();
         $this->assertNotNull($storyline);
 
-        $component->call('editStoryline', $storyline->id)
+        $component
+            ->call('editStoryline', $storyline->id)
             ->set('editStorylineTitle', 'Rebellion in the Core (Revised)')
             ->call('updateStoryline')
             ->assertDispatched('toast', message: 'Storyline updated successfully.', type: 'success')
             ->assertSet('saveNotification', 'Storyline updated.');
 
         // Verify failed validation does not dispatch success toast or update notification
-        $component->set('newStorylineTitle', '')
+        $component
+            ->set('newStorylineTitle', '')
             ->call('createStoryline')
             ->assertHasErrors(['newStorylineTitle' => 'required'])
             ->assertNotDispatched('toast', message: 'Storyline created successfully.');
@@ -3178,7 +3200,8 @@ TEXT;
             ->assertSet('saveNotification', 'Unsaved changes');
 
         // Test quiet autosave
-        $component->call('autoSaveEditor', $component->get('editorRevision'))
+        $component
+            ->call('autoSaveEditor', $component->get('editorRevision'))
             ->assertSet('saveStatus', 'saved')
             ->assertNotDispatched('content-saved');
 
@@ -3288,7 +3311,8 @@ TEXT;
             ->assertSet('saveStatus', 'saved');
 
         // Modifying editorTitle transitions saveStatus to unsaved
-        $component->set('editorTitle', 'Modified Scene Title')
+        $component
+            ->set('editorTitle', 'Modified Scene Title')
             ->assertSet('saveStatus', 'unsaved')
             ->assertSet('saveNotification', 'Unsaved changes');
 
@@ -3297,12 +3321,14 @@ TEXT;
             ->assertSet('saveStatus', 'saved');
 
         // Modifying editorContent transitions saveStatus to unsaved
-        $component->set('editorContent', 'Modified manuscript content')
+        $component
+            ->set('editorContent', 'Modified manuscript content')
             ->assertSet('saveStatus', 'unsaved')
             ->assertSet('saveNotification', 'Unsaved changes');
 
         // Failed validation retains error/unsaved protection
-        $component->set('editorTitle', '')
+        $component
+            ->set('editorTitle', '')
             ->call('saveEditor')
             ->assertHasErrors(['editorTitle' => 'required'])
             ->assertSet('saveStatus', 'error');
@@ -3314,7 +3340,8 @@ TEXT;
             ->test(Workspace::class, ['novel' => $this->novel]);
 
         // Manuscript modals: New Chapter
-        $component->set('showNewChapterModal', true)
+        $component
+            ->set('showNewChapterModal', true)
             ->assertSee('id="new-chapter-dialog"', false)
             ->assertSee('role="dialog"', false)
             ->assertSee('aria-modal="true"', false)
@@ -3323,77 +3350,89 @@ TEXT;
             ->assertSee('aria-label="Close new chapter modal"', false);
 
         // Manuscript modals: Edit Chapter
-        $component->set('showNewChapterModal', false)
+        $component
+            ->set('showNewChapterModal', false)
             ->set('showEditChapterModal', true)
             ->assertSee('id="edit-chapter-dialog"', false)
             ->assertSee('aria-labelledby="edit-chapter-title"', false)
             ->assertSee('aria-label="Close rename chapter modal"', false);
 
         // Storyline modals: New & Edit
-        $component->set('showEditChapterModal', false)
+        $component
+            ->set('showEditChapterModal', false)
             ->set('showNewStorylineModal', true)
             ->assertSee('id="new-storyline-dialog"', false)
             ->assertSee('aria-labelledby="new-storyline-title"', false)
             ->assertSee('aria-label="Close new storyline modal"', false);
 
-        $component->set('showNewStorylineModal', false)
+        $component
+            ->set('showNewStorylineModal', false)
             ->set('showEditStorylineModal', true)
             ->assertSee('id="edit-storyline-dialog"', false)
             ->assertSee('aria-labelledby="edit-storyline-title"', false)
             ->assertSee('aria-label="Close edit storyline modal"', false);
 
         // Character modals: New & Attach
-        $component->set('showEditStorylineModal', false)
+        $component
+            ->set('showEditStorylineModal', false)
             ->set('showNewCharacterModal', true)
             ->assertSee('id="new-character-dialog"', false)
             ->assertSee('aria-labelledby="new-character-title"', false)
             ->assertSee('aria-label="Close add character modal"', false);
 
-        $component->set('showNewCharacterModal', false)
+        $component
+            ->set('showNewCharacterModal', false)
             ->set('showAttachCharacterModal', true)
             ->assertSee('id="attach-character-dialog"', false)
             ->assertSee('aria-labelledby="attach-character-title"', false)
             ->assertSee('aria-label="Close link franchise character modal"', false);
 
         // Worldbuilding modals: New Setting, Attach Setting, New Lore Entity
-        $component->set('showAttachCharacterModal', false)
+        $component
+            ->set('showAttachCharacterModal', false)
             ->set('showNewSettingModal', true)
             ->assertSee('id="new-setting-dialog"', false)
             ->assertSee('aria-labelledby="new-setting-title"', false)
             ->assertSee('aria-label="Close new setting modal"', false);
 
-        $component->set('showNewSettingModal', false)
+        $component
+            ->set('showNewSettingModal', false)
             ->set('showAttachSettingModal', true)
             ->assertSee('id="attach-setting-dialog"', false)
             ->assertSee('aria-labelledby="attach-setting-title"', false)
             ->assertSee('aria-label="Close link franchise location modal"', false);
 
-        $component->set('showAttachSettingModal', false)
+        $component
+            ->set('showAttachSettingModal', false)
             ->set('showNewWorldEntityModal', true)
             ->assertSee('id="new-world-entity-dialog"', false)
             ->assertSee('aria-labelledby="new-world-entity-title"', false)
             ->assertSee('aria-label="Close new lore record modal"', false);
 
         // Timeline modals: New Timeline, Edit Timeline, New Event, Attach Event
-        $component->set('showNewWorldEntityModal', false)
+        $component
+            ->set('showNewWorldEntityModal', false)
             ->set('showNewTimelineModal', true)
             ->assertSee('id="new-timeline-dialog"', false)
             ->assertSee('aria-labelledby="new-timeline-title"', false)
             ->assertSee('aria-label="Close new timeline modal"', false);
 
-        $component->set('showNewTimelineModal', false)
+        $component
+            ->set('showNewTimelineModal', false)
             ->set('showEditTimelineModal', true)
             ->assertSee('id="edit-timeline-dialog"', false)
             ->assertSee('aria-labelledby="edit-timeline-title"', false)
             ->assertSee('aria-label="Close edit timeline modal"', false);
 
-        $component->set('showEditTimelineModal', false)
+        $component
+            ->set('showEditTimelineModal', false)
             ->set('showNewEventModal', true)
             ->assertSee('id="new-event-dialog"', false)
             ->assertSee('aria-labelledby="new-event-title"', false)
             ->assertSee('aria-label="Close add event modal"', false);
 
-        $component->set('showNewEventModal', false)
+        $component
+            ->set('showNewEventModal', false)
             ->set('showAttachEventModal', true)
             ->assertSee('id="attach-event-dialog"', false)
             ->assertSee('aria-labelledby="attach-event-title"', false)
@@ -3437,7 +3476,8 @@ TEXT;
             ->test(Workspace::class, ['novel' => $this->novel]);
 
         // 1. Character Workspace: roster rendered as accessible list with button controls
-        $component->set('activeTab', 'characters')
+        $component
+            ->set('activeTab', 'characters')
             ->assertSee('role="list"', false)
             ->assertSee('aria-label="Character roster"', false)
             ->assertSee('role="listitem"', false)
@@ -3445,7 +3485,8 @@ TEXT;
             ->assertSee('focus-visible:outline-teal-600', false);
 
         // 2. Character Dossier: tablist with accessible tab/tabpanel semantics
-        $component->call('selectCharacter', $character->id)
+        $component
+            ->call('selectCharacter', $character->id)
             ->assertSee('role="tablist"', false)
             ->assertSee('aria-label="Character dossier sections"', false)
             ->assertSee('role="tab"', false)
@@ -3455,20 +3496,23 @@ TEXT;
             ->assertSee('role="tabpanel"', false);
 
         // 3. Worldbuilding Workspace: settings list rendered as accessible list with button items
-        $component->set('activeTab', 'world')
+        $component
+            ->set('activeTab', 'world')
             ->set('worldCategory', 'settings')
             ->assertSee('aria-label="Novel settings and locations"', false)
             ->assertSee('aria-label="Select location Accessible Citadel"', false);
 
         // 4. Outline: accessible action button labels and focus rings
-        $component->set('activeTab', 'outline')
+        $component
+            ->set('activeTab', 'outline')
             ->assertSee('aria-label="Move chapter Keyboard Chapter up"', false)
             ->assertSee('aria-label="Rename chapter Keyboard Chapter"', false)
             ->assertSee('aria-label="Open scene Keyboard Scene in editor"', false)
             ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false);
 
         // 5. Corkboard: accessible action button labels on scene cards
-        $component->set('activeTab', 'corkboard')
+        $component
+            ->set('activeTab', 'corkboard')
             ->assertSee('aria-label="Edit index card for scene Keyboard Scene"', false)
             ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false)
             ->assertSee('aria-label="Delete scene card Keyboard Scene"', false);
@@ -3480,15 +3524,17 @@ TEXT;
             ->test(Workspace::class, ['novel' => $this->novel]);
 
         // 1. Chapter creation announcement
-        $component->set('newChapterTitle', 'Announced Act I')
+        $component
+            ->set('newChapterTitle', 'Announced Act I')
             ->call('createChapter')
             ->assertDispatched('toast', message: "Chapter 'Announced Act I' created successfully.", type: 'success');
 
-        $chapter = Chapter::where('title', 'Announced Act I')->first();
+        $chapter = Chapter::query()->where('title', 'Announced Act I')->first();
         $this->assertNotNull($chapter);
 
         // 2. Chapter rename announcement
-        $component->call('editChapter', $chapter->id)
+        $component
+            ->call('editChapter', $chapter->id)
             ->set('editingChapterTitle', 'Announced Act I (Revised)')
             ->call('updateChapter')
             ->assertDispatched(
@@ -3499,25 +3545,29 @@ TEXT;
             ->assertSet('saveNotification', "Chapter renamed to 'Announced Act I (Revised)'.");
 
         // 3. Scene creation announcement
-        $component->set('newSceneTitle', 'Announced Opening')
+        $component
+            ->set('newSceneTitle', 'Announced Opening')
             ->call('createScene', $chapter->id)
             ->assertDispatched('toast', message: "Scene 'Announced Opening' created successfully.", type: 'success')
             ->assertSet('saveNotification', "Scene 'Announced Opening' created.");
 
-        $scene = Scene::where('title', 'Announced Opening')->first();
+        $scene = Scene::query()->where('title', 'Announced Opening')->first();
         $this->assertNotNull($scene);
 
         // 4. Scene and chapter reordering announcements
-        $component->call('moveScene', $scene->id, 'up')
+        $component
+            ->call('moveScene', $scene->id, 'up')
             ->assertDispatched('toast', message: 'Scene moved up.', type: 'info')
             ->assertSet('saveNotification', 'Scene moved up.');
 
-        $component->call('moveChapter', $chapter->id, 'down')
+        $component
+            ->call('moveChapter', $chapter->id, 'down')
             ->assertDispatched('toast', message: 'Chapter moved down.', type: 'info')
             ->assertSet('saveNotification', 'Chapter moved down.');
 
         // 5. Quick edit card update announcement
-        $component->set('quickEditSceneId', $scene->id)
+        $component
+            ->set('quickEditSceneId', $scene->id)
             ->set('quickEditTitle', 'Announced Opening (Polished)')
             ->set('quickEditStatus', 'outline')
             ->set('quickEditImportance', 3)
@@ -3531,7 +3581,8 @@ TEXT;
             ->assertSet('saveNotification', "Card 'Announced Opening (Polished)' updated.");
 
         // 6. Character creation & detach announcements
-        $component->set('newCharacterName', 'Announced Protagonist')
+        $component
+            ->set('newCharacterName', 'Announced Protagonist')
             ->set('newCharacterRole', 'Hero')
             ->set('newCharacterSignificance', 'Main')
             ->call('createCharacter')
@@ -3542,30 +3593,34 @@ TEXT;
             )
             ->assertSet('saveNotification', "Character 'Announced Protagonist' created.");
 
-        $character = Character::where('name', 'Announced Protagonist')->first();
+        $character = Character::query()->where('name', 'Announced Protagonist')->first();
         $this->assertNotNull($character);
 
-        $component->call('detachCharacter', $character->id)
+        $component
+            ->call('detachCharacter', $character->id)
             ->assertDispatched('toast', message: 'Character detached from novel successfully.', type: 'success')
             ->assertSet('saveNotification', 'Character detached from novel.');
 
         // 7. World entity creation & deletion announcements
-        $component->set('newWorldEntityType', 'culture')
+        $component
+            ->set('newWorldEntityType', 'culture')
             ->set('newWorldEntityName', 'Solar Nomads')
             ->set('newWorldEntityDescription', 'Wanderers following solar cycles')
             ->call('createWorldEntity')
             ->assertDispatched('toast', message: 'World lore entry created successfully.', type: 'success')
             ->assertSet('saveNotification', 'New encyclopedic entity recorded.');
 
-        $culture = Culture::where('name', 'Solar Nomads')->first();
+        $culture = Culture::query()->where('name', 'Solar Nomads')->first();
         $this->assertNotNull($culture);
 
-        $component->call('deleteWorldEntity', 'culture', $culture->id)
+        $component
+            ->call('deleteWorldEntity', 'culture', $culture->id)
             ->assertDispatched('toast', message: 'World lore entry deleted successfully.', type: 'success')
             ->assertSet('saveNotification', 'World lore entry deleted.');
 
         // 8. Timeline creation & event announcements
-        $component->set('newTimelineName', 'Announced Chronicle')
+        $component
+            ->set('newTimelineName', 'Announced Chronicle')
             ->set('newTimelineScope', 'novel')
             ->call('createTimeline')
             ->assertDispatched(
@@ -3575,10 +3630,11 @@ TEXT;
             )
             ->assertSet('saveNotification', "Timeline 'Announced Chronicle' created.");
 
-        $timeline = Timeline::where('name', 'Announced Chronicle')->first();
+        $timeline = Timeline::query()->where('name', 'Announced Chronicle')->first();
         $this->assertNotNull($timeline);
 
-        $component->call('selectTimeline', $timeline->id)
+        $component
+            ->call('selectTimeline', $timeline->id)
             ->set('newEventTitle', 'The Great Convergence')
             ->set('newEventDateLabel', 'Year 100')
             ->set('newEventImportance', 'major')
@@ -3593,7 +3649,8 @@ TEXT;
         $timelineEvent = $timeline->events()->first();
         $this->assertNotNull($timelineEvent);
 
-        $component->call('deleteTimelineEvent', $timelineEvent->id)
+        $component
+            ->call('deleteTimelineEvent', $timelineEvent->id)
             ->assertDispatched('toast', message: 'Event unlinked from timeline successfully.', type: 'success')
             ->assertSet('saveNotification', 'Event unlinked from timeline.');
     }
@@ -3701,8 +3758,7 @@ TEXT;
 
         // 2. Badge atom high-contrast classes
         $component->assertSee(
-            'bg-amber-50 text-amber-800 border-amber-200 '
-                . 'dark:bg-amber-950/70 dark:text-amber-300',
+            'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300',
             false,
         );
 

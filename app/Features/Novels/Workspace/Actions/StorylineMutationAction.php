@@ -32,12 +32,14 @@ class StorylineMutationAction
     {
         $maxOrder = (int) ($novel->storylines()->max('sort_order') ?? 0);
 
-        return $novel->storylines()->create([
-            'title' => $title,
-            'color' => $color,
-            'description' => $description,
-            'sort_order' => $maxOrder + 1,
-        ]);
+        return $novel
+            ->storylines()
+            ->create([
+                'title' => $title,
+                'color' => $color,
+                'description' => $description,
+                'sort_order' => $maxOrder + 1,
+            ]);
     }
 
     public function update(Novel $novel, int $storylineId, string $title, string $color, string $description): Storyline

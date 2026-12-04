@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('personality_traits', function (Blueprint $table) {
+        Schema::create('personality_traits', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('character_traits', function (Blueprint $table) {
+        Schema::create('character_traits', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('personality_trait_id')->constrained()->cascadeOnDelete();

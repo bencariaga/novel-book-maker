@@ -57,7 +57,7 @@ class ImportExportTest extends TestCase
             'slug' => 'starlight-odyssey',
             'author_name' => 'John Author',
             'blurb' => 'A grand adventure across the distant galaxy.',
-            'target_words' => 50000,
+            'target_words' => 50_000,
             'premise_one_sentence' => 'A lone captain discovers a forgotten hyperdrive.',
             'premise_one_paragraph' => 'When Captain Ray finds an ancient engine, bounty hunters give chase.',
             'premise_one_page' => 'Full one-page story outline here.',
@@ -132,15 +132,15 @@ class ImportExportTest extends TestCase
     public function test_manuscript_import_preview_and_commit(): void
     {
         $rawText = <<<'TEXT'
-# Chapter One: The Awakening
-The solar storm battered the station hulls.
+            # Chapter One: The Awakening
+            The solar storm battered the station hulls.
 
-* * *
-Commander Vance wiped the condensation from his helmet.
+            * * *
+            Commander Vance wiped the condensation from his helmet.
 
-## Chapter Two: Distress Signal
-An eerie beacon chimed in the darkness.
-TEXT;
+            ## Chapter Two: Distress Signal
+            An eerie beacon chimed in the darkness.
+            TEXT;
 
         $importService = app(ImportService::class);
 
@@ -163,8 +163,7 @@ TEXT;
         $this->assertEquals(2, $component->get('manuscriptPreview')['chapter_count']);
 
         // Commit import
-        $component->call('commitManuscriptImport')
-            ->assertHasNoErrors();
+        $component->call('commitManuscriptImport')->assertHasNoErrors();
 
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $this->novel->id,
@@ -317,7 +316,9 @@ TEXT;
             'meta_value' => 'A. Editor',
         ]);
 
-        $restoredScene = Scene::whereHas('chapter', fn ($q) => $q->where('novel_id', $targetNovel->id))->first();
+        $restoredScene = Scene::query()
+            ->whereHas('chapter', static fn ($q) => $q->where('novel_id', $targetNovel->id))
+            ->first();
         $this->assertNotNull($restoredScene);
         $this->assertEquals('Red Alert', $restoredScene->title);
         $this->assertEquals($char->id, $restoredScene->pov_character_id);
@@ -327,10 +328,12 @@ TEXT;
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
     {
-        $otherFranchise = $this->otherUser->franchises()->create([
-            'name' => 'Alien Worlds',
-            'slug' => 'alien-worlds',
-        ]);
+        $otherFranchise = $this->otherUser
+            ->franchises()
+            ->create([
+                'name' => 'Alien Worlds',
+                'slug' => 'alien-worlds',
+            ]);
 
         $otherNovel = Novel::query()->create([
             'franchise_id' => $otherFranchise->id,
@@ -340,13 +343,16 @@ TEXT;
         ]);
 
         // Attempting to access other user's novel workspace gives 403
-        $this->actingAs($this->user)
+        $this
+            ->actingAs($this->user)
             ->get(route('novels.write', $otherNovel))
-            ->assertStatus(403);
+            ->assertForbidden();
 
-        $narrativeSetting = $this->novel->narrativeSettings()->create([
-            'point_of_view' => 'First person',
-        ]);
+        $narrativeSetting = $this->novel
+            ->narrativeSettings()
+            ->create([
+                'point_of_view' => 'First person',
+            ]);
         $projectData = [
             'novel' => ['title' => 'Imported Novel'],
             'narrative_settings' => [
@@ -398,8 +404,7 @@ TEXT;
         ]);
         $importService = app(ImportService::class);
 
-        foreach (
-            [
+        foreach ([
             ['characters' => [['name' => 'Unassigned Character']]],
             ['settings' => [['name' => 'Unassigned Setting']]],
             [
@@ -408,8 +413,7 @@ TEXT;
                     'events' => [['event_name' => 'Unassigned Event']],
                 ]],
             ],
-            ] as $projectData
-        ) {
+        ] as $projectData) {
             try {
                 $importService->importProject($standaloneNovel, $projectData);
                 $this->fail('Expected importing franchise worldbuilding without a franchise to fail.');
@@ -577,7 +581,8 @@ TEXT;
 
         app(ImportService::class)->importProject($this->novel, [], ['mode' => 'replace']);
 
-        $remainingChapters = Chapter::withTrashed()
+        $remainingChapters = Chapter::query()
+            ->withTrashed()
             ->where('novel_id', $this->novel->id)
             ->whereNull('deleted_at')
             ->count();

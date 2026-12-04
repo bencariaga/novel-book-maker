@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Novel;
 use Illuminate\View\View;
 
-class DashboardController extends Controller
+final class DashboardController extends Controller
 {
     public function __invoke(): View
     {
@@ -21,15 +21,16 @@ class DashboardController extends Controller
             'novels' => $novels,
             'stats' => [
                 'words' => $novels->sum(
-                    fn (Novel $novel) => $novel->chapters->sum(
-                        fn ($chapter) => str_word_count(strip_tags($chapter->content ?? '')),
+                    static fn (Novel $novel) => $novel->chapters->sum(
+                        static fn ($chapter) => str_word_count(strip_tags($chapter->content ?? '')),
                     ),
                 ),
-                'chapters' => $novels->sum(fn (Novel $novel) => $novel->chapters->count()),
-                'active' => $novels->filter(
-                    fn (Novel $novel) => $novel->getAttribute('updated_at')
-                        ?->isAfter(now()->subDays(14)),
-                )->count(),
+                'chapters' => $novels->sum(static fn (Novel $novel) => $novel->chapters->count()),
+                'active' => $novels
+                    ->filter(
+                        static fn (Novel $novel) => $novel->getAttribute('updated_at')?->isAfter(now()->subDays(14)),
+                    )
+                    ->count(),
             ],
         ]);
     }

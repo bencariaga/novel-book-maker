@@ -13,18 +13,17 @@ class ManuscriptEditorPersistenceAction
 {
     public function __construct(
         private readonly SceneUpdateAction $sceneUpdateAction,
-    ) {
-    }
+    ) {}
 
     public function findOwnedChapter(Novel $novel, int $chapterId): ?Chapter
     {
-        return Chapter::where('novel_id', $novel->id)->find($chapterId);
+        return Chapter::query()->where('novel_id', $novel->id)->find($chapterId);
     }
 
     public function findOwnedScene(Novel $novel, int $sceneId, bool $forSelection = false): ?Scene
     {
         $query = Scene::query()
-            ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id));
+            ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id));
 
         if ($forSelection) {
             $query->with('storylines');
@@ -35,13 +34,13 @@ class ManuscriptEditorPersistenceAction
 
     public function resolvePovCharacter(Novel $novel, ?int $characterId): ?int
     {
-        if (!$characterId) {
+        if (! $characterId) {
             return null;
         }
 
         $exists = $novel->characters()->whereKey($characterId)->exists();
 
-        if (!$exists) {
+        if (! $exists) {
             throw ValidationException::withMessages([
                 'editorPovCharacterId' => 'The selected POV character is not attached to this novel.',
             ]);
@@ -52,13 +51,13 @@ class ManuscriptEditorPersistenceAction
 
     public function resolveSetting(Novel $novel, ?int $settingId): ?int
     {
-        if (!$settingId) {
+        if (! $settingId) {
             return null;
         }
 
         $exists = $novel->settings()->whereKey($settingId)->exists();
 
-        if (!$exists) {
+        if (! $exists) {
             throw ValidationException::withMessages([
                 'editorSettingId' => 'The selected setting is not attached to this novel.',
             ]);
@@ -69,7 +68,7 @@ class ManuscriptEditorPersistenceAction
 
     public function resolveTimelineEvent(Novel $novel, ?int $eventId): ?int
     {
-        if (!$eventId) {
+        if (! $eventId) {
             return null;
         }
 
@@ -77,7 +76,7 @@ class ManuscriptEditorPersistenceAction
             ->whereKey($eventId)
             ->exists();
 
-        if (!$exists) {
+        if (! $exists) {
             throw ValidationException::withMessages([
                 'editorEventId' => 'The selected timeline event is not in this novel franchise.',
             ]);
@@ -96,7 +95,8 @@ class ManuscriptEditorPersistenceAction
             return [];
         }
 
-        $validIds = $novel->storylines()
+        $validIds = $novel
+            ->storylines()
             ->whereIn('id', $storylineIds)
             ->pluck('id')
             ->all();
@@ -124,13 +124,13 @@ class ManuscriptEditorPersistenceAction
      */
     public function saveChapter(Novel $novel, int $chapterId, array $attributes): Chapter
     {
-        return DB::transaction(function () use ($novel, $chapterId, $attributes) {
+        return DB::transaction(static function () use ($novel, $chapterId, $attributes) {
             $chapter = Chapter::whereKey($chapterId)
                 ->where('novel_id', $novel->id)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$chapter) {
+            if (! $chapter) {
                 throw ValidationException::withMessages([
                     'editorTitle' => 'The chapter was deleted before it could be saved.',
                 ]);

@@ -44,7 +44,7 @@ class WorldbuildingMutationAction
     {
         $setting = $novel->franchise_id === null
             ? $novel->settings()->whereKey($settingId)->firstOrFail()
-            : Setting::where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
         $setting->update([
             'name' => $attributes['name'],
             'setting_type' => $attributes['type'],
@@ -64,7 +64,8 @@ class WorldbuildingMutationAction
 
         return $novel->franchise_id === null
             ? $novel->settings()->whereKey($parentId)->firstOrFail()->id
-            : Setting::where('franchise_id', $novel->franchise_id)
+            : Setting::query()
+                ->where('franchise_id', $novel->franchise_id)
                 ->findOrFail($parentId)
                 ->id;
     }
@@ -73,9 +74,9 @@ class WorldbuildingMutationAction
     {
         $setting = $novel->franchise_id === null
             ? $novel->settings()->whereKey($settingId)->first()
-            : Setting::where('franchise_id', $novel->franchise_id)->find($settingId);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->find($settingId);
 
-        if (!$setting) {
+        if (! $setting) {
             return false;
         }
 
@@ -89,11 +90,11 @@ class WorldbuildingMutationAction
         $setting = $novel->franchise_id === null
             ? Setting::query()
                 ->whereNull('franchise_id')
-                ->whereHas('novels', fn ($query) => $query
+                ->whereHas('novels', static fn ($query) => $query
                     ->whereNull('franchise_id')
                     ->where('user_id', $novel->user_id))
                 ->findOrFail($settingId)
-            : Setting::where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
         $novel->settings()->syncWithoutDetaching([$setting->id]);
 
         return $setting;
@@ -108,18 +109,20 @@ class WorldbuildingMutationAction
     {
         $setting = $novel->franchise_id === null
             ? $novel->settings()->whereKey($settingId)->firstOrFail()
-            : Setting::where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
-        $setting->attributes()->create([
-            'attribute_name' => $name,
-            'attribute_value' => $value,
-        ]);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
+        $setting
+            ->attributes()
+            ->create([
+                'attribute_name' => $name,
+                'attribute_value' => $value,
+            ]);
     }
 
     public function deleteAttribute(Novel $novel, int $settingId, int $attributeId): void
     {
         $setting = $novel->franchise_id === null
             ? $novel->settings()->whereKey($settingId)->firstOrFail()
-            : Setting::where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->findOrFail($settingId);
         $setting->attributes()->whereKey($attributeId)->delete();
     }
 
@@ -157,14 +160,14 @@ class WorldbuildingMutationAction
 
         $franchiseId = $novel->franchise_id;
         match ($category) {
-            'culture' => Culture::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'species' => Species::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'language' => Language::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'religion' => Religion::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'organization' => Organization::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'item' => Item::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'technology' => Technology::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
-            'magic_system' => MagicSystem::where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'culture' => Culture::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'species' => Species::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'language' => Language::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'religion' => Religion::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'organization' => Organization::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'item' => Item::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'technology' => Technology::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
+            'magic_system' => MagicSystem::query()->where('franchise_id', $franchiseId)->whereKey($id)->delete(),
             default => throw new InvalidArgumentException("Unsupported world entity category: {$category}"),
         };
     }

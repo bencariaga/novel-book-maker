@@ -21,7 +21,8 @@ class StoryArc extends Model
 
     public function characters(): BelongsToMany
     {
-        return $this->belongsToMany(Character::class, 'arc_characters')
+        return $this
+            ->belongsToMany(Character::class, 'arc_characters')
             ->withPivot('role')
             ->withTimestamps();
     }

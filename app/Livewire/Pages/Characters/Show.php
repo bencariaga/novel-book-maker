@@ -40,7 +40,7 @@ class Show extends Component
             'tags',
             'trivia',
             'inspirationLinks.inspiration',
-            'novels' => fn ($query) => $query->orderBy('title'),
+            'novels' => static fn ($query) => $query->orderBy('title'),
         ]);
 
         return view('livewire.pages.characters.show', [

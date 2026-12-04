@@ -10,7 +10,7 @@ class SceneCreationAction
 {
     public function create(Chapter $chapter, string $title): Scene
     {
-        return DB::transaction(function () use ($chapter, $title) {
+        return DB::transaction(static function () use ($chapter, $title) {
             $maxOrder = (int) ($chapter->scenes()->max('sort_order') ?? 0);
             $resolvedTitle = trim($title) ?: 'Scene ' . ($maxOrder + 1);
 

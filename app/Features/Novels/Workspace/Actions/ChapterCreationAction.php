@@ -15,7 +15,7 @@ class ChapterCreationAction
      */
     public function createWithInitialScene(Novel $novel, string $title): array
     {
-        return DB::transaction(function () use ($novel, $title) {
+        return DB::transaction(static function () use ($novel, $title) {
             $maxOrder = (int) ($novel->chapters()->whereNull('parent_id')->max('sort_order') ?? 0);
             $slug = Str::slug($title) . '-' . uniqid();
 

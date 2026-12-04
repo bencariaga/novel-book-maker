@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
-class ProfileController extends Controller
+final class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
@@ -44,7 +44,8 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('profile.edit')
+        return redirect()
+            ->route('profile.edit')
             ->with('status', 'Profile information updated successfully.')
             ->with('success', 'Profile information updated successfully.');
     }
@@ -65,7 +66,8 @@ class ProfileController extends Controller
         ])->setRememberToken(Str::random(60));
         $user->save();
 
-        return redirect()->route('profile.edit')
+        return redirect()
+            ->route('profile.edit')
             ->with('status', 'Password changed successfully.')
             ->with('success', 'Password changed successfully.');
     }

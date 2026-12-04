@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-class NovelController extends Controller
+final class NovelController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
@@ -30,11 +30,11 @@ class NovelController extends Controller
         $baseSlug = Str::slug($validated['title']) ?: 'novel';
         $slug = $baseSlug;
         $counter = 2;
-        while (Novel::withTrashed()->where('slug', $slug)->exists()) {
+        while (Novel::query()->withTrashed()->where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
         }
 
-        $novel = DB::transaction(fn () => Novel::create([
+        $novel = DB::transaction(static fn () => Novel::create([
             'user_id' => $request->user()->id,
             'franchise_id' => $franchiseId,
             'title' => $validated['title'],
@@ -43,7 +43,8 @@ class NovelController extends Controller
             'blurb' => $validated['blurb'] ?? null,
         ]));
 
-        return redirect()->route('novels.write', $novel)
+        return redirect()
+            ->route('novels.write', $novel)
             ->with('success', 'Novel created. Start writing in the workspace.');
     }
 
@@ -72,7 +73,7 @@ class NovelController extends Controller
 
         $novel->load([
             'franchise',
-            'chapters' => fn ($query) => $query
+            'chapters' => static fn ($query) => $query
                 ->whereNull('parent_id')
                 ->with('scenes.povCharacter')
                 ->orderBy('sort_order'),

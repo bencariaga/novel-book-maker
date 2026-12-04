@@ -18,8 +18,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/login');
 
-        $response->assertStatus(200)
-            ->assertSee('Continue your story');
+        $response->assertOk()->assertSee('Continue your story');
     }
 
     public function test_logged_in_user_can_view_a_novel_with_inspiration_links(): void
@@ -54,7 +53,6 @@ class ExampleTest extends TestCase
 
         $response = $this->actingAs($user)->get('/novels/' . $novel->slug);
 
-        $response->assertStatus(200)
-            ->assertSee('The City Beneath Glass');
+        $response->assertOk()->assertSee('The City Beneath Glass');
     }
 }

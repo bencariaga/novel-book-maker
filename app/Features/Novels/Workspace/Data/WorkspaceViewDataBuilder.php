@@ -19,8 +19,7 @@ class WorkspaceViewDataBuilder
         private readonly StorylineMatrixQuery $storylineMatrixQuery,
         private readonly WorldbuildingQuery $worldbuildingQuery,
         private readonly TimelineQuery $timelineQuery,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $state
@@ -71,17 +70,19 @@ class WorkspaceViewDataBuilder
             $state['showQuickEditCardModal'],
         );
 
-        $wordCountChapters = $novel->chapters()
+        $wordCountChapters = $novel
+            ->chapters()
             ->select(['id', 'content'])
-            ->with(['scenes' => fn ($query) => $query->select(['id', 'chapter_id', 'content', 'word_count'])])
+            ->with(['scenes' => static fn ($query) => $query->select(['id', 'chapter_id', 'content', 'word_count'])])
             ->get();
         $selectedChapter = $state['selectedChapterId']
             ? $wordCountChapters->firstWhere('id', $state['selectedChapterId'])
             : null;
 
         $eventSceneChapters = $state['activeTab'] === 'timeline' && $state['showNewEventModal']
-            ? $novel->chapters()
-                ->with(['scenes' => fn ($query) => $query->orderBy('sort_order')])
+            ? $novel
+                ->chapters()
+                ->with(['scenes' => static fn ($query) => $query->orderBy('sort_order')])
                 ->orderBy('sort_order')
                 ->get(['id', 'title', 'sort_order'])
             : collect();

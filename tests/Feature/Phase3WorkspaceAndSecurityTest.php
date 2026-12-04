@@ -44,7 +44,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
 
         $response->assertRedirect(route('login'));
         Notification::assertSentTo($user, ResetPassword::class);
-        $this->assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()?->password));
     }
 
     public function test_password_recovery_validates_the_email_address(): void
@@ -330,8 +330,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         ];
 
         foreach ($tabs as $tab) {
-            $component->call('setTab', $tab)
-                ->assertOk();
+            $component->call('setTab', $tab)->assertOk();
         }
     }
 

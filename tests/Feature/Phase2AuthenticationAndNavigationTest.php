@@ -21,7 +21,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
     {
         $response = $this->get(route('register'));
 
-        $response->assertOk()
+        $response
+            ->assertOk()
             ->assertSee('Create your account')
             ->assertSee('Already have an account?');
     }
@@ -43,8 +44,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'email' => 'jane@example.com',
         ]);
 
-        $user = User::where('email', 'jane@example.com')->first();
-        $this->assertTrue(Hash::check('Pride&Prejudice123', $user->password));
+        $user = User::query()->where('email', 'jane@example.com')->first();
+        $this->assertTrue(Hash::check('Pride&Prejudice123', $user?->password));
     }
 
     public function test_registration_requires_valid_data(): void
@@ -95,10 +96,12 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $cookieFound = false;
         foreach ($response->headers->getCookies() as $cookie) {
-            if (str_starts_with($cookie->getName(), 'remember_web_')) {
-                $cookieFound = true;
-                break;
+            if (! str_starts_with($cookie->getName(), 'remember_web_')) {
+                continue;
             }
+
+            $cookieFound = true;
+            break;
         }
 
         $this->assertTrue($cookieFound, 'Remember web cookie was not set when Remember Me was checked.');
@@ -121,10 +124,12 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $cookieFound = false;
         foreach ($response->headers->getCookies() as $cookie) {
-            if (str_starts_with($cookie->getName(), 'remember_web_')) {
-                $cookieFound = true;
-                break;
+            if (! str_starts_with($cookie->getName(), 'remember_web_')) {
+                continue;
             }
+
+            $cookieFound = true;
+            break;
         }
 
         $this->assertFalse($cookieFound, 'Remember web cookie was unexpectedly set when Remember Me was omitted.');
@@ -146,7 +151,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'password' => Hash::make('CurrentSecret123!'),
         ]);
 
-        $response = $this->actingAs($user)
+        $response = $this
+            ->actingAs($user)
             ->withSession(['password_hash_web' => 'stale-password-hash'])
             ->get(route('dashboard'));
 
@@ -164,8 +170,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $token = Password::createToken($user);
 
         $response = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]));
-        $response->assertOk()
-            ->assertSee('Set a new password');
+        $response->assertOk()->assertSee('Set a new password');
 
         $updateResponse = $this->post(route('password.update'), [
             'token' => $token,
@@ -175,7 +180,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $updateResponse->assertRedirect(route('login'));
-        $this->assertTrue(Hash::check('NewPassword123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('NewPassword123!', $user->fresh()?->password));
     }
 
     public function test_password_reset_fails_with_invalid_token(): void
@@ -193,7 +198,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email']);
-        $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('OldPassword123!', $user->fresh()?->password));
     }
 
     public function test_profile_page_requires_authentication(): void
@@ -211,7 +216,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('profile.edit'));
 
-        $response->assertOk()
+        $response
+            ->assertOk()
             ->assertSee('Author Profile')
             ->assertSee('Virginia Woolf')
             ->assertSee('virginia@example.com');
@@ -250,7 +256,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email']);
-        $this->assertEquals('second@example.com', $user2->fresh()->email);
+        $this->assertEquals('second@example.com', $user2->fresh()?->email);
     }
 
     public function test_user_can_update_password_with_correct_current_password(): void
@@ -269,8 +275,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $response->assertRedirect(route('profile.edit'))
             ->assertSessionHas('status', 'Password changed successfully.');
 
-        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()->password));
-        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
+        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()?->password));
+        $this->assertNotSame('old-remember-token', $user->fresh()?->remember_token);
     }
 
     public function test_profile_password_update_fails_with_incorrect_current_password(): void
@@ -286,7 +292,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['current_password']);
-        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
 
     public function test_profile_password_update_fails_with_mismatched_confirmation(): void
@@ -302,7 +308,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['password']);
-        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
 
     public function test_novels_index_renders_standalone_and_authorized_franchise_novels(): void
@@ -354,7 +360,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('novels.index'));
 
-        $response->assertOk()
+        $response
+            ->assertOk()
             ->assertSee('My Personal Opus')
             ->assertSee('Standalone Masterpiece')
             ->assertDontSee('Other Standalone Novel')
@@ -371,15 +378,18 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'author_name' => 'Private Author',
         ]);
 
-        $this->actingAs($otherUser)
+        $this
+            ->actingAs($otherUser)
             ->get(route('novels.show', $novel))
             ->assertForbidden();
 
-        $this->actingAs($otherUser)
+        $this
+            ->actingAs($otherUser)
             ->get(route('novels.write', $novel))
             ->assertForbidden();
 
-        $this->actingAs($otherUser)
+        $this
+            ->actingAs($otherUser)
             ->delete(route('novels.destroy', $novel))
             ->assertForbidden();
     }
@@ -430,11 +440,13 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
         $franchise->delete();
 
-        $this->actingAs($owner)
+        $this
+            ->actingAs($owner)
             ->get(route('novels.show', $novel))
             ->assertOk();
 
-        $this->actingAs($otherUser)
+        $this
+            ->actingAs($otherUser)
             ->get(route('novels.show', $novel))
             ->assertForbidden();
     }
@@ -456,7 +468,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'author_name' => $otherUser->name,
         ]);
 
-        $this->actingAs($owner)
+        $this
+            ->actingAs($owner)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Owner Standalone Novel')
@@ -489,7 +502,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('franchises.index'));
 
-        $response->assertOk()
+        $response
+            ->assertOk()
             ->assertSee('My Cosmic Chronicles')
             ->assertDontSee('Hidden Galactic Empire');
     }
@@ -526,13 +540,15 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         // Authorized user can view their novel via slug
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('novels.show', $userNovel))
             ->assertOk()
             ->assertSee('The Grand Odyssey');
 
         // Unauthorized user cannot view other user's novel
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('novels.show', $otherNovel))
             ->assertForbidden();
     }
@@ -546,18 +562,20 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'blurb' => 'A story of distant stars.',
         ]);
 
-        $novel = Novel::where('title', 'The Brass Horizon')->first();
+        $novel = Novel::query()->where('title', 'The Brass Horizon')->first();
 
         $this->assertNotNull($novel);
         $response->assertRedirect(route('novels.write', $novel));
         $this->assertNull($novel->franchise_id);
         $this->assertSame($user->id, $novel->user_id);
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('novels.show', $novel))
             ->assertOk();
 
-        $this->actingAs(User::factory()->create())
+        $this
+            ->actingAs(User::factory()->create())
             ->get(route('novels.show', $novel))
             ->assertForbidden();
     }
@@ -609,14 +627,16 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('search.index'))
             ->assertOk()
             ->assertSee('<title>Search | ' . config('app.name') . '</title>', false)
             ->assertSee('wire:model.live.debounce.250ms="query"', false)
             ->assertSee('Search novels, characters, settings, and franchises...');
 
-        $this->get(route('characters.index'))
+        $this
+            ->get(route('characters.index'))
             ->assertOk()
             ->assertSee('New character')
             ->assertSee('wire:click="$set(\'showCreateForm\', true)"', false)
@@ -632,7 +652,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             'description' => 'A connected set of interstellar novels.',
         ]);
 
-        $franchise = Franchise::where('name', 'The Astral Chronicles')->first();
+        $franchise = Franchise::query()->where('name', 'The Astral Chronicles')->first();
 
         $this->assertNotNull($franchise);
         $this->assertSame($user->id, $franchise->user_id);
@@ -657,13 +677,15 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         ]);
 
         // Authorized access via slug
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('franchises.show', $myFranchise))
             ->assertOk()
             ->assertSee('Kingdom of Light');
 
         // Unauthorized access forbidden
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('franchises.show', $otherFranchise))
             ->assertForbidden();
     }

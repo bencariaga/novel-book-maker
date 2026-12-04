@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('species', function (Blueprint $table) {
+        Schema::create('species', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -20,7 +20,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('cultures', function (Blueprint $table) {
+        Schema::create('cultures', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -33,7 +33,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('languages', function (Blueprint $table) {
+        Schema::create('languages', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -46,7 +46,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('religions', function (Blueprint $table) {
+        Schema::create('religions', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -59,7 +59,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('organizations', function (Blueprint $table) {
+        Schema::create('organizations', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -72,7 +72,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('items', function (Blueprint $table) {
+        Schema::create('items', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -85,7 +85,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('events', function (Blueprint $table) {
+        Schema::create('events', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -98,7 +98,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('technologies', function (Blueprint $table) {
+        Schema::create('technologies', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -111,7 +111,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('magic_systems', function (Blueprint $table) {
+        Schema::create('magic_systems', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -124,7 +124,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('setting_attributes', function (Blueprint $table) {
+        Schema::create('setting_attributes', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('setting_id')->constrained()->cascadeOnDelete();
             $table->string('attribute_name');
@@ -135,7 +135,7 @@ return new class extends Migration {
             $table->index(['setting_id', 'attribute_name']);
         });
 
-        Schema::create('novel_settings', function (Blueprint $table) {
+        Schema::create('novel_settings', static function (Blueprint $table) {
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->foreignId('setting_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -144,7 +144,7 @@ return new class extends Migration {
             $table->index('setting_id');
         });
 
-        Schema::create('setting_cultures', function (Blueprint $table) {
+        Schema::create('setting_cultures', static function (Blueprint $table) {
             $table->foreignId('setting_id')->constrained()->cascadeOnDelete();
             $table->foreignId('culture_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -153,7 +153,7 @@ return new class extends Migration {
             $table->index('culture_id');
         });
 
-        Schema::create('character_cultures', function (Blueprint $table) {
+        Schema::create('character_cultures', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('culture_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -162,7 +162,7 @@ return new class extends Migration {
             $table->index('culture_id');
         });
 
-        Schema::create('character_languages', function (Blueprint $table) {
+        Schema::create('character_languages', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('language_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -171,7 +171,7 @@ return new class extends Migration {
             $table->index('language_id');
         });
 
-        Schema::create('character_religions', function (Blueprint $table) {
+        Schema::create('character_religions', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('religion_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -180,7 +180,7 @@ return new class extends Migration {
             $table->index('religion_id');
         });
 
-        Schema::create('character_organizations', function (Blueprint $table) {
+        Schema::create('character_organizations', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -189,7 +189,7 @@ return new class extends Migration {
             $table->index('organization_id');
         });
 
-        Schema::create('character_items', function (Blueprint $table) {
+        Schema::create('character_items', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('item_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -198,7 +198,7 @@ return new class extends Migration {
             $table->index('item_id');
         });
 
-        Schema::create('event_characters', function (Blueprint $table) {
+        Schema::create('event_characters', static function (Blueprint $table) {
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -207,7 +207,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('event_locations', function (Blueprint $table) {
+        Schema::create('event_locations', static function (Blueprint $table) {
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
             $table->foreignId('setting_id')->constrained()->cascadeOnDelete();
             $table->timestamps();

@@ -16,7 +16,8 @@ class CharacterWorkspaceQuery
      */
     public function findForSelection(Novel $novel, int $characterId): ?Character
     {
-        return $novel->characters()
+        return $novel
+            ->characters()
             ->with(['profile', 'personality'])
             ->find($characterId);
     }
@@ -93,7 +94,8 @@ class CharacterWorkspaceQuery
         $characterPovScenes = collect();
 
         if ($activeTab === 'editor') {
-            $characters = $novel->characters()
+            $characters = $novel
+                ->characters()
                 ->select(['characters.id', 'characters.name'])
                 ->orderBy('name')
                 ->get();
@@ -104,10 +106,11 @@ class CharacterWorkspaceQuery
                 $charactersQuery->wherePivot('significance', $characterSignificanceFilter);
             }
 
-            if (!empty(trim($characterSearch))) {
+            if (! empty(trim($characterSearch))) {
                 $searchTerm = '%' . trim($characterSearch) . '%';
-                $charactersQuery->where(function ($query) use ($searchTerm) {
-                    $query->where('name', 'like', $searchTerm)
+                $charactersQuery->where(static function ($query) use ($searchTerm) {
+                    $query
+                        ->where('name', 'like', $searchTerm)
                         ->orWhere('full_name', 'like', $searchTerm)
                         ->orWhere('alias', 'like', $searchTerm);
                 });
@@ -134,14 +137,16 @@ class CharacterWorkspaceQuery
                 ->get();
 
             if ($activeTab === 'characters' && $selectedCharacterId) {
-                $selectedCharacter = $characters->firstWhere('id', $selectedCharacterId)
-                    ?: $novel->characters()->with($characterRelations)->find($selectedCharacterId);
+                $selectedCharacter = $characters->firstWhere('id', $selectedCharacterId) ?: $novel
+                    ->characters()
+                    ->with($characterRelations)
+                    ->find($selectedCharacterId);
             }
         }
 
         if ($activeTab === 'characters') {
             $characterPovSceneCounts = Scene::query()
-                ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
+                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->whereNotNull('pov_character_id')
                 ->selectRaw('pov_character_id, COUNT(*) AS scene_count')
                 ->groupBy('pov_character_id')
@@ -149,7 +154,7 @@ class CharacterWorkspaceQuery
 
             if ($selectedCharacter) {
                 $characterPovScenes = Scene::query()
-                    ->whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
+                    ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                     ->where('pov_character_id', $selectedCharacter->id)
                     ->with('chapter:id,title')
                     ->orderBy('chapter_id')
@@ -163,13 +168,14 @@ class CharacterWorkspaceQuery
             $franchiseCharacters = $novel->franchise_id === null
                 ? Character::query()
                     ->whereNull('franchise_id')
-                    ->whereHas('novels', fn ($query) => $query
+                    ->whereHas('novels', static fn ($query) => $query
                         ->whereNull('franchise_id')
                         ->where('user_id', $novel->user_id))
                     ->whereNotIn('id', $novel->characters->pluck('id'))
                     ->orderBy('name')
                     ->get()
-                : Character::where('franchise_id', $novel->franchise_id)
+                : Character::query()
+                    ->where('franchise_id', $novel->franchise_id)
                     ->whereNotIn('id', $novel->characters->pluck('id'))
                     ->orderBy('name')
                     ->get();

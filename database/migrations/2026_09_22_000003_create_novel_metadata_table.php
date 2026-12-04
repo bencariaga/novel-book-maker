@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('novel_metadata', function (Blueprint $table) {
+        Schema::create('novel_metadata', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->string('meta_key');

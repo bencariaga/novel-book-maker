@@ -24,7 +24,7 @@ class WorldbuildingQuery
     {
         return $novel->franchise_id === null
             ? $novel->settings()->find($settingId)
-            : Setting::where('franchise_id', $novel->franchise_id)->find($settingId);
+            : Setting::query()->where('franchise_id', $novel->franchise_id)->find($settingId);
     }
 
     /**
@@ -42,11 +42,11 @@ class WorldbuildingQuery
     {
         $settingType = \is_object($setting->setting_type)
             ? $setting->setting_type->value
-            : ($setting->setting_type ?? 'City');
+            : $setting->setting_type ?? 'City';
 
         return [
             'settingName' => $setting->name ?? '',
-            'settingType' => (string) $settingType,
+            'settingType' => $settingType,
             'settingParentId' => $setting->parent_id,
             'settingSummary' => $setting->summary ?? '',
             'settingDescription' => $setting->description ?? '',
@@ -82,12 +82,8 @@ class WorldbuildingQuery
         $franchiseId = $novel->franchise_id;
         $searchTerm = '%' . trim($worldSearch) . '%';
 
-        $needsDetailedSettings = $activeTab === 'world'
-            || $showNewSettingModal
-            || $showNewEventModal;
-        $needsSettings = \in_array($activeTab, ['editor', 'world'], true)
-            || $showNewSettingModal
-            || $showNewEventModal;
+        $needsDetailedSettings = $activeTab === 'world' || $showNewSettingModal || $showNewEventModal;
+        $needsSettings = \in_array($activeTab, ['editor', 'world'], true) || $showNewSettingModal || $showNewEventModal;
         $settings = collect();
 
         if ($needsSettings) {
@@ -97,7 +93,7 @@ class WorldbuildingQuery
                 $settingsQuery->with(['parent', 'children', 'attributes', 'cultures']);
             }
 
-            if (!empty(trim($worldSearch))) {
+            if (! empty(trim($worldSearch))) {
                 $settingsQuery->where('name', 'like', $searchTerm);
             }
 
@@ -109,13 +105,14 @@ class WorldbuildingQuery
             $franchiseSettings = $franchiseId === null
                 ? Setting::query()
                     ->whereNull('franchise_id')
-                    ->whereHas('novels', fn ($query) => $query
+                    ->whereHas('novels', static fn ($query) => $query
                         ->whereNull('franchise_id')
                         ->where('user_id', $novel->user_id))
                     ->whereNotIn('id', $settings->pluck('id'))
                     ->orderBy('name')
                     ->get()
-                : Setting::where('franchise_id', $franchiseId)
+                : Setting::query()
+                    ->where('franchise_id', $franchiseId)
                     ->whereNotIn('id', $settings->pluck('id'))
                     ->orderBy('name')
                     ->get();
@@ -125,13 +122,15 @@ class WorldbuildingQuery
         if ($activeTab === 'world' && $selectedSettingId) {
             $selectedSetting = $franchiseId === null
                 ? $novel->settings()->with(['parent', 'children', 'attributes', 'cultures'])->find($selectedSettingId)
-                : Setting::where('franchise_id', $franchiseId)
+                : Setting::query()
+                    ->where('franchise_id', $franchiseId)
                     ->with(['parent', 'children', 'attributes', 'cultures'])
                     ->find($selectedSettingId);
         }
 
         $scenesGroupedBySetting = $activeTab === 'world'
-            ? Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
+            ? Scene::query()
+                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->whereNotNull('setting_id')
                 ->with('chapter')
                 ->get()
@@ -160,9 +159,13 @@ class WorldbuildingQuery
 
         if ($activeTab === 'world') {
             $worldQuery = $franchiseId === null
-                ? fn (string $modelClass) => collect()
-                : fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)
-                    ->when(!empty(trim($worldSearch)), fn ($query) => $query->where('name', 'like', $searchTerm))
+                ? static fn (string $modelClass) => collect()
+                : static fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)
+                    ->when(! empty(trim($worldSearch)), static fn ($query) => $query->where(
+                        'name',
+                        'like',
+                        $searchTerm,
+                    ))
                     ->orderBy('name')
                     ->get();
 

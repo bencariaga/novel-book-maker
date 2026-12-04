@@ -15,13 +15,14 @@ class SceneUpdateAction
      */
     public function update(Novel $novel, int $sceneId, array $attributes, array $storylineIds): Scene
     {
-        return DB::transaction(function () use ($novel, $sceneId, $attributes, $storylineIds) {
-            $scene = Scene::whereHas('chapter', fn ($query) => $query->where('novel_id', $novel->id))
+        return DB::transaction(static function () use ($novel, $sceneId, $attributes, $storylineIds) {
+            $scene = Scene::query()
+                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->whereKey($sceneId)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$scene) {
+            if (! $scene) {
                 throw ValidationException::withMessages([
                     'editorTitle' => 'The scene was deleted before it could be saved.',
                 ]);

@@ -115,7 +115,7 @@ class Workspace extends Component
 
     public string $novelAuthor = '';
 
-    public int $novelTargetWords = 50000;
+    public int $novelTargetWords = 50_000;
 
     public string $novelBlurb = '';
 
@@ -406,11 +406,11 @@ class Workspace extends Component
         $this->novel->loadMissing('characters');
         $this->authorize('view', $novel);
 
-        if (!in_array($this->activeTab, self::VALID_TABS, true)) {
+        if (! in_array($this->activeTab, self::VALID_TABS, true)) {
             $this->activeTab = 'editor';
         }
 
-        if (!in_array($this->worldCategory, self::VALID_CATEGORIES, true)) {
+        if (! in_array($this->worldCategory, self::VALID_CATEGORIES, true)) {
             $this->worldCategory = 'settings';
         }
 
@@ -434,7 +434,7 @@ class Workspace extends Component
         $this->novelVolume = $this->novel->volume_number;
         $this->novelGenre = $this->novel->genre ?? '';
         $this->novelAuthor = $this->novel->author_name ?? '';
-        $this->novelTargetWords = $this->novel->target_words ?: 50000;
+        $this->novelTargetWords = $this->novel->target_words ?: 50_000;
         $this->novelBlurb = $this->novel->blurb ?? '';
 
         $this->premiseOneSentence = $this->novel->premise_one_sentence ?? '';
@@ -486,14 +486,14 @@ class Workspace extends Component
             return;
         }
 
-        if (!in_array($tab, self::VALID_TABS, true)) {
+        if (! in_array($tab, self::VALID_TABS, true)) {
             throw ValidationException::withMessages([
                 'activeTab' => 'The selected workspace section is invalid.',
             ]);
         }
 
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            if (!$this->saveEditor(quiet: true, revision: $this->editorRevision)) {
+            if (! $this->saveEditor(quiet: true, revision: $this->editorRevision)) {
                 return;
             }
         }
@@ -505,7 +505,7 @@ class Workspace extends Component
 
     public function updatedActiveTab(string $tab): void
     {
-        if (!in_array($tab, self::VALID_TABS, true)) {
+        if (! in_array($tab, self::VALID_TABS, true)) {
             $this->activeTab = 'editor';
         }
     }
@@ -518,7 +518,7 @@ class Workspace extends Component
 
     public function toggleDistractionFree(): void
     {
-        $this->distractionFree = !$this->distractionFree;
+        $this->distractionFree = ! $this->distractionFree;
     }
 
     public function selectChapter(int $chapterId, ?int $expectedRevision = null): void
@@ -529,14 +529,14 @@ class Workspace extends Component
 
         $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            if (!$this->saveEditor(quiet: true, revision: $revision)) {
+            if (! $this->saveEditor(quiet: true, revision: $revision)) {
                 return;
             }
         }
 
         $chapter = app(ManuscriptEditorPersistenceAction::class)
             ->findOwnedChapter($this->novel, $chapterId);
-        if (!$chapter) {
+        if (! $chapter) {
             return;
         }
 
@@ -572,7 +572,7 @@ class Workspace extends Component
 
         $revision = $this->editorRevision;
         if ($this->selectedSceneId || $this->selectedChapterId) {
-            if (!$this->saveEditor(quiet: true, revision: $revision)) {
+            if (! $this->saveEditor(quiet: true, revision: $revision)) {
                 return;
             }
         }
@@ -580,7 +580,7 @@ class Workspace extends Component
         $scene = app(ManuscriptEditorPersistenceAction::class)
             ->findOwnedScene($this->novel, $sceneId, true);
 
-        if (!$scene) {
+        if (! $scene) {
             return;
         }
 
@@ -627,7 +627,7 @@ class Workspace extends Component
             $scene = app(ManuscriptEditorPersistenceAction::class)
                 ->findOwnedScene($this->novel, $this->selectedSceneId);
 
-            if (!$scene) {
+            if (! $scene) {
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Scene not found or was deleted.';
 
@@ -650,7 +650,7 @@ class Workspace extends Component
                     'editorTargetWords' => 'nullable|integer|min:0',
                 ]);
             } catch (Throwable $exception) {
-                if (!$exception instanceof ValidationException) {
+                if (! $exception instanceof ValidationException) {
                     throw $exception;
                 }
                 $this->saveStatus = 'error';
@@ -666,7 +666,7 @@ class Workspace extends Component
                 $eventId = $editorAction->resolveTimelineEvent($this->novel, $this->editorEventId);
                 $validStorylineIds = $editorAction->resolveStorylines($this->novel, $this->editorStorylineIds);
             } catch (Throwable $exception) {
-                if (!$exception instanceof ValidationException) {
+                if (! $exception instanceof ValidationException) {
                     throw $exception;
                 }
                 $this->saveStatus = 'error';
@@ -712,7 +712,7 @@ class Workspace extends Component
             $chapter = app(ManuscriptEditorPersistenceAction::class)
                 ->findOwnedChapter($this->novel, $this->selectedChapterId);
 
-            if (!$chapter) {
+            if (! $chapter) {
                 $this->saveStatus = 'error';
                 $this->saveNotification = 'Chapter not found or was deleted.';
 
@@ -728,7 +728,7 @@ class Workspace extends Component
                     'editorStatus' => 'required|in:idea,outline,draft,revised,finished',
                 ]);
             } catch (Throwable $exception) {
-                if (!$exception instanceof ValidationException) {
+                if (! $exception instanceof ValidationException) {
                     throw $exception;
                 }
                 $this->saveStatus = 'error';
@@ -770,7 +770,7 @@ class Workspace extends Component
 
         $this->saveStatus = 'saved';
         $this->saveNotification = 'Saved at ' . now()->format('H:i:s');
-        if (!$quiet) {
+        if (! $quiet) {
             $this->dispatch('content-saved');
         }
 
@@ -848,7 +848,7 @@ class Workspace extends Component
 
         $this->saveStatus = 'saved';
         $this->saveNotification = 'Premise updated at ' . now()->format('H:i:s');
-        if (!$quiet) {
+        if (! $quiet) {
             $this->dispatch('content-saved');
         }
     }
@@ -862,8 +862,9 @@ class Workspace extends Component
         }
 
         if (
-            ($this->selectedSceneId || $this->selectedChapterId)
-            && !$this->saveEditor(quiet: true, revision: $this->editorRevision)
+            ($this->selectedSceneId
+            || $this->selectedChapterId)
+            && ! $this->saveEditor(quiet: true, revision: $this->editorRevision)
         ) {
             return;
         }
@@ -885,7 +886,7 @@ class Workspace extends Component
     public function editChapter(int $chapterId): void
     {
         $chapter = app(ChapterSceneMutationAction::class)->findChapter($this->novel, $chapterId);
-        if (!$chapter) {
+        if (! $chapter) {
             return;
         }
 
@@ -906,7 +907,7 @@ class Workspace extends Component
             ->updateChapter($this->novel, (int) $this->editingChapterId, $this->editingChapterTitle);
 
         if ($chapter) {
-            if ($this->selectedChapterId === $chapter->id && !$this->selectedSceneId) {
+            if ($this->selectedChapterId === $chapter->id && ! $this->selectedSceneId) {
                 $this->editorTitle = $chapter->title;
             }
             $this->saveNotification = "Chapter renamed to '{$chapter->title}'.";
@@ -944,16 +945,17 @@ class Workspace extends Component
         }
 
         if (
-            ($this->selectedSceneId || $this->selectedChapterId)
-            && !$this->saveEditor(quiet: true, revision: $this->editorRevision)
+            ($this->selectedSceneId
+            || $this->selectedChapterId)
+            && ! $this->saveEditor(quiet: true, revision: $this->editorRevision)
         ) {
             return;
         }
 
         $targetChapterId = $chapterId ?: $this->newSceneChapterId ?: $this->selectedChapterId;
-        $chapter = Chapter::where('novel_id', $this->novel->id)->find($targetChapterId);
+        $chapter = Chapter::query()->where('novel_id', $this->novel->id)->find($targetChapterId);
 
-        if (!$chapter) {
+        if (! $chapter) {
             return;
         }
 
@@ -1052,7 +1054,7 @@ class Workspace extends Component
         $action = app(ChapterSceneMutationAction::class);
         $scene = $action->findQuickEditScene($this->novel, $sceneId);
 
-        if (!$scene) {
+        if (! $scene) {
             return;
         }
 
@@ -1089,7 +1091,7 @@ class Workspace extends Component
             ],
         );
 
-        if (!$result) {
+        if (! $result) {
             return;
         }
 
@@ -1116,7 +1118,7 @@ class Workspace extends Component
 
         $result = app(ChapterSceneMutationAction::class)->deleteScene($this->novel, $sceneId);
 
-        if (!$result) {
+        if (! $result) {
             $this->saveNotification = 'Scene not found or already deleted.';
             $this->dispatch('toast', message: 'Scene not found or already deleted.', type: 'warning');
 
@@ -1132,14 +1134,15 @@ class Workspace extends Component
         }
 
         if ($this->selectedSceneId === $sceneId) {
-            $nextScene = Scene::where('chapter_id', $chapterId)
+            $nextScene = Scene::query()
+                ->where('chapter_id', $chapterId)
                 ->orderBy('sort_order')
                 ->first();
 
             if ($nextScene) {
                 $this->populateSceneState($nextScene);
             } else {
-                $chapter = Chapter::where('novel_id', $this->novel->id)->find($chapterId);
+                $chapter = Chapter::query()->where('novel_id', $this->novel->id)->find($chapterId);
                 if ($chapter) {
                     $this->populateChapterState($chapter);
                 } else {
@@ -1194,7 +1197,7 @@ class Workspace extends Component
         $action = app(StorylineMutationAction::class);
         $storyline = $action->findForEdit($this->novel, $storylineId);
 
-        if (!$storyline) {
+        if (! $storyline) {
             abort(404);
         }
 
@@ -1215,7 +1218,7 @@ class Workspace extends Component
             'editStorylineColor' => 'required|string|regex:/\A#[0-9A-Fa-f]{6}\z/',
         ]);
 
-        if (!$this->editingStorylineId) {
+        if (! $this->editingStorylineId) {
             return;
         }
 
@@ -1305,7 +1308,7 @@ class Workspace extends Component
         $query = app(CharacterWorkspaceQuery::class);
         $character = $query->findForSelection($this->novel, $characterId);
 
-        if (!$character) {
+        if (! $character) {
             abort(404);
         }
 
@@ -1346,7 +1349,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
 
@@ -1381,7 +1384,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
 
@@ -1402,7 +1405,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
 
@@ -1427,7 +1430,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
         app(CharacterMutationAction::class)->deleteMotivation(
@@ -1442,7 +1445,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
 
@@ -1469,7 +1472,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
         app(CharacterMutationAction::class)->deleteArc(
@@ -1485,7 +1488,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
 
@@ -1510,7 +1513,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedCharacterId) {
+        if (! $this->selectedCharacterId) {
             return;
         }
         app(CharacterMutationAction::class)->deleteRelationship(
@@ -1546,7 +1549,7 @@ class Workspace extends Component
         $this->authorize('view', $this->novel);
         $setting = app(WorldbuildingQuery::class)->findSettingForSelection($this->novel, $settingId);
 
-        if (!$setting) {
+        if (! $setting) {
             abort(404);
         }
 
@@ -1597,7 +1600,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedSettingId) {
+        if (! $this->selectedSettingId) {
             return;
         }
 
@@ -1673,7 +1676,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedSettingId) {
+        if (! $this->selectedSettingId) {
             return;
         }
 
@@ -1697,7 +1700,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedSettingId) {
+        if (! $this->selectedSettingId) {
             return;
         }
         app(WorldbuildingMutationAction::class)->deleteAttribute(
@@ -1762,7 +1765,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->importFile) {
+        if (! $this->importFile) {
             return;
         }
 
@@ -1797,7 +1800,7 @@ class Workspace extends Component
         $validation = app(WorkspaceImportExportAction::class)
             ->validateProjectFile($this->projectImportFile);
 
-        if (!$validation['valid']) {
+        if (! $validation['valid']) {
             $this->addError('projectImportFile', $validation['error']);
             $this->projectPreview = null;
 
@@ -1811,7 +1814,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->projectPreview || empty($this->projectPreview['data'])) {
+        if (! $this->projectPreview || empty($this->projectPreview['data'])) {
             return;
         }
 
@@ -1852,7 +1855,7 @@ class Workspace extends Component
         $this->authorize('view', $this->novel);
         $timeline = app(TimelineQuery::class)->findForSelection($this->novel, $timelineId);
 
-        if (!$timeline) {
+        if (! $timeline) {
             abort(404);
         }
 
@@ -1900,7 +1903,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedTimelineId) {
+        if (! $this->selectedTimelineId) {
             return;
         }
 
@@ -1937,7 +1940,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedTimelineId) {
+        if (! $this->selectedTimelineId) {
             return;
         }
 
@@ -1982,7 +1985,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedTimelineId) {
+        if (! $this->selectedTimelineId) {
             return;
         }
 
@@ -2009,7 +2012,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedTimelineId) {
+        if (! $this->selectedTimelineId) {
             return;
         }
         app(TimelineMutationAction::class)->deleteEvent(
@@ -2026,7 +2029,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
 
-        if (!$this->selectedTimelineId) {
+        if (! $this->selectedTimelineId) {
             return;
         }
         app(TimelineMutationAction::class)->moveEvent(

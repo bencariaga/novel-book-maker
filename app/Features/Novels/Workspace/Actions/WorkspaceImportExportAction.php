@@ -14,8 +14,7 @@ class WorkspaceImportExportAction
     public function __construct(
         private readonly ImportService $importService,
         private readonly ExportService $exportService,
-    ) {
-    }
+    ) {}
 
     /**
      * Preview manuscript contents from an uploaded file or raw text.
@@ -63,7 +62,7 @@ class WorkspaceImportExportAction
         $content = $this->exportProject($novel);
 
         return response()->streamDownload(
-            fn () => print ($content),
+            static fn () => print $content,
             "{$safeTitle}-project-backup.json",
             ['Content-Type' => 'application/json'],
         );
@@ -80,22 +79,22 @@ class WorkspaceImportExportAction
 
         return match ($format) {
             'html' => response()->streamDownload(
-                fn () => print ($this->exportManuscript($novel, 'html', $options)),
+                fn () => print $this->exportManuscript($novel, 'html', $options),
                 "{$safeTitle}.html",
                 ['Content-Type' => 'text/html'],
             ),
             'txt' => response()->streamDownload(
-                fn () => print ($this->exportManuscript($novel, 'txt', $options)),
+                fn () => print $this->exportManuscript($novel, 'txt', $options),
                 "{$safeTitle}.txt",
                 ['Content-Type' => 'text/plain'],
             ),
             'docx' => response()->streamDownload(
-                fn () => print ($this->exportManuscript($novel, 'docx', $options)),
+                fn () => print $this->exportManuscript($novel, 'docx', $options),
                 "{$safeTitle}.doc",
                 ['Content-Type' => 'application/msword'],
             ),
             default => response()->streamDownload(
-                fn () => print ($this->exportManuscript($novel, 'markdown', $options)),
+                fn () => print $this->exportManuscript($novel, 'markdown', $options),
                 "{$safeTitle}.md",
                 ['Content-Type' => 'text/markdown'],
             ),

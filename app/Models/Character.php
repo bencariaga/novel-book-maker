@@ -48,7 +48,8 @@ class Character extends Model
      */
     public function novels(): BelongsToMany
     {
-        return $this->belongsToMany(Novel::class, 'novel_characters')
+        return $this
+            ->belongsToMany(Novel::class, 'novel_characters')
             ->withPivot(['role', 'significance', 'first_chapter_id', 'last_chapter_id', 'description'])
             ->withTimestamps();
     }

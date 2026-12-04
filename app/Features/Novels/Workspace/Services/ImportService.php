@@ -35,8 +35,8 @@ class ImportService
         $sceneNumber = 0;
         $totalWords = 0;
 
-        $flushSceneBuffer = function () use (&$currentScene, &$totalWords) {
-            if ($currentScene && !empty($currentScene['buffer'])) {
+        $flushSceneBuffer = static function () use (&$currentScene, &$totalWords) {
+            if ($currentScene && ! empty($currentScene['buffer'])) {
                 $content = trim(implode("\n", $currentScene['buffer']));
                 $wc = str_word_count(strip_tags($content));
                 $currentScene['word_count'] = $wc;
@@ -96,7 +96,7 @@ class ImportService
                     $currentChapter['scenes'][] = $currentScene;
                 }
 
-                if (!$currentChapter) {
+                if (! $currentChapter) {
                     $chapterNumber++;
                     $currentChapter = [
                         'number' => $chapterNumber,
@@ -161,7 +161,7 @@ class ImportService
             $chapters[] = $currentChapter;
         }
 
-        $totalScenes = array_sum(array_map(fn ($c) => \count($c['scenes']), $chapters));
+        $totalScenes = array_sum(array_map(static fn ($c) => \count($c['scenes']), $chapters));
 
         return [
             'filename' => $filename,
@@ -200,7 +200,7 @@ class ImportService
             $sceneSortOrder = 0;
             $buffer = [];
 
-            $flushBuffer = function () use (&$currentScene, &$currentChapter, &$buffer) {
+            $flushBuffer = static function () use (&$currentScene, &$currentChapter, &$buffer) {
                 $text = trim(implode("\n", $buffer));
                 if ($text === '') {
                     $buffer = [];
@@ -213,9 +213,8 @@ class ImportService
                     $currentScene->word_count = str_word_count(strip_tags($currentScene->content));
                     $currentScene->save();
                 } elseif ($currentChapter) {
-                    $currentChapter->content = (
-                        $currentChapter->content ? $currentChapter->content . "\n\n" : ''
-                    ) . $text;
+                    $currentChapter->content =
+                        ($currentChapter->content ? $currentChapter->content . "\n\n" : '') . $text;
                     $currentChapter->save();
                 }
                 $buffer = [];
@@ -266,7 +265,7 @@ class ImportService
                 if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                     $flushBuffer();
 
-                    if (!$currentChapter) {
+                    if (! $currentChapter) {
                         $chapterSortOrder++;
                         $currentChapter = Chapter::create([
                             'novel_id' => $novel->id,
@@ -311,7 +310,7 @@ class ImportService
     {
         $data = json_decode($jsonString, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE || !\is_array($data)) {
+        if (json_last_error() !== JSON_ERROR_NONE || ! \is_array($data)) {
             return [
                 'valid' => false,
                 'error' => 'Invalid JSON archive: ' . json_last_error_msg(),
@@ -325,13 +324,13 @@ class ImportService
 
             return [
                 'valid' => false,
-                'error' => 'Unsupported project format version: '
-                    . (\is_scalar($version) ? (string) $version : 'unknown'),
+                'error' =>
+                    'Unsupported project format version: ' . (\is_scalar($version) ? (string) $version : 'unknown'),
             ];
         }
 
         $novel = $data['novel'] ?? null;
-        if (!\is_array($novel) || !\is_string($novel['title'] ?? null) || trim($novel['title']) === '') {
+        if (! \is_array($novel) || ! \is_string($novel['title'] ?? null) || trim($novel['title']) === '') {
             return [
                 'valid' => false,
                 'error' => 'Malformed project archive: missing novel title.',
@@ -387,7 +386,7 @@ class ImportService
             if ($franchiseId === null) {
                 foreach (['characters', 'settings', 'timelines'] as $collection) {
                     foreach ($projectData[$collection] ?? [] as $entityData) {
-                        if (!empty($entityData['name'])) {
+                        if (! empty($entityData['name'])) {
                             throw new InvalidArgumentException(
                                 "Cannot import {$collection} into a novel without an associated franchise.",
                             );
@@ -416,13 +415,13 @@ class ImportService
 
             // 1. Update Novel attributes (premise, blurb, etc)
             $novelData = $projectData['novel'] ?? [];
-            if (!empty($novelData)) {
+            if (! empty($novelData)) {
                 $targetNovel->update([
                     'subtitle' => $novelData['subtitle'] ?? $targetNovel->subtitle,
                     'blurb' => $novelData['blurb'] ?? $targetNovel->blurb,
                     'premise_one_sentence' => $novelData['premise_one_sentence'] ?? $targetNovel->premise_one_sentence,
-                    'premise_one_paragraph' => $novelData['premise_one_paragraph']
-                        ?? $targetNovel->premise_one_paragraph,
+                    'premise_one_paragraph' =>
+                        $novelData['premise_one_paragraph'] ?? $targetNovel->premise_one_paragraph,
                     'premise_one_page' => $novelData['premise_one_page'] ?? $targetNovel->premise_one_page,
                     'full_synopsis' => $novelData['full_synopsis'] ?? $targetNovel->full_synopsis,
                 ]);
@@ -461,7 +460,7 @@ class ImportService
                 $characterMap[$charData['name']] = $character;
 
                 // Attach to novel if not attached
-                if (!$targetNovel->characters()->where('character_id', $character->id)->exists()) {
+                if (! $targetNovel->characters()->where('character_id', $character->id)->exists()) {
                     $targetNovel->characters()->attach($character->id, [
                         'role' => $charData['role'] ?? 'Supporting',
                         'significance' => $charData['significance'] ?? 'major',
@@ -489,7 +488,7 @@ class ImportService
                 );
                 $settingMap[$setData['name']] = $setting;
 
-                if (!$targetNovel->settings()->where('setting_id', $setting->id)->exists()) {
+                if (! $targetNovel->settings()->where('setting_id', $setting->id)->exists()) {
                     $targetNovel->settings()->attach($setting->id);
                 }
             }
@@ -587,23 +586,23 @@ class ImportService
 
                     // Resolve foreign links by name
                     $povId = null;
-                    if (!empty($scData['pov_character_name'])) {
-                        $povId = $characterMap[$scData['pov_character_name']]->id
-                            ?? Character::where('franchise_id', $franchiseId)
-                                ->where('name', $scData['pov_character_name'])
-                                ->value('id');
+                    if (! empty($scData['pov_character_name'])) {
+                        $povId = $characterMap[$scData['pov_character_name']]->id ?? Character::query()
+                            ->where('franchise_id', $franchiseId)
+                            ->where('name', $scData['pov_character_name'])
+                            ->value('id');
                     }
 
                     $settingId = null;
-                    if (!empty($scData['setting_name'])) {
-                        $settingId = $settingMap[$scData['setting_name']]->id
-                            ?? Setting::where('franchise_id', $franchiseId)
-                                ->where('name', $scData['setting_name'])
-                                ->value('id');
+                    if (! empty($scData['setting_name'])) {
+                        $settingId = $settingMap[$scData['setting_name']]->id ?? Setting::query()
+                            ->where('franchise_id', $franchiseId)
+                            ->where('name', $scData['setting_name'])
+                            ->value('id');
                     }
 
                     $eventId = null;
-                    if (!empty($scData['event_name'])) {
+                    if (! empty($scData['event_name'])) {
                         $eventId = Event::where('franchise_id', $franchiseId)
                             ->where('name', $scData['event_name'])
                             ->value('id');
@@ -626,14 +625,16 @@ class ImportService
                     $importedScenes++;
 
                     // Attach storylines
-                    if (!empty($scData['storyline_names'])) {
+                    if (! empty($scData['storyline_names'])) {
                         $storylineIds = [];
                         foreach ($scData['storyline_names'] as $slName) {
-                            if (isset($storylineMap[$slName])) {
-                                $storylineIds[] = $storylineMap[$slName]->id;
+                            if (! isset($storylineMap[$slName])) {
+                                continue;
                             }
+
+                            $storylineIds[] = $storylineMap[$slName]->id;
                         }
-                        if (!empty($storylineIds)) {
+                        if (! empty($storylineIds)) {
                             $scene->storylines()->sync($storylineIds);
                         }
                     }
@@ -765,14 +766,17 @@ class ImportService
 
     private function deleteChapters(Novel $novel): void
     {
-        $novel->chapters()->getQuery()->eachById(function (object $chapter): void {
-            $this->deleteChapter($chapter);
-        });
+        $novel
+            ->chapters()
+            ->getQuery()
+            ->eachById(function (object $chapter): void {
+                $this->deleteChapter($chapter);
+            });
     }
 
     private function deleteChapter(object $chapter): void
     {
-        if (!$chapter instanceof Chapter) {
+        if (! $chapter instanceof Chapter) {
             throw new LogicException('Expected chapter models while deleting novel chapters.');
         }
 

@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('novels', function (Blueprint $table) {
+        Schema::create('novels', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');

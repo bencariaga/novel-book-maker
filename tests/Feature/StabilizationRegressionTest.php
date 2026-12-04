@@ -23,7 +23,8 @@ class StabilizationRegressionTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('characters.index'))
             ->assertOk()
             ->assertSee('Characters');
@@ -64,7 +65,8 @@ class StabilizationRegressionTest extends TestCase
             'pov_character_id' => $character->id,
         ]);
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('novels.show', $novel))
             ->assertOk()
             ->assertSee('The Glass Harbor')
@@ -87,14 +89,16 @@ class StabilizationRegressionTest extends TestCase
             'author_name' => 'Mara Vale',
         ]);
 
-        $this->actingAs($visitor)
+        $this
+            ->actingAs($visitor)
             ->get(route('franchises.show', $franchise))
             ->assertForbidden();
 
         $this->get(route('novels.show', $novel))
             ->assertForbidden();
 
-        $this->actingAs($owner)
+        $this
+            ->actingAs($owner)
             ->get(route('franchises.show', $franchise))
             ->assertOk();
     }
@@ -132,7 +136,8 @@ class StabilizationRegressionTest extends TestCase
             'author_name' => 'Mara Vale',
         ]);
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('My Franchise')
@@ -151,7 +156,8 @@ class StabilizationRegressionTest extends TestCase
 
         Notification::fake();
 
-        $this->from(route('login'))
+        $this
+            ->from(route('login'))
             ->post(route('password.email'), ['email' => $user->email])
             ->assertRedirect(route('login'));
 
@@ -163,7 +169,8 @@ class StabilizationRegressionTest extends TestCase
         $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
             ->assertOk();
 
-        $this->from(route('password.reset', ['token' => $token, 'email' => $user->email]))
+        $this
+            ->from(route('password.reset', ['token' => $token, 'email' => $user->email]))
             ->post(route('password.update'), [
                 'token' => $token,
                 'email' => $user->email,

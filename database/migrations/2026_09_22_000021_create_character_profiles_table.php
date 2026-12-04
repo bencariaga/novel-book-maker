@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('character_profiles', function (Blueprint $table) {
+        Schema::create('character_profiles', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('setting_id')->nullable()->constrained('settings')->nullOnDelete();

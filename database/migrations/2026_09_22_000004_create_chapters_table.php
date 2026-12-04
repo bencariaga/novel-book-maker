@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('chapters', function (Blueprint $table) {
+        Schema::create('chapters', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('chapters')->cascadeOnDelete();

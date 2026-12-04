@@ -55,8 +55,9 @@ class DatabaseSeeder extends Seeder
                 'title' => 'The City Beneath Glass',
                 'subtitle' => 'Book One of The Lantern Archives',
                 'author_name' => 'Mara Vale',
-                'blurb' => 'When an apprentice cartographer finds a city erased from every map, '
-                    . 'she must decide what deserves to be restored.',
+                'blurb' =>
+                    'When an apprentice cartographer finds a city erased from every map, '
+                        . 'she must decide what deserves to be restored.',
             ],
         );
 
@@ -108,28 +109,26 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        foreach (
+        foreach ([
             [
-                [
-                    'name' => 'Nera Quill',
-                    'role' => 'Protagonist',
-                    'description' => 'An apprentice cartographer with a talent for finding what has been hidden.',
-                    'arc' => 'Learns that preserving a story can also change it.',
-                ],
-                [
-                    'name' => 'Iven Rook',
-                    'role' => 'Guide',
-                    'description' => 'A ferryman who remembers the old city differently each day.',
-                    'arc' => 'Chooses truth over the comfort of a perfect memory.',
-                ],
-                [
-                    'name' => 'The Glassmaker',
-                    'role' => 'Antagonist',
-                    'description' => 'The keeper of the city’s last surviving window.',
-                    'arc' => 'Protects a secret until protection becomes possession.',
-                ],
-            ] as $character
-        ) {
+                'name' => 'Nera Quill',
+                'role' => 'Protagonist',
+                'description' => 'An apprentice cartographer with a talent for finding what has been hidden.',
+                'arc' => 'Learns that preserving a story can also change it.',
+            ],
+            [
+                'name' => 'Iven Rook',
+                'role' => 'Guide',
+                'description' => 'A ferryman who remembers the old city differently each day.',
+                'arc' => 'Chooses truth over the comfort of a perfect memory.',
+            ],
+            [
+                'name' => 'The Glassmaker',
+                'role' => 'Antagonist',
+                'description' => 'The keeper of the city’s last surviving window.',
+                'arc' => 'Protects a secret until protection becomes possession.',
+            ],
+        ] as $character) {
             $created = Character::query()->updateOrCreate(
                 ['franchise_id' => $franchise->id, 'name' => $character['name']],
                 [
@@ -138,31 +137,31 @@ class DatabaseSeeder extends Seeder
                 ],
             );
 
-            $novel->characters()->syncWithoutDetaching([
-                $created->id => [
-                    'role' => $character['role'],
-                    'description' => $character['description'],
-                    'significance' => $character['arc'],
-                ],
-            ]);
+            $novel
+                ->characters()
+                ->syncWithoutDetaching([
+                    $created->id => [
+                        'role' => $character['role'],
+                        'description' => $character['description'],
+                        'significance' => $character['arc'],
+                    ],
+                ]);
         }
 
-        foreach (
+        foreach ([
             [
-                [
-                    'category' => 'real_life',
-                    'title' => 'Riverside walking maps',
-                    'reference_details' => 'Field notes from old canal districts.',
-                    'notes' => 'Use physical landmarks to ground magical geography.',
-                ],
-                [
-                    'category' => 'works',
-                    'title' => 'Annotated city atlases',
-                    'reference_details' => 'Historical atlases with layered marginalia.',
-                    'notes' => 'The maps should feel like character documents, not exposition.',
-                ],
-            ] as $inspiration
-        ) {
+                'category' => 'real_life',
+                'title' => 'Riverside walking maps',
+                'reference_details' => 'Field notes from old canal districts.',
+                'notes' => 'Use physical landmarks to ground magical geography.',
+            ],
+            [
+                'category' => 'works',
+                'title' => 'Annotated city atlases',
+                'reference_details' => 'Historical atlases with layered marginalia.',
+                'notes' => 'The maps should feel like character documents, not exposition.',
+            ],
+        ] as $inspiration) {
             Inspiration::query()->updateOrCreate(
                 ['franchise_id' => $franchise->id, 'title' => $inspiration['title']],
                 [
@@ -173,25 +172,23 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        foreach (
+        foreach ([
             [
-                [
-                    'name' => 'Veyra',
-                    'category' => 'City',
-                    'description' => 'A river city built beneath a roof of enchanted glass.',
-                ],
-                [
-                    'name' => 'The Blackwater',
-                    'category' => 'Natural Location',
-                    'description' => 'A river that reflects places rather than faces.',
-                ],
-                [
-                    'name' => 'The Archive of Unfinished Roads',
-                    'category' => 'Building',
-                    'description' => 'A sealed library where abandoned routes are catalogued.',
-                ],
-            ] as $setting
-        ) {
+                'name' => 'Veyra',
+                'category' => 'City',
+                'description' => 'A river city built beneath a roof of enchanted glass.',
+            ],
+            [
+                'name' => 'The Blackwater',
+                'category' => 'Natural Location',
+                'description' => 'A river that reflects places rather than faces.',
+            ],
+            [
+                'name' => 'The Archive of Unfinished Roads',
+                'category' => 'Building',
+                'description' => 'A sealed library where abandoned routes are catalogued.',
+            ],
+        ] as $setting) {
             Setting::query()->updateOrCreate(
                 ['franchise_id' => $franchise->id, 'name' => $setting['name']],
                 [
@@ -201,14 +198,12 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        foreach (
-            [
-                'genre' => 'Literary fantasy',
-                'status' => 'Drafting',
-                'target_words' => '85000',
-                'theme' => 'What we owe to the stories we inherit',
-            ] as $metaKey => $metaValue
-        ) {
+        foreach ([
+            'genre' => 'Literary fantasy',
+            'status' => 'Drafting',
+            'target_words' => '85000',
+            'theme' => 'What we owe to the stories we inherit',
+        ] as $metaKey => $metaValue) {
             NovelMetadata::query()->updateOrCreate(
                 ['novel_id' => $novel->id, 'meta_key' => $metaKey],
                 ['meta_value' => $metaValue],

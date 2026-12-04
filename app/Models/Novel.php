@@ -75,10 +75,11 @@ class Novel extends Model
 
     public function scopeAccessibleTo(Builder $query, User $user): Builder
     {
-        return $query->where(function (Builder $query) use ($user) {
-            $query->whereHas('franchise', fn (Builder $franchiseQuery) => $franchiseQuery
-                ->where('user_id', $user->id))
-                ->orWhere(fn (Builder $standaloneQuery) => $standaloneQuery
+        return $query->where(static function (Builder $query) use ($user) {
+            $query
+                ->whereHas('franchise', static fn (Builder $franchiseQuery) => $franchiseQuery
+                    ->where('user_id', $user->id))
+                ->orWhere(static fn (Builder $standaloneQuery) => $standaloneQuery
                     ->whereDoesntHave('franchise')
                     ->where('user_id', $user->id));
         });
@@ -97,7 +98,8 @@ class Novel extends Model
      */
     public function characters(): BelongsToMany
     {
-        return $this->belongsToMany(Character::class, 'novel_characters')
+        return $this
+            ->belongsToMany(Character::class, 'novel_characters')
             ->withPivot(['role', 'significance', 'first_chapter_id', 'last_chapter_id', 'description'])
             ->withTimestamps();
     }

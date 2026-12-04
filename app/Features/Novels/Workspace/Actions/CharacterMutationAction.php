@@ -15,7 +15,7 @@ class CharacterMutationAction
             throw new InvalidArgumentException('Standalone novels cannot create franchise characters.');
         }
 
-        return DB::transaction(function () use ($novel, $attributes) {
+        return DB::transaction(static function () use ($novel, $attributes) {
             $character = Character::create([
                 'franchise_id' => $novel->franchise_id,
                 'name' => $attributes['name'],
@@ -23,13 +23,15 @@ class CharacterMutationAction
                 'status' => 'active',
             ]);
 
-            $novel->characters()->syncWithoutDetaching([
-                $character->id => [
-                    'role' => $attributes['role'],
-                    'significance' => $attributes['significance'],
-                    'description' => $attributes['summary'],
-                ],
-            ]);
+            $novel
+                ->characters()
+                ->syncWithoutDetaching([
+                    $character->id => [
+                        'role' => $attributes['role'],
+                        'significance' => $attributes['significance'],
+                        'description' => $attributes['summary'],
+                    ],
+                ]);
 
             return $character;
         });
@@ -40,25 +42,27 @@ class CharacterMutationAction
         $character = $novel->franchise_id === null
             ? Character::query()
                 ->whereNull('franchise_id')
-                ->whereHas('novels', fn ($query) => $query
+                ->whereHas('novels', static fn ($query) => $query
                     ->whereNull('franchise_id')
                     ->where('user_id', $novel->user_id))
                 ->findOrFail($characterId)
-            : Character::where('franchise_id', $novel->franchise_id)->findOrFail($characterId);
+            : Character::query()->where('franchise_id', $novel->franchise_id)->findOrFail($characterId);
 
-        $novel->characters()->syncWithoutDetaching([
-            $character->id => [
-                'role' => $role,
-                'significance' => $significance,
-            ],
-        ]);
+        $novel
+            ->characters()
+            ->syncWithoutDetaching([
+                $character->id => [
+                    'role' => $role,
+                    'significance' => $significance,
+                ],
+            ]);
 
         return $character;
     }
 
     public function saveIdentity(Novel $novel, int $characterId, array $attributes): Character
     {
-        return DB::transaction(function () use ($novel, $characterId, $attributes) {
+        return DB::transaction(static function () use ($novel, $characterId, $attributes) {
             $character = $novel->characters()->findOrFail($characterId);
             $character->update([
                 'name' => $attributes['name'],
@@ -148,12 +152,14 @@ class CharacterMutationAction
         string $description,
     ): void {
         $character = $novel->characters()->findOrFail($characterId);
-        Character::where('franchise_id', $novel->franchise_id)->findOrFail($relatedId);
-        $character->relationships()->create([
-            'related_character_id' => $relatedId,
-            'type' => $type,
-            'description' => $description,
-        ]);
+        Character::query()->where('franchise_id', $novel->franchise_id)->findOrFail($relatedId);
+        $character
+            ->relationships()
+            ->create([
+                'related_character_id' => $relatedId,
+                'type' => $type,
+                'description' => $description,
+            ]);
     }
 
     public function deleteRelationship(Novel $novel, int $characterId, int $relationshipId): void

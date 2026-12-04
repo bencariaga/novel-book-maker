@@ -17,7 +17,7 @@ class TimelineQuery
     {
         return $novel->franchise_id === null
             ? $novel->timelines()->find($timelineId)
-            : Timeline::where('franchise_id', $novel->franchise_id)->find($timelineId);
+            : Timeline::query()->where('franchise_id', $novel->franchise_id)->find($timelineId);
     }
 
     /**
@@ -59,8 +59,7 @@ class TimelineQuery
         $selectedTimeline = null;
         $timelineEvents = collect();
 
-        $needsFranchiseEvents = \in_array($activeTab, ['editor', 'timeline'], true)
-            || $showAttachEventModal;
+        $needsFranchiseEvents = \in_array($activeTab, ['editor', 'timeline'], true) || $showAttachEventModal;
         $franchiseEvents = $needsFranchiseEvents && $novel->franchise_id !== null
             ? Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()
             : collect();
@@ -77,9 +76,11 @@ class TimelineQuery
 
         $timelinesQuery = $novel->franchise_id === null
             ? $novel->timelines()->getQuery()
-            : Timeline::where('franchise_id', $novel->franchise_id)
-                ->where(function ($query) use ($novel) {
-                    $query->where('novel_id', $novel->id)
+            : Timeline::query()
+                ->where('franchise_id', $novel->franchise_id)
+                ->where(static function ($query) use ($novel) {
+                    $query
+                        ->where('novel_id', $novel->id)
                         ->orWhereNull('novel_id')
                         ->orWhere('scope', 'franchise');
                 });
@@ -87,9 +88,11 @@ class TimelineQuery
         if ($timelineScope === 'novel') {
             $timelinesQuery->where('novel_id', $novel->id);
         } elseif ($timelineScope === 'franchise') {
-            $timelinesQuery->where(fn ($query) => $query
-                ->whereNull('novel_id')
-                ->orWhere('scope', 'franchise'));
+            $timelinesQuery->where(
+                static fn ($query) => $query
+                    ->whereNull('novel_id')
+                    ->orWhere('scope', 'franchise'),
+            );
         }
 
         $timelines = $timelinesQuery
@@ -98,30 +101,33 @@ class TimelineQuery
             ->get();
 
         if ($selectedTimelineId === null && $timelines->isNotEmpty()) {
-            $selectedTimelineId = $timelines->first()->id;
+            $selectedTimelineId = $timelines->first()?->id;
         }
 
         if ($selectedTimelineId !== null) {
             $selectedTimeline = $novel->franchise_id === null
                 ? $novel->timelines()->withCount('events')->find($selectedTimelineId)
-                : Timeline::where('franchise_id', $novel->franchise_id)
+                : Timeline::query()
+                    ->where('franchise_id', $novel->franchise_id)
                     ->withCount('events')
                     ->find($selectedTimelineId);
 
             if ($selectedTimeline !== null) {
-                $eventsQuery = $selectedTimeline->events()
+                $eventsQuery = $selectedTimeline
+                    ->events()
                     ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
 
                 if ($importanceFilter !== 'all') {
                     $eventsQuery->where('importance', $importanceFilter);
                 }
 
-                if (!empty(trim($search))) {
+                if (! empty(trim($search))) {
                     $term = '%' . trim($search) . '%';
-                    $eventsQuery->where(function ($query) use ($term) {
-                        $query->where('date_label', 'like', $term)
+                    $eventsQuery->where(static function ($query) use ($term) {
+                        $query
+                            ->where('date_label', 'like', $term)
                             ->orWhere('notes', 'like', $term)
-                            ->orWhereHas('event', fn ($eventQuery) => $eventQuery
+                            ->orWhereHas('event', static fn ($eventQuery) => $eventQuery
                                 ->where('name', 'like', $term)
                                 ->orWhere('description', 'like', $term));
                     });

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('character_goals', function (Blueprint $table) {
+        Schema::create('character_goals', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');
@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('character_fears', function (Blueprint $table) {
+        Schema::create('character_fears', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');
@@ -27,7 +27,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('character_desires', function (Blueprint $table) {
+        Schema::create('character_desires', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');
@@ -37,7 +37,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('character_values', function (Blueprint $table) {
+        Schema::create('character_values', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');
@@ -47,7 +47,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('character_strengths', function (Blueprint $table) {
+        Schema::create('character_strengths', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');
@@ -57,7 +57,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('character_flaws', function (Blueprint $table) {
+        Schema::create('character_flaws', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('title');

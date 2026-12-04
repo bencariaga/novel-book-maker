@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('themes', function (Blueprint $table) {
+        Schema::create('themes', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -20,7 +20,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('novel_themes', function (Blueprint $table) {
+        Schema::create('novel_themes', static function (Blueprint $table) {
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->foreignId('theme_id')->constrained()->cascadeOnDelete();
             $table->text('description')->nullable();
@@ -30,7 +30,7 @@ return new class extends Migration {
             $table->index('theme_id');
         });
 
-        Schema::create('character_themes', function (Blueprint $table) {
+        Schema::create('character_themes', static function (Blueprint $table) {
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->foreignId('theme_id')->constrained()->cascadeOnDelete();
             $table->text('description')->nullable();
@@ -40,7 +40,7 @@ return new class extends Migration {
             $table->index('theme_id');
         });
 
-        Schema::create('scene_themes', function (Blueprint $table) {
+        Schema::create('scene_themes', static function (Blueprint $table) {
             $table->foreignId('scene_id')->constrained()->cascadeOnDelete();
             $table->foreignId('theme_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -49,7 +49,7 @@ return new class extends Migration {
             $table->index('theme_id');
         });
 
-        Schema::create('story_arcs', function (Blueprint $table) {
+        Schema::create('story_arcs', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -62,7 +62,7 @@ return new class extends Migration {
             $table->index('novel_id');
         });
 
-        Schema::create('arc_characters', function (Blueprint $table) {
+        Schema::create('arc_characters', static function (Blueprint $table) {
             $table->foreignId('story_arc_id')->constrained()->cascadeOnDelete();
             $table->foreignId('character_id')->constrained()->cascadeOnDelete();
             $table->string('role')->nullable();
@@ -72,7 +72,7 @@ return new class extends Migration {
             $table->index('character_id');
         });
 
-        Schema::create('plot_points', function (Blueprint $table) {
+        Schema::create('plot_points', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->foreignId('chapter_id')->nullable()->constrained()->nullOnDelete();
@@ -88,7 +88,7 @@ return new class extends Migration {
             $table->index('scene_id');
         });
 
-        Schema::create('timelines', function (Blueprint $table) {
+        Schema::create('timelines', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->constrained()->cascadeOnDelete();
             $table->string('name');
@@ -101,7 +101,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('timeline_events', function (Blueprint $table) {
+        Schema::create('timeline_events', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('timeline_id')->constrained()->cascadeOnDelete();
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
@@ -112,7 +112,7 @@ return new class extends Migration {
             $table->unique(['timeline_id', 'event_id']);
         });
 
-        Schema::create('narrative_settings', function (Blueprint $table) {
+        Schema::create('narrative_settings', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->string('point_of_view')->nullable();
@@ -125,7 +125,7 @@ return new class extends Migration {
             $table->unique('novel_id');
         });
 
-        Schema::create('genres', function (Blueprint $table) {
+        Schema::create('genres', static function (Blueprint $table) {
             $table->id();
             $table->foreignId('franchise_id')->nullable()->constrained()->nullOnDelete();
             $table->string('name');
@@ -138,7 +138,7 @@ return new class extends Migration {
             $table->index('franchise_id');
         });
 
-        Schema::create('novel_genres', function (Blueprint $table) {
+        Schema::create('novel_genres', static function (Blueprint $table) {
             $table->foreignId('novel_id')->constrained()->cascadeOnDelete();
             $table->foreignId('genre_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
