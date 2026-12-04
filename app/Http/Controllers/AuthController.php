@@ -56,33 +56,6 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
-        // In local development and automated testing environments, provide simplified direct password reset
-        if (!app()->isProduction() && $request->filled('password')) {
-            $validated = $request->validate([
-                'email' => ['required', 'email', 'exists:users,email'],
-                'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
-            ]);
-
-            $user = User::where('email', $validated['email'])->firstOrFail();
-            $user->forceFill([
-                'password' => Hash::make($validated['password']),
-            ])->setRememberToken(Str::random(60));
-            $user->save();
-
-            return redirect()
-                ->route('login')
-                ->with(
-                    'status',
-                    'Your password has been reset successfully. Please sign in with your new password.',
-                );
-        }
-
-        abort_if(
-            app()->isProduction() && $request->filled('password'),
-            403,
-            'Direct password replacement is restricted to local development.',
-        );
-
         $request->validate([
             'email' => ['required', 'email'],
         ]);

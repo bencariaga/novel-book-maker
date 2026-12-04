@@ -1,5 +1,11 @@
 # Application Security Boundaries
 
+## Project authentication boundary
+
+Novel Book Maker uses Laravel's token-based password-reset flow for every environment. Password-reset requests send an email containing a single-use token; the password is changed only through `Password::reset()` after that token is validated.
+
+Do not add direct password replacement based on `APP_ENV`, `app()->isProduction()`, or another environment check. Environment flags must not turn a public route into an authentication bypass. Tests must verify that reset links are issued and that arbitrary password fields do not change an existing password.
+
 Hello guys! Today, I want to talk about Laravel security. Quite often, I see this question online on Twitter and elsewhere: "Is Laravel secure?"
 
 Laravel in itself isn't secure or not secure. It's similar to asking the question: "Is Laravel a fast or slow framework?" A framework in itself is not fast or slow—well, it is as fast as it can be and as secure as it can be, and it has a lot of security measures. But it's actually the developer's code that might make it insecure or slow!
@@ -311,7 +317,7 @@ When you create a form in your Laravel project, you usually include the `@csrf` 
 ```blade
 <form method="POST" action="{{ route('tasks.store') }}">
     @csrf
-    
+
     <input type="text" name="title" />
     <button type="submit">Save</button>
 </form>
@@ -365,7 +371,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
-        
+
         RateLimiter::for('contact-form', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });

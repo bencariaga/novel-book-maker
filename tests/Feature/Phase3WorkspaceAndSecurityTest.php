@@ -14,9 +14,11 @@ use App\Models\Setting;
 use App\Models\Storyline;
 use App\Models\Timeline;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -24,24 +26,28 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_simplified_password_recovery_resets_password_in_local_environment(): void
+    public function test_password_recovery_requires_a_reset_notification_not_a_plain_password(): void
     {
+        Notification::fake();
+
         $user = User::factory()->create([
             'email' => 'author@example.com',
             'password' => Hash::make('OldSecretPassword123!'),
         ]);
 
-        $response = $this->post(route('password.email'), [
-            'email' => 'author@example.com',
-            'password' => 'BrandNewPassword123!',
-            'password_confirmation' => 'BrandNewPassword123!',
-        ]);
+        $response = $this->from(route('login'))
+            ->post(route('password.email'), [
+                'email' => 'author@example.com',
+                'password' => 'BrandNewPassword123!',
+                'password_confirmation' => 'BrandNewPassword123!',
+            ]);
 
         $response->assertRedirect(route('login'));
-        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()->password));
+        Notification::assertSentTo($user, ResetPassword::class);
+        $this->assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()->password));
     }
 
-    public function test_simplified_password_recovery_validates_required_fields(): void
+    public function test_password_recovery_validates_the_email_address(): void
     {
         $response = $this->post(route('password.email'), [
             'email' => 'nonexistent@example.com',
@@ -49,7 +55,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
             'password_confirmation' => 'mismatch',
         ]);
 
-        $response->assertSessionHasErrors(['email', 'password']);
+        $response->assertSessionHasErrors(['email']);
     }
 
     public function test_workspace_mount_eager_loads_chapters_scenes_and_characters_without_lazy_load_exception(): void

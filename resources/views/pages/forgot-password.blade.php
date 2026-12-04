@@ -8,7 +8,7 @@
                 Reset your access
             </h2>
             <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-300">
-                Enter your account email and choose a new password for your workspace.
+                Enter your account email to receive a secure password-reset link.
             </p>
         </div>
 
@@ -35,31 +35,9 @@
                 autofocus
             />
 
-            <x-molecules.input-group
-                id="password"
-                name="password"
-                type="password"
-                label="New password"
-                icon="fa-lock"
-                autocomplete="new-password"
-                placeholder="Enter new password"
-                required
-            />
-
-            <x-molecules.input-group
-                id="password_confirmation"
-                name="password_confirmation"
-                type="password"
-                label="Confirm new password"
-                icon="fa-lock"
-                autocomplete="new-password"
-                placeholder="Repeat new password"
-                required
-            />
-
             <div class="pt-2">
                 <x-atoms.button type="submit" variant="primary" icon="fa-key" :full="true">
-                    Update Password
+                    Send reset link
                 </x-atoms.button>
             </div>
         </form>

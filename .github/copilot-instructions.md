@@ -8,6 +8,7 @@ Follow the repository-wide guidance in [AGENTS.md](../AGENTS.md). Use the scoped
 
 - Entry points coordinate requests and UI state; feature-owned workflows belong in `app/Features/<Feature>/`. Preserve the existing Actions/Queries/Services/Data boundaries and do not couple one feature to another feature's private implementation.
 - Keep authorization and ownership enforcement server-side. Scope nested-resource reads and writes to their authorized parent.
+- Treat public routes, Livewire actions, environment flags, and client-supplied IDs as untrusted. Authentication shortcuts must never be available outside explicitly controlled local/test execution or weaken password and reset-token protections.
 - Use the existing Atomic Design component groups and Livewire page/view locations.
 - Consult `markdown/index-laravel.md` and the relevant architecture, security, Eloquent, validation, TALL Stack, and code-review indexes. Prefer project-specific decisions over generic tutorial advice. Some Markdown files contain dated tutorial transcripts; verify examples against this repository and its installed versions.
 
