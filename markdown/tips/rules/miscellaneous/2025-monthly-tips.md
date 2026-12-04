@@ -217,44 +217,44 @@ class BlogPostFactory extends Factory
         return [
             // Don't just use fake()->text()
             'title' => fake()->sentence(),
-            
+
             // Generates semantically correct catch phrases
             // Ex. "Right-sized high-level synergy" or "Compatible didactic array"
             'subtitle' => fake()->catchPhrase(),
-            
+
             // Generates timezone strings like "America/New_York"
             'publishing_timezone' => fake()->timezone(),
-            
+
             // Creates realistic browser User Agent strings
             // Ex. "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_3 rv:6.0; en-US)
             // AppleWebKit/532.38.3 (KHTML, like Gecko)
             // Version/5.0.5 Safari/532.38.3"
             'created_from_client' => fake()->userAgent(),
-            
+
             // Creates a semantic version number like "2.0.1"
             'editor_version' => fake()->semver(),
-            
+
             // Don't just use a longer fake()->text()
             'content' => fake()->paragraphs(3, true),
-            
+
             // You can limit date/times to only this year
             'published_at' => fake()->dateTimeThisYear(),
-            
+
             // Generates currency amounts like "525.52"
             'sponsorship_amount' => fake()->randomFloat(2, 500, 5000),
-            
+
             // Examples: "Cremin Group", "Nienow Ltd"
             'sponsor_name' => fake()->company(),
-            
+
             // Creates a file path like: "/path/to/file/document.pdf"
             'pdf_path' => fake()->filePath(),
-            
+
             // Creates a MIME type like: "application/pdf", "video/mp4"
             'document_type' => fake()->mimeType(),
-            
+
             // Generates an RGB color in hex format like: #cccccc
             'tag_color' => fake()->hexColor(),
-            
+
             // Customize the period ranges for timestamps
             'created_at' => fake()->dateTimeBetween('-1 year', 'now'),
             'updated_at' => fake()->dateTimeBetween('-1 month', 'now'),
@@ -2958,7 +2958,7 @@ class User extends Authenticatable
 ```php
 RateLimiter::for('api', function ($request) {
     $rpm = $request->user()->plan->rate_limit ?? 60;
-    
+
     return Limit::perMinute($rpm)
         ->by($request->user()->team_id ?? $request->ip());
 });

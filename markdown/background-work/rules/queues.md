@@ -223,7 +223,6 @@ And in `dashboard.blade.php`, I have `@if` statements: so if the batch is not `n
     <div>Total jobs: {{ $batch->totalJobs }}</div>
     <div>Progress: {{ $batch->progress() }}%</div>
 @endif
-
 ```
 
 Use your imagination!
@@ -235,12 +234,11 @@ At the bottom, I've added a really, really simple JavaScript—again, no Vue.js 
     <x-slot name="scripts">
         <script>
             setTimeout(function () {
-                window.location.href = "{{ route('dashboard', ['batch_id' => $batch->id]) }}";
+                window.location.href = '{{ route('dashboard', ['batch_id' => $batch->id]) }}';
             }, 2000);
         </script>
     </x-slot>
 @endif
-
 ```
 
 So this is probably the most simple way how you can do that. Again, you can do that with no refresh of the page depending on your situation—is there a button, is there a progress bar or something? So use your imagination, but on the back end you can have access to all the batch as object and use these methods and properties.

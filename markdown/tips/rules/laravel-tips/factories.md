@@ -3,14 +3,14 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Artisan)](artisan.md) ➡️ [Next (Log and debug)](log-and-debug.md)
 
 - [Factories](#factories)
-  - [Factory callbacks](#factory-callbacks)
-  - [Generate Images with Seeds/Factories](#generate-images-with-seedsfactories)
-  - [Override values and apply custom login to them](#override-values-and-apply-custom-login-to-them)
-  - [Using factories with relationships](#using-factories-with-relationships)
-  - [Create models without dispatching any events](#create-models-without-dispatching-any-events)
-  - [Useful for() method](#useful-for-method)
-  - [Run factories without dispatching events](#run-factories-without-dispatching-events)
-  - [Specify dependencies in the run() method](#specify-dependencies-in-the-run-method)
+    - [Factory callbacks](#factory-callbacks)
+    - [Generate Images with Seeds/Factories](#generate-images-with-seedsfactories)
+    - [Override values and apply custom login to them](#override-values-and-apply-custom-login-to-them)
+    - [Using factories with relationships](#using-factories-with-relationships)
+    - [Create models without dispatching any events](#create-models-without-dispatching-any-events)
+    - [Useful for() method](#useful-for-method)
+    - [Run factories without dispatching events](#run-factories-without-dispatching-events)
+    - [Specify dependencies in the run() method](#specify-dependencies-in-the-run-method)
 
 ## Factory callbacks
 

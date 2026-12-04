@@ -1,4 +1,4 @@
-@props(['icon' => 'fa-feather-pointed', 'tone' => 'primary'])
+@props (['icon' => 'fa-feather-pointed', 'tone' => 'primary'])
 
 @php
     $tones = [

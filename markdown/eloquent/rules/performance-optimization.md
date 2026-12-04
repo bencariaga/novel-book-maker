@@ -72,7 +72,7 @@ These are the reasons why Query Builder is faster than Eloquent. But if this was
 
 So, what are the advantages of using Eloquent?
 
-If you have Eloquent with a relationship, you can use that relationship in the results. What I was saying is that Eloquent and Query Builder return similar results, but not *that* similar, because Eloquent comes with additional power for what you can do after the results. So, you can do something like: for each of the products, refer to `$product->category->name` just by this readable, very readable line of code.
+If you have Eloquent with a relationship, you can use that relationship in the results. What I was saying is that Eloquent and Query Builder return similar results, but not _that_ similar, because Eloquent comes with additional power for what you can do after the results. So, you can do something like: for each of the products, refer to `$product->category->name` just by this readable, very readable line of code.
 
 ```php
 <?php

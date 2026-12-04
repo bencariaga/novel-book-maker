@@ -53,13 +53,7 @@
                         <p class="text-xs text-slate-500">{{ $rel->description }}</p>
                     @endif
                 </div>
-                <button
-                    type="button"
-                    wire:click="deleteCharacterRelationship({{ $rel->id }})"
-                    class="ml-2 text-slate-400 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500"
-                    aria-label="Remove relationship with {{ $rel->relatedCharacter->name ?? 'Unknown Character' }}"
-                    title="Remove relationship"
-                >
+                <button type="button" wire:click="deleteCharacterRelationship({{ $rel->id }})" class="ml-2 text-slate-400 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500" aria-label="Remove relationship with {{ $rel->relatedCharacter->name ?? 'Unknown Character' }}" title="Remove relationship">
                     <i class="fa-solid fa-times" aria-hidden="true"></i>
                 </button>
             </div>

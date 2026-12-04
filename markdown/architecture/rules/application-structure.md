@@ -521,8 +521,8 @@ class UserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->isMethod('POST') 
-            ? Gate::allows('user_create') 
+        return $this->isMethod('POST')
+            ? Gate::allows('user_create')
             : Gate::allows('user_edit');
     }
 
@@ -635,7 +635,6 @@ And then every page has its own Blade file with a really similar structure, exte
 
 ```blade
 <title>{{ $metaTitle ?? config('app.name') }}</title>
-
 ```
 
 And then if you specify route names here, then you can call all those links in `app.blade.php` on the top with this `route('about')`, `route('contact')`, `route('terms')`:
@@ -644,7 +643,6 @@ And then if you specify route names here, then you can call all those links in `
 <a href="{{ route('about') }}">About</a>
 <a href="{{ route('contact') }}">Contact</a>
 <a href="{{ route('terms') }}">Terms</a>
-
 ```
 
 And everything is working here! But I feel it could be much more elegant. So I feel that could be one-liner here, and I feel it could be one method here in controller. So when we add a fourth page or a fifth page, it could be easier, and we wouldn't have to create new methods, new routes, and all of that.
@@ -691,7 +689,6 @@ Now, how do we make those links working? Because every route had a name for us, 
 <a href="{{ route('page', 'about') }}">About</a>
 <a href="{{ route('page', 'contact') }}">Contact</a>
 <a href="{{ route('page', 'terms') }}">Terms</a>
-
 ```
 
 So `page` is the route name, and `about`, `contact`, and `terms` is this one, this variable. Let's refresh our page, and we have three things back in the header: "About", "Contact", and "Terms". Click around, everything is working!
@@ -739,7 +736,6 @@ And I've prepared a file `resources/lang/en.json` with those variables, those co
     "meta_title_contact": "Contact Us",
     "meta_title_terms": "Terms and Conditions"
 }
-
 ```
 
 So if we have `meta_title_something`, then we'll load that. So we load `$metaTitle` would be a variable. `$metaTitle` would be `__('meta_title_' . $page)`, which is how you call those translations:
@@ -792,7 +788,6 @@ So this is where it starts: `composer require`, `artisan vendor:publish`, `compo
         }
     }
 }
-
 ```
 
 And then you can make a new module by running artisan command `php artisan module:make FAQ`. I called it `FAQ`, and it creates a folder in `Modules` subfolder called `FAQ` for the module name. And then the structure of a module is also generated for you automatically—the folders—and it's really, really similar to a typical Laravel project, like you would create a new Laravel project. So it's a mini Laravel project inside of your main project, and it's really convenient. The structure is really familiar: controllers, config, middleware, routes, database, migrations, seeders—everything is inside of it, it's just separated into your `Modules/FAQ` folder.
@@ -944,7 +939,6 @@ So, for example, if we copy and paste `name` into like this place after the pass
     </select>
     <x-input-error :messages="$errors->get('time_zone')" class="mt-2" />
 </div>
-
 ```
 
 And just provide here general `<select>` with `<option>`s, for example like this, and delete the `<x-text-input>`. Look at how it looks if we refresh the page: we have the time zone drop-down, but we want that to have the same look and the same feel as other fields—so full length, same borders, same padding, and stuff like that. And probably we would want to use the same input styling in other pages too, that's where components become handy. So you create the styling once for that component and then could reuse it throughout all the project in the future. So that's the reason why.
@@ -955,7 +949,6 @@ So let's do exactly that and create a new file called `input-select.blade.php`. 
 
 ```blade
 <option value="UTC">Works</option>
-
 ```
 
 And let's use it as `<x-input-select>` like this without any parameters for now:
@@ -966,7 +959,6 @@ And let's use it as `<x-input-select>` like this without any parameters for now:
     <x-input-select />
     <x-input-error :messages="$errors->get('time_zone')" class="mt-2" />
 </div>
-
 ```
 
 And let's just refresh, and we have "Works" here! So we already have a Blade component which we're using in another Blade file.
@@ -978,12 +970,11 @@ Now let's work on the `<select>` itself. If we take a look at the `<x-text-input
 So let's actually copy-paste from this here into our `input-select.blade.php`, and we need the same styling of border, of shadow, so we will leave it as it is. `$disabled`, we don't have any functionality, and let me do it like this:
 
 ```blade
-@props(['disabled' => false])
+@props (['disabled' => false])
 
 <select {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) !!}>
     <option>Works with styles</option>
 </select>
-
 ```
 
 And then the class will be by default with these values, and then we close the `<select>`, and then we have options. For now, again, let's hardcode "Works with styles". So we'll do it step-by-step. It will be a bit longer video, but I wanted to show you the reason why behind each step.
@@ -992,7 +983,6 @@ So like this, and now if we refresh, we have "Works with styles", and as you can
 
 ```blade
 <x-input-select class="block mt-1 w-full" />
-
 ```
 
 So what happens here in the `input-select`? In your Blade component, you have `$attributes->merge()`. Default attribute value is this, but it would be merged with any additional values that you pass when using the component. So in our case, we need to pass the same class: `block mt-1 w-full`.
@@ -1003,7 +993,6 @@ Finally, how to pass the parameters to our `<select>`? The list of time zones. A
 
 ```blade
 <x-input-select :options="$timeZones" class="block mt-1 w-full" />
-
 ```
 
 And here we can use PHP variables. For example, in this case, let's call it `$timeZones`, and those time zones are passed from the controller. In case of Laravel Breeze, we have `RegisteredUserController`, where we define this and then pass that to the register view.
@@ -1055,14 +1044,13 @@ So this is exactly what we will do, and then we pass those as `:options`.
 And then inside of our component, those options will be here, and we can do `@foreach` of the options:
 
 ```blade
-@props(['disabled' => false, 'options' => []])
+@props (['disabled' => false, 'options' => []])
 
 <select {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) !!}>
     @foreach ($options as $key => $value)
         <option value="{{ $key }}">{{ $value }}</option>
     @endforeach
 </select>
-
 ```
 
 `options as $key => $value`, we define this, and let's change that to `$key => $value`, and we will show the value as text here, `$value`, and the key would be `value` here like this.
@@ -1074,8 +1062,7 @@ So we passed those time zones into `register.blade.php`, which in itself uses `$
 The final thing is to define the options as a thing inside of Blade component as a property. You've seen that already in `text-input`: `@props(['disabled' => false])`. Exactly, I will copy and paste, and our property would be called `options` with default parameter of empty array, for example:
 
 ```blade
-@props(['disabled' => false, 'options' => []])
-
+@props (['disabled' => false, 'options' => []])
 ```
 
 And now if we refresh our page, we have the list of time zones as you can see below.
@@ -1484,11 +1471,10 @@ I've showed that image twice because again there are two ways to show that from 
 
 ```blade
 <!-- Way 1: Storage Facade URL -->
-<img src="{{ \Storage::url($user->avatar) }}" alt="Avatar">
+<img src="{{ \Storage::url($user->avatar) }}" alt="Avatar" />
 
 <!-- Way 2: Asset helper -->
-<img src="{{ asset('storage/' . $user->avatar) }}" alt="Avatar">
-
+<img src="{{ asset('storage/' . $user->avatar) }}" alt="Avatar" />
 ```
 
 Or another case, if you use public folder or `storage/app/public`, you can access that with just doing `asset()`. So `asset()` is a shortcut to `public` folder and the actual URL of that, if we right click and do open image in the new tab, this is the URL: so your domain name `/storage` and slash all the file name as it is saved in the database.
@@ -1501,7 +1487,6 @@ So here's the code. In the Blade you have a route `download-cv`. It could have p
 
 ```blade
 <a href="{{ route('download-cv') }}">Download CV</a>
-
 ```
 
 And then in the `routes/web.php` we have this route to the controller with middleware `auth` at least probably it should be, and with the route name.

@@ -3,22 +3,22 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Collections)](collections.md) ➡️ [Next (Mail)](mail.md)
 
 - [Auth](#auth)
-  - [Check Multiple Permissions at Once](#check-multiple-permissions-at-once)
-  - [Authenticate users with more options](#authenticate-users-with-more-options)
-  - [More Events on User Registration](#more-events-on-user-registration)
-  - [Did you know about Auth::once()?](#did-you-know-about-authonce)
-  - [Change API Token on users password update](#change-api-token-on-users-password-update)
-  - [Override Permissions for Super Admin](#override-permissions-for-super-admin)
-  - [Custom Authentication Events](#custom-authentication-events)
+    - [Check Multiple Permissions at Once](#check-multiple-permissions-at-once)
+    - [Authenticate users with more options](#authenticate-users-with-more-options)
+    - [More Events on User Registration](#more-events-on-user-registration)
+    - [Did you know about Auth::once()?](#did-you-know-about-authonce)
+    - [Change API Token on users password update](#change-api-token-on-users-password-update)
+    - [Override Permissions for Super Admin](#override-permissions-for-super-admin)
+    - [Custom Authentication Events](#custom-authentication-events)
 
 ## Check Multiple Permissions at Once
 
 In addition to `@can` Blade directive, did you know you can check multiple permissions at once with `@canany` directive?
 
 ```blade
-@canany(['update', 'view', 'delete'], $post)
+@canany (['update', 'view', 'delete'], $post)
     // The current user can update, view, or delete the post
-@elsecanany(['create'], \App\Post::class)
+@elsecanany (['create'], \App\Post::class)
     // The current user can create a post
 @endcanany
 ```

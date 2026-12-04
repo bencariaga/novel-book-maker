@@ -4,17 +4,17 @@ Hello guys. I've just published a new GitHub repository, **AI workflows for Lara
 
 If you want the full video, this is on laravel-daily.com. I thought not everything should be a full course. Sometimes longer videos will also be a premium member perk for people who want to support my mission to shoot more videos, so this is one of them.
 
-So let's dive into my workflow for AI for Laravel projects. How do I make AI agents more successful in the beginning of the project? So how do I prepare boost guidelines, starter kits, and everything else? I have my own methodology, and this is, as I said, on GitHub, but in this video, I will show you step-by-step why I do certain things. It's not only about the *what*, but the *why* and *how* exactly.
+So let's dive into my workflow for AI for Laravel projects. How do I make AI agents more successful in the beginning of the project? So how do I prepare boost guidelines, starter kits, and everything else? I have my own methodology, and this is, as I said, on GitHub, but in this video, I will show you step-by-step why I do certain things. It's not only about the _what_, but the _why_ and _how_ exactly.
 
 Recently with that methodology, I was able to transform this Upwork project for a Telegram Bingo Bot developer with Laravel, Filament, and the Telegram API—to transform that to this, so I can show you that in action.
 
-We create a game. We provide the ID of the Telegram chat and how to draw the numbers, then we go to Telegram and it should say that the new game has begun. Oh, no, actually I need to start the game here in Filament and then Telegram: *"New bingo game has started."*
+We create a game. We provide the ID of the Telegram chat and how to draw the numbers, then we go to Telegram and it should say that the new game has begun. Oh, no, actually I need to start the game here in Filament and then Telegram: _"New bingo game has started."_
 
 So, this is a bot, and I think here in the group I need to type in `/join`, and then I am joined to the current bingo game, and then from the bot, I receive my bingo card, and then after 60 seconds, it will draw new numbers every 5 seconds. This is powered by Laravel Forge, so I have a separate Laravel VPS powered domain on forge.com with a queue in the background, and then on Telegram, I could see all the numbers drawn.
 
 When I'm ready, I can go and do `/bingo`, or for example, if I type `/help`, there will probably be a list of available commands like leaderboards, like numbers, and other stuff. So, yeah, in the bingo game bot, every 5 seconds you see the number drawn, and there will be 75 numbers every 5 seconds because I've put that in Filament, and then at any point, I can do `/card` to see my card and which numbers are drawn. Then, if I have one line or one horizontal, vertical, or diagonal line, I can do `/bingo`, and then I would win the game, but in this case, not valid yet, and the game continues.
 
-So, yeah, this was one-shotted by GPT-5.4 when I prepared the plan for it. So, I was able to launch Codex CLI or Codex app—I actually tested both—and then prompt for *"work on phase one,"* *"work on phase two,"* and so on, and there were just a few things at the end I had to tweak for validation, for Telegram returning `200` specifically for webhooks. So, a few things went off with the Telegram integration, but on the surface, overall, it actually worked in seven phases in roughly 1 hour of work.
+So, yeah, this was one-shotted by GPT-5.4 when I prepared the plan for it. So, I was able to launch Codex CLI or Codex app—I actually tested both—and then prompt for _"work on phase one,"_ _"work on phase two,"_ and so on, and there were just a few things at the end I had to tweak for validation, for Telegram returning `200` specifically for webhooks. So, a few things went off with the Telegram integration, but on the surface, overall, it actually worked in seven phases in roughly 1 hour of work.
 
 And this was powered by the document that I called `project-phases.md`, where I prompt and all the details are here. In this video, I want to show you how to prepare that document. I've done that multiple times in the past in 2025 on my channels, but now I have an updated version with the latest Laravel Boost skills, guidelines, and the things that I noticed with the latest versions of LLMs.
 
@@ -24,13 +24,16 @@ So, let me show you what a structured phase document usually looks like for a pr
 # Phase 1: Database Structure & Core Models
 
 ## Task
+
 Create migrations, models, and factories for the Telegram Bingo Bot.
 
 ## Requirements
+
 - `Game` model: `id`, `telegram_chat_id`, `status` (pending, active, completed), `drawn_numbers` (json), `timestamps`
 - `Player` model: `id`, `game_id`, `telegram_user_id`, `card_data` (json), `has_won` (boolean), `timestamps`
 
 ## Commands
+
 Run `php artisan migrate` after creating the files.
 ```
 
@@ -138,7 +141,7 @@ First, the models themselves got much better. So I'm not sure if you noticed kin
 
 And then the second thing: I kind of looked again more closely at the guidelines. I zoomed that in and I stopped caring that much about some of the stuff here.
 
-For example: *"Generate enums always in the folder `app/Enums`."* Yes, this is my personal preference, but does it really matter that much? I mean, I do still care about code quality, but many of those things are just personal preference and the guidelines which don't really affect the quality of production code. They affect the maintainability for the future, maybe.
+For example: _"Generate enums always in the folder `app/Enums`."_ Yes, this is my personal preference, but does it really matter that much? I mean, I do still care about code quality, but many of those things are just personal preference and the guidelines which don't really affect the quality of production code. They affect the maintainability for the future, maybe.
 
 Here is how a standard enum in `app/Enums` typically looks when adhering to those preferences:
 
@@ -162,13 +165,13 @@ And here's what I tried. I vibe coded two projects specifically—vibe coded int
 
 So one of the projects is a small Filament project with three roles for a bakery like recipe and production. So nothing really fancy, and I did not use my guidelines. And this was the prompt—the plan for the project: user roles, recipe management, daily production plan. So quite a small project, all done in one prompt in six minutes by Claude Code US, but the code... and I decided to ask Claude Code to evaluate that.
 
-So this was the prompt: *"The project was produced by AI agent. Compare the code against two guideline files and tell me which guidelines were missed potentially."*
+So this was the prompt: _"The project was produced by AI agent. Compare the code against two guideline files and tell me which guidelines were missed potentially."_
 
 And this is the result. This is the table with seven points, and a few of them critical.
 
 So for example, things I told you like I don't care that much about is this example: unnecessary temporary `$url` variable. I mean, yeah, it could be optimized in the code and this is the result. But in a way, it's a false positive here, and the `$url` variable is easier to read outside than to have it inline inside with all the `match` structure. So things like that from my guidelines have low impact or sometimes even are false positives.
 
-But some of the things are critical. So for example, without the guidelines, Claude Code did not generate smoke tests for Filament. This is in my Filament guidelines: the first rule, *MUST* (in caps) generate Filament smoke tests. And partially it can be ensured by `CLAUDE.md` and Laravel Boost guidelines because tests are mentioned a lot of times in the `CLAUDE.md`, but there's no enforcement. So there's a skill for Pest testing, but in my case, I was enforcing the tests as part of my custom guidelines on top.
+But some of the things are critical. So for example, without the guidelines, Claude Code did not generate smoke tests for Filament. This is in my Filament guidelines: the first rule, _MUST_ (in caps) generate Filament smoke tests. And partially it can be ensured by `CLAUDE.md` and Laravel Boost guidelines because tests are mentioned a lot of times in the `CLAUDE.md`, but there's no enforcement. So there's a skill for Pest testing, but in my case, I was enforcing the tests as part of my custom guidelines on top.
 
 A basic Filament smoke test enforcing page accessibility might look like this:
 
@@ -240,7 +243,7 @@ So this project was about Filament, and this kind of proved to me that at least 
 
 And then my second experiment was a much bigger project, also with Filament, but with a Laravel front end on top to make a reservation or order in the restaurant. The project description was from Upwork with 12 phases. Pretty complex one. So Claude Code didn't one-shot it; it was 12 shots, one for each phase, in total like one hour of work.
 
-And I decided to run the same prompt—this prompt: *"The project was produced by AI agent. Compare the code against those two guidelines."*
+And I decided to run the same prompt—this prompt: _"The project was produced by AI agent. Compare the code against those two guidelines."_
 
 And this is again the table of things that were missed from the guidelines with severity high, medium, or minor.
 

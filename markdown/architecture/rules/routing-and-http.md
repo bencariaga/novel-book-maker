@@ -120,7 +120,6 @@ So here's an example of two links. This is without route name and this is with r
 
 <!-- With route name -->
 <a href="{{ route('users.show', $user) }}">View Profile</a>
-
 ```
 
 So if at some point you decide to change the URL throughout all your project, you would have to do a lot of manual changes in all Blade files and elsewhere. Also, as you can see, it doesn't have IDE autocomplete, so it's easier to make mistakes. That's why it's better to assign routes and use them everywhere.

@@ -105,16 +105,12 @@ The next thing expecting alongside `Laravel 12`—I said no breaking changes, bu
 ```blade
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Dashboard') }}</h2>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                {{ __("You're logged in!") }}
-            </div>
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">{{ __("You're logged in!") }}</div>
         </div>
     </div>
 </x-app-layout>
@@ -234,8 +230,8 @@ Which leads us to the second struggle: deployment. And the word "deployment" is 
 
 So even on Laravel Daily courses, if we search for `queues`, there are two separate courses:
 
-* First course: Queues in Laravel 12 for beginners (how they work, the syntax, the `batches`, the `chains`, and all of that)
-* And then separate course: Practical Queues on Live Server (where we talk about Horizon, Redis, and other queue drivers, and handling failed jobs)
+- First course: Queues in Laravel 12 for beginners (how they work, the syntax, the `batches`, the `chains`, and all of that)
+- And then separate course: Practical Queues on Live Server (where we talk about Horizon, Redis, and other queue drivers, and handling failed jobs)
 
 Which are the things you actually need to deal with on live projects! So yeah, with those `queues` and deployment, I do emphasize that you need to practice on some live project, and this would count as practical experience. I cannot teach you that myself in full. I can show you the path, show you the tutorials, show you the examples, and I will on this channel for upcoming future. But it's still your job to practice and to showcase your skills.
 

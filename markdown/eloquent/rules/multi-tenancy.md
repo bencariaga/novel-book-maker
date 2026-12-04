@@ -4,9 +4,9 @@ Hello guys! Recently, I released a video—a demo project about tenants and asse
 
 But one of the followers in YouTube comments suggested, "I'd really like to see those three videos, it still would be useful," and two likes for that comment! So I thought, okay! So in this video, you will see around 40 minutes of me live coding a simple tenant management system. And there is a GitHub repository public with three commits:
 
-* First commit is creating new Laravel project and seeding the administrator user to log in, and I use `laravel/ui` for the auth scaffolding.
-* Then second lesson would be managing the tenants, so it's basically a CRUD: add a tenant user, edit, and delete or soft delete.
-* And then third lesson is the invitation of that tenant user: so sending emails, confirmation of the email, setting the password, and actually activating the user.
+- First commit is creating new Laravel project and seeding the administrator user to log in, and I use `laravel/ui` for the auth scaffolding.
+- Then second lesson would be managing the tenants, so it's basically a CRUD: add a tenant user, edit, and delete or soft delete.
+- And then third lesson is the invitation of that tenant user: so sending emails, confirmation of the email, setting the password, and actually activating the user.
 
 So this all is upcoming in the 40-minute video after I finish talking here, and the link to the repository is in the description of this video. Enjoy!
 
@@ -518,7 +518,7 @@ And now in the `index.blade.php` of tenants, let's add the form to delete:
 ```blade
 <form action="{{ route('tenants.destroy', $tenant->id) }}" method="POST" style="display: inline-block;">
     @csrf
-    @method('DELETE')
+    @method ('DELETE')
     <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
 </form>
 ```
@@ -876,7 +876,7 @@ And in the code, this is what, again, our QuickAdminPanel generates by default. 
 <div class="form-group">
     <label for="ingredients">{{ trans('cruds.recipe.fields.ingredient') }}</label>
     <select class="form-control select2" name="ingredients[]" id="ingredients" multiple>
-        @foreach($ingredients as $id => $ingredient)
+        @foreach ($ingredients as $id => $ingredient)
             <option value="{{ $id }}">{{ $ingredient }}</option>
         @endforeach
     </select>
@@ -986,14 +986,14 @@ Now the `create.blade.php` form will change from just a select to a checkbox for
 ```blade
 <table class="table table-bordered">
     <tbody>
-        @foreach($ingredients as $ingredient)
+        @foreach ($ingredients as $ingredient)
             <tr>
                 <td>
-                    <input type="checkbox" name="ingredients[{{ $ingredient->id }}]" class="ingredient-enable" data-id="{{ $ingredient->id }}">
+                    <input type="checkbox" name="ingredients[{{ $ingredient->id }}]" class="ingredient-enable" data-id="{{ $ingredient->id }}" />
                     {{ $ingredient->name }}
                 </td>
                 <td>
-                    <input type="text" name="amounts[{{ $ingredient->id }}]" class="ingredient-amount form-control" data-id="{{ $ingredient->id }}" disabled>
+                    <input type="text" name="amounts[{{ $ingredient->id }}]" class="ingredient-amount form-control" data-id="{{ $ingredient->id }}" disabled />
                 </td>
             </tr>
         @endforeach
@@ -1006,21 +1006,21 @@ Visually, it looks like this: so again, we add a recipe "soup", for example, and
 Next step is to make them clickable, so whenever you click, the amount should be undisabled. And in the `create.blade.php`, we will add a section at the bottom for scripts: so `@section('scripts')`. It's a jQuery code (you can do it with whatever other JS framework or without a framework; it's a pretty simple effect). So whenever the `.ingredient-enable` class checkbox is clicked, we get the `data-id` and we enable or disable the text box and set the value:
 
 ```blade
-@section('scripts')
-<script>
-    $(document).ready(function () {
-        $('.ingredient-enable').change(function () {
-            let id = $(this).data('id');
-            let amountInput = $('.ingredient-amount[data-id="' + id + '"]');
+@section ('scripts')
+    <script>
+        $(document).ready(function () {
+            $('.ingredient-enable').change(function () {
+                let id = $(this).data('id');
+                let amountInput = $('.ingredient-amount[data-id="' + id + '"]');
 
-            if ($(this).is(':checked')) {
-                amountInput.prop('disabled', false);
-            } else {
-                amountInput.prop('disabled', true).val('');
-            }
+                if ($(this).is(':checked')) {
+                    amountInput.prop('disabled', false);
+                } else {
+                    amountInput.prop('disabled', true).val('');
+                }
+            });
         });
-    });
-</script>
+    </script>
 @endsection
 ```
 

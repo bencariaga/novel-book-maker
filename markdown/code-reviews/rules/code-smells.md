@@ -251,8 +251,8 @@ Now, if there's no filter, there's `Material::all()`, but if there is a filter, 
 There are a few ways how we can get rid of that `if-else`. First, we can use a ternary operator:
 
 ```php
-$materials = $materialTypeFilter 
-    ? Material::where('type', $materialTypeFilter)->get() 
+$materials = $materialTypeFilter
+    ? Material::where('type', $materialTypeFilter)->get()
     : Material::all();
 ```
 
@@ -371,9 +371,9 @@ So that's it! A short review, but it actually covered quite a bit. I hope this r
 
 I think I'll do more of these code reviews on this channel because I see people really like this hands-on style. Expect more material like this from my mentorship program students soon! If you want to support my efforts financially and thank me for these videos, you can check out my products online:
 
-* My Laravel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
-* My 14+ courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
-* My component library at [livewirekit.com](https://livewirekit.com)
+- My Laravel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
+- My 14+ courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
+- My component library at [livewirekit.com](https://livewirekit.com)
 
 See you guys in the next videos!
 
@@ -855,9 +855,9 @@ So remember in the very beginning we had 4 seconds just for book reviews and als
 
 And I hope it was helpful! If you want to support me on my mission of code reviews and random Laravel tips, on the screen you see three products from myself and my team:
 
-* My Laravel courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
-* Our QuickAdminPanel generator for admin panels of Laravel at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
-* Livewire Kit set of components at [livewirekit.com](https://livewirekit.com)
+- My Laravel courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
+- Our QuickAdminPanel generator for admin panels of Laravel at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
+- Livewire Kit set of components at [livewirekit.com](https://livewirekit.com)
 
 Check them out and see you guys in other videos!
 

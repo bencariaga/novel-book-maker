@@ -5,7 +5,7 @@
 Instead of writing manual `@if($errors->has('email'))` checks in Blade views, use the dedicated `@error` directive. It keeps your templates clean and automatically provides a `$message` variable inside the block.
 
 ```blade
-@error('email')
+@error ('email')
     <div class="error">{{ $message }}</div>
 @enderror
 ```
@@ -164,17 +164,13 @@ Using inline HTML style attributes leads to maintenance headaches. Utility class
 ### Incorrect (Mixing utility classes inside style attributes)
 
 ```html
-<div style="bg-red-500 text-white p-2">
-    Hello
-</div>
+<div style="bg-red-500 text-white p-2">Hello</div>
 ```
 
 ### Correct Tailwind CSS
 
 ```html
-<div class="bg-red-500 p-2 text-white">
-    Hello
-</div>
+<div class="bg-red-500 p-2 text-white">Hello</div>
 ```
 
 ---
@@ -196,12 +192,7 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
             </select>
             <span class="ml-1 text-sm">entries</span>
         </div>
-        <input
-            type="search"
-            x-model="search"
-            placeholder="Search records..."
-            class="rounded border px-3 py-1 text-sm"
-        />
+        <input type="search" x-model="search" placeholder="Search records..." class="rounded border px-3 py-1 text-sm" />
         <div class="space-x-2">
             <button @click="exportData('Excel')" class="rounded bg-green-600 px-3 py-1 text-white">Excel</button>
             <button @click="exportData('PDF')" class="rounded bg-red-600 px-3 py-1 text-white">PDF</button>
@@ -235,28 +226,13 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
         <tfoot>
             <tr>
                 <td class="border p-2">
-                    <input
-                        type="text"
-                        x-model="columnFilters.id"
-                        placeholder="Filter ID"
-                        class="w-full rounded border px-2 py-1 text-xs"
-                    />
+                    <input type="text" x-model="columnFilters.id" placeholder="Filter ID" class="w-full rounded border px-2 py-1 text-xs" />
                 </td>
                 <td class="border p-2">
-                    <input
-                        type="text"
-                        x-model="columnFilters.name"
-                        placeholder="Filter Name"
-                        class="w-full rounded border px-2 py-1 text-xs"
-                    />
+                    <input type="text" x-model="columnFilters.name" placeholder="Filter Name" class="w-full rounded border px-2 py-1 text-xs" />
                 </td>
                 <td class="border p-2">
-                    <input
-                        type="text"
-                        x-model="columnFilters.email"
-                        placeholder="Filter Email"
-                        class="w-full rounded border px-2 py-1 text-xs"
-                    />
+                    <input type="text" x-model="columnFilters.email" placeholder="Filter Email" class="w-full rounded border px-2 py-1 text-xs" />
                 </td>
             </tr>
         </tfoot>
@@ -264,20 +240,8 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
 
     <div class="mt-4 flex items-center justify-between">
         <div class="space-x-1">
-            <button 
-                :disabled="currentPage === 1" 
-                @click="currentPage--"
-                class="rounded border px-2 py-1 disabled:opacity-50"
-            >
-                Previous
-            </button>
-            <button 
-                :disabled="currentPage >= maxPage" 
-                @click="currentPage++"
-                class="rounded border px-2 py-1 disabled:opacity-50"
-            >
-                Next
-            </button>
+            <button :disabled="currentPage === 1" @click="currentPage--" class="rounded border px-2 py-1 disabled:opacity-50">Previous</button>
+            <button :disabled="currentPage >= maxPage" @click="currentPage++" class="rounded border px-2 py-1 disabled:opacity-50">Next</button>
         </div>
     </div>
 </div>
@@ -293,7 +257,7 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
             columnFilters: {
                 id: '',
                 name: '',
-                email: ''
+                email: '',
             },
             rows: [
                 { id: 1, name: 'aaaa', email: 'a@example.com' },
@@ -301,31 +265,27 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
                 { id: 3, name: 'cccc', email: 'c@example.com' },
                 { id: 4, name: 'dddd', email: 'd@example.com' },
                 { id: 5, name: 'eeee', email: 'e@example.com' },
-                { id: 6, name: 'ffff', email: 'f@example.com' }
+                { id: 6, name: 'ffff', email: 'f@example.com' },
             ],
             get filteredRows() {
-                return this.rows.filter(row => {
-                    const matchesGlobal = this.search === '' ||
-                        Object.values(row).some(val =>
-                            String(val).toLowerCase().includes(this.search.toLowerCase())
-                        );
+                return this.rows
+                    .filter((row) => {
+                        const matchesGlobal = this.search === '' || Object.values(row).some((val) => String(val).toLowerCase().includes(this.search.toLowerCase()));
 
-                    const matchesId = !this.columnFilters.id ||
-                        String(row.id).toLowerCase().includes(this.columnFilters.id.toLowerCase());
+                        const matchesId = !this.columnFilters.id || String(row.id).toLowerCase().includes(this.columnFilters.id.toLowerCase());
 
-                    const matchesName = !this.columnFilters.name ||
-                        row.name.toLowerCase().includes(this.columnFilters.name.toLowerCase());
+                        const matchesName = !this.columnFilters.name || row.name.toLowerCase().includes(this.columnFilters.name.toLowerCase());
 
-                    const matchesEmail = !this.columnFilters.email ||
-                        row.email.toLowerCase().includes(this.columnFilters.email.toLowerCase());
+                        const matchesEmail = !this.columnFilters.email || row.email.toLowerCase().includes(this.columnFilters.email.toLowerCase());
 
-                    return matchesGlobal && matchesId && matchesName && matchesEmail;
-                }).sort((a, b) => {
-                    let modifier = this.sortAscending ? 1 : -1;
-                    if (a[this.sortColumn] < b[this.sortColumn]) return -1 * modifier;
-                    if (a[this.sortColumn] > b[this.sortColumn]) return 1 * modifier;
-                    return 0;
-                });
+                        return matchesGlobal && matchesId && matchesName && matchesEmail;
+                    })
+                    .sort((a, b) => {
+                        let modifier = this.sortAscending ? 1 : -1;
+                        if (a[this.sortColumn] < b[this.sortColumn]) return -1 * modifier;
+                        if (a[this.sortColumn] > b[this.sortColumn]) return 1 * modifier;
+                        return 0;
+                    });
             },
             get paginatedRows() {
                 if (this.perPage === -1) return this.filteredRows;
@@ -347,7 +307,7 @@ Replacing heavy jQuery implementations with Alpine.js keeps your frontend lightw
             },
             exportData(type) {
                 alert('Exporting to ' + type);
-            }
+            },
         };
     }
 </script>
@@ -362,7 +322,7 @@ Instead of negating an `@if` check (`@if(!$user)`), write cleaner Blade template
 ### Less Expressive
 
 ```blade
-@if(!$user)
+@if (!$user)
     <p>User Not Found</p>
 @endif
 ```
@@ -370,7 +330,7 @@ Instead of negating an `@if` check (`@if(!$user)`), write cleaner Blade template
 ### Expressive Alternative
 
 ```blade
-@unless($user)
+@unless ($user)
     <p>User Not Found</p>
 @endunless
 ```
@@ -582,7 +542,7 @@ class AppServiceProvider extends ServiceProvider
 ### resources/views/example.blade.php
 
 ```blade
-@uppercase('hello, laravel!')
+@uppercase ('hello, laravel!')
 ```
 
 ---

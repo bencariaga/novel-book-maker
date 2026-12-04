@@ -5,13 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    <title>
-        {{ isset($title) ? $title . ' | ' . config('app.name', 'Novel Book Maker') : config('app.name', 'Novel Book Maker') }}
-    </title>
+    <title>{{ isset($title) ? $title . ' | ' . config('app.name', 'Novel Book Maker') : config('app.name', 'Novel Book Maker') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/novel-book-maker-logo.png') }}" />
 
     <script>
-        (function() {
+        (function () {
             try {
                 const cookieMatch = document.cookie.match(/(?:^|;\s*)novel-theme=([^;]*)/);
                 const cookieTheme = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
@@ -23,7 +21,7 @@
         })();
     </script>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite (['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script src="/livewire/livewire.js" data-livewire-auth-assets defer></script>
 </head>

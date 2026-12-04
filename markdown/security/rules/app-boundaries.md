@@ -273,7 +273,7 @@ class ProfileController extends Controller
             $file = $request->file('avatar');
 
             // SAFE: Uses a randomly generated hash name and safe guessed extension
-            $path = $file->store('avatars'); 
+            $path = $file->store('avatars');
             // Or explicitly: $filename = $file->hashName();
         }
 
@@ -440,7 +440,7 @@ And the typical use case shown in that tweet: you pass `API_KEY` as `secret` in 
 
 ```json
 {
-  "secret": "secret_key_12345"
+    "secret": "secret_key_12345"
 }
 ```
 
@@ -448,7 +448,7 @@ But the tricky part is that the same happens if you pass `secret: true`. So if y
 
 ```json
 {
-  "secret": true
+    "secret": true
 }
 ```
 
@@ -672,7 +672,7 @@ In this case, for new project, nothing was found. But here's `composer audit` on
 
 Hello guys! In Laravel, if you have an edit form for a record, what happens if that edit form is loaded by another user in another browser on the other side of the world? For example, if the first user updates something like the title and saves the post, that data is not automatically refreshed in the second user's browser. They might unknowingly overwrite the changes made by the first user!
 
-To prevent that, we can issue a warning like *"The record has been modified by another user."* We can show this warning either after form submission or in live mode using Laravel Reverb. In this video, I will show you two ways to handle this.
+To prevent that, we can issue a warning like _"The record has been modified by another user."_ We can show this warning either after form submission or in live mode using Laravel Reverb. In this video, I will show you two ways to handle this.
 
 This video is an answer to an email I received. Here is the full question: you can pause the video and read it in full. Basically, it describes the exact same situation—editing a record in two browser tabs simultaneously—and the problem of committing an old version to the database. If that second user doesn't change the post title, the stale post title will be sent to the database, which is incorrect.
 
@@ -815,12 +815,11 @@ Now, let's look at the Vue.js frontend component. We can listen for the broadcas
 import { onMounted, onUnmounted } from 'vue';
 
 onMounted(() => {
-    window.Echo.private(`posts.${props.post.id}`)
-        .listen('.PostUpdated', (e) => {
-            if (e.updated_at !== form.original_updated_at) {
-                formErrors.conflict = 'This record has been modified by another user.';
-            }
-        });
+    window.Echo.private(`posts.${props.post.id}`).listen('.PostUpdated', (e) => {
+        if (e.updated_at !== form.original_updated_at) {
+            formErrors.conflict = 'This record has been modified by another user.';
+        }
+    });
 });
 
 onUnmounted(() => {
@@ -840,7 +839,7 @@ Now, let's test it! Open the edit form as User A in one browser window and as Us
 
 User B is alerted instantly that the record was updated elsewhere, giving them a chance to refresh early without wasting time making edits that might get rejected or overwrite other work.
 
-While even this is not a 100% complete solution (for example, you might want to notify users as soon as someone *opens* a record for editing), it demonstrates two clear patterns you can adapt to your application's needs.
+While even this is not a 100% complete solution (for example, you might want to notify users as soon as someone _opens_ a record for editing), it demonstrates two clear patterns you can adapt to your application's needs.
 
 To recap, we looked at two approaches:
 

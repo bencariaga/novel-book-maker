@@ -76,11 +76,11 @@ If we take a look at another, more complicated (much more complicated) Laravel p
 
 If we run `pint` on a bigger project, as you can see, there are a lot of files. There are, for example, the same `no_unused_imports` rule, but then `trailing_comma_in_multiline`: Pint suggests the comma here at the end, although it's only one array element. Then `visibility_required`: for example, there should be `public function` instead of just `function`. Small things like that! But there are around like 100 rules or so checking things here and there:
 
-* Braces on a new line.
-* List syntax could be shortened (`[]` instead of `array()`).
-* In the case of migrations, the order of imports could be different.
-* `concat_space` should be `.` without space.
-* `class_attributes_separation`: there should be a new line between the properties and methods, and stuff like that.
+- Braces on a new line.
+- List syntax could be shortened (`[]` instead of `array()`).
+- In the case of migrations, the order of imports could be different.
+- `concat_space` should be `.` without space.
+- `class_attributes_separation`: there should be a new line between the properties and methods, and stuff like that.
 
 And you can easily configure Pint to disable or enable certain rules, or use a different preset. A preset is just a set of rules. By default, it uses a preset called `laravel`, which is, in fact, if we go to `resources/presets/laravel.php`, the naming of the rules are here. As I said, it's built on top of PHP-CS-Fixer, so it uses the names from there, and you can enable or disable some rules. In fact, it's more than 100—it's 170 rules!
 
@@ -140,9 +140,7 @@ You can read more about configuration, of course, in the official Laravel Pint R
             "named_class": false
         }
     },
-    "exclude": [
-        "my-specific-folder"
-    ]
+    "exclude": ["my-specific-folder"]
 }
 ```
 

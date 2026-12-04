@@ -10,22 +10,22 @@
 ### Existing Database State & Capabilities
 
 1. **Ordering Columns:**
-   - `chapters` has `sort_order` (unsigned integer, default 0, indexed with `novel_id`).
-   - `scenes` has `sort_order` (integer, default 0, indexed with `chapter_id`).
+    - `chapters` has `sort_order` (unsigned integer, default 0, indexed with `novel_id`).
+    - `scenes` has `sort_order` (integer, default 0, indexed with `chapter_id`).
 2. **Scoping & Hierarchy:**
-   - Chapters belong directly to `novel_id` (with optional `parent_id` for acts/parts).
-   - Scenes belong to `chapter_id`. Ordering is scoped per chapter.
+    - Chapters belong directly to `novel_id` (with optional `parent_id` for acts/parts).
+    - Scenes belong to `chapter_id`. Ordering is scoped per chapter.
 3. **Existing Sorting Methods in `Workspace.php`:**
-   - `moveScene(int $sceneId, string $direction)` was introduced in Phase 4A for sequential up/down within a chapter.
-   - Chapter ordering (`moveChapter(int $chapterId, string $direction)`) is needed.
-   - Cross-chapter scene transfer (`moveSceneToChapter(int $sceneId, int $newChapterId, ?int $targetOrder = null)`) is needed.
-   - Batch reordering methods (`reorderChapters(array $orderedIds)` and `reorderScenes(int $chapterId, array $orderedIds)`) will support drag-and-drop and manual repositioning seamlessly.
+    - `moveScene(int $sceneId, string $direction)` was introduced in Phase 4A for sequential up/down within a chapter.
+    - Chapter ordering (`moveChapter(int $chapterId, string $direction)`) is needed.
+    - Cross-chapter scene transfer (`moveSceneToChapter(int $sceneId, int $newChapterId, ?int $targetOrder = null)`) is needed.
+    - Batch reordering methods (`reorderChapters(array $orderedIds)` and `reorderScenes(int $chapterId, array $orderedIds)`) will support drag-and-drop and manual repositioning seamlessly.
 4. **Scene Metadata Availability:**
-   - `Scene` model already possesses `title`, `summary`, `status` (`idea`, `outline`, `draft`, `revised`, `finished`), `importance` (1-5), `pov_character_id`, `setting_id`, `word_count`, `target_words`, and belongs-to-many `storylines`.
-   - All fields are currently fetched and hydrated on demand.
+    - `Scene` model already possesses `title`, `summary`, `status` (`idea`, `outline`, `draft`, `revised`, `finished`), `importance` (1-5), `pov_character_id`, `setting_id`, `word_count`, `target_words`, and belongs-to-many `storylines`.
+    - All fields are currently fetched and hydrated on demand.
 5. **UI & Workspace State:**
-   - Both `corkboard` and `outline` tabs exist in `resources/views/livewire/pages/novels/workspace.blade.php`.
-   - Selecting any scene or card immediately sets `$selectedSceneId`, `$selectedChapterId`, sets `$activeTab = 'editor'`, and populates all editor fields without data loss.
+    - Both `corkboard` and `outline` tabs exist in `resources/views/livewire/pages/novels/workspace.blade.php`.
+    - Selecting any scene or card immediately sets `$selectedSceneId`, `$selectedChapterId`, sets `$activeTab = 'editor'`, and populates all editor fields without data loss.
 
 ---
 
@@ -46,18 +46,18 @@
 ### C. Corkboard Inline Quick-Edit
 
 - Support inline card editing for:
-  - Scene title
-  - Scene summary
-  - Scene status
+    - Scene title
+    - Scene summary
+    - Scene status
 - Card editing saves directly to the existing `Scene` record and reflects immediately in the Outline and Manuscript Editor.
 
 ### D. Filtering & Search
 
 - Add non-destructive client/server filters to Corkboard and Outline:
-  - `$filterChapterId`: show only scenes for a specific chapter or all.
-  - `$filterStatus`: filter by `idea`, `outline`, `draft`, `revised`, `finished`.
-  - `$filterStorylineId`: filter scenes by storyline thread.
-  - `$outlineSearch`: live search query matching scene titles and summaries.
+    - `$filterChapterId`: show only scenes for a specific chapter or all.
+    - `$filterStatus`: filter by `idea`, `outline`, `draft`, `revised`, `finished`.
+    - `$filterStorylineId`: filter scenes by storyline thread.
+    - `$outlineSearch`: live search query matching scene titles and summaries.
 
 ---
 

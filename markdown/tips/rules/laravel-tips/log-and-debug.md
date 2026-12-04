@@ -3,14 +3,14 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Factories)](factories.md) ➡️ [Next (API)](api.md)
 
 - [Log and debug](#log-and-debug)
-  - [Logging with parameters](#logging-with-parameters)
-  - [Log Long Running Laravel Queries](#log-long-running-laravel-queries)
-  - [Benchmark class](#benchmark-class)
-  - [More convenient DD](#more-convenient-dd)
-  - [Log with context](#log-with-context)
-  - [Quickly output an Eloquent query in its SQL form](#quickly-output-an-eloquent-query-in-its-sql-form)
-  - [Log all the database queries during development](#log-all-the-database-queries-during-development)
-  - [Discover all events fired in one request](#discover-all-events-fired-in-one-request)
+    - [Logging with parameters](#logging-with-parameters)
+    - [Log Long Running Laravel Queries](#log-long-running-laravel-queries)
+    - [Benchmark class](#benchmark-class)
+    - [More convenient DD](#more-convenient-dd)
+    - [Log with context](#log-with-context)
+    - [Quickly output an Eloquent query in its SQL form](#quickly-output-an-eloquent-query-in-its-sql-form)
+    - [Log all the database queries during development](#log-all-the-database-queries-during-development)
+    - [Discover all events fired in one request](#discover-all-events-fired-in-one-request)
 
 ## Logging with parameters
 

@@ -16,6 +16,7 @@ Hey, like these tips? Also, check out my premium [Laravel courses](https://larav
 - [Laravel tips in Raycast](https://github.com/godruoyi/laravel-tips-raycast)
 
 ---
+
 **Update 18 March 2024**: Currently there are **357 tips** divided into 14 sections.
 
 ## Table of contents

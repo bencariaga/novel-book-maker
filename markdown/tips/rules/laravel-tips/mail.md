@@ -3,13 +3,13 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Auth)](auth.md) ➡️ [Next (Artisan)](artisan.md)
 
 - [Mail](#mail)
-  - [Testing email into laravel.log](#testing-email-into-laravellog)
-  - [You don’t have to store files to use them as email attachments in Laravel](#you-dont-have-to-store-files-to-use-them-as-email-attachments-in-laravel)
-  - [Preview Mailables](#preview-mailables)
-  - [Preview Mail without Mailables](#preview-mail-without-mailables)
-  - [Default Email Subject in Laravel Notifications](#default-email-subject-in-laravel-notifications)
-  - [Send Notifications to Anyone](#send-notifications-to-anyone)
-  - [Set conditional object properties](#set-conditional-object-properties)
+    - [Testing email into laravel.log](#testing-email-into-laravellog)
+    - [You don’t have to store files to use them as email attachments in Laravel](#you-dont-have-to-store-files-to-use-them-as-email-attachments-in-laravel)
+    - [Preview Mailables](#preview-mailables)
+    - [Preview Mail without Mailables](#preview-mail-without-mailables)
+    - [Default Email Subject in Laravel Notifications](#default-email-subject-in-laravel-notifications)
+    - [Send Notifications to Anyone](#send-notifications-to-anyone)
+    - [Set conditional object properties](#set-conditional-object-properties)
 
 ## Testing email into laravel.log
 

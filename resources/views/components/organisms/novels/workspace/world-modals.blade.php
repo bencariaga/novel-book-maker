@@ -1,4 +1,4 @@
-@props([
+@props ([
     'franchiseSettings',
     'settings',
     'showAttachSettingModal' => false,
@@ -7,32 +7,18 @@
 ])
 
 @if ($showNewSettingModal)
-    <div
-        id="new-setting-dialog"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-setting-title"
-        x-data
-        x-trap.inert.noscroll="true"
-        @keydown.escape.window="$wire.set('showNewSettingModal', false)"
-    >
+    <div id="new-setting-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="new-setting-title" x-data x-trap.inert.noscroll="true" @keydown.escape.window="$wire.set('showNewSettingModal', false)">
         <div class="surface-panel w-full max-w-md space-y-4 p-6">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h3 id="new-setting-title" class="font-display text-xl font-bold">New Setting / Location</h3>
-                <button
-                    type="button"
-                    wire:click="$set('showNewSettingModal', false)"
-                    aria-label="Close new setting modal"
-                    class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                >
+                <button type="button" wire:click="$set('showNewSettingModal', false)" aria-label="Close new setting modal" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
                     <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                 </button>
             </div>
             <div>
                 <x-atoms.label for="new-setting-name-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Location Name</x-atoms.label>
                 <input id="new-setting-name-input" type="text" wire:model.defer="settingName" class="field-input" placeholder="e.g. Ironspire Keep, Blackwood Forest" autofocus />
-                @error('settingName')
+                @error ('settingName')
                     <p class="text-xs text-rose-500">{{ $message }}</p>
                 @enderror
             </div>
@@ -68,25 +54,11 @@
 @endif
 
 @if ($showAttachSettingModal)
-    <div
-        id="attach-setting-dialog"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="attach-setting-title"
-        x-data
-        x-trap.inert.noscroll="true"
-        @keydown.escape.window="$wire.set('showAttachSettingModal', false)"
-    >
+    <div id="attach-setting-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="attach-setting-title" x-data x-trap.inert.noscroll="true" @keydown.escape.window="$wire.set('showAttachSettingModal', false)">
         <div class="surface-panel w-full max-w-md space-y-4 p-6">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h3 id="attach-setting-title" class="font-display text-xl font-bold">Link Franchise Location</h3>
-                <button
-                    type="button"
-                    wire:click="$set('showAttachSettingModal', false)"
-                    aria-label="Close link franchise location modal"
-                    class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                >
+                <button type="button" wire:click="$set('showAttachSettingModal', false)" aria-label="Close link franchise location modal" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
                     <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                 </button>
             </div>
@@ -99,7 +71,7 @@
                         <option value="{{ $fSet->id }}">{{ $fSet->name }} ({{ is_object($fSet->setting_type) ? $fSet->setting_type->value : $fSet->setting_type }})</option>
                     @endforeach
                 </select>
-                @error('attachSettingId')
+                @error ('attachSettingId')
                     <p class="text-xs text-rose-500">{{ $message }}</p>
                 @enderror
             </div>
@@ -112,25 +84,11 @@
 @endif
 
 @if ($showNewWorldEntityModal)
-    <div
-        id="new-world-entity-dialog"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-world-entity-title"
-        x-data
-        x-trap.inert.noscroll="true"
-        @keydown.escape.window="$wire.set('showNewWorldEntityModal', false)"
-    >
+    <div id="new-world-entity-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="new-world-entity-title" x-data x-trap.inert.noscroll="true" @keydown.escape.window="$wire.set('showNewWorldEntityModal', false)">
         <div class="surface-panel w-full max-w-md space-y-4 p-6">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h3 id="new-world-entity-title" class="font-display text-xl font-bold">New Lore Record</h3>
-                <button
-                    type="button"
-                    wire:click="$set('showNewWorldEntityModal', false)"
-                    aria-label="Close new lore record modal"
-                    class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                >
+                <button type="button" wire:click="$set('showNewWorldEntityModal', false)" aria-label="Close new lore record modal" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
                     <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                 </button>
             </div>
@@ -150,7 +108,7 @@
             <div>
                 <x-atoms.label for="new-world-entity-name-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Name</x-atoms.label>
                 <input id="new-world-entity-name-input" type="text" wire:model.defer="newWorldEntityName" class="field-input" placeholder="Entity name" />
-                @error('newWorldEntityName')
+                @error ('newWorldEntityName')
                     <p class="text-xs text-rose-500">{{ $message }}</p>
                 @enderror
             </div>

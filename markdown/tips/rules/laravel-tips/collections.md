@@ -3,14 +3,14 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Validation)](validation.md) ➡️ [Next (Auth)](auth.md)
 
 - [Collections](#collections)
-  - [Use groupBy on Collections with Custom Callback Function](#use-groupby-on-collections-with-custom-callback-function)
-  - [Laravel Scopes can be combined using "Higher Order" orWhere Method](#laravel-scopes-can-be-combined-using-higher-order-orwhere-method)
-  - [Multiple Collection Methods in a Row](#multiple-collection-methods-in-a-row)
-  - [Calculate Sum with Pagination](#calculate-sum-with-pagination)
-  - [Serial no in foreach loop with pagination](#serial-no-in-foreach-loop-with-pagination)
-  - [Higher order collection message](#higher-order-collection-message)
-  - [Get an existing key or insert a value if it doesn't exist and return the value](#get-an-existing-key-or-insert-a-value-if-it-doesnt-exist-and-return-the-value)
-  - [Static times method](#static-times-method)
+    - [Use groupBy on Collections with Custom Callback Function](#use-groupby-on-collections-with-custom-callback-function)
+    - [Laravel Scopes can be combined using "Higher Order" orWhere Method](#laravel-scopes-can-be-combined-using-higher-order-orwhere-method)
+    - [Multiple Collection Methods in a Row](#multiple-collection-methods-in-a-row)
+    - [Calculate Sum with Pagination](#calculate-sum-with-pagination)
+    - [Serial no in foreach loop with pagination](#serial-no-in-foreach-loop-with-pagination)
+    - [Higher order collection message](#higher-order-collection-message)
+    - [Get an existing key or insert a value if it doesn't exist and return the value](#get-an-existing-key-or-insert-a-value-if-it-doesnt-exist-and-return-the-value)
+    - [Static times method](#static-times-method)
 
 ## Use groupBy on Collections with Custom Callback Function
 

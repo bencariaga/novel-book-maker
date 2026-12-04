@@ -61,9 +61,9 @@ Next, let me shorten it down and include this and this as separate Blades. Tempo
 
 ```blade
 @forelse ($products as $product)
-    @include('livewire.bootstrap.product', ['product' => $product])
+    @include ('livewire.bootstrap.product', ['product' => $product])
 @empty
-    @include('livewire.bootstrap.no-products')
+    @include ('livewire.bootstrap.no-products')
 @endforelse
 ```
 
@@ -74,7 +74,7 @@ Now, this can be replaced by another `@include`, which is `no-products`. I've pr
 And now, I told you it will be one line without `@include`. So there is a separate command called `@each`:
 
 ```blade
-@each('livewire.bootstrap.product', $products, 'product', 'livewire.bootstrap.no-products')
+@each ('livewire.bootstrap.product', $products, 'product', 'livewire.bootstrap.no-products')
 ```
 
 `@each` Blade file name, iterating `$products` with a variable name inside of that will be `'product'`, and another parameter what view to show if there are no products, so empty, and the view is this one like this. Let's close the sidebar so it would be visible.
@@ -94,12 +94,14 @@ Hello guys, in this short video I want to revisit kind of a classical old topic 
 The first most simple example: you have a list with link and you need to add a CSS class by URL. And this is the code in the Blade: you have a link to the route and then you check the URL with asterisk `*`.
 
 ```blade
-<a href="{{ route('tasks.index') }}" 
-   @class([
+<a
+    href="{{ route('tasks.index') }}"
+    @class ([
        'px-3 py-2 text-sm font-medium rounded-md',
        'bg-gray-900 text-white' => request()->is('tasks*'),
        'text-gray-300 hover:bg-gray-700 hover:text-white' => ! request()->is('tasks*'),
-   ])>
+   ])
+>
     Tasks
 </a>
 ```
@@ -126,11 +128,13 @@ Route::get('/tasks/{status?}', [TaskController::class, 'index'])->name('tasks.in
 And then in the index of that task we have this: so active and inactive are passed as parameter and then we check by `request('status')` or actually you can pass that from the controller or globally that `request('status')` corresponds to `inactive` here.
 
 ```blade
-<a href="{{ route('tasks.index', ['status' => 'inactive']) }}"
-   @class([
+<a
+    href="{{ route('tasks.index', ['status' => 'inactive']) }}"
+    @class ([
        'px-3 py-2 text-sm font-medium rounded-md',
        'bg-gray-900 text-white' => request('status') === 'inactive',
-   ])>
+   ])
+>
     Inactive Tasks
 </a>
 ```
@@ -140,15 +144,13 @@ And again we're using the same `@class` Blade directive just with different cond
 Finally, let me show you how to use that in Blade components. And this is example from Laravel Breeze, which is actually the foundation of this project, and it has Blade component inside called `nav-link` navigation link, and one of the property of that component is `active`.
 
 ```blade
-<x-nav-link :href="route('tasks.index')" :active="request()->routeIs('tasks.*')">
-    {{ __('Tasks') }}
-</x-nav-link>
+<x-nav-link :href="route('tasks.index')" :active="request()->routeIs('tasks.*')">{{ __('Tasks') }}</x-nav-link>
 ```
 
 So here's how you do it for repeated links, which probably is the primary use case for Blade components: so you provide the value boolean `true` or `false` into a property called `active`. Sorry for my voice, third video in a row for today, I feel it's a bit shaky. Anyway, the component itself is in the `resources/views/components/nav-link.blade.php` here and it looks like this: accepts the property `active` and then depending on the `active` `true` or `false`, it fills in the classes with various sets of Tailwind CSS classes, and then it merges the classes with whatever you pass as a `class` on top of `x-nav-link` calling here.
 
 ```blade
-@props(['active'])
+@props (['active'])
 
 @php
 $classes = ($active ?? false)
@@ -156,9 +158,7 @@ $classes = ($active ?? false)
             : 'inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:outline-none focus:text-gray-700 focus:border-gray-300 transition duration-150 ease-in-out';
 @endphp
 
-<a {{ $attributes->merge(['class' => $classes]) }}>
-    {{ $slot }}
-</a>
+<a {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</a>
 ```
 
 So you could pass a class here, for example `mt-4` or whatever, and we refresh and we have the margin here. So you have classes from Blade file merged with Blade component. So yeah, these are various ways how to make the current link active with Tailwind, Blade, and components. Did I miss anything? Then comment below, or if you have any related questions to requests or whatever topic that I covered in this video, also use the comment section below. Subscribe to the channel to get more videos like this one and see you guys in other videos!
@@ -178,12 +178,12 @@ So how does it work in the code? First we open our Blade file `create.blade.php`
     @csrf
     <div>
         <label for="title">Title</label>
-        <input type="text" name="title" id="title" value="{{ old('title') }}">
+        <input type="text" name="title" id="title" value="{{ old('title') }}" />
     </div>
 
     <div>
         <label for="slug">Slug</label>
-        <input type="text" name="slug" id="slug" value="{{ old('slug') }}">
+        <input type="text" name="slug" id="slug" value="{{ old('slug') }}" />
     </div>
 
     <button type="submit">Save</button>
@@ -194,8 +194,8 @@ Now how to generate that slug from the title? At the bottom of that Blade file t
 
 ```javascript
 $('#title').change(function() {
-    $.get('{{ route('admin.posts.check_slug') }}', 
-        { title: $(this).val() }, 
+    $.get('{{ route('admin.posts.check_slug') }}',
+        { title: $(this).val() },
         function(data) {
             $('#slug').val(data.slug);
         }
@@ -336,7 +336,7 @@ Then in the `register` Blade, which is from Laravel UI by the way, Laravel UI pa
 <div class="form-group row">
     <label for="birthdate" class="col-md-4 col-form-label text-md-right">Birthdate</label>
     <div class="col-md-6">
-        <input id="birthdate" type="text" class="form-control datepicker" name="birthdate" value="{{ old('birthdate') }}">
+        <input id="birthdate" type="text" class="form-control datepicker" name="birthdate" value="{{ old('birthdate') }}" />
     </div>
 </div>
 ```
@@ -345,8 +345,8 @@ And then in the main `app` Blade at the bottom, I just copied and paste jQuery D
 
 ```blade
 <script>
-    $(function() {
-        $(".datepicker").datepicker();
+    $(function () {
+        $('.datepicker').datepicker();
     });
 </script>
 ```

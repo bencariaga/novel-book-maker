@@ -62,7 +62,10 @@ And where do we see Alpine here? First, we see some PHP operations to have the c
 Unexpectedly, I didn't ask for that; Claude Code generated Alpine here like this:
 
 ```html
-<form action="{{ route('recipes.update', $recipe) }}" method="POST" x-data="{
+<form
+    action="{{ route('recipes.update', $recipe) }}"
+    method="POST"
+    x-data="{
     ingredients: {{ Js::from($recipe->ingredients) }},
     instructions: {{ Js::from($recipe->instructions) }},
     addIngredient() {
@@ -71,9 +74,9 @@ Unexpectedly, I didn't ask for that; Claude Code generated Alpine here like this
     removeIngredient(index) {
         this.ingredients.splice(index, 1);
     }
-}">
-    @csrf
-    @method('PUT')
+}"
+>
+    @csrf @method('PUT')
     <!-- Form fields -->
 </form>
 ```
@@ -146,10 +149,7 @@ The first example is from the same Laravel.io portal. They have a Blade componen
 Inside of the `community-member` Blade component, it has `<x-avatar>`—so showing the avatar. This is another Blade component with `@mouseover="active = memberId"`—and I will show you in a minute where that `$memberId` comes from—and `@mouseleave="active = false"`:
 
 ```html
-<x-avatar 
-    @mouseover="active = {{ $member->id }}" 
-    @mouseleave="active = false" 
-/>
+<x-avatar @mouseover="active = {{ $member->id }}" @mouseleave="active = false" />
 ```
 
 Now, this `community-member` Blade component is used in another Blade component, kind of like a parent component called `community-members`—so the list, or in fact, five lists. So, there's members 0, 1, 2, 3, and 4, and each represents the row of avatars.
@@ -159,7 +159,7 @@ So, `@foreach` of the first row of avatars, it loads the `community-member` Blad
 ```html
 <div x-data="{ active: false }">
     @foreach ($members as $member)
-        <x-community-member :member="$member" />
+    <x-community-member :member="$member" />
     @endforeach
 </div>
 ```
@@ -175,12 +175,7 @@ Another interesting example of a Blade component comes from Laravel Jetstream. W
 The Alpine is only in itself inside, so we have `x-data` shown or not for that action message:
 
 ```html
-<div x-data="{ shown: false, timeout: null }"
-     x-init="@this.on('saved', () => { clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000); })"
-     x-show.transition.out.opacity.duration.1500ms="shown"
-     style="display: none;">
-    {{ $slot->isEmpty() ? 'Saved.' : $slot }}
-</div>
+<div x-data="{ shown: false, timeout: null }" x-init="@this.on('saved', () => { clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000); })" x-show.transition.out.opacity.duration.1500ms="shown" style="display: none;">{{ $slot->isEmpty() ? 'Saved.' : $slot }}</div>
 ```
 
 And then it has quite a lot of JavaScript and complicated logic inside. So, it sets the timeout of two seconds, and then after those two seconds, `shown` is `false`, which means that `x-show` would be `false` if `shown` is `false`, which means it will disappear in one and a half seconds. It has also some transition elements, some effects, and also the Blade component's properties.
@@ -256,8 +251,7 @@ And then we need to add this here, that's the final syntax. And then on the clic
 And we copy and paste the same thing to another icon, so it's visible or invisible. And we also change the class of `hidden`, visible or not visible with class, so we remove `hidden` / visible and we add `:class="{ 'hidden': ! show, 'block': show }"` like this, that should be the syntax:
 
 ```html
-<svg :class="{ 'hidden': ! show, 'block': show }" ...></svg>
-<svg :class="{ 'hidden': show, 'block': ! show }" ...></svg>
+<svg :class="{ 'hidden': ! show, 'block': show }" ...></svg> <svg :class="{ 'hidden': show, 'block': ! show }" ...></svg>
 ```
 
 And then `hidden` class will be in case of `! show`, and then `block` class will be in case of `show` `true`. And we copy and paste, but with different opposite values into here: click, and then `hidden` `show`, `block` `! show`.
@@ -377,12 +371,13 @@ Alpine.start();
 
 So we didn't need to install anything on top.
 
-Now, what is this Alpine.js structure? If you're not familiar with Alpine.js at all, I have special course on Laravel Daily, *Practical Alpine from Scratch*, 1-hour video course which is from 2022, but actually Alpine didn't change since then. It's a small, friendly, easy-to-use, quick-to-learn framework, and this is probably the best example to showcase that.
+Now, what is this Alpine.js structure? If you're not familiar with Alpine.js at all, I have special course on Laravel Daily, _Practical Alpine from Scratch_, 1-hour video course which is from 2022, but actually Alpine didn't change since then. It's a small, friendly, easy-to-use, quick-to-learn framework, and this is probably the best example to showcase that.
 
 So you define `x-data` which contains both properties and methods. So properties are these: so we have `searchQuery`, we have the `results`, and `isLoading: false`. So we define the variables with their initial values. Then we have internal kind of private method of `resetSearch()`, and then we have `search()` which calls that URL that we provided, that kind of API which is actually in `routes/web.php`, and then assigns to `this.results` the result of that JSON.
 
 ```html
-<div x-data="{
+<div
+    x-data="{
         searchQuery: '',
         results: { categories: [], products: [] },
         isLoading: false,
@@ -404,8 +399,9 @@ So you define `x-data` which contains both properties and methods. So properties
                 });
         }
      }"
-     @click.away="resetSearch()"
-     @keydown.escape="resetSearch()">
+    @click.away="resetSearch()"
+    @keydown.escape="resetSearch()"
+></div>
 ```
 
 And also on the `div` we provide a few more Alpine kind of tricks: `@click.away` or `@keydown.escape` resets the search, which basically hides that input.
@@ -413,20 +409,16 @@ And also on the `div` we provide a few more Alpine kind of tricks: `@click.away`
 And then the input itself is this `x-text-input`, which is a Blade component of Laravel Breeze which looks like this: so it's basically just input with a lot of Tailwind classes, so nothing really fancy here. But the main part is `x-model`—it's kind of similar to `v-model` in Vue.js or `wire:model` in Livewire—with Alpine it's `x-model` binding this to the property defined in the same file above. And then here we call that `search()` function after 300 milliseconds after the user has finished typing something:
 
 ```html
-<x-text-input 
-    x-model="searchQuery" 
-    x-on:input.debounce.300ms="search()" 
-    type="text" 
-    placeholder="Search products..." />
+<x-text-input x-model="searchQuery" x-on:input.debounce.300ms="search()" type="text" placeholder="Search products..." />
 ```
 
 And then below that input we show the results, but with condition: the condition is defined as `x-show`. So if the query is at least two characters, then we show the results. `<template x-if="...">` if we have `categories.length` then we show the categories, and this is a syntax for loop of Alpine.js `x-for`, and we show category name `x-text` with link to the category page. Similarly `results.products.length`, `x-if` and `x-for`. And finally `x-show="isLoading"` in case the search call takes longer:
 
 ```html
-<div x-show="searchQuery.length >= 2" class="absolute z-50 mt-2 w-full bg-white rounded-md shadow-lg">
+<div x-show="searchQuery.length >= 2" class="absolute z-50 mt-2 w-full rounded-md bg-white shadow-lg">
     <template x-if="results.categories.length > 0">
-        <div class="p-2 border-b">
-            <div class="font-bold text-xs text-gray-400 uppercase">Categories</div>
+        <div class="border-b p-2">
+            <div class="text-xs font-bold text-gray-400 uppercase">Categories</div>
             <template x-for="category in results.categories" :key="category.id">
                 <a :href="'/categories/' + category.id" class="block px-4 py-2 hover:bg-gray-100" x-text="category.name"></a>
             </template>
@@ -435,16 +427,14 @@ And then below that input we show the results, but with condition: the condition
 
     <template x-if="results.products.length > 0">
         <div class="p-2">
-            <div class="font-bold text-xs text-gray-400 uppercase">Products</div>
+            <div class="text-xs font-bold text-gray-400 uppercase">Products</div>
             <template x-for="product in results.products" :key="product.id">
                 <a :href="'/products/' + product.id" class="block px-4 py-2 hover:bg-gray-100" x-text="product.name"></a>
             </template>
         </div>
     </template>
 
-    <div x-show="isLoading" class="p-4 text-sm text-gray-500">
-        Loading...
-    </div>
+    <div x-show="isLoading" class="p-4 text-sm text-gray-500">Loading...</div>
 </div>
 ```
 

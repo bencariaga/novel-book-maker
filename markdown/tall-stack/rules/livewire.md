@@ -29,17 +29,15 @@ Then in the configure section, you need to add not only Livewire styles and Live
 ```html
 <!DOCTYPE html>
 <html>
-<head>
-    <!-- ... -->
-    @livewireStyles
-    @powerGridStyles
-</head>
-<body>
-    <!-- ... -->
+    <head>
+        <!-- ... -->
+        @livewireStyles @powerGridStyles
+    </head>
+    <body>
+        <!-- ... -->
 
-    @livewireScripts
-    @powerGridScripts
-</body>
+        @livewireScripts @powerGridScripts
+    </body>
 </html>
 ```
 
@@ -149,7 +147,7 @@ The only downside here I've noticed is that it doesn't refresh the table itself,
 
 Documentation is pretty good actually, so you can find more features and configurations here if you want to play around with that component.
 
-But if you're not that familiar with Livewire and how it works, I have a course for you. I have a course—one of my 22 courses—and it's called *Practical Laravel Livewire From Scratch*, this one. So, you can take that course to understand how Livewire works. Or, if you want more examples, not only just the data table, I have a special project where I gathered 33 Livewire components with various functionalities like uploading, downvoting posts without reloading the page, also there's a data table (but it's more simple than this component), then there's LiveChart, then there's bulk editing, and stuff like that.
+But if you're not that familiar with Livewire and how it works, I have a course for you. I have a course—one of my 22 courses—and it's called _Practical Laravel Livewire From Scratch_, this one. So, you can take that course to understand how Livewire works. Or, if you want more examples, not only just the data table, I have a special project where I gathered 33 Livewire components with various functionalities like uploading, downvoting posts without reloading the page, also there's a data table (but it's more simple than this component), then there's LiveChart, then there's bulk editing, and stuff like that.
 
 So, if you want to dive deep into 33 components, go to livewirekit.com!
 
@@ -428,7 +426,7 @@ So you can see display comments HTML comment, which means it comes from this Bla
 
 So this is how Livewire works under the hood, and basically, in my opinion, that's all you need to know about Livewire to understand whether you want to use it or not.
 
-Of course, there are many more features. In the official docs, you may see properties, actions, forms, events, and others. And in my course that I recently updated, *Livewire 3 for Beginners*, I also talk about form validation, full page components which are used in Laravel 12 starter kit, also `wire:navigate` for SPA behavior. But those are, in my opinion, kind of cherries on top if you want to go deeper into Livewire.
+Of course, there are many more features. In the official docs, you may see properties, actions, forms, events, and others. And in my course that I recently updated, _Livewire 3 for Beginners_, I also talk about form validation, full page components which are used in Laravel 12 starter kit, also `wire:navigate` for SPA behavior. But those are, in my opinion, kind of cherries on top if you want to go deeper into Livewire.
 
 But in many cases in our team, in our projects, this is exactly how we use Livewire: only for small components on the page, a few properties, a few functions to change something, and that's it.
 
@@ -578,9 +576,7 @@ So we just change the value `true` to `false` and `false` to `true`, and then `r
 But did you know that you don't need to create a specific method if you need to just toggle the value of some property? Here's another option: `$set`:
 
 ```html
-<button wire:click="$set('showCompleted', {{ $showCompleted ? 'false' : 'true' }})">
-    Show {{ $showCompleted ? 'All' : 'Only Completed' }}
-</button>
+<button wire:click="$set('showCompleted', {{ $showCompleted ? 'false' : 'true' }})">Show {{ $showCompleted ? 'All' : 'Only Completed' }}</button>
 ```
 
 So we don't call the method, and we just set the key/value to `false` or to `true` depending on the current value. And if we test it, we click "Show", "Show All", it still works! So it doesn't get back to the Livewire component itself. We may even delete or comment out that method, and it would still work. So you can use `$set` if you want to set any value to any property of the component.
@@ -588,9 +584,7 @@ So we don't call the method, and we just set the key/value to `false` or to `tru
 But in this case, for toggling, it's even shorter! There's a specific toggle syntax, `$toggle`, where you just pass the name of the property:
 
 ```html
-<button wire:click="$toggle('showCompleted')">
-    Show {{ $showCompleted ? 'All' : 'Only Completed' }}
-</button>
+<button wire:click="$toggle('showCompleted')">Show {{ $showCompleted ? 'All' : 'Only Completed' }}</button>
 ```
 
 And then it toggles `true` or `false` just from that short syntax. We refresh the page: "Show only completed", "Show all", still works!
@@ -826,7 +820,7 @@ So, this will be one of the examples of island and let me go step by step. So, s
 And that already would isolate that part of the Blade. But it will not solve the problem right away because if I refresh the page, it's still same 2 seconds. But I can add one parameter. So `@island(defer: true)` like this. And now look what happens if I refresh the page. I refresh this is loaded automatically. And then in a few seconds the data much much better user experience.
 
 ```blade
-@island(defer: true)
+@island (defer: true)
     <table>
         @foreach ($tickets as $ticket)
             <tr>
@@ -840,7 +834,7 @@ And that already would isolate that part of the Blade. But it will not solve the
 But this is just the beginning with an island. Let me show you some more. Let's imagine that your data is somewhere down below the page. And when the page is loaded, it doesn't even need to be loaded until someone scrolls down. So, for example, I added a lot of breaking space to make it lower. And let's change `defer: true` to `lazy: true`. Look what happens now. I refresh the page. Nothing happens. And there's no even update. But when I scroll down, then in a few seconds, the data appears. Maybe it's not the best example in terms of UI because it appeared kind of not the full on the page and of course it's zoomed in. So in Chrome on 150% but you get the idea. The actual updating of the data of that component happens only on scroll.
 
 ```blade
-@island(lazy: true)
+@island (lazy: true)
     <table>
         @foreach ($tickets as $ticket)
             <tr>
@@ -854,7 +848,7 @@ But this is just the beginning with an island. Let me show you some more. Let's 
 But let's get back to `defer`. I like it better personally kind of more natural. Next thing you may add a placeholder while the data is loading. So I will paste it from my notes. So this is the code inside of island. You just add `@placeholder` with static text or for example we have `animate-pulse` here in this case and now look what happens when I refresh the page we have placeholder here right so this is even better experience people know what to expect what kind of table or something like that:
 
 ```blade
-@island(defer: true)
+@island (defer: true)
     @placeholder
         <div class="animate-pulse">Loading tickets...</div>
     @endplaceholder
@@ -872,11 +866,9 @@ But let's get back to `defer`. I like it better personally kind of more natural.
 Next use case what if you want to update the island data from outside of it somewhere here on top you would have refresh button or something like that for that let me introduce named islands so in our island we define I I will paste it from my notes. Define the name. For example, `latest-tickets-island`. And from somewhere outside of it, we will trigger the refresh. So I will replace just latest tickets with something from my notes again, which is the button refresh with `wire:click="$refresh"`. And as you can see, `wire:island="latest-tickets-island"` with the name of that latest ticket island at the bottom. And also we have two SVGs. And let me show you that all in action:
 
 ```blade
-<button wire:click="$refresh" wire:island="latest-tickets-island">
-    Refresh Data
-</button>
+<button wire:click="$refresh" wire:island="latest-tickets-island">Refresh Data</button>
 
-@island(name: 'latest-tickets-island', defer: true)
+@island (name: 'latest-tickets-island', defer: true)
     <table>
         @foreach ($tickets as $ticket)
             <tr>
@@ -892,7 +884,7 @@ By the way, I'm pasting a lot of things from my notes, but you will have the acc
 You can introduce `wire:poll` the same old `wire:poll` inside of the island. So for example here somewhere you can do `div` `wire:poll="60s"` for example 60 seconds and then cursor will suggest to add a `div` at the bottom. Great:
 
 ```blade
-@island(name: 'latest-tickets-island', defer: true)
+@island (name: 'latest-tickets-island', defer: true)
     <div wire:poll.2s>
         <table>
             @foreach ($tickets as $ticket)
@@ -976,16 +968,16 @@ class DependentDropdown extends Component
     #[Computed]
     public function states()
     {
-        return $this->selectedCountry 
-            ? State::where('country_id', $this->selectedCountry)->get() 
+        return $this->selectedCountry
+            ? State::where('country_id', $this->selectedCountry)->get()
             : collect();
     }
 
     #[Computed]
     public function cities()
     {
-        return $this->selectedState 
-            ? City::where('state_id', $this->selectedState)->get() 
+        return $this->selectedState
+            ? City::where('state_id', $this->selectedState)->get()
             : collect();
     }
 
@@ -1065,8 +1057,8 @@ $storeCompany = function () {
 
 <div>
     <form wire:submit="storeCompany">
-        <input type="text" wire:model="name">
-        
+        <input type="text" wire:model="name" />
+
         <select wire:model.live="selectedCountry">
             <option value="">Select Country</option>
             @foreach ($this->countries as $country)
@@ -1138,8 +1130,8 @@ $nextStep = function () {
 
 <div>
     <button wire:click.prevent="changeStep(1)" class="{{ $currentStep === 1 ? 'border-blue-500' : '' }}">Step 1</button>
-    <button wire:click.prevent="changeStep(2)" @disabled($maxStep < 2) class="{{ $currentStep === 2 ? 'border-blue-500' : '' }}">Step 2</button>
-    <button wire:click.prevent="changeStep(3)" @disabled($maxStep < 3) class="{{ $currentStep === 3 ? 'border-blue-500' : '' }}">Step 3</button>
+    <button wire:click.prevent="changeStep(2)" @disabled ($maxStep < 2) class="{{ $currentStep === 2 ? 'border-blue-500' : '' }}">Step 2</button>
+    <button wire:click.prevent="changeStep(3)" @disabled ($maxStep < 3) class="{{ $currentStep === 3 ? 'border-blue-500' : '' }}">Step 3</button>
 
     @if ($currentStep === 1)
         <select wire:model.live="country">
@@ -1156,8 +1148,8 @@ $nextStep = function () {
         </select>
         <button wire:click="nextStep">Next</button>
     @elseif ($currentStep === 3)
-        <input type="number" wire:model="adults">
-        <input type="number" wire:model="children">
+        <input type="number" wire:model="adults" />
+        <input type="number" wire:model="children" />
         <button wire:click="nextStep">Calculate</button>
     @endif
 </div>
@@ -1217,7 +1209,7 @@ As usual, routes with three types of components and we are interested in this si
 And here we have new Livewire 4 function called island which means it will be refreshed separately with `wire:poll` inside of that island draft. So this function will get called every 10 seconds by default. And if we scroll up, this one is called every 10 seconds. So this is the actual magic of saving post draft every 10 seconds or whatever you configure as that parameter and then all the other form is basically simple `wire:submit`, `wire:model="title"`, `wire:model="postText"`, and `wire:model="publish"`. So nothing really fancy in the form itself. And in that save draft top right corner this is where the actual magic happens. As you saw, every 10 seconds it is saved and then shows the new timestamp. So yeah, this is a good example of Livewire 4 island function.
 
 ```blade
-@island(name: 'draft-status')
+@island (name: 'draft-status')
     <div wire:poll.10s="draft">
         @if ($savedPost)
             Saved at: {{ $savedPost->updated_at->format('H:i:s') }}
@@ -1324,7 +1316,7 @@ And see you guys in other videos!
 
 ## Livewire Notifications with Toastr and SweetAlert
 
-Hello guys! In this video you will see another free lesson that I decided to release for free on YouTube from my newest course, *Advanced Laravel Livewire*. It will be about notifications with two different libraries: Toastr or SweetAlert, and what is the difference between them and which one is better. Maybe I will show both in this example with Livewire. So how to call that notification from Livewire, how to emit the event, how to catch that. After watching this video you may want to enroll into full course. So the list of lessons is on the left here, it's quite a quick course, just over one hour, with all the advanced tips and tricks on Livewire that I've gathered over a year of working with Livewire, both working myself and reviewing the projects by others. So enroll in full course at laravel-daily.teachable.com in a specific course, or subscribe to the yearly membership to get all the courses and everything I will release for a year ahead. Now let me take a look at notifications in Livewire. Enjoy!
+Hello guys! In this video you will see another free lesson that I decided to release for free on YouTube from my newest course, _Advanced Laravel Livewire_. It will be about notifications with two different libraries: Toastr or SweetAlert, and what is the difference between them and which one is better. Maybe I will show both in this example with Livewire. So how to call that notification from Livewire, how to emit the event, how to catch that. After watching this video you may want to enroll into full course. So the list of lessons is on the left here, it's quite a quick course, just over one hour, with all the advanced tips and tricks on Livewire that I've gathered over a year of working with Livewire, both working myself and reviewing the projects by others. So enroll in full course at laravel-daily.teachable.com in a specific course, or subscribe to the yearly membership to get all the courses and everything I will release for a year ahead. Now let me take a look at notifications in Livewire. Enjoy!
 
 In this video let me take a look at how Livewire interacts with JavaScript based on examples of two libraries for notifications: Toastr and SweetAlert. So you can fire the event from Livewire component and catch that in the JavaScript in Blade. So here's my demo example and how it works: you add a record, you add a post, and then in the top right corner you see Toastr in this example notification that record was added successfully. And then later I will show you the second example of more complicated and more configurable SweetAlert, which also doesn't have dependency on jQuery.
 
@@ -1368,7 +1360,7 @@ And then in the Blade, in the main Blade, not in Livewire Blade—so I have Tail
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <script>
-    window.addEventListener('toaster', event => {
+    window.addEventListener('toaster', (event) => {
         toastr.success(event.detail.message);
     });
 </script>
@@ -1408,7 +1400,7 @@ And in the main Blade file we also add event listener with just different name a
 ```blade
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <script>
-    window.addEventListener('swal:modal', event => {
+    window.addEventListener('swal:modal', (event) => {
         swal({
             title: event.detail.title,
             text: event.detail.text,
@@ -1453,7 +1445,7 @@ Now in the main Blade file we also add event listener, but with a bit more logic
 
 ```blade
 <script>
-    window.addEventListener('swal:confirm', event => {
+    window.addEventListener('swal:confirm', (event) => {
         swal({
             title: event.detail.title,
             text: event.detail.text,
@@ -1481,11 +1473,11 @@ So I've made this demo project based on Laravel starter kit with Livewire versio
 
 So this is Laravel Notify quickly in action. But then also on the feedback form there's notification types demo. So look in the top right corner what happens when I click various buttons:
 
-* This is the default `toast` notification.
-* This is so-called `connectify` title and message together.
-* This is `smiley` notification.
-* Then there's `emotify` with emoticons.
-* And then two kind of extra fun types of notifications, probably for some internal systems on top of just boring toast. So, `drakify` success, then Drake approves the notification, approves the action, and then the opposite thing is `drakify` error where Drake says something like this. And then you can also click to close that notification.
+- This is the default `toast` notification.
+- This is so-called `connectify` title and message together.
+- This is `smiley` notification.
+- Then there's `emotify` with emoticons.
+- And then two kind of extra fun types of notifications, probably for some internal systems on top of just boring toast. So, `drakify` success, then Drake approves the notification, approves the action, and then the opposite thing is `drakify` error where Drake says something like this. And then you can also click to close that notification.
 
 So yeah, this is how notifications look like. And to install that package, it's really easy. Just `composer require` and vendor publish the assets:
 
@@ -1682,7 +1674,7 @@ And then there's another example. So when we `deleteConfirm`, which is in here i
 @livewireScripts
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <script>
-    window.addEventListener('swal:modal', event => {
+    window.addEventListener('swal:modal', (event) => {
         swal({
             title: event.detail.title,
             text: event.detail.text,
@@ -1690,7 +1682,7 @@ And then there's another example. So when we `deleteConfirm`, which is in here i
         });
     });
 
-    window.addEventListener('swal:confirm', event => {
+    window.addEventListener('swal:confirm', (event) => {
         swal({
             title: event.detail.title,
             text: event.detail.text,
@@ -1721,7 +1713,7 @@ So let's try it out and see what happens. We go to documentation, and in install
 So where do we add this? In your master layout, in my case. We go to PhpStorm, this is the `index.blade.php` of my Cities list where I actually have to add it, and it extends `layouts.admin`. So we go to `layouts.admin`, and there are quite a few JavaScript things here, again generated by our QuickAdminPanel, and we need to add this one somewhere:
 
 ```blade
-@include('sweetalert::alert')
+@include ('sweetalert::alert')
 ```
 
 So I guess it's somewhere in the JavaScript section as a separate `<script>` thing, so something like that. And by the way, what I've done also is published: so this thing `vendor:publish`, this command copied two files into my public folders—not `public`, but publicly available. So this is the resource file, so this is actually what has been included here: so `@include('sweetalert::alert')`, so actually including this one: so `<script>` and then fire the `swal`. And then this one `vendor/sweetalert/sweetalert.all.js` is also published in here: so `public/vendor`, it's not the `vendor` folder, don't mix those, so it's `public/vendor`. So it's publicly available, so you don't load anything from CDN or elsewhere, you load the JS from your local machine.
@@ -1896,7 +1888,7 @@ And then add `@livewire('livewire-ui-modal')` at the bottom like this, like I di
     {{ $slot }}
 
     @livewireScripts
-    @livewire('livewire-ui-modal')
+    @livewire ('livewire-ui-modal')
 </body>
 </html>
 ```
@@ -1953,9 +1945,7 @@ And we're working with the `$user` object here. The edit form is rendered in the
 And then to open that modal and to pass the parameter, there are a few ways how to do that. So here's the official documentation, and here's what I did in the `index` Blade—so that's already a Livewire component in itself, the table. One of the options is `Livewire.emit('openModal', ...)` event, open modal and the name of the modal component, and then JSON passing the `$user`:
 
 ```blade
-<button wire:click="$emit('openModal', 'edit-user', {{ json_encode(['user' => $user->id]) }})">
-    Edit User
-</button>
+<button wire:click="$emit('openModal', 'edit-user', {{ json_encode(['user' => $user->id]) }})">Edit User</button>
 ```
 
 And then in that modal `edit-user` Blade, the form itself prevents submit to the `update` method, and `update` method in the component has this: so typical Livewire operation `$this->validate()`, and the `$rules` are here—`user.name` required, `user.email` required, and stuff like that. Then we save the `$user` and we close modal with events, which means updating the table:
@@ -2018,7 +2008,7 @@ class IndexUsers extends Component
 }
 ```
 
-I would say this is pretty easy to use! So great package, great component from this guy, from Philo Hermans from the Netherlands. And it has even more features that I didn't try myself: so it has, if we scroll a bit down, child modal. So you can have modal which calls another modal, kind of like *The Matrix* within *The Matrix*—I've just recently watched *Matrix Resurrections*, so I have a lot of references for that. Or maybe you're a fan of another movie, *Inception*, with a few levels. So this is the same thing. So you can read all about that: how to close child, how to do some other stuff. The documentation is pretty great.
+I would say this is pretty easy to use! So great package, great component from this guy, from Philo Hermans from the Netherlands. And it has even more features that I didn't try myself: so it has, if we scroll a bit down, child modal. So you can have modal which calls another modal, kind of like _The Matrix_ within _The Matrix_—I've just recently watched _Matrix Resurrections_, so I have a lot of references for that. Or maybe you're a fan of another movie, _Inception_, with a few levels. So this is the same thing. So you can read all about that: how to close child, how to do some other stuff. The documentation is pretty great.
 
 And if you want more examples of Livewire, of such or similar components, I have my own Livewire Kit with 35 components, currently priced at $29 for all of them. But I will raise the price when I reach 39 components sometime in 2022, the price will be $39. But it is still a great deal in my opinion! It's not a recurring price, it's one-time price to get all the components and everything I will release in the future, because you will get access to the GitHub repository.
 
@@ -2297,14 +2287,13 @@ So how does it work under the hood? So if we take a look at Livewire component `
 ```blade
 <div>
     @if ($exporting && !$exportFinished)
-        <div wire:poll.2000ms="updateExportProgress">
-            Exporting, please wait...
-        </div>
+        <div wire:poll.2000ms="updateExportProgress">Exporting, please wait...</div>
     @endif
 
     @if ($exportFinished)
         <div>
-            Done! <button wire:click="downloadExport">Download file here</button>
+            Done!
+            <button wire:click="downloadExport">Download file here</button>
         </div>
     @endif
 
@@ -2437,9 +2426,7 @@ And in the `import` Blade, if we open that up of Livewire, it's really similar: 
     </form>
 
     @if ($importing && !$importFinished)
-        <div wire:poll.2000ms="updateImportProgress">
-            Importing, please wait...
-        </div>
+        <div wire:poll.2000ms="updateImportProgress">Importing, please wait...</div>
     @endif
 
     @if ($importFinished)

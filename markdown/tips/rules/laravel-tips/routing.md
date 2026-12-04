@@ -3,39 +3,39 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Views)](views.md) ➡️ [Next (Validation)](validation.md)
 
 - [Routing](#routing)
-  - [Route group within a group](#route-group-within-a-group)
-  - [Declare a resolveRouteBinding method in your Model](#declare-a-resolveroutebinding-method-in-your-model)
-  - [assign withTrashed() to Route::resource() method](#assign-withtrashed-to-routeresource-method)
-  - [Skip Input Normalization](#skip-input-normalization)
-  - [Wildcard subdomains](#wildcard-subdomains)
-  - [What's behind the routes?](#whats-behind-the-routes)
-  - [Route Model Binding: You can define a key](#route-model-binding-you-can-define-a-key)
-  - [Route Fallback: When no Other Route is Matched](#route-fallback-when-no-other-route-is-matched)
-  - [Route Parameters Validation with RegExp](#route-parameters-validation-with-regexp)
-  - [Rate Limiting: Global and for Guests/Users](#rate-limiting-global-and-for-guestsusers)
-  - [Query string parameters to Routes](#query-string-parameters-to-routes)
-  - [Separate Routes by Files](#separate-routes-by-files)
-  - [Translate Resource Verbs](#translate-resource-verbs)
-  - [Custom Resource Route Names](#custom-resource-route-names)
-  - [Eager load relationship](#eager-load-relationship)
-  - [Localizing Resource URIs](#localizing-resource-uris)
-  - [Resource Controllers naming](#resource-controllers-naming)
-  - [Easily highlight your navbar menus](#easily-highlight-your-navbar-menus)
-  - [Generate absolute path using route() helper](#generate-absolute-path-using-route-helper)
-  - [Override the route binding resolver for each of your models](#override-the-route-binding-resolver-for-each-of-your-models)
-  - [If you need public URL, but you want them to be secured](#if-you-need-public-url-but-you-want-them-to-be-secured)
-  - [Using Gate in middleware method](#using-gate-in-middleware-method)
-  - [Simple route with arrow function](#simple-route-with-arrow-function)
-  - [Route view](#route-view)
-  - [Route directory instead of route file](#route-directory-instead-of-route-file)
-  - [Route resources grouping](#route-resources-grouping)
-  - [Custom route bindings](#custom-route-bindings)
-  - [Two ways to check the route name](#two-ways-to-check-the-route-name)
-  - [Route model binding soft-deleted models](#route-model-binding-soft-deleted-models)
-  - [Retrieve the URL without query parameters](#retrieve-the-url-without-query-parameters)
-  - [Customizing Missing Model Behavior in route model bindings](#customizing-missing-model-behavior-in-route-model-bindings)
-  - [Exclude middleware from a route](#exclude-middleware-from-a-route)
-  - [Controller groups](#controller-groups)
+    - [Route group within a group](#route-group-within-a-group)
+    - [Declare a resolveRouteBinding method in your Model](#declare-a-resolveroutebinding-method-in-your-model)
+    - [assign withTrashed() to Route::resource() method](#assign-withtrashed-to-routeresource-method)
+    - [Skip Input Normalization](#skip-input-normalization)
+    - [Wildcard subdomains](#wildcard-subdomains)
+    - [What's behind the routes?](#whats-behind-the-routes)
+    - [Route Model Binding: You can define a key](#route-model-binding-you-can-define-a-key)
+    - [Route Fallback: When no Other Route is Matched](#route-fallback-when-no-other-route-is-matched)
+    - [Route Parameters Validation with RegExp](#route-parameters-validation-with-regexp)
+    - [Rate Limiting: Global and for Guests/Users](#rate-limiting-global-and-for-guestsusers)
+    - [Query string parameters to Routes](#query-string-parameters-to-routes)
+    - [Separate Routes by Files](#separate-routes-by-files)
+    - [Translate Resource Verbs](#translate-resource-verbs)
+    - [Custom Resource Route Names](#custom-resource-route-names)
+    - [Eager load relationship](#eager-load-relationship)
+    - [Localizing Resource URIs](#localizing-resource-uris)
+    - [Resource Controllers naming](#resource-controllers-naming)
+    - [Easily highlight your navbar menus](#easily-highlight-your-navbar-menus)
+    - [Generate absolute path using route() helper](#generate-absolute-path-using-route-helper)
+    - [Override the route binding resolver for each of your models](#override-the-route-binding-resolver-for-each-of-your-models)
+    - [If you need public URL, but you want them to be secured](#if-you-need-public-url-but-you-want-them-to-be-secured)
+    - [Using Gate in middleware method](#using-gate-in-middleware-method)
+    - [Simple route with arrow function](#simple-route-with-arrow-function)
+    - [Route view](#route-view)
+    - [Route directory instead of route file](#route-directory-instead-of-route-file)
+    - [Route resources grouping](#route-resources-grouping)
+    - [Custom route bindings](#custom-route-bindings)
+    - [Two ways to check the route name](#two-ways-to-check-the-route-name)
+    - [Route model binding soft-deleted models](#route-model-binding-soft-deleted-models)
+    - [Retrieve the URL without query parameters](#retrieve-the-url-without-query-parameters)
+    - [Customizing Missing Model Behavior in route model bindings](#customizing-missing-model-behavior-in-route-model-bindings)
+    - [Exclude middleware from a route](#exclude-middleware-from-a-route)
+    - [Controller groups](#controller-groups)
 
 ## Route group within a group
 
@@ -411,10 +411,10 @@ Use `Route::is('route-name')` to easily highlight your navbar menus
 
 ```blade
 <ul>
-    <li @if(Route::is('home')) class="active" @endif>
+    <li @if (Route::is('home')) class="active" @endif>
         <a href="/">Home</a>
     </li>
-    <li @if(Route::is('contact-us')) class="active" @endif>
+    <li @if (Route::is('contact-us')) class="active" @endif>
         <a href="/contact-us">Contact us</a>
     </li>
 </ul>

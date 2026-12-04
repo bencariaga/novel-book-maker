@@ -201,9 +201,7 @@ packages/
     },
     "extra": {
         "laravel": {
-            "providers": [
-                "YourVendor\\PackageName\\PackageServiceProvider"
-            ]
+            "providers": ["YourVendor\\PackageName\\PackageServiceProvider"]
         }
     }
 }

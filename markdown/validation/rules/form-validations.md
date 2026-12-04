@@ -69,9 +69,9 @@ While displaying these errors is different whether you're using Blade, Livewire,
 Laravel Blade also includes an `@error` directive so that you can quickly determine if a specific field has an error message.
 
 ```blade
-<input id="email" type="email" name="email">
+<input id="email" type="email" name="email" />
 
-@error('email')
+@error ('email')
     <div class="alert alert-danger">{{ $message }}</div>
 @enderror
 ```

@@ -1,4 +1,4 @@
-@props([
+@props ([
     'orientation' => 'horizontal',
     'label' => null,
 ])
@@ -11,9 +11,7 @@
             <div class="absolute inset-0 flex items-center" aria-hidden="true">
                 <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
             </div>
-            <span class="relative bg-white px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:bg-slate-900">
-                {{ $label }}
-            </span>
+            <span class="relative bg-white px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:bg-slate-900">{{ $label }}</span>
         </div>
     @else
         <hr {{ $attributes->merge(['class' => 'my-4 border-0 border-t border-slate-200 dark:border-slate-800']) }} />

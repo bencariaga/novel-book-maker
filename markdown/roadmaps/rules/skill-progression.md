@@ -37,9 +37,7 @@ And actually, I see already one thing incorrect which I will change in a day or 
 ```blade
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Dashboard') }}</h2>
     </x-slot>
 </x-app-layout>
 ```
@@ -94,11 +92,7 @@ The final thing I want to mention is that recently official Laravel team launche
     <div class="max-w-2xl mx-auto p-4 sm:p-6 lg:p-8">
         <form method="POST" action="{{ route('chirps.store') }}">
             @csrf
-            <textarea
-                name="message"
-                placeholder="{{ __('What\'s on your mind?') }}"
-                class="block w-full border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm"
-            >{{ old('message') }}</textarea>
+            <textarea name="message" placeholder="{{ __('What\'s on your mind?') }}" class="block w-full border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm">{{ old('message') }}</textarea>
             <x-input-error :messages="$errors->get('message')" class="mt-2" />
             <x-primary-button class="mt-4">{{ __('Chirp') }}</x-primary-button>
         </form>
@@ -120,11 +114,11 @@ So that's why back in 2021, I prepared Laravel learning roadmap to help those wh
 
 First, the overview of the levels. I identified five levels:
 
-* Beginner (so from scratch)
-* Advanced Beginner (and I will talk about difference in a minute)
-* Level 3 is Mid-level
-* New Level 4 is Full-Stack Mid-level (which I will talk about that in a bit)
-* And then finally, Senior level
+- Beginner (so from scratch)
+- Advanced Beginner (and I will talk about difference in a minute)
+- Level 3 is Mid-level
+- New Level 4 is Full-Stack Mid-level (which I will talk about that in a bit)
+- And then finally, Senior level
 
 And each level has kind of a challenge and kind of a goal to accomplish. So let's start from the beginner level, where you basically install Laravel and you need to create your first CRUD project. I've grouped the topics how I would try to learn them. So for example, routing first and controller fundamentals, and all the MVC. So `V` is for view and Blade, so those two topics are probably the most important ones.
 

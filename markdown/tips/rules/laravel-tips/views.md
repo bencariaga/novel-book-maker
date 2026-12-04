@@ -3,26 +3,26 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Migrations)](migrations.md) ➡️ [Next (Routing)](routing.md)
 
 - [Views](#views)
-  - [$loop variable in foreach](#loop-variable-in-foreach)
-  - [You can use Blade to generate more than HTML](#you-can-use-blade-to-generate-more-than-html)
-  - [Short attribute syntax for Blade Components](#short-attribute-syntax-for-blade-components)
-  - [Share one variable with multiple views](#share-one-variable-with-multiple-views)
-  - [Does view file exist?](#does-view-file-exist)
-  - [Error code Blade pages](#error-code-blade-pages)
-  - [View without controllers](#view-without-controllers)
-  - [Blade @auth](#blade-auth)
-  - [Two-level $loop variable in Blade](#two-level-loop-variable-in-blade)
-  - [Create Your Own Blade Directive](#create-your-own-blade-directive)
-  - [Blade Directives: IncludeIf, IncludeWhen, IncludeFirst](#blade-directives-includeif-includewhen-includefirst)
-  - [Use Laravel Blade-X variable binding to save even more space](#use-laravel-blade-x-variable-binding-to-save-even-more-space)
-  - [Blade components props](#blade-components-props)
-  - [Blade Autocomplete typehint](#blade-autocomplete-typehint)
-  - [Component Syntax Tip](#component-syntax-tip)
-  - [Automatically highlight nav links](#automatically-highlight-nav-links)
-  - [Cleanup loops](#cleanup-loops)
-  - [Simple way to tidy up your Blade views](#simple-way-to-tidy-up-your-blade-views)
-  - [Checked blade directive](#checked-blade-directive)
-  - [Selected blade directive](#selected-blade-directive)
+    - [$loop variable in foreach](#loop-variable-in-foreach)
+    - [You can use Blade to generate more than HTML](#you-can-use-blade-to-generate-more-than-html)
+    - [Short attribute syntax for Blade Components](#short-attribute-syntax-for-blade-components)
+    - [Share one variable with multiple views](#share-one-variable-with-multiple-views)
+    - [Does view file exist?](#does-view-file-exist)
+    - [Error code Blade pages](#error-code-blade-pages)
+    - [View without controllers](#view-without-controllers)
+    - [Blade @auth](#blade-auth)
+    - [Two-level $loop variable in Blade](#two-level-loop-variable-in-blade)
+    - [Create Your Own Blade Directive](#create-your-own-blade-directive)
+    - [Blade Directives: IncludeIf, IncludeWhen, IncludeFirst](#blade-directives-includeif-includewhen-includefirst)
+    - [Use Laravel Blade-X variable binding to save even more space](#use-laravel-blade-x-variable-binding-to-save-even-more-space)
+    - [Blade components props](#blade-components-props)
+    - [Blade Autocomplete typehint](#blade-autocomplete-typehint)
+    - [Component Syntax Tip](#component-syntax-tip)
+    - [Automatically highlight nav links](#automatically-highlight-nav-links)
+    - [Cleanup loops](#cleanup-loops)
+    - [Simple way to tidy up your Blade views](#simple-way-to-tidy-up-your-blade-views)
+    - [Checked blade directive](#checked-blade-directive)
+    - [Selected blade directive](#selected-blade-directive)
 
 ## $loop variable in foreach
 
@@ -30,15 +30,15 @@ Inside of foreach loop, check if current entry is first/last by just using `$loo
 
 ```blade
 @foreach ($users as $user)
-     @if ($loop->first)
+    @if ($loop->first)
         This is the first iteration.
-     @endif
+    @endif
 
-     @if ($loop->last)
+    @if ($loop->last)
         This is the last iteration.
-     @endif
+    @endif
 
-     <p>This is user {{ $user->id }}</p>
+    <p>This is user {{ $user->id }}</p>
 @endforeach
 ```
 
@@ -147,7 +147,7 @@ Instead of if-statement to check logged in user, use `@auth` directive.
 Typical way:
 
 ```blade
-@if(auth()->user())
+@if (auth()->user())
     // The user is authenticated.
 @endif
 ```
@@ -208,26 +208,26 @@ If you are not sure whether your Blade partial file actually would exist, you ma
 This will load header only if Blade file exists
 
 ```blade
-@includeIf('partials.header')
+@includeIf ('partials.header')
 ```
 
 This will load header only for user with role_id 1
 
 ```blade
-@includeWhen(auth()->user()->role_id == 1, 'partials.header')
+@includeWhen (auth()->user()->role_id == 1, 'partials.header')
 ```
 
 This will try to load adminlte.header, if missing - will load default.header
 
 ```blade
-@includeFirst('adminlte.header', 'default.header')
+@includeFirst ('adminlte.header', 'default.header')
 ```
 
 ## Use Laravel Blade-X variable binding to save even more space
 
 ```blade
 // Using include, the old way
-@include("components.post", ["title" => $post->title])
+@include ("components.post", ["title" => $post->title])
 
 // Using Blade-X
 <x-post link="{{ $post->title }}" />
@@ -242,17 +242,18 @@ Tip given by [@anwar_nairi](https://twitter.com/anwar_nairi/status/1442441888787
 
 ```blade
 // button.blade.php
-@props(['rounded' => false])
+@props (['rounded' => false])
 
-<button {{ $attributes->class([
+<button
+    {{ $attributes->class([
     'bg-red-100 text-red-800',
     'rounded' => $rounded
-    ]) }}>
+    ]) }}
+>
     {{ $slot }}
 </button>
 
-// view.blade.php
-// Non-rounded:
+// view.blade.php // Non-rounded:
 <x-button>Submit</x-button>
 
 // Rounded:
@@ -268,10 +269,7 @@ Tip given by [@godismyjudge95](https://twitter.com/godismyjudge95/status/1448825
     /* @var App\Models\User $user */
 @endphp
 
-<div>
-    // your ide will typehint the property for you
-    {{$user->email}}
-</div>
+<div>// your ide will typehint the property for you {{$user->email}}</div>
 ```
 
 Tip given by [@freekmurze](https://twitter.com/freekmurze/status/1455466663927746560)
@@ -281,11 +279,11 @@ Tip given by [@freekmurze](https://twitter.com/freekmurze/status/145546666392774
 Did you know that if you pass colon (:) before the component parameter, you can directly pass variables without print statement `{{ }}`?
 
 ```blade
-<x-navbar title="{{ $title }}"/>
+<x-navbar title="{{ $title }}" />
 
 // you can do instead
 
-<x-navbar :title="$title"/>
+<x-navbar :title="$title" />
 ```
 
 Tip given by [@sky_0xs](https://twitter.com/sky_0xs/status/1457056634363072520)
@@ -334,9 +332,7 @@ class NavLink extends Component
 ```
 
 ```blade
-<a href="{{ $href }}" {{ $attributes->class($class) }}>
-    {{ $slot }}
-</a>
+<a href="{{ $href }}" {{ $attributes->class($class) }}>{{ $slot }}</a>
 ```
 
 ```blade
@@ -354,7 +350,7 @@ Did you know the Blade `@each` directive can help cleanup loops in your template
 
 ```blade
 // good
-@foreach($item in $items)
+@foreach ($item in $items)
     <div>
         <p>Name: {{ $item->name }}
         <p>Price: {{ $item->price }}
@@ -362,7 +358,7 @@ Did you know the Blade `@each` directive can help cleanup loops in your template
 @endforeach
 
 // better (HTML extracted into partial)
-@each('partials.item', $items, 'item')
+@each ('partials.item', $items, 'item')
 ```
 
 Tip given by [@kirschbaum_dev](https://twitter.com/kirschbaum_dev/status/1463205294914297861)
@@ -376,20 +372,16 @@ Use the `forelse loop`, instead of a `foreach loop` nested in an if statement
 ```blade
 <!-- if/loop combination -->
 @if ($orders->count())
-    @foreach($orders as $order)
-        <div>
-            {{ $order->id }}
-        </div>
+    @foreach ($orders as $order)
+        <div>{{ $order->id }}</div>
     @endforeach
 @else
     <p>You haven't placed any orders yet.</p>
 @endif
 
 <!-- Forelse alternative -->
-@forelse($orders as $order)
-    <div>
-        {{ $order->id }}
-    </div>
+@forelse ($orders as $order)
+    <div>{{ $order->id }}</div>
 @empty
     <p>You haven't placed any orders yet.</p>
 @endforelse
@@ -405,12 +397,12 @@ This is going to be a nice addition that we can use to clean up our Blade views 
 
 ```blade
 // Before Laravel 9:
-<input type="radio" name="active" value="1" {{ old('active', $user->active) ? 'checked' : '' }}/>
-<input type="radio" name="active" value="0" {{ old('active', $user->active) ? '' : 'checked' }}/>
+<input type="radio" name="active" value="1" {{ old('active', $user->active) ? 'checked' : '' }} />
+<input type="radio" name="active" value="0" {{ old('active', $user->active) ? '' : 'checked' }} />
 
 // Laravel 9
-<input type="radio" name="active" value="1" @checked(old('active', $user->active))/>
-<input type="radio" name="active" value="0" @checked(!old('active', $user->active))/>
+<input type="radio" name="active" value="1" @checked (old('active', $user->active)) />
+<input type="radio" name="active" value="0" @checked (!old('active', $user->active)) />
 ```
 
 Tip given by [@AshAllenDesign](https://twitter.com/AshAllenDesign/status/1489567000812736513)
@@ -430,8 +422,8 @@ This is going to be a nice addition that we can use to clean up our Blade views 
 
 // Laravel 9
 <select name="country">
-    <option value="India" @selected(old('country') ?? $country == 'India')>India</option>
-    <option value="Pakistan" @selected(old('country') ?? $country == 'Pakistan')>Pakistan</option>
+    <option value="India" @selected (old('country') ?? $country == 'India')>India</option>
+    <option value="Pakistan" @selected (old('country') ?? $country == 'Pakistan')>Pakistan</option>
 </select>
 ```
 

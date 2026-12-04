@@ -66,16 +66,14 @@ And in the Blade navigation let me show you that in the header Blade we have thi
 
 ```blade
 <div>
-    <button>
-        Notifications ({{ auth()->user()->unreadNotifications->count() }})
-    </button>
+    <button>Notifications ({{ auth()->user()->unreadNotifications->count() }})</button>
 
     @forelse (auth()->user()->unreadNotifications as $notification)
         <div>
             <p>{{ $notification->data['title'] }}</p>
             <form action="{{ route('notifications.update', $notification->id) }}" method="POST">
                 @csrf
-                @method('PUT')
+                @method ('PUT')
                 <button type="submit">Mark as Read</button>
             </form>
         </div>
@@ -212,18 +210,14 @@ And then inside of that notification bell we have `wire:poll.30s`. So each 30 se
 
 ```blade
 <div wire:poll.30s>
-    <button>
-        Bell ({{ $unreadCount }})
-    </button>
+    <button>Bell ({{ $unreadCount }})</button>
 
     @if ($unreadCount > 0)
         <button wire:click="markAllAsRead">Mark all as read</button>
     @endif
 
     @forelse ($notifications as $notification)
-        <div>
-            {{ $notification->data['title'] }}
-        </div>
+        <div>{{ $notification->data['title'] }}</div>
     @empty
         <div>No new notifications</div>
     @endforelse

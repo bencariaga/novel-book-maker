@@ -149,9 +149,9 @@ First, you have one route group of middleware `auth`. Basically, logged-in users
 
 What are the parameters of that route group?
 
-* `prefix('admin')` stands for the URL prefix, which means that if I open that in the browser, the URL is `/admin/tasks`. For the user group, the prefix is `user`.
-* Here, I use that middleware `is_admin` which I mentioned just a minute ago, which means that all of those routes inside here will be accessible only for an administrator.
-* Also, there's a third parameter `as('admin.')` just for route names. In the navigation or anywhere, I can reference that route as `admin.` as a prefix, so then I don't need to repeat the name of `admin.tasks.index`. Instead of doing that here, I do that for all the route groups, and then inside, I do controllers as I want.
+- `prefix('admin')` stands for the URL prefix, which means that if I open that in the browser, the URL is `/admin/tasks`. For the user group, the prefix is `user`.
+- Here, I use that middleware `is_admin` which I mentioned just a minute ago, which means that all of those routes inside here will be accessible only for an administrator.
+- Also, there's a third parameter `as('admin.')` just for route names. In the navigation or anywhere, I can reference that route as `admin.` as a prefix, so then I don't need to repeat the name of `admin.tasks.index`. Instead of doing that here, I do that for all the route groups, and then inside, I do controllers as I want.
 
 This is just an example of one controller: `AdminTaskController`. If we take a look at the controller subfolder, there's an `Admin` subfolder and a `User` subfolder. Inside of that controller, we see the namespace `App\Http\Controllers\Admin`:
 
@@ -215,7 +215,7 @@ Here, I'm logged in as a simple user, and I just see the task list. But if I'm l
 How do you implement that? In the Blade file, we have `@can` with different permissions. Basically, Laravel gates are another word for permission.
 
 ```blade
-@can('tasks_create')
+@can ('tasks_create')
     <a href="{{ route('tasks.create') }}" class="btn btn-primary">Add new task</a>
 @endcan
 
@@ -223,13 +223,13 @@ How do you implement that? In the Blade file, we have `@can` with different perm
     <tr>
         <td>{{ $task->title }}</td>
         <td>
-            @can('tasks_edit')
+            @can ('tasks_edit')
                 <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-info">Edit</a>
             @endcan
-            @can('tasks_delete')
+            @can ('tasks_delete')
                 <form action="{{ route('tasks.destroy', $task) }}" method="POST">
                     @csrf
-                    @method('DELETE')
+                    @method ('DELETE')
                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                 </form>
             @endcan
@@ -412,7 +412,7 @@ class TaskController extends Controller
 }
 ```
 
-What class or Eloquent model is our target? `create` here is the same name as the `create()` method in the policy. Also, we can authorize not just creating *any* task, but whether I can update a *specific* task. Not just the `Task::class` class name, but a specific `$task` instance!
+What class or Eloquent model is our target? `create` here is the same name as the `create()` method in the policy. Also, we can authorize not just creating _any_ task, but whether I can update a _specific_ task. Not just the `Task::class` class name, but a specific `$task` instance!
 
 For edit, same thing: `update` on a specific task; and for delete: `delete` on a specific task. What this allows us to do is customize the policy methods with another parameter of a specific task.
 
@@ -423,7 +423,7 @@ Now, if I refresh the table as a simple user, I should see some buttons here! Fo
 Also, in the Blade index file, we change the syntax to `@can('update', $task)`, `@can('delete', $task)` for a specific task, or `@can('create', App\Models\Task::class)` by providing the class name:
 
 ```blade
-@can('create', App\Models\Task::class)
+@can ('create', App\Models\Task::class)
     <a href="{{ route('tasks.create') }}" class="btn btn-primary">Add new task</a>
 @endcan
 
@@ -431,13 +431,13 @@ Also, in the Blade index file, we change the syntax to `@can('update', $task)`, 
     <tr>
         <td>{{ $task->title }}</td>
         <td>
-            @can('update', $task)
+            @can ('update', $task)
                 <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-info">Edit</a>
             @endcan
-            @can('delete', $task)
+            @can ('delete', $task)
                 <form action="{{ route('tasks.destroy', $task) }}" method="POST">
                     @csrf
-                    @method('DELETE')
+                    @method ('DELETE')
                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                 </form>
             @endcan
@@ -524,10 +524,10 @@ This covers the basics of roles and permissions that come built into Laravel wit
 
 Your personal implementation would change only where you use `@can` or other syntax commands, but how you create roles/permissions and how you check them happens inside standard Laravel files no matter what starter kit you use.
 
-Of course, roles and permissions can get much more complex, and I talk more about that in my course on [laravel-daily.teachable.com](https://www.google.com/search?q=https://laravel-daily.teachable.com/). If you scroll down, there is a course about *Practical Roles and Permissions in Laravel*. It's a quick course, but it touches on more complex scenarios:
+Of course, roles and permissions can get much more complex, and I talk more about that in my course on [laravel-daily.teachable.com](https://www.google.com/search?q=https://laravel-daily.teachable.com/). If you scroll down, there is a course about _Practical Roles and Permissions in Laravel_. It's a quick course, but it touches on more complex scenarios:
 
-* **Multiple organizations vs. single organization:** Dividing users into teams, organizations, or locations. This involves much more logic.
-* **Dynamic permissions saved in the database:** This is where you could use packages like `spatie/laravel-permission` or `bouncer`.
+- **Multiple organizations vs. single organization:** Dividing users into teams, organizations, or locations. This involves much more logic.
+- **Dynamic permissions saved in the database:** This is where you could use packages like `spatie/laravel-permission` or `bouncer`.
 
 You can enroll in a single course, or you can opt in for a yearly membership where you get access to all 19+ courses and everything I release a year ahead.
 
@@ -598,9 +598,9 @@ So you can give permission to a user, assign a role to a user, or give permissio
 
 You can use this package for roles only or for permissions, so there are different layers of authorization you can use:
 
-* You can use simple roles like `admin` or simple `user` and just check which role the user has.
-* Or you can go deeper into granular permissions for certain objects, like `managing posts` or `managing projects`.
-* Even within the same object, you can allow some users to create projects, but not to delete those projects.
+- You can use simple roles like `admin` or simple `user` and just check which role the user has.
+- Or you can go deeper into granular permissions for certain objects, like `managing posts` or `managing projects`.
+- Even within the same object, you can allow some users to create projects, but not to delete those projects.
 
 Generally, you can use Spatie permissions for both: only roles, or roles with permissions.
 
@@ -628,11 +628,11 @@ php artisan migrate
 
 It creates several tables. If I open my database viewer, the `users` table doesn't change anything here, but the package adds:
 
-* `roles`
-* `permissions`
-* `model_has_permissions`
-* `model_has_roles` (using polymorphic relations)
-* `role_has_permissions`
+- `roles`
+- `permissions`
+- `model_has_permissions`
+- `model_has_roles` (using polymorphic relations)
+- `role_has_permissions`
 
 In this example project, the application assigns a lot of permissions to the roles. A few tables are added on top of `users`, so it doesn't change anything in your existing database tables. The package creates its own ecosystem of tables.
 
@@ -827,9 +827,9 @@ Spatie's package is built seamlessly on top of default Laravel authorization fea
 
 This means you can use native Laravel checking mechanisms:
 
-* `Gate::denies()` / `Gate::allows()`
-* `$user->can('permission_name')`
-* `@can('permission_name')` Blade directive
+- `Gate::denies()` / `Gate::allows()`
+- `$user->can('permission_name')`
+- `@can('permission_name')` Blade directive
 
 Here is an example using `Gate::denies()`:
 
@@ -886,9 +886,9 @@ Also, a while back, I wrote an article on Laravel News about authorization packa
 
 If you enjoy videos like this and want to see more daily content, consider subscribing to the channel and supporting my work through one of our products:
 
-* **QuickAdminPanel**: Admin panel generator for Laravel
-* **Laravel Livewire Kit**: A collection of reusable Livewire components
-* **Laravel Daily Courses**: 19+ practical Laravel courses on Teachable
+- **QuickAdminPanel**: Admin panel generator for Laravel
+- **Laravel Livewire Kit**: A collection of reusable Livewire components
+- **Laravel Daily Courses**: 19+ practical Laravel courses on Teachable
 
 See you guys in the next video!
 
@@ -966,7 +966,7 @@ A similar thing happens in Blade if `auth()->user()->hasRole('admin')` or `hasRo
     @if (auth()->user()->hasRole('admin') || ($post->user_id === auth()->id() && ! $post->is_published))
         <form action="{{ route('posts.destroy', $post) }}" method="POST">
             @csrf
-            @method('DELETE')
+            @method ('DELETE')
             <button type="submit">Delete</button>
         </form>
     @endif
@@ -980,15 +980,15 @@ Here's the same thing in the table if you check for edit, publish, or delete act
 Instead, what you should do in this case, as Spatie permission documentation says, is use `@can` and use specific permissions for a specific object or model:
 
 ```blade
-@can('create posts')
+@can ('create posts')
     <a href="{{ route('posts.create') }}">Create Post</a>
 @endcan
 
 @foreach ($posts as $post)
-    @can('delete', $post)
+    @can ('delete', $post)
         <form action="{{ route('posts.destroy', $post) }}" method="POST">
             @csrf
-            @method('DELETE')
+            @method ('DELETE')
             <button type="submit">Delete</button>
         </form>
     @endcan
@@ -1014,7 +1014,7 @@ class PostController extends Controller
         Gate::authorize('delete', $post);
 
         $post->delete();
-        
+
         return redirect()->route('posts.index');
     }
 }
@@ -1106,11 +1106,11 @@ So we have roles and permissions from there, and then if we go back to the same 
 
 But have you checked other scenarios? Have you checked the same page with other roles? Here's a typical list of features that you should be testing, actually:
 
-* Can writer store a post?
-* Can writer access edit page?
-* Cannot access edit page for another user's post. (This is a different scenario: can update their own, but cannot update another user's post.)
-* Writer can delete unpublished post, but cannot delete published posts. (Another branch in two conditions.)
-* Test the same checks for the editor role.
+- Can writer store a post?
+- Can writer access edit page?
+- Cannot access edit page for another user's post. (This is a different scenario: can update their own, but cannot update another user's post.)
+- Writer can delete unpublished post, but cannot delete published posts. (Another branch in two conditions.)
+- Test the same checks for the editor role.
 
 In this case, I have two roles in the database, and roughly the same checks for the editor role:
 
@@ -1280,11 +1280,11 @@ So who can edit posts, who can delete posts, and, for example, who can view draf
 And then in the Blade file, for example, on the bottom, you can see you just call the name of that permission or that gate:
 
 ```blade
-@can('manage-users')
+@can ('manage-users')
     <a href="{{ route('users.index') }}">User Management</a>
 @endcan
 
-@can('edit-post', $post)
+@can ('edit-post', $post)
     <a href="{{ route('posts.edit', $post) }}">Edit Post</a>
 @endcan
 ```
@@ -1455,12 +1455,8 @@ class UserController extends Controller
 And then in the users `edit`, we have our checkbox component, our own Blade component, and it is checked—the checkbox is checked—if `user` permissions contains that `permission_id`. Those permissions come from Spatie package.
 
 ```blade
-@foreach($permissions as $permission)
-    <x-checkbox 
-        name="permissions[]" 
-        value="{{ $permission->id }}" 
-        :checked="$user->permissions->contains($permission->id)" 
-    />
+@foreach ($permissions as $permission)
+    <x-checkbox name="permissions[]" value="{{ $permission->id }}" :checked="$user->permissions->contains($permission->id)" />
 @endforeach
 ```
 
@@ -1625,7 +1621,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/posts', [PostController::class, 'index']);
-    
+
     Route::middleware(['privilege:posts.create'])->group(function () {
         Route::post('/posts', [PostController::class, 'store']);
     });
@@ -1816,7 +1812,7 @@ class QuestionPolicy
 So I cannot pin someone else's question to my own account. And then that `pin` method is used in a few places. So I've searched for `pin` in the whole code of Pinkary—GitHub search is great for that—and in the Livewire component, which may be a controller, doesn't really matter that much, we have this `authorize` or `Gate::authorize` again method name and the model. And also on the frontend to show or hide that ability is this in the Blade:
 
 ```blade
-@can('pin', $question)
+@can ('pin', $question)
     <button wire:click="pin">Pin Question</button>
 @endcan
 ```
@@ -2134,7 +2130,7 @@ So if the lesson cannot be seen, then we show locked lesson. Also similarly for 
 So we change that to—instead of post can be seen and lesson can be seen—to something like this:
 
 ```blade
-@can('view', $lesson)
+@can ('view', $lesson)
     <x-lesson-content :lesson="$lesson" />
 @else
     <x-locked-lesson />
@@ -2204,9 +2200,7 @@ In the code, if we open that Blade file `edit.blade.php`, there's a select drop-
 <select name="status" id="status" class="form-control">
     @foreach (\App\Models\Order::STATUSES as $key => $label)
         @if (auth()->user()->is_admin || $key !== 'paid')
-            <option value="{{ $key }}" {{ $order->status === $key ? 'selected' : '' }}>
-                {{ $label }}
-            </option>
+            <option value="{{ $key }}" {{ $order->status === $key ? 'selected' : '' }}>{{ $label }}</option>
         @endif
     @endforeach
 </select>
@@ -2355,9 +2349,7 @@ And Taylor wasn't a fan of that. So Fortify is a way how to make auth more custo
 And thing number five, takeaway number five from Taylor is he explained why Jetstream has so many Blade components for each of the input, `input-error`, modal, and button, and sections, and all of that. And that is actually, as it turns out, driven by Tailwind logic. So instead of writing a lot of classes on every component, best practice of Tailwind is to componentize everything. So turn everything into components, like `<x-button>` or `<x-input>`:
 
 ```blade
-<x-button class="ms-4">
-    {{ __('Log in') }}
-</x-button>
+<x-button class="ms-4">{{ __('Log in') }}</x-button>
 ```
 
 And these are the list of the components available by default in Jetstream. And they are powered by Blade components, by the way.
@@ -2766,9 +2758,7 @@ Probably final thing I want to mention – I'm not sure if you know that – so 
 
 ```blade
 @if (session('message'))
-    <div class="alert alert-info">
-        {{ session('message') }}
-    </div>
+    <div class="alert alert-info">{{ session('message') }}</div>
 @endif
 ```
 

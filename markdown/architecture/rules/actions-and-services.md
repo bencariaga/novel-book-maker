@@ -170,11 +170,11 @@ Actions seem to me more like repository patterns: so, there's an interface, ther
 
 In Jetstream's case, those actions are more like repositories to me, but they are just called actions. This is the best proof that in Laravel you have freedom to call things however you want, and "action" is basically just a fancy word for any PHP class that could be executed from anywhere. It's similar to a job, but you don't need to dispatch that as a job; it's similar to a service, but a service is usually a class of methods, and an action is just one action. It's kind of like an invokable controller with one action, but it's not a controller—though it can be used as a controller if you use the `laravel-actions` package.
 
-If you are still listening, and if you still understand what I'm saying, then I give you a thumbs up, because that's how complex it is to structure the code in Laravel! Maybe "complex" is the wrong word—that's how *flexible* it is to structure something in Laravel. That was my main goal of shooting this video about actions: to show you that actions—it's not about actions, it's about the flexibility of Laravel code.
+If you are still listening, and if you still understand what I'm saying, then I give you a thumbs up, because that's how complex it is to structure the code in Laravel! Maybe "complex" is the wrong word—that's how _flexible_ it is to structure something in Laravel. That was my main goal of shooting this video about actions: to show you that actions—it's not about actions, it's about the flexibility of Laravel code.
 
 Let's discuss in the comments: do you use actions? Have you tried, or if you haven't, would you use that? Generally, what do you think about that idea?
 
-If you want more discussions from me and discussions with you about Laravel design patterns and how to structure things in Laravel, subscribe to the channel! Support the channel financially by checking out one of the three products that you can see on the screen. One of the products is my Laravel courses at `laraveldaily.teachable.com`. One of the courses is *How to Structure Laravel Projects*, where I discuss a lot of those things in detail, so you may check that out.
+If you want more discussions from me and discussions with you about Laravel design patterns and how to structure things in Laravel, subscribe to the channel! Support the channel financially by checking out one of the three products that you can see on the screen. One of the products is my Laravel courses at `laraveldaily.teachable.com`. One of the courses is _How to Structure Laravel Projects_, where I discuss a lot of those things in detail, so you may check that out.
 
 See you guys in other videos!
 
@@ -521,7 +521,7 @@ And this is a good example where you can see different repositories of the same 
 
 So these are my three code reviews, you may call them, or just examples of services, but along the way we touch repositories as well, and at the end even more about repositories. So I hope you understand the difference. In short, service is any PHP class which you put in `app/Services`, you initialize that in the controller and call it. If you want a more complex structure, you could use repositories or any other patterns, but generally services is probably the most simple thing to offload from your controller to somewhere else to perform some operations and make the controllers shorter.
 
-If you want more reviews on this channel about some topic, shoot in the comments below your ideas, and I will take a look. Subscribe to the channel because there are new videos daily now! Support the channel financially by checking out one of the three products which you can see on the screen. One of the products is actually my courses, and one of the courses is *How to Structure Laravel Projects*. It's an old course, but it's like 95% still relevant, and I talk about services and repositories there as well. So you may check that out.
+If you want more reviews on this channel about some topic, shoot in the comments below your ideas, and I will take a look. Subscribe to the channel because there are new videos daily now! Support the channel financially by checking out one of the three products which you can see on the screen. One of the products is actually my courses, and one of the courses is _How to Structure Laravel Projects_. It's an old course, but it's like 95% still relevant, and I talk about services and repositories there as well. So you may check that out.
 
 See you guys in other videos!
 

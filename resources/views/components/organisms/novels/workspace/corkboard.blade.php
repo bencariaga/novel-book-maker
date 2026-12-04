@@ -49,14 +49,9 @@
             @endif
 
             @if ($filterChapterId || $filterStatus !== 'all' || $filterStorylineId || $outlineSearch !== '')
-                <button
-                    type="button"
-                    wire:click="resetCorkboardFilters"
-                    class="rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
-                    title="Reset all filters and search"
-                    aria-label="Reset all filters and search"
-                >
-                    <i class="fa-solid fa-xmark mr-1 text-[11px]" aria-hidden="true"></i>Reset
+                <button type="button" wire:click="resetCorkboardFilters" class="rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Reset all filters and search" aria-label="Reset all filters and search">
+                    <i class="fa-solid fa-xmark mr-1 text-[11px]" aria-hidden="true"></i>
+                    Reset
                 </button>
             @endif
 
@@ -135,32 +130,15 @@
                                 </div>
 
                                 <div class="flex items-center gap-1">
-                                    <button
-                                        type="button"
-                                        wire:click="openQuickEditCard({{ $scene->id }})"
-                                        aria-label="Edit index card for scene {{ $scene->title }}"
-                                        class="px-1.5 py-0.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-slate-300"
-                                    >
+                                    <button type="button" wire:click="openQuickEditCard({{ $scene->id }})" aria-label="Edit index card for scene {{ $scene->title }}" class="px-1.5 py-0.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-slate-300">
                                         <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
                                         Edit
                                     </button>
-                                    <button
-                                        type="button"
-                                        wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');"
-                                        aria-label="Write scene {{ $scene->title }} in editor"
-                                        class="px-1.5 py-0.5 text-xs font-bold text-teal-700 hover:text-teal-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-teal-400"
-                                    >
+                                    <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');" aria-label="Write scene {{ $scene->title }} in editor" class="px-1.5 py-0.5 text-xs font-bold text-teal-700 hover:text-teal-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-teal-400">
                                         <i class="fa-solid fa-feather-pointed mr-1" aria-hidden="true"></i>
                                         Write
                                     </button>
-                                    <button
-                                        type="button"
-                                        wire:click="deleteSelectedScene({{ $scene->id }})"
-                                        wire:confirm="Are you sure you want to delete this scene card?"
-                                        class="px-1.5 py-0.5 text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 dark:text-rose-400"
-                                        title="Delete scene card"
-                                        aria-label="Delete scene card {{ $scene->title }}"
-                                    >
+                                    <button type="button" wire:click="deleteSelectedScene({{ $scene->id }})" wire:confirm="Are you sure you want to delete this scene card?" class="px-1.5 py-0.5 text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 dark:text-rose-400" title="Delete scene card" aria-label="Delete scene card {{ $scene->title }}">
                                         <i class="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>
                                         Delete
                                     </button>

@@ -142,7 +142,7 @@ And in the code, this is what, again, our QuickAdminPanel generates by default. 
 <div class="form-group">
     <label for="ingredients">{{ trans('cruds.recipe.fields.ingredient') }}</label>
     <select class="form-control select2" name="ingredients[]" id="ingredients" multiple>
-        @foreach($ingredients as $id => $ingredient)
+        @foreach ($ingredients as $id => $ingredient)
             <option value="{{ $id }}">{{ $ingredient }}</option>
         @endforeach
     </select>
@@ -252,14 +252,14 @@ Now the `create.blade.php` form will change from just a select to a checkbox for
 ```blade
 <table class="table table-bordered">
     <tbody>
-        @foreach($ingredients as $ingredient)
+        @foreach ($ingredients as $ingredient)
             <tr>
                 <td>
-                    <input type="checkbox" name="ingredients[{{ $ingredient->id }}]" class="ingredient-enable" data-id="{{ $ingredient->id }}">
+                    <input type="checkbox" name="ingredients[{{ $ingredient->id }}]" class="ingredient-enable" data-id="{{ $ingredient->id }}" />
                     {{ $ingredient->name }}
                 </td>
                 <td>
-                    <input type="text" name="amounts[{{ $ingredient->id }}]" class="ingredient-amount form-control" data-id="{{ $ingredient->id }}" disabled>
+                    <input type="text" name="amounts[{{ $ingredient->id }}]" class="ingredient-amount form-control" data-id="{{ $ingredient->id }}" disabled />
                 </td>
             </tr>
         @endforeach
@@ -272,21 +272,21 @@ Visually, it looks like this: so again, we add a recipe "soup", for example, and
 Next step is to make them clickable, so whenever you click, the amount should be undisabled. And in the `create.blade.php`, we will add a section at the bottom for scripts: so `@section('scripts')`. It's a jQuery code (you can do it with whatever other JS framework or without a framework; it's a pretty simple effect). So whenever the `.ingredient-enable` class checkbox is clicked, we get the `data-id` and we enable or disable the text box and set the value:
 
 ```blade
-@section('scripts')
-<script>
-    $(document).ready(function () {
-        $('.ingredient-enable').change(function () {
-            let id = $(this).data('id');
-            let amountInput = $('.ingredient-amount[data-id="' + id + '"]');
+@section ('scripts')
+    <script>
+        $(document).ready(function () {
+            $('.ingredient-enable').change(function () {
+                let id = $(this).data('id');
+                let amountInput = $('.ingredient-amount[data-id="' + id + '"]');
 
-            if ($(this).is(':checked')) {
-                amountInput.prop('disabled', false);
-            } else {
-                amountInput.prop('disabled', true).val('');
-            }
+                if ($(this).is(':checked')) {
+                    amountInput.prop('disabled', false);
+                } else {
+                    amountInput.prop('disabled', true).val('');
+                }
+            });
         });
-    });
-</script>
+    </script>
 @endsection
 ```
 
@@ -911,7 +911,7 @@ In the Blade... so, on the Blade list, you just do pretty much the same thing as
 @foreach ($posts as $post)
     <h2>{{ $post->title }}</h2>
     @foreach ($post->photos as $photo)
-        <img src="{{ $photo->filename }}" alt="Photo">
+        <img src="{{ $photo->filename }}" alt="Photo" />
     @endforeach
 @endforeach
 ```

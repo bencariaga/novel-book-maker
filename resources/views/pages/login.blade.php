@@ -33,12 +33,8 @@
 
         <div class="text-center">
             <p class="page-kicker login-page-kicker">Welcome back</p>
-            <h2 class="login-title font-display mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                Continue your story
-            </h2>
-            <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-300">
-                Your workspace for planning worlds, tracking characters, and finishing the next draft.
-            </p>
+            <h2 class="login-title font-display mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Continue your story</h2>
+            <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-300">Your workspace for planning worlds, tracking characters, and finishing the next draft.</p>
         </div>
 
         <div class="login-pill-grid mt-5 grid grid-cols-3 gap-2">
@@ -58,9 +54,7 @@
 
         <div class="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
             Don't have an account yet?
-            <a href="{{ route('register') }}" class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">
-                Create an account
-            </a>
+            <a href="{{ route('register') }}" class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Create an account</a>
         </div>
     </div>
 </x-templates.auth-layout>

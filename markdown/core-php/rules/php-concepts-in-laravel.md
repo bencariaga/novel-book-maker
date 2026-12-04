@@ -36,17 +36,10 @@ Next piece of the puzzle is going to be Pint or `pint`, and this is basically, u
 ```json
 {
     "scripts": {
-        "test": [
-            "@pest",
-            "@phpstan"
-        ],
-        "fix": [
-            "pint",
-            "rector"
-        ]
+        "test": ["@pest", "@phpstan"],
+        "fix": ["pint", "rector"]
     }
 }
-
 ```
 
 And so I have this command here, uh, that is a test command. And the test command is going to test for typos, it's using, uh, `pestphp` also created by Nuno. He's great at these tooling things. Um, it's testing all units, it's linting it, it's testing the types and then it's refactoring using, using PHP Rector and then so mostly then the next step that I do is so test is basically checking all those things and then the next thing is fixing it. So, `composer run fix` which allows you to test the types, refactor and then fix it using `lint-fix` and `pint`. And really, those are the two commands that I, I've, I've kind of set up. Um, of course, we can lint it as well. But there, there's a couple of other things that I've kind of set up just to have easier commands for most of my applications, but those two commands are going to be the two that I kind of look at. Testing everything. And this is going to not fix things, it's going to not change thing. It's going to tell you, tell me when something is, is out of place or different. And then I'm going to have the fix. And usually most of the time I actually just run fix and then go from there. Uh, but this works great to be able to say this is exactly the way I want my Laravel applications to work.
@@ -68,10 +61,9 @@ $save = function () {
 ?>
 
 <div>
-    <input type="text" wire:model="name">
+    <input type="text" wire:model="name" />
     <button wire:click="save">Save</button>
 </div>
-
 ```
 
 But then the neat part is if I wanted to change something down here and save it, you could see here that it formatted that, right? Uh, let me mix things up here. I'm going to press `Cmd` + `S` to save. And bam, it saves it. Of course, it takes a little bit because it is running, uh, Prettier behind the scene. So what's happening is it is running, I can even open up our settings command. So what's happening right here is it is running the Prettier path. So anytime we are saving PHP files, um, and it's going to throw a little error if we're saving PHP files that don't have the Blade, but it's a small thing. Uh, so anytime we're running PHP files, we're going to format them using the `npx prettier` command. And so that way we know that if this is a Blade file that I want to format this with Prettier even if I'm using Livewire or Volt, for example.

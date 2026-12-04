@@ -239,7 +239,7 @@ class ImageController extends Controller
 
         // New Laravel native image manipulation chain
         $thumbnailPath = 'photos/thumbnails/' . basename($path);
-        
+
         $request->file('photo')
             ->image()
             ->resize(300, 300)

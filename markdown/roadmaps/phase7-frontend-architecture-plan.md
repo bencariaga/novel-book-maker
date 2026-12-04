@@ -96,7 +96,7 @@ All 13 application routes are **Keep** at audit baseline; no route removal or au
 
 | Route                       | Method / URI                                      | Destination and middleware / authorization                                         | Purpose and reachable entry point                                       |
 | --------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| *(unnamed)*                 | GET `/`                                           | Inline closure; web middleware                                                     | Guest landing/login entry; redirects signed-in users to dashboard.      |
+| _(unnamed)_                 | GET `/`                                           | Inline closure; web middleware                                                     | Guest landing/login entry; redirects signed-in users to dashboard.      |
 | `login`                     | GET `/login`                                      | `AuthController::showLogin`; `guest`                                               | Login screen; root/guest entry.                                         |
 | `login.store`               | POST `/login`                                     | `AuthController::login`; `guest`                                                   | Validates credentials, establishes session; login form.                 |
 | `logout`                    | POST `/logout`                                    | `AuthController::logout`; `auth`                                                   | Invalidates authenticated session; sidebar/mobile logout forms.         |
@@ -458,13 +458,13 @@ Following the roadmap recommendation, file reading, parsing preparation, and res
 A comprehensive investigation into `Workspace::saveEditor()`, `Workspace::autoSaveEditor()`, and `ManuscriptEditorPersistenceAction` was conducted to evaluate whether extracting validation and error orchestration was architecturally justified:
 
 1. **Investigation findings:**
-   - `Workspace.php` retains client-facing UI coordination: Livewire revision tracking (`$editorRevision`), authorization (`update`), save status transitions (`saving`, `saved`, `error`), notification messages (`saveNotification`), browser events (`content-saved`, `toast`), and Livewire validation error bag mapping.
-   - `ManuscriptEditorPersistenceAction.php` already encapsulates multi-step database persistence, row-level locking (`lockForUpdate()`), transaction boundaries (`DB::transaction()`), relationship verification (`resolvePovCharacter`, `resolveSetting`, `resolveTimelineEvent`, `resolveStorylines`), and deleted-record checks.
-   - Moving `$this->validate()` or the catch/error-reporting blocks into `ManuscriptEditorPersistenceAction` would artificially blend Livewire component error-bag manipulation with backend persistence, creating unnatural dependency injection and bidirectional coupling.
+    - `Workspace.php` retains client-facing UI coordination: Livewire revision tracking (`$editorRevision`), authorization (`update`), save status transitions (`saving`, `saved`, `error`), notification messages (`saveNotification`), browser events (`content-saved`, `toast`), and Livewire validation error bag mapping.
+    - `ManuscriptEditorPersistenceAction.php` already encapsulates multi-step database persistence, row-level locking (`lockForUpdate()`), transaction boundaries (`DB::transaction()`), relationship verification (`resolvePovCharacter`, `resolveSetting`, `resolveTimelineEvent`, `resolveStorylines`), and deleted-record checks.
+    - Moving `$this->validate()` or the catch/error-reporting blocks into `ManuscriptEditorPersistenceAction` would artificially blend Livewire component error-bag manipulation with backend persistence, creating unnatural dependency injection and bidirectional coupling.
 2. **Architectural decision (Outcome B — Preservation):**
-   - The boundary between `Workspace.php` (Livewire UI state, validation bag, notifications) and `ManuscriptEditorPersistenceAction.php` (relational resolution, transactional locks, and persistence mutations) is already cleanly aligned with project principles (`actions-and-services.md`, `livewire.md`).
-   - The current structure is deliberately preserved. No artificial extraction or delegation layers were introduced.
-   - Code formatting in `ManuscriptEditorPersistenceAction.php` was verified and aligned with Laravel Pint.
+    - The boundary between `Workspace.php` (Livewire UI state, validation bag, notifications) and `ManuscriptEditorPersistenceAction.php` (relational resolution, transactional locks, and persistence mutations) is already cleanly aligned with project principles (`actions-and-services.md`, `livewire.md`).
+    - The current structure is deliberately preserved. No artificial extraction or delegation layers were introduced.
+    - Code formatting in `ManuscriptEditorPersistenceAction.php` was verified and aligned with Laravel Pint.
 
 | Metric                                        | Measurement |
 | --------------------------------------------- | ----------: |
@@ -485,13 +485,13 @@ A comprehensive investigation into `Workspace::saveEditor()`, `Workspace::autoSa
 A comprehensive trace of scene and chapter navigation state synchronization was completed across the Editor Structure sidebar (`editor-structure.blade.php`), Manuscript Outline (`outline.blade.php`), Corkboard (`corkboard.blade.php`), and `Workspace.php`:
 
 1. **Findings:**
-   - Single source of truth: Selected chapter (`$selectedChapterId`) and scene (`$selectedSceneId`) reside on `Workspace.php` and are passed as props to `editor-structure`, `editor-canvas`, and `corkboard`. All navigation actions (`selectChapter`, `selectScene`) flow through `Workspace.php` and auto-save pending edits before transition.
-   - Deletion state synchronization: Deleting a scene (`deleteSelectedScene()`) cleanly transitions selection to the next scene in the chapter, falls back to chapter-level selection (`populateChapterState`), or falls back to `initializeDefaultSelection()`.
-   - Empty manuscript boundary: When the last remaining chapter was deleted, `initializeDefaultSelection()` previously performed an early return if no chapters remained, leaving stale editor properties (`$selectedChapterId`, `$selectedSceneId`, `$editorTitle`, etc.) in memory.
+    - Single source of truth: Selected chapter (`$selectedChapterId`) and scene (`$selectedSceneId`) reside on `Workspace.php` and are passed as props to `editor-structure`, `editor-canvas`, and `corkboard`. All navigation actions (`selectChapter`, `selectScene`) flow through `Workspace.php` and auto-save pending edits before transition.
+    - Deletion state synchronization: Deleting a scene (`deleteSelectedScene()`) cleanly transitions selection to the next scene in the chapter, falls back to chapter-level selection (`populateChapterState`), or falls back to `initializeDefaultSelection()`.
+    - Empty manuscript boundary: When the last remaining chapter was deleted, `initializeDefaultSelection()` previously performed an early return if no chapters remained, leaving stale editor properties (`$selectedChapterId`, `$selectedSceneId`, `$editorTitle`, etc.) in memory.
 2. **Architectural decision & implementation (Outcome A & C):**
-   - Added `clearEditorState()` to `Workspace.php` to cleanly reset selection IDs, editor form fields, and status indicators when no chapters remain, invoked from the `else` branch of `initializeDefaultSelection()`.
-   - Retained component ownership for selection state and transitions, avoiding artificial navigation managers or extra state classes.
-   - Added regression assertion in `NovelWorkspaceTest` verifying that deleting a novel's sole chapter resets selection and editor fields to empty defaults.
+    - Added `clearEditorState()` to `Workspace.php` to cleanly reset selection IDs, editor form fields, and status indicators when no chapters remain, invoked from the `else` branch of `initializeDefaultSelection()`.
+    - Retained component ownership for selection state and transitions, avoiding artificial navigation managers or extra state classes.
+    - Added regression assertion in `NovelWorkspaceTest` verifying that deleting a novel's sole chapter resets selection and editor fields to empty defaults.
 
 | Metric                             |                                                                 Measurement |
 | ---------------------------------- | --------------------------------------------------------------------------: |
@@ -512,16 +512,16 @@ A comprehensive trace of scene and chapter navigation state synchronization was 
 A comprehensive trace of filter state management (`$filterChapterId`, `$filterStatus`, `$filterStorylineId`, `$outlineSearch`) across the Corkboard (`corkboard.blade.php`), Manuscript Outline (`outline.blade.php`), and `Workspace.php` was conducted:
 
 1. **Findings:**
-   - Single source of truth: Filter properties reside directly on `Workspace.php` and feed `ChapterSceneQuery::chaptersForWorkspace()`.
-   - Stale filter reference on deletion: Deleting a chapter (`deleteSelectedChapter()`) or storyline (`deleteStoryline()`) while filtered to that specific record previously left `$filterChapterId` or `$filterStorylineId` pointing to an extinct ID, rendering empty corkboard results.
-   - Filter reset ergonomics: Corkboard and Outline views had no one-click reset action when active filters were present; users had to manually clear text and reset all dropdowns.
+    - Single source of truth: Filter properties reside directly on `Workspace.php` and feed `ChapterSceneQuery::chaptersForWorkspace()`.
+    - Stale filter reference on deletion: Deleting a chapter (`deleteSelectedChapter()`) or storyline (`deleteStoryline()`) while filtered to that specific record previously left `$filterChapterId` or `$filterStorylineId` pointing to an extinct ID, rendering empty corkboard results.
+    - Filter reset ergonomics: Corkboard and Outline views had no one-click reset action when active filters were present; users had to manually clear text and reset all dropdowns.
 2. **Architectural decision & implementation (Outcome A & C):**
-   - Added automatic stale ID cleanup to `deleteSelectedChapter()` and `deleteStoryline()` in `Workspace.php`.
-   - Added `resetCorkboardFilters()` and `resetOutlineSearch()` methods to `Workspace.php` for direct, cohesive state resetting.
-   - Provided one-click "Reset" / "Clear" buttons in `corkboard.blade.php` and `outline.blade.php` displayed dynamically when search or filter values are active.
-   - Passed explicit filter props (`filterChapterId`, `filterStatus`, `filterStorylineId`, `outlineSearch`) from `workspace.blade.php` into `corkboard` and `outline` organisms with safe default values.
-   - Avoided artificial filter DTOs or external manager classes; kept filter state cohesive to the Livewire component.
-   - Added 3 new regression tests in `NovelWorkspaceTest` covering filter reset actions and deletion stale-ID cleanup.
+    - Added automatic stale ID cleanup to `deleteSelectedChapter()` and `deleteStoryline()` in `Workspace.php`.
+    - Added `resetCorkboardFilters()` and `resetOutlineSearch()` methods to `Workspace.php` for direct, cohesive state resetting.
+    - Provided one-click "Reset" / "Clear" buttons in `corkboard.blade.php` and `outline.blade.php` displayed dynamically when search or filter values are active.
+    - Passed explicit filter props (`filterChapterId`, `filterStatus`, `filterStorylineId`, `outlineSearch`) from `workspace.blade.php` into `corkboard` and `outline` organisms with safe default values.
+    - Avoided artificial filter DTOs or external manager classes; kept filter state cohesive to the Livewire component.
+    - Added 3 new regression tests in `NovelWorkspaceTest` covering filter reset actions and deletion stale-ID cleanup.
 
 | Metric                             |                                                                                                                                                                                  Measurement |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
@@ -543,15 +543,15 @@ A comprehensive trace of filter state management (`$filterChapterId`, `$filterSt
 A comprehensive, evidence-driven architectural audit of `Workspace.php`, `WorkspaceViewDataBuilder.php`, and associated workspace Query classes (`ChapterSceneQuery`, `CharacterWorkspaceQuery`, `StorylineMatrixQuery`, `TimelineQuery`, `WorldbuildingQuery`) was performed:
 
 1. **Findings:**
-   - **Active-Tab Gating is Already Mature:** The workspace query classes and `WorkspaceViewDataBuilder` already conditionally gate almost all domain queries (e.g., characters, storylines, worldbuilding, timelines, event scene options) by `$activeTab` or specific modal flags, avoiding unnecessary dataset fetching for dormant workspace tabs.
-   - **Metrics & Manuscript Word Counts:** `wordCountChapters` query in `WorkspaceViewDataBuilder::manuscriptData()` is lightweight (`id`, `content`, scenes `id`, `chapter_id`, `content`, `word_count`) and provides both the authoritative global project progress metrics and the `$selectedChapter` for editor previews.
-   - **Leaked Query Coordination in `WorkspaceViewDataBuilder`:** An uncoordinated database query `Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()` was directly embedded in `WorkspaceViewDataBuilder::timelineData()`. In contrast, `CharacterWorkspaceQuery` and `WorldbuildingQuery` encapsulate their corresponding franchise-level options (`franchiseCharacters` and `franchiseSettings`).
+    - **Active-Tab Gating is Already Mature:** The workspace query classes and `WorkspaceViewDataBuilder` already conditionally gate almost all domain queries (e.g., characters, storylines, worldbuilding, timelines, event scene options) by `$activeTab` or specific modal flags, avoiding unnecessary dataset fetching for dormant workspace tabs.
+    - **Metrics & Manuscript Word Counts:** `wordCountChapters` query in `WorkspaceViewDataBuilder::manuscriptData()` is lightweight (`id`, `content`, scenes `id`, `chapter_id`, `content`, `word_count`) and provides both the authoritative global project progress metrics and the `$selectedChapter` for editor previews.
+    - **Leaked Query Coordination in `WorkspaceViewDataBuilder`:** An uncoordinated database query `Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()` was directly embedded in `WorkspaceViewDataBuilder::timelineData()`. In contrast, `CharacterWorkspaceQuery` and `WorldbuildingQuery` encapsulate their corresponding franchise-level options (`franchiseCharacters` and `franchiseSettings`).
 2. **Architectural Decision & Improvement:**
-   - Relocated the `franchiseEvents` query coordination into `TimelineQuery::forWorkspace(..., bool $showAttachEventModal = false)`.
-   - `TimelineQuery` now cleanly returns `franchiseEvents` alongside `timelines`, `selectedTimeline`, and `timelineEvents`, matching the architectural pattern established across the other workspace query collaborators.
-   - Removed the inline Eloquent model query and `use App\Models\Event;` dependency from `WorkspaceViewDataBuilder`.
-   - Updated existing tests in `NovelWorkspaceTest` to assert that `franchiseEvents` is returned empty outside active tabs and correctly loaded when active.
-   - Kept Livewire component reactivity and view contracts 100% intact.
+    - Relocated the `franchiseEvents` query coordination into `TimelineQuery::forWorkspace(..., bool $showAttachEventModal = false)`.
+    - `TimelineQuery` now cleanly returns `franchiseEvents` alongside `timelines`, `selectedTimeline`, and `timelineEvents`, matching the architectural pattern established across the other workspace query collaborators.
+    - Removed the inline Eloquent model query and `use App\Models\Event;` dependency from `WorkspaceViewDataBuilder`.
+    - Updated existing tests in `NovelWorkspaceTest` to assert that `franchiseEvents` is returned empty outside active tabs and correctly loaded when active.
+    - Kept Livewire component reactivity and view contracts 100% intact.
 
 | Metric                               |                     Before |                      After |
 | ------------------------------------ | -------------------------: | -------------------------: |
@@ -574,21 +574,21 @@ A comprehensive, evidence-driven architectural audit of `Workspace.php`, `Worksp
 A comprehensive investigation of reported Intelephense diagnostics (P1014, P1133) and PHP6613 type-inference complexity was completed:
 
 1. **Findings & Analysis:**
-   - **P1014 (Undefined `$id` in `NovelWorkspaceTest` lines 60, 940, 2600):**
-     - In all three locations, `$this->user->id` and `$this->otherUser->id` were referenced on `protected User $user` and `protected User $otherUser`.
-     - `User.php` already contains explicit class-level PHPDoc `@property int $id`.
-     - Static analysis (PHPStan Level 5) recognizes `$this->user->id` and `$this->otherUser->id` with zero errors. The warning in Intelephense stems from IDE indexing of the generic `Factory<User>` or Laravel authenticatable dynamic property resolution. Runtime models use Eloquent magic getters where `$user->id` is valid.
-   - **P1133 (Undefined Type `Application` in `NovelWorkspaceTest:38`):**
-     - `NovelWorkspaceTest.php` contained a class-level docblock `* @property Application $app` with `use Illuminate\Foundation\Application;`.
-     - `Illuminate\Foundation\Testing\TestCase` (base test case) already provides `$app` via `CreatesApplication`, making this docblock redundant and prone to IDE type-resolution warnings.
-     - Removed the redundant docblock and unused `use Illuminate\Foundation\Application;` import.
-   - **P1133 (`Illuminate\Support\Collection` in `WorkspaceViewDataBuilder.php` and `TimelineQuery.php`):**
-     - `WorkspaceViewDataBuilder.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Chapter>` in PHPDocs.
-     - `TimelineQuery.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Timeline>` in PHPDocs.
-     - Both classes pass PHPStan Level 5 with zero errors. The reported P1133 in an external IDE indicates temporary IDE workspace index staleness rather than any source-code defect.
-   - **PHP6613 (`test_workspace_loads_worldbuilding_datasets_only_when_needed()`):**
-     - The test method contained deep inline queries, nested query-listening closures, and repeated container calls (`app(WorldbuildingQuery::class)`).
-     - Extracted local `$worldbuildingTables` array and typed `$worldbuildingQuery` variable to break nested inference cascades and improve type clarity without altering test coverage or assertions.
+    - **P1014 (Undefined `$id` in `NovelWorkspaceTest` lines 60, 940, 2600):**
+        - In all three locations, `$this->user->id` and `$this->otherUser->id` were referenced on `protected User $user` and `protected User $otherUser`.
+        - `User.php` already contains explicit class-level PHPDoc `@property int $id`.
+        - Static analysis (PHPStan Level 5) recognizes `$this->user->id` and `$this->otherUser->id` with zero errors. The warning in Intelephense stems from IDE indexing of the generic `Factory<User>` or Laravel authenticatable dynamic property resolution. Runtime models use Eloquent magic getters where `$user->id` is valid.
+    - **P1133 (Undefined Type `Application` in `NovelWorkspaceTest:38`):**
+        - `NovelWorkspaceTest.php` contained a class-level docblock `* @property Application $app` with `use Illuminate\Foundation\Application;`.
+        - `Illuminate\Foundation\Testing\TestCase` (base test case) already provides `$app` via `CreatesApplication`, making this docblock redundant and prone to IDE type-resolution warnings.
+        - Removed the redundant docblock and unused `use Illuminate\Foundation\Application;` import.
+    - **P1133 (`Illuminate\Support\Collection` in `WorkspaceViewDataBuilder.php` and `TimelineQuery.php`):**
+        - `WorkspaceViewDataBuilder.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Chapter>` in PHPDocs.
+        - `TimelineQuery.php` already imports `use Illuminate\Support\Collection;` and uses standard short syntax `Collection<int, Timeline>` in PHPDocs.
+        - Both classes pass PHPStan Level 5 with zero errors. The reported P1133 in an external IDE indicates temporary IDE workspace index staleness rather than any source-code defect.
+    - **PHP6613 (`test_workspace_loads_worldbuilding_datasets_only_when_needed()`):**
+        - The test method contained deep inline queries, nested query-listening closures, and repeated container calls (`app(WorldbuildingQuery::class)`).
+        - Extracted local `$worldbuildingTables` array and typed `$worldbuildingQuery` variable to break nested inference cascades and improve type clarity without altering test coverage or assertions.
 
 2. **Metrics & Verification:**
 
@@ -612,28 +612,28 @@ A comprehensive investigation of reported Intelephense diagnostics (P1014, P1133
 An audit of filter state management in the Character Workspace (`character-workspace.blade.php`) and Timeline Chronology (`timeline-chronology.blade.php`) was completed:
 
 1. **Findings & Analysis:**
-   - **Character Workspace Filter State:**
-     - Properties: `$characterSignificanceFilter` (default `'all'`) and `$characterSearch` (default `''`).
-     - When either filter was modified, users had to manually clear the text field and reset the significance dropdown to restore the full character roster.
-   - **Timeline Chronology Filter State:**
-     - Properties: `$timelineScope` (default `'novel'`), `$timelineImportanceFilter` (default `'all'`), and `$timelineSearch` (default `''`).
-     - When any timeline filter differed from default, users had to individually toggle pills and reset select dropdowns.
-   - **Isolation & Component Ownership:**
-     - Filter state resides authoritatively on `Workspace.php` and is passed down as props to child organisms. Resetting character filters must not affect timeline filters and vice versa.
+    - **Character Workspace Filter State:**
+        - Properties: `$characterSignificanceFilter` (default `'all'`) and `$characterSearch` (default `''`).
+        - When either filter was modified, users had to manually clear the text field and reset the significance dropdown to restore the full character roster.
+    - **Timeline Chronology Filter State:**
+        - Properties: `$timelineScope` (default `'novel'`), `$timelineImportanceFilter` (default `'all'`), and `$timelineSearch` (default `''`).
+        - When any timeline filter differed from default, users had to individually toggle pills and reset select dropdowns.
+    - **Isolation & Component Ownership:**
+        - Filter state resides authoritatively on `Workspace.php` and is passed down as props to child organisms. Resetting character filters must not affect timeline filters and vice versa.
 2. **Implementation:**
-   - In `Workspace.php`:
-     - Added `resetCharacterFilters()`: resets `$characterSignificanceFilter = 'all'` and `$characterSearch = ''`.
-     - Added `resetTimelineFilters()`: resets `$timelineScope = 'novel'`, `$timelineImportanceFilter = 'all'`, and `$timelineSearch = ''`.
-   - In `character-workspace.blade.php`:
-     - Added `@props` defaults for `characterSignificanceFilter` and `characterSearch`.
-     - Added a conditional "Reset" button calling `wire:click="resetCharacterFilters"`, visible only when significance differs from `'all'` or search is non-empty.
-   - In `timeline-chronology.blade.php`:
-     - Added `@props` defaults for `timelineImportanceFilter` and `timelineSearch`.
-     - Added a conditional "Reset" button calling `wire:click="resetTimelineFilters"`, visible when scope differs from `'novel'`, importance differs from `'all'`, or search is non-empty.
-   - In `workspace.blade.php`:
-     - Passed filter state explicitly to both organisms.
-   - In `NovelWorkspaceTest.php`:
-     - Added `test_workspace_character_and_timeline_filter_state_management` and `test_character_and_timeline_filter_resets_are_isolated`.
+    - In `Workspace.php`:
+        - Added `resetCharacterFilters()`: resets `$characterSignificanceFilter = 'all'` and `$characterSearch = ''`.
+        - Added `resetTimelineFilters()`: resets `$timelineScope = 'novel'`, `$timelineImportanceFilter = 'all'`, and `$timelineSearch = ''`.
+    - In `character-workspace.blade.php`:
+        - Added `@props` defaults for `characterSignificanceFilter` and `characterSearch`.
+        - Added a conditional "Reset" button calling `wire:click="resetCharacterFilters"`, visible only when significance differs from `'all'` or search is non-empty.
+    - In `timeline-chronology.blade.php`:
+        - Added `@props` defaults for `timelineImportanceFilter` and `timelineSearch`.
+        - Added a conditional "Reset" button calling `wire:click="resetTimelineFilters"`, visible when scope differs from `'novel'`, importance differs from `'all'`, or search is non-empty.
+    - In `workspace.blade.php`:
+        - Passed filter state explicitly to both organisms.
+    - In `NovelWorkspaceTest.php`:
+        - Added `test_workspace_character_and_timeline_filter_state_management` and `test_character_and_timeline_filter_resets_are_isolated`.
 
 3. **Metrics & Verification:**
 
@@ -656,23 +656,23 @@ An audit of filter state management in the Character Workspace (`character-works
 An audit of search and filtering in the Worldbuilding Workspace (`worldbuilding-workspace.blade.php`) was completed:
 
 1. **Findings & Analysis:**
-   - **Property Scope & Semantics:**
-     - `$worldCategory` (default: `'settings'`) controls workspace tab navigation across 9 encyclopedia models (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`). Category navigation is distinct from search.
-     - `$worldSearch` (default: `''`) filters encyclopedia entry titles across all categories in `WorldbuildingQuery::forWorkspace()`.
-     - Prior to this task, users who entered search text had to manually erase the input character-by-character to restore full category listings.
-   - **Isolation & Component Ownership:**
-     - Clearing `$worldSearch` must retain the currently active `$worldCategory` and not alter filters in Corkboard, Outline, Character, or Timeline views.
+    - **Property Scope & Semantics:**
+        - `$worldCategory` (default: `'settings'`) controls workspace tab navigation across 9 encyclopedia models (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`). Category navigation is distinct from search.
+        - `$worldSearch` (default: `''`) filters encyclopedia entry titles across all categories in `WorldbuildingQuery::forWorkspace()`.
+        - Prior to this task, users who entered search text had to manually erase the input character-by-character to restore full category listings.
+    - **Isolation & Component Ownership:**
+        - Clearing `$worldSearch` must retain the currently active `$worldCategory` and not alter filters in Corkboard, Outline, Character, or Timeline views.
 2. **Implementation:**
-   - In `Workspace.php`:
-     - Added `resetWorldSearch(): void` that sets `$this->worldSearch = ''`.
-   - In `worldbuilding-workspace.blade.php`:
-     - Added `@props` default `'worldSearch' => ''`.
-     - Wrapped the search input in an aligned flex container and added a conditional "Clear" button (`wire:click="resetWorldSearch"`), visible only when `$worldSearch !== ''`.
-   - In `workspace.blade.php`:
-     - Passed `:world-search="$worldSearch"` down to `<x-organisms.workspace.worldbuilding-workspace>`.
-   - In `NovelWorkspaceTest.php`:
-     - Added `test_workspace_worldbuilding_search_and_clear`: verifies search filtering, clear button visibility, and category preservation on search reset.
-     - Added `test_worldbuilding_search_reset_is_isolated`: verifies that resetting worldbuilding search does not impact character, timeline, or outline search states.
+    - In `Workspace.php`:
+        - Added `resetWorldSearch(): void` that sets `$this->worldSearch = ''`.
+    - In `worldbuilding-workspace.blade.php`:
+        - Added `@props` default `'worldSearch' => ''`.
+        - Wrapped the search input in an aligned flex container and added a conditional "Clear" button (`wire:click="resetWorldSearch"`), visible only when `$worldSearch !== ''`.
+    - In `workspace.blade.php`:
+        - Passed `:world-search="$worldSearch"` down to `<x-organisms.workspace.worldbuilding-workspace>`.
+    - In `NovelWorkspaceTest.php`:
+        - Added `test_workspace_worldbuilding_search_and_clear`: verifies search filtering, clear button visibility, and category preservation on search reset.
+        - Added `test_worldbuilding_search_reset_is_isolated`: verifies that resetting worldbuilding search does not impact character, timeline, or outline search states.
 
 3. **Metrics & Verification:**
 
@@ -1213,11 +1213,11 @@ Browser-level visual and accessibility verification was not performed.
 - Audited the remaining `Workspace::render()` responsibilities: chapter/scene options, character data, worldbuilding data, storyline/matrix data, timeline data, event scene chapters, franchise events, word totals, editor counts, and premise-stage word counts.
 - Chapter, character, worldbuilding, storyline/matrix, and timeline responsibilities are already delegated to focused query classes.
 - No additional extraction is justified in this increment:
-  - Premise-stage word counts depend directly on public Livewire premise fields and the existing `calculateWordCount()` method.
-  - Header totals combine already-loaded chapter/scene collections with the same word-count helper and component target-word state.
-  - Editor character counts are derived directly from public editor state and need no separate read query.
-  - Timeline and event-scene lookups are small conditional franchise/novel scoped reads.
-  - Import/export data is primarily public Livewire preview/state and preview/action state rather than independent database read assembly.
+    - Premise-stage word counts depend directly on public Livewire premise fields and the existing `calculateWordCount()` method.
+    - Header totals combine already-loaded chapter/scene collections with the same word-count helper and component target-word state.
+    - Editor character counts are derived directly from public editor state and need no separate read query.
+    - Timeline and event-scene lookups are small conditional franchise/novel scoped reads.
+    - Import/export data is primarily public Livewire preview/state and preview/action state rather than independent database read assembly.
 - Moving these blocks would duplicate public-state or helper ownership, introduce closure-based metrics dependencies, or reduce a small conditional lookup without enough cohesion.
 - No application source, test file, Blade file, or existing query class was changed.
 - Focused premise regressions: 3 passed / 27 assertions.
@@ -1606,259 +1606,259 @@ Browser-level visual and accessibility verification was not performed.
 
 - Audited empty-state patterns and mutation toast feedback across all workspace organisms (`character-workspace`, `worldbuilding-workspace`, `timeline-chronology`, `outline`, `corkboard`, `storylines`, `editor-canvas`, `premise-development`).
 - Identified key discrepancies between zero-record collections vs. zero-match filter/search states:
-  - `character-workspace.blade.php`: Character roster now distinguishes between no characters created yet (prompting `Create first character`) and filtered/searched states (prompting `Reset character filters`).
-  - `worldbuilding-workspace.blade.php`: Location settings list now distinguishes between no locations recorded yet (prompting `Create first setting`) and active search filters (prompting `Clear search`).
-  - `timeline-chronology.blade.php`: Event chronology now differentiates between empty timelines (prompting `Add First Event`) and active importance/search filters (prompting `Reset Filters`).
-  - `outline.blade.php`: Chapter empty table state now distinguishes between empty outlines and filtered search results; inside chapters, scenes loop now cleanly displays informative empty rows for filtered scene searches.
+    - `character-workspace.blade.php`: Character roster now distinguishes between no characters created yet (prompting `Create first character`) and filtered/searched states (prompting `Reset character filters`).
+    - `worldbuilding-workspace.blade.php`: Location settings list now distinguishes between no locations recorded yet (prompting `Create first setting`) and active search filters (prompting `Clear search`).
+    - `timeline-chronology.blade.php`: Event chronology now differentiates between empty timelines (prompting `Add First Event`) and active importance/search filters (prompting `Reset Filters`).
+    - `outline.blade.php`: Chapter empty table state now distinguishes between empty outlines and filtered search results; inside chapters, scenes loop now cleanly displays informative empty rows for filtered scene searches.
 - Standardized mutation feedback in `Workspace.php`:
-  - `deleteSelectedChapter()` now sets `$this->saveNotification = 'Chapter deleted.'` and dispatches `toast` ('Chapter deleted successfully.').
-  - `deleteStoryline()` now sets `$this->saveNotification = 'Storyline deleted.'` and dispatches `toast` ('Storyline deleted successfully.').
-  - `deleteTimeline()` now dispatches `toast` ('Timeline deleted successfully.').
+    - `deleteSelectedChapter()` now sets `$this->saveNotification = 'Chapter deleted.'` and dispatches `toast` ('Chapter deleted successfully.').
+    - `deleteStoryline()` now sets `$this->saveNotification = 'Storyline deleted.'` and dispatches `toast` ('Storyline deleted successfully.').
+    - `deleteTimeline()` now dispatches `toast` ('Timeline deleted successfully.').
 - Added targeted feature tests in `NovelWorkspaceTest.php` covering:
-  - Character roster empty state distinction (filtered vs empty collection).
-  - Timeline chronology empty state distinction (filtered vs empty collection).
-  - Worldbuilding settings empty state distinction (filtered vs empty collection).
-  - Outline empty state distinction (filtered vs empty collection).
-  - Chapter, storyline, and timeline deletion toast dispatches and notification state.
+    - Character roster empty state distinction (filtered vs empty collection).
+    - Timeline chronology empty state distinction (filtered vs empty collection).
+    - Worldbuilding settings empty state distinction (filtered vs empty collection).
+    - Outline empty state distinction (filtered vs empty collection).
+    - Chapter, storyline, and timeline deletion toast dispatches and notification state.
 - Automated verification completed:
-  - `php -l`: Syntax check clean across modified files.
-  - `vendor\bin\pint`: Formatted and compliant.
-  - `vendor\bin\phpstan`: 0 errors.
-  - `php artisan view:cache`: Cached without errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 75 passed / 680 assertions.
-  - `php artisan test`: 124 passed / 887 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Syntax check clean across modified files.
+    - `vendor\bin\pint`: Formatted and compliant.
+    - `vendor\bin\phpstan`: 0 errors.
+    - `php artisan view:cache`: Cached without errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 75 passed / 680 assertions.
+    - `php artisan test`: 124 passed / 887 assertions.
+    - `git diff --check`: Clean.
 
 ### Novel Workspace Remaining Empty-State and Mutation Feedback Consistency Audit
 
 - Recovered and finalized work on remaining organisms:
-  - `resources/views/components/organisms/workspace/world-encyclopedia-grid.blade.php`: Enhanced the shared grid for non-setting worldbuilding lore categories (cultures, species, languages, religions, organizations, items, technologies, magic systems). Differentiates between true empty state (prompting `Add First Record` via `$set('showNewWorldEntityModal', true)`) vs. active search query filter (prompting `Clear search` via `wire:click="resetWorldSearch"`).
-  - `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php`: Explicitly wired `:world-search="$worldSearch"` prop to `world-encyclopedia-grid`.
-  - `app/Livewire/Pages/Novels/Workspace.php`:
-    - Added toast dispatch and `$saveNotification` synchronization to `createStoryline` ('Storyline created.') and `updateStoryline` ('Storyline updated.').
-    - Standardized feedback on `deleteSetting` ('Setting deleted.') and `detachSetting` ('Setting detached.').
+    - `resources/views/components/organisms/workspace/world-encyclopedia-grid.blade.php`: Enhanced the shared grid for non-setting worldbuilding lore categories (cultures, species, languages, religions, organizations, items, technologies, magic systems). Differentiates between true empty state (prompting `Add First Record` via `$set('showNewWorldEntityModal', true)`) vs. active search query filter (prompting `Clear search` via `wire:click="resetWorldSearch"`).
+    - `resources/views/components/organisms/workspace/worldbuilding-workspace.blade.php`: Explicitly wired `:world-search="$worldSearch"` prop to `world-encyclopedia-grid`.
+    - `app/Livewire/Pages/Novels/Workspace.php`:
+        - Added toast dispatch and `$saveNotification` synchronization to `createStoryline` ('Storyline created.') and `updateStoryline` ('Storyline updated.').
+        - Standardized feedback on `deleteSetting` ('Setting deleted.') and `detachSetting` ('Setting detached.').
 - Extended regression coverage in `tests/Feature/NovelWorkspaceTest.php`:
-  - Verified `world-encyclopedia-grid` empty state distinction between empty collection and active search filtering.
-  - Verified `createStoryline` and `updateStoryline` toast and notification dispatches, along with validation failure preventing toast emission.
-  - Verified `deleteSetting` and `detachSetting` toast and notification dispatches.
+    - Verified `world-encyclopedia-grid` empty state distinction between empty collection and active search filtering.
+    - Verified `createStoryline` and `updateStoryline` toast and notification dispatches, along with validation failure preventing toast emission.
+    - Verified `deleteSetting` and `detachSetting` toast and notification dispatches.
 - Sequential verification checks completed:
-  - PHP syntax (`php -l`): 0 errors on modified files.
-  - Pint (`vendor\bin\pint.bat`): Passed.
-  - PHPStan (`vendor\bin\phpstan.bat` Level 5): 0 errors.
-  - Blade caching (`php artisan view:cache`): Successfully compiled and cached.
-  - Workspace tests (`php artisan test --filter=NovelWorkspaceTest`): 78 passed (701 assertions).
-  - Full suite (`php artisan test`): 127 passed (908 assertions).
-  - Git integrity (`git diff --check`): Clean.
+    - PHP syntax (`php -l`): 0 errors on modified files.
+    - Pint (`vendor\bin\pint.bat`): Passed.
+    - PHPStan (`vendor\bin\phpstan.bat` Level 5): 0 errors.
+    - Blade caching (`php artisan view:cache`): Successfully compiled and cached.
+    - Workspace tests (`php artisan test --filter=NovelWorkspaceTest`): 78 passed (701 assertions).
+    - Full suite (`php artisan test`): 127 passed (908 assertions).
+    - Git integrity (`git diff --check`): Clean.
 - Remaining technical debt:
-  - Character and setting modals could share a unified modal dialog component across non-workspace pages in future phase migrations.
+    - Character and setting modals could share a unified modal dialog component across non-workspace pages in future phase migrations.
 - Recommended next task:
-  - Phase 7 Workspace Tab Deep-Linking & Browser History URL synchronization audit.
+    - Phase 7 Workspace Tab Deep-Linking & Browser History URL synchronization audit.
 
 ### Novel Workspace URL Query Synchronization & Deep-Link Navigation
 
 - Investigated navigation properties and installed Livewire version (`livewire/livewire` v4.4.9.0 with native `#[Url]` attribute support).
 - Implemented declarative, robust URL query synchronization in `app/Livewire/Pages/Novels/Workspace.php`:
-  - Active workspace section synchronized via `#[Url(as: 'tab', history: true, keep: true)] public string $activeTab = 'editor';`.
-  - Worldbuilding category synchronized via `#[Url(as: 'category', history: true)] public string $worldCategory = 'settings';`.
-  - Defined centralized `VALID_CATEGORIES` constant (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`).
-  - Added safe hydration fallback in `mount()`: invalid or unrecognized `tab` query parameters safely fall back to `'editor'`; invalid `category` query parameters safely fall back to `'settings'`.
-  - Audited `setWorldCategory()` to validate incoming category arguments against `VALID_CATEGORIES`.
-  - Evaluated scene deep-linking: scene selection is dependent on chapter hierarchy, author novel ownership checks, autosave persistence cycles, and editor revision sequencing (`$editorRevision`). Because deep-linking arbitrary scene IDs from URLs risks out-of-order hydration prior to `initializeDefaultSelection()` or bypassing editor state consistency without full scene authorization and revision resolution, scene URL synchronization was deliberately deferred to protect manuscript integrity.
+    - Active workspace section synchronized via `#[Url(as: 'tab', history: true, keep: true)] public string $activeTab = 'editor';`.
+    - Worldbuilding category synchronized via `#[Url(as: 'category', history: true)] public string $worldCategory = 'settings';`.
+    - Defined centralized `VALID_CATEGORIES` constant (`settings`, `cultures`, `species`, `languages`, `religions`, `organizations`, `items`, `technologies`, `magic_systems`).
+    - Added safe hydration fallback in `mount()`: invalid or unrecognized `tab` query parameters safely fall back to `'editor'`; invalid `category` query parameters safely fall back to `'settings'`.
+    - Audited `setWorldCategory()` to validate incoming category arguments against `VALID_CATEGORIES`.
+    - Evaluated scene deep-linking: scene selection is dependent on chapter hierarchy, author novel ownership checks, autosave persistence cycles, and editor revision sequencing (`$editorRevision`). Because deep-linking arbitrary scene IDs from URLs risks out-of-order hydration prior to `initializeDefaultSelection()` or bypassing editor state consistency without full scene authorization and revision resolution, scene URL synchronization was deliberately deferred to protect manuscript integrity.
 - Extended regression test suite in `tests/Feature/NovelWorkspaceTest.php`:
-  - `test_workspace_url_synchronization_restores_valid_tab_and_category()`: verifies valid query parameters (`?tab=characters`, `?tab=world&category=cultures`) restore corresponding workspace views.
-  - `test_workspace_url_synchronization_falls_back_on_invalid_parameters()`: verifies invalid parameters (`?tab=invalid-tab&category=invalid-category`) safely fall back to `'editor'` and `'settings'`.
-  - `test_workspace_url_query_updates_when_tab_or_category_changes()`: verifies programmatic tab and category transitions update active state.
+    - `test_workspace_url_synchronization_restores_valid_tab_and_category()`: verifies valid query parameters (`?tab=characters`, `?tab=world&category=cultures`) restore corresponding workspace views.
+    - `test_workspace_url_synchronization_falls_back_on_invalid_parameters()`: verifies invalid parameters (`?tab=invalid-tab&category=invalid-category`) safely fall back to `'editor'` and `'settings'`.
+    - `test_workspace_url_query_updates_when_tab_or_category_changes()`: verifies programmatic tab and category transitions update active state.
 - Verification results:
-  - `php -l`: Clean across modified PHP files.
-  - `vendor\bin\pint`: Passed.
-  - `vendor\bin\phpstan`: 0 errors.
-  - `php artisan view:cache`: Cached successfully.
-  - `php artisan test --filter=NovelWorkspaceTest`: 81 passed / 713 assertions.
-  - `php artisan test`: 130 passed / 920 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Clean across modified PHP files.
+    - `vendor\bin\pint`: Passed.
+    - `vendor\bin\phpstan`: 0 errors.
+    - `php artisan view:cache`: Cached successfully.
+    - `php artisan test --filter=NovelWorkspaceTest`: 81 passed / 713 assertions.
+    - `php artisan test`: 130 passed / 920 assertions.
+    - `git diff --check`: Clean.
 
 ### Manuscript Editor Autosave Reliability & Draft Status Indicator Audit
 
 - **Autosave Architecture & Debounce Lifecycle:**
-  - Evaluated input-to-persistence flow: typing triggers `wire:model.live.debounce.800ms="editorContent"` on the writing surface textarea and `wire:model.live.debounce.500ms="editorTitle"` on the title input.
-  - `updated()` lifecycle hook in `Workspace.php` detects `str_starts_with($property, 'editor')` and immediately transitions `$saveStatus = 'unsaved'` and `$saveNotification = 'Unsaved changes'`.
-  - Client-side Alpine history manager maintains undo/redo stacks (`record($event.target.value)`) up to 50 depth without interfering with Livewire's debounce window.
-  - Persistence is guarded by `$editorRevision` checks in `autoSaveEditor(?int $revision = null)` and `saveEditor(bool $quiet = false, ?int $revision = null)`. When a stale revision token is passed, the save attempt is rejected without corrupting newer state.
-  - Scene and chapter switching via `selectScene()` and `selectChapter()` flushes pending content before transitioning, ensuring no cross-scene content overwrite.
+    - Evaluated input-to-persistence flow: typing triggers `wire:model.live.debounce.800ms="editorContent"` on the writing surface textarea and `wire:model.live.debounce.500ms="editorTitle"` on the title input.
+    - `updated()` lifecycle hook in `Workspace.php` detects `str_starts_with($property, 'editor')` and immediately transitions `$saveStatus = 'unsaved'` and `$saveNotification = 'Unsaved changes'`.
+    - Client-side Alpine history manager maintains undo/redo stacks (`record($event.target.value)`) up to 50 depth without interfering with Livewire's debounce window.
+    - Persistence is guarded by `$editorRevision` checks in `autoSaveEditor(?int $revision = null)` and `saveEditor(bool $quiet = false, ?int $revision = null)`. When a stale revision token is passed, the save attempt is rejected without corrupting newer state.
+    - Scene and chapter switching via `selectScene()` and `selectChapter()` flushes pending content before transitioning, ensuring no cross-scene content overwrite.
 - **UI & Draft Status Indicators:**
-  - Main workspace header organism provides accessible `role="status"` live region displaying dynamic states: `saving` ("Saving..."), `error` ("Save Error"), `unsaved` ("Unsaved changes"), and `saved` ("All changes saved" / timestamped save).
-  - Identified gap in distraction-free mode: entering focus mode hides the main workspace header, leaving authors without a draft status indicator while writing.
-  - Added `:save-status="$saveStatus"` and `:save-notification="$saveNotification"` props to `editor-canvas.blade.php` and integrated a matching live status pill in the distraction-free header bar.
+    - Main workspace header organism provides accessible `role="status"` live region displaying dynamic states: `saving` ("Saving..."), `error` ("Save Error"), `unsaved` ("Unsaved changes"), and `saved` ("All changes saved" / timestamped save).
+    - Identified gap in distraction-free mode: entering focus mode hides the main workspace header, leaving authors without a draft status indicator while writing.
+    - Added `:save-status="$saveStatus"` and `:save-notification="$saveNotification"` props to `editor-canvas.blade.php` and integrated a matching live status pill in the distraction-free header bar.
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - `test_editor_autosave_lifecycle_updates_save_status_and_persists_quietly()`: asserts dirty status transition (`unsaved`) and verifies quiet autosave updates database and word count without triggering full toast alerts.
-  - `test_editor_stale_revision_rejected_during_autosave()`: asserts that an out-of-order save request with a stale `$editorRevision` is rejected and does not overwrite current content.
-  - `test_editor_distraction_free_mode_renders_live_save_status_indicator()`: asserts that entering distraction-free mode renders the live status indicator and reacts to content edits.
+    - `test_editor_autosave_lifecycle_updates_save_status_and_persists_quietly()`: asserts dirty status transition (`unsaved`) and verifies quiet autosave updates database and word count without triggering full toast alerts.
+    - `test_editor_stale_revision_rejected_during_autosave()`: asserts that an out-of-order save request with a stale `$editorRevision` is rejected and does not overwrite current content.
+    - `test_editor_distraction_free_mode_renders_live_save_status_indicator()`: asserts that entering distraction-free mode renders the live status indicator and reacts to content edits.
 - **Sequential Verification Results:**
-  - `php -l`: Clean across modified PHP and test files.
-  - `vendor\bin\pint`: Passed.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached without errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 84 passed / 726 assertions.
-  - `php artisan test`: 133 passed / 933 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Clean across modified PHP and test files.
+    - `vendor\bin\pint`: Passed.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached without errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 84 passed / 726 assertions.
+    - `php artisan test`: 133 passed / 933 assertions.
+    - `git diff --check`: Clean.
 
 ### Unsaved Manuscript Changes Browser Navigation & Unload Warning Protection
 
 - **Navigation Protection Gap:**
-  - Authors composing narrative drafts in the manuscript editor faced risk of accidental tab closure, browser reload, or external navigation during the 800ms debounce interval or while a persistence request was pending/failed.
-  - Server-side `$saveStatus` is updated upon Livewire request receipt, but local client-side typing occurs before the network debounce timer fires.
+    - Authors composing narrative drafts in the manuscript editor faced risk of accidental tab closure, browser reload, or external navigation during the 800ms debounce interval or while a persistence request was pending/failed.
+    - Server-side `$saveStatus` is updated upon Livewire request receipt, but local client-side typing occurs before the network debounce timer fires.
 - **Client-Side Alpine Protection Implementation (`editor-canvas.blade.php`):**
-  - Integrated `isLocallyDirty: false` into the writing surface Alpine component.
-  - Added `markDirty()` called immediately on `@input="record($event.target.value)"` (content) and `@input="markDirty()"` (title).
-  - Registered `window.addEventListener('beforeunload', this.beforeUnloadHandler)` on `init()`, and detached it on `destroy()`.
-  - Handler checks:
+    - Integrated `isLocallyDirty: false` into the writing surface Alpine component.
+    - Added `markDirty()` called immediately on `@input="record($event.target.value)"` (content) and `@input="markDirty()"` (title).
+    - Registered `window.addEventListener('beforeunload', this.beforeUnloadHandler)` on `init()`, and detached it on `destroy()`.
+    - Handler checks:
 
-    ```javascript
-    if (this.isLocallyDirty || $wire.saveStatus === 'unsaved' || $wire.saveStatus === 'saving' || $wire.saveStatus === 'error') {
-        e.preventDefault();
-        e.returnValue = '';
-    }
-    ```
+        ```javascript
+        if (this.isLocallyDirty || $wire.saveStatus === 'unsaved' || $wire.saveStatus === 'saving' || $wire.saveStatus === 'error') {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+        ```
 
-  - Automatically resets `isLocallyDirty = false` via Alpine `$watch('$wire.saveStatus')` when status returns to `'saved'`.
-  - Preserves standard Livewire internal navigation (`selectScene`, `selectChapter`, `setTab`), which flushes pending state quietly through `saveEditor()`.
+    - Automatically resets `isLocallyDirty = false` via Alpine `$watch('$wire.saveStatus')` when status returns to `'saved'`.
+    - Preserves standard Livewire internal navigation (`selectScene`, `selectChapter`, `setTab`), which flushes pending state quietly through `saveEditor()`.
 - **Browser Compatibility:**
-  - Follows modern HTML standard (`e.preventDefault()` and `e.returnValue = ''`). Browsers control dialogue text natively without custom strings.
+    - Follows modern HTML standard (`e.preventDefault()` and `e.returnValue = ''`). Browsers control dialogue text natively without custom strings.
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - `test_editor_canvas_contains_beforeunload_navigation_protection_script()`: asserts script elements, `beforeunload` listener, `isLocallyDirty` tracker, and status conditions are rendered in the canvas.
-  - `test_editor_title_and_content_changes_transition_to_unsaved_state()`: asserts that modifying title or content transitions `$saveStatus` to `'unsaved'`, successful save resets to `'saved'`, and validation failure holds `'error'` status.
+    - `test_editor_canvas_contains_beforeunload_navigation_protection_script()`: asserts script elements, `beforeunload` listener, `isLocallyDirty` tracker, and status conditions are rendered in the canvas.
+    - `test_editor_title_and_content_changes_transition_to_unsaved_state()`: asserts that modifying title or content transitions `$saveStatus` to `'unsaved'`, successful save resets to `'saved'`, and validation failure holds `'error'` status.
 - **Sequential Verification Results:**
-  - `php -l`: Clean across modified PHP and test files.
-  - `vendor\bin\pint`: Passed.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached without errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 86 passed / 740 assertions.
-  - `php artisan test`: 135 passed / 947 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Clean across modified PHP and test files.
+    - `vendor\bin\pint`: Passed.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached without errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 86 passed / 740 assertions.
+    - `php artisan test`: 135 passed / 947 assertions.
+    - `git diff --check`: Clean.
 
 ### Novel Workspace Accessibility & Modal Dialog Focus Management Audit
 
 - **Audit Findings:**
-  - Audited all 13 workspace modal dialogs across manuscript, storyline, character, worldbuilding, and timeline domains:
-    - Manuscript: `showQuickEditCardModal`, `showNewChapterModal`, `showEditChapterModal` (`manuscript-modals.blade.php`).
-    - Storylines: `showNewStorylineModal`, `showEditStorylineModal` (`storyline-modals.blade.php`).
-    - Characters: `showNewCharacterModal`, `showAttachCharacterModal` (`character-modals.blade.php`).
-    - Worldbuilding: `showNewSettingModal`, `showAttachSettingModal`, `showNewWorldEntityModal` (`world-modals.blade.php`).
-    - Timeline: `showNewTimelineModal`, `showEditTimelineModal`, `showNewEventModal`, `showAttachEventModal` (`timeline-modals.blade.php`).
-  - Identified concrete accessibility and focus management deficiencies:
-    - Missing semantic `role="dialog"` and `aria-modal="true"` markup on backdrop/modal containers.
-    - Missing `aria-labelledby` attributes associating modals with their heading titles.
-    - No keyboard Escape listener (`@keydown.escape.window`) to dismiss modals using the keyboard.
-    - No focus containment (`x-trap.inert.noscroll`) allowing background interaction while modal was open.
-    - Inconsistent initial autofocus on the primary input fields when dialog opened.
-    - Missing explicit accessible dismiss buttons with `aria-label="Close ... modal"` in modal headers (only footer Cancel buttons existed in several dialogs).
-    - Form inputs lacked explicit `<label for="...">` and `<input id="...">` / `<select id="...">` associations.
+    - Audited all 13 workspace modal dialogs across manuscript, storyline, character, worldbuilding, and timeline domains:
+        - Manuscript: `showQuickEditCardModal`, `showNewChapterModal`, `showEditChapterModal` (`manuscript-modals.blade.php`).
+        - Storylines: `showNewStorylineModal`, `showEditStorylineModal` (`storyline-modals.blade.php`).
+        - Characters: `showNewCharacterModal`, `showAttachCharacterModal` (`character-modals.blade.php`).
+        - Worldbuilding: `showNewSettingModal`, `showAttachSettingModal`, `showNewWorldEntityModal` (`world-modals.blade.php`).
+        - Timeline: `showNewTimelineModal`, `showEditTimelineModal`, `showNewEventModal`, `showAttachEventModal` (`timeline-modals.blade.php`).
+    - Identified concrete accessibility and focus management deficiencies:
+        - Missing semantic `role="dialog"` and `aria-modal="true"` markup on backdrop/modal containers.
+        - Missing `aria-labelledby` attributes associating modals with their heading titles.
+        - No keyboard Escape listener (`@keydown.escape.window`) to dismiss modals using the keyboard.
+        - No focus containment (`x-trap.inert.noscroll`) allowing background interaction while modal was open.
+        - Inconsistent initial autofocus on the primary input fields when dialog opened.
+        - Missing explicit accessible dismiss buttons with `aria-label="Close ... modal"` in modal headers (only footer Cancel buttons existed in several dialogs).
+        - Form inputs lacked explicit `<label for="...">` and `<input id="...">` / `<select id="...">` associations.
 - **Accessible Implementation Standardized:**
-  - Standardized all 13 workspace modal dialogs with:
-    - Distinct semantic dialog identifiers (`id="<name>-dialog"`).
-    - `role="dialog"`, `aria-modal="true"`, and `aria-labelledby="<name>-title"`.
-    - Native Alpine focus trapping via `x-trap.inert.noscroll="true"` on the dialog wrapper.
-    - Global escape key dismissal: `@keydown.escape.window="$wire.set('<modalProperty>', false)"`.
-    - Accessible header close buttons with `aria-label="Close ... modal"`, `<i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>`, and visible keyboard focus rings (`focus-visible:outline-2 focus-visible:outline-offset-2`).
-    - Explicit input ID and label `for` bindings across all dialog form controls.
-    - Primary input `autofocus` attribute placed on the first interactive element.
+    - Standardized all 13 workspace modal dialogs with:
+        - Distinct semantic dialog identifiers (`id="<name>-dialog"`).
+        - `role="dialog"`, `aria-modal="true"`, and `aria-labelledby="<name>-title"`.
+        - Native Alpine focus trapping via `x-trap.inert.noscroll="true"` on the dialog wrapper.
+        - Global escape key dismissal: `@keydown.escape.window="$wire.set('<modalProperty>', false)"`.
+        - Accessible header close buttons with `aria-label="Close ... modal"`, `<i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>`, and visible keyboard focus rings (`focus-visible:outline-2 focus-visible:outline-offset-2`).
+        - Explicit input ID and label `for` bindings across all dialog form controls.
+        - Primary input `autofocus` attribute placed on the first interactive element.
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - Added `test_workspace_modals_render_accessible_dialog_semantics_and_focus_attributes()`:
-    - Asserts that all modal templates render `role="dialog"`, `aria-modal="true"`, `x-trap.inert.noscroll="true"`, explicit title associations (`aria-labelledby`), and accessible close buttons across manuscript, storyline, character, world, and timeline modal states.
+    - Added `test_workspace_modals_render_accessible_dialog_semantics_and_focus_attributes()`:
+        - Asserts that all modal templates render `role="dialog"`, `aria-modal="true"`, `x-trap.inert.noscroll="true"`, explicit title associations (`aria-labelledby`), and accessible close buttons across manuscript, storyline, character, world, and timeline modal states.
 - **Sequential Verification Results:**
-  - `php -l`: Clean across all modified PHP and test files.
-  - `vendor\bin\pint`: Passed style check.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 87 passed / 782 assertions.
-  - `php artisan test`: 136 passed / 989 assertions.
-  - `git diff --check`: Clean without whitespace or trailing line errors.
+    - `php -l`: Clean across all modified PHP and test files.
+    - `vendor\bin\pint`: Passed style check.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 87 passed / 782 assertions.
+    - `php artisan test`: 136 passed / 989 assertions.
+    - `git diff --check`: Clean without whitespace or trailing line errors.
 
 ### Novel Workspace Interactive List & Table Keyboard Accessibility Audit
 
 - **Audit Findings & Component Classification:**
-  - Audited interactive multi-item lists, tables, matrices, and card collections across Novel Workspace organisms:
-    - **Selectable Lists / Collections:**
-      - `character-workspace.blade.php`: Character roster list was implemented as non-semantic `<div>` elements with `wire:click`. Not keyboard-activatable and missing list semantics.
-      - `character-workspace.blade.php`: Character dossier sub-tab navigation lacked semantic `role="tablist"`, `role="tab"`, and `role="tabpanel"` associations with active tab selection states.
-      - `worldbuilding-workspace.blade.php`: Settings and locations roster list used non-semantic `<div>` wrappers with `wire:click` without keyboard focusability.
-      - `character-storyline-progression-matrix.blade.php`: Character inspect buttons and POV scene intersection items lacked semantic button tags, accessible labels, and visible focus rings.
-      - `character-scene-pov-log.blade.php`: Scene editor links lacked explicit accessible labels identifying the scene name.
-      - `character-relationships.blade.php` & `character-arcs.blade.php`: Delete/remove action buttons had generic text without accessible labels naming the related character or milestone.
-      - `outline.blade.php`: Table action buttons (move up/down, edit, write, delete) and scene links lacked explicit accessible labels and visible keyboard focus rings.
-      - `corkboard.blade.php`: Action buttons on scene cards (edit, write, delete) lacked accessible labels specifying the scene context.
-      - `editor-structure.blade.php`: Scene row action buttons (move up, move down, delete) had `opacity-0` without `focus-visible:opacity-100`, making them completely invisible during keyboard navigation.
-    - **Static Informational / Native Collections:**
-      - Storylines overview (`storylines.blade.php`) and World encyclopedia grid (`world-encyclopedia-grid.blade.php`) contain native semantic `<article>` and `<button>` controls and already support natural tab navigation.
+    - Audited interactive multi-item lists, tables, matrices, and card collections across Novel Workspace organisms:
+        - **Selectable Lists / Collections:**
+            - `character-workspace.blade.php`: Character roster list was implemented as non-semantic `<div>` elements with `wire:click`. Not keyboard-activatable and missing list semantics.
+            - `character-workspace.blade.php`: Character dossier sub-tab navigation lacked semantic `role="tablist"`, `role="tab"`, and `role="tabpanel"` associations with active tab selection states.
+            - `worldbuilding-workspace.blade.php`: Settings and locations roster list used non-semantic `<div>` wrappers with `wire:click` without keyboard focusability.
+            - `character-storyline-progression-matrix.blade.php`: Character inspect buttons and POV scene intersection items lacked semantic button tags, accessible labels, and visible focus rings.
+            - `character-scene-pov-log.blade.php`: Scene editor links lacked explicit accessible labels identifying the scene name.
+            - `character-relationships.blade.php` & `character-arcs.blade.php`: Delete/remove action buttons had generic text without accessible labels naming the related character or milestone.
+            - `outline.blade.php`: Table action buttons (move up/down, edit, write, delete) and scene links lacked explicit accessible labels and visible keyboard focus rings.
+            - `corkboard.blade.php`: Action buttons on scene cards (edit, write, delete) lacked accessible labels specifying the scene context.
+            - `editor-structure.blade.php`: Scene row action buttons (move up, move down, delete) had `opacity-0` without `focus-visible:opacity-100`, making them completely invisible during keyboard navigation.
+        - **Static Informational / Native Collections:**
+            - Storylines overview (`storylines.blade.php`) and World encyclopedia grid (`world-encyclopedia-grid.blade.php`) contain native semantic `<article>` and `<button>` controls and already support natural tab navigation.
 - **Accessible Implementation Standardized:**
-  - Converted character and location rosters to semantic `<button>` elements with `role="listitem"` inside accessible `role="list"` containers, with `aria-label` specifying the selected entity and visible focus rings (`focus-visible:outline-2 focus-visible:outline-teal-600`).
-  - Added full WAI-ARIA tab pattern to character dossier sub-tabs: `role="tablist"` on container, `role="tab"` on buttons with `aria-selected`, `aria-controls`, and `id`, and matching `role="tabpanel"` wrappers with `aria-labelledby`.
-  - Upgraded progression matrix cells to use semantic `<button>` elements with `focus-visible:outline-2` and `aria-label` identifying each scene.
-  - Standardized character arc, relationship, and timeline chronology action buttons with contextual accessible labels (`aria-label`) and visible focus indicators.
-  - Ensured editor structure secondary action buttons display on keyboard focus (`focus-visible:opacity-100`) rather than only on mouse hover (`group-hover:opacity-100`).
+    - Converted character and location rosters to semantic `<button>` elements with `role="listitem"` inside accessible `role="list"` containers, with `aria-label` specifying the selected entity and visible focus rings (`focus-visible:outline-2 focus-visible:outline-teal-600`).
+    - Added full WAI-ARIA tab pattern to character dossier sub-tabs: `role="tablist"` on container, `role="tab"` on buttons with `aria-selected`, `aria-controls`, and `id`, and matching `role="tabpanel"` wrappers with `aria-labelledby`.
+    - Upgraded progression matrix cells to use semantic `<button>` elements with `focus-visible:outline-2` and `aria-label` identifying each scene.
+    - Standardized character arc, relationship, and timeline chronology action buttons with contextual accessible labels (`aria-label`) and visible focus indicators.
+    - Ensured editor structure secondary action buttons display on keyboard focus (`focus-visible:opacity-100`) rather than only on mouse hover (`group-hover:opacity-100`).
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - Added `test_workspace_interactive_lists_and_tables_render_accessible_roles_and_controls()` asserting accessible list semantics, character dossier tablist/tabpanel attributes, world settings list items, outline action labels, and corkboard scene card button labels.
+    - Added `test_workspace_interactive_lists_and_tables_render_accessible_roles_and_controls()` asserting accessible list semantics, character dossier tablist/tabpanel attributes, world settings list items, outline action labels, and corkboard scene card button labels.
 - **Verification Results:**
-  - `php -l`: Clean across modified PHP and test files.
-  - `vendor\bin\pint`: Passed style check on modified files.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 88 passed / 803 assertions.
-  - `php artisan test`: 137 passed / 1010 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Clean across modified PHP and test files.
+    - `vendor\bin\pint`: Passed style check on modified files.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 88 passed / 803 assertions.
+    - `php artisan test`: 137 passed / 1010 assertions.
+    - `git diff --check`: Clean.
 
 ### Screen Reader Announcements & Live Region Accessibility Audit
 
 - **Audit Findings:**
-  - Audited asynchronous operations across the Novel Workspace: chapter/scene creation, deletion, reordering; quick-edit updates; character creation, attachment, and detachment; arc/relationship mutations; world entity and location creation/editing/deletion; timeline creation, editing, event creation, attachment, moving, and deletion.
-  - Identified that while visual toast notifications existed, several key asynchronous workspace mutations (chapter creation, chapter rename, scene creation, chapter/scene moving, character creation, character linking, arc deletion, relationship removal, character detachment, location creation, location updating, location linking, world lore creation/deletion, timeline creation, timeline update, timeline event addition/linking/moving/deletion) failed to dispatch notifications or update live status announcements.
-  - In `toast.blade.php`, the live-region was placed on the parent wrapper with `role="status"` and `aria-live="polite"` containing an Alpine `<template x-for="...">`. Screen readers frequently fail to announce dynamic template content when entire container subtrees are re-rendered without static live region anchors. Furthermore, error messages were not routed to an assertive `role="alert"` region.
+    - Audited asynchronous operations across the Novel Workspace: chapter/scene creation, deletion, reordering; quick-edit updates; character creation, attachment, and detachment; arc/relationship mutations; world entity and location creation/editing/deletion; timeline creation, editing, event creation, attachment, moving, and deletion.
+    - Identified that while visual toast notifications existed, several key asynchronous workspace mutations (chapter creation, chapter rename, scene creation, chapter/scene moving, character creation, character linking, arc deletion, relationship removal, character detachment, location creation, location updating, location linking, world lore creation/deletion, timeline creation, timeline update, timeline event addition/linking/moving/deletion) failed to dispatch notifications or update live status announcements.
+    - In `toast.blade.php`, the live-region was placed on the parent wrapper with `role="status"` and `aria-live="polite"` containing an Alpine `<template x-for="...">`. Screen readers frequently fail to announce dynamic template content when entire container subtrees are re-rendered without static live region anchors. Furthermore, error messages were not routed to an assertive `role="alert"` region.
 - **Accessible Implementation Standardized:**
-  - **Dedicated Dual Live Regions (`toast.blade.php`):**
-    - Introduced persistent static live region anchors present in the DOM:
-      - `role="status" aria-live="polite" aria-atomic="true"` for non-disruptive informational and success announcements.
-      - `role="alert" aria-live="assertive" aria-atomic="true"` for critical errors requiring immediate assistive technology attention.
-    - Preserved visual toast cards, dismissal controls, and animations without visual interruption.
-  - **Comprehensive Mutation Announcements (`Workspace.php`):**
-    - Extended all primary mutation endpoints across manuscript, character, worldbuilding, and timeline operations to dispatch explicit, contextual toast events with human-readable titles (e.g., `"Chapter '{title}' created successfully."`, `"Scene moved up."`, `"Location '{name}' created successfully."`, `"Event '{name}' added to chronology successfully."`).
-    - Synchronized `$saveNotification` state across mutations to maintain continuous status visibility in the workspace header's `role="status"` live region.
+    - **Dedicated Dual Live Regions (`toast.blade.php`):**
+        - Introduced persistent static live region anchors present in the DOM:
+            - `role="status" aria-live="polite" aria-atomic="true"` for non-disruptive informational and success announcements.
+            - `role="alert" aria-live="assertive" aria-atomic="true"` for critical errors requiring immediate assistive technology attention.
+        - Preserved visual toast cards, dismissal controls, and animations without visual interruption.
+    - **Comprehensive Mutation Announcements (`Workspace.php`):**
+        - Extended all primary mutation endpoints across manuscript, character, worldbuilding, and timeline operations to dispatch explicit, contextual toast events with human-readable titles (e.g., `"Chapter '{title}' created successfully."`, `"Scene moved up."`, `"Location '{name}' created successfully."`, `"Event '{name}' added to chronology successfully."`).
+        - Synchronized `$saveNotification` state across mutations to maintain continuous status visibility in the workspace header's `role="status"` live region.
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - Added `test_asynchronous_mutations_expose_screen_reader_announcements_and_toasts()`:
-    - Verifies chapter creation, chapter renaming, scene creation, chapter/scene reordering, quick-edit card updates, character creation and detachment, world entity lore creation and deletion, timeline creation, and timeline event addition and deletion all dispatch appropriate toast announcements and update header status states.
+    - Added `test_asynchronous_mutations_expose_screen_reader_announcements_and_toasts()`:
+        - Verifies chapter creation, chapter renaming, scene creation, chapter/scene reordering, quick-edit card updates, character creation and detachment, world entity lore creation and deletion, timeline creation, and timeline event addition and deletion all dispatch appropriate toast announcements and update header status states.
 - **Verification Results:**
-  - `php -l`: Clean across modified PHP and test files.
-  - `vendor\bin\pint`: Passed style and import ordering checks.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 89 passed / 834 assertions.
-  - `php artisan test`: 138 passed / 1041 assertions.
-  - `git diff --check`: Clean without whitespace or merge conflict issues.
+    - `php -l`: Clean across modified PHP and test files.
+    - `vendor\bin\pint`: Passed style and import ordering checks.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 89 passed / 834 assertions.
+    - `php artisan test`: 138 passed / 1041 assertions.
+    - `git diff --check`: Clean without whitespace or merge conflict issues.
 
 ### Workspace Color Contrast & Dark Mode Consistency Audit
 
 - **Audit Findings & Relative Luminance Measurements (WCAG 2.2 Level AA Targets: >= 4.5:1 normal text, >= 3:1 large/UI):**
-  - Evaluated color tokens and CSS variables in `resources/css/app.css` across light (`--color-page: #f4efe6`, `--color-surface: rgba(255, 255, 255, 0.85)`) and dark modes (`--color-page: #0f1722`, `--color-surface: rgba(19, 29, 43, 0.85)`).
-  - Calculated exact relative luminance contrast ratios:
-    - Failing light-mode text: `text-slate-400` (`#94a3b8`) on white (`#ffffff`) produced **2.56:1** (FAIL < 4.5:1) and on parchment (`#f4efe6`) produced **2.24:1** (FAIL < 4.5:1).
-    - Upgrading to `text-slate-500` (`#64748b` on white: **4.76:1** PASS) or `text-slate-600` (`#475569` on white: **7.58:1**, on parchment: **6.62:1** PASS) satisfies WCAG Level AA.
-    - Failing dark-mode text: `dark:text-slate-500` (`#64748b`) on dark cards (`#131d2b`) produced **3.56:1** (FAIL < 4.5:1).
-    - Upgrading to `dark:text-slate-400` (`#94a3b8` on dark card: **6.61:1** PASS) or `dark:text-slate-300` (`#cbd5e1` on dark card: **11.42:1** PASS) satisfies Level AA.
-    - Failing status badge text: `bg-slate-100 text-slate-600` in light mode is **6.92:1** (PASS), but `dark:bg-slate-800 dark:text-slate-400` was **5.71:1**; upgraded pill texts to `text-slate-700` (light: **9.45:1**) and `dark:text-slate-300` (dark: **9.85:1**).
-    - Form placeholders: `placeholder:text-slate-400` upgraded to `placeholder:text-slate-500 dark:placeholder:text-slate-400` to ensure readability.
+    - Evaluated color tokens and CSS variables in `resources/css/app.css` across light (`--color-page: #f4efe6`, `--color-surface: rgba(255, 255, 255, 0.85)`) and dark modes (`--color-page: #0f1722`, `--color-surface: rgba(19, 29, 43, 0.85)`).
+    - Calculated exact relative luminance contrast ratios:
+        - Failing light-mode text: `text-slate-400` (`#94a3b8`) on white (`#ffffff`) produced **2.56:1** (FAIL < 4.5:1) and on parchment (`#f4efe6`) produced **2.24:1** (FAIL < 4.5:1).
+        - Upgrading to `text-slate-500` (`#64748b` on white: **4.76:1** PASS) or `text-slate-600` (`#475569` on white: **7.58:1**, on parchment: **6.62:1** PASS) satisfies WCAG Level AA.
+        - Failing dark-mode text: `dark:text-slate-500` (`#64748b`) on dark cards (`#131d2b`) produced **3.56:1** (FAIL < 4.5:1).
+        - Upgrading to `dark:text-slate-400` (`#94a3b8` on dark card: **6.61:1** PASS) or `dark:text-slate-300` (`#cbd5e1` on dark card: **11.42:1** PASS) satisfies Level AA.
+        - Failing status badge text: `bg-slate-100 text-slate-600` in light mode is **6.92:1** (PASS), but `dark:bg-slate-800 dark:text-slate-400` was **5.71:1**; upgraded pill texts to `text-slate-700` (light: **9.45:1**) and `dark:text-slate-300` (dark: **9.85:1**).
+        - Form placeholders: `placeholder:text-slate-400` upgraded to `placeholder:text-slate-500 dark:placeholder:text-slate-400` to ensure readability.
 - **Accessible Implementation Standardized:**
-  - `header.blade.php`: Upgraded word count metadata subheadings, genre badges, and progress counters to `text-slate-500 dark:text-slate-400`.
-  - `outline.blade.php`: Upgraded table descriptions, chapter scene counters, empty state text, and filter input placeholders to `text-slate-600 dark:text-slate-400`.
-  - `corkboard.blade.php`: Upgraded card count indicators, empty filter states, and search input placeholders to `text-slate-600 dark:text-slate-400`.
-  - `editor-canvas.blade.php`: Upgraded word count metrics, metrics footer, and chapter manuscript notes to `text-slate-500 dark:text-slate-400`.
-  - `character-workspace.blade.php`: Upgraded cast significance labels, alias subtext, character count pills, and empty filter states to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
-  - `worldbuilding-workspace.blade.php`: Upgraded novel settings headers, parent realm labels, scene count indicators, and empty state text to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
-  - `timeline-chronology.blade.php`: Upgraded historical event subtext, timeline empty state descriptions, and minor beat milestone contrast.
+    - `header.blade.php`: Upgraded word count metadata subheadings, genre badges, and progress counters to `text-slate-500 dark:text-slate-400`.
+    - `outline.blade.php`: Upgraded table descriptions, chapter scene counters, empty state text, and filter input placeholders to `text-slate-600 dark:text-slate-400`.
+    - `corkboard.blade.php`: Upgraded card count indicators, empty filter states, and search input placeholders to `text-slate-600 dark:text-slate-400`.
+    - `editor-canvas.blade.php`: Upgraded word count metrics, metrics footer, and chapter manuscript notes to `text-slate-500 dark:text-slate-400`.
+    - `character-workspace.blade.php`: Upgraded cast significance labels, alias subtext, character count pills, and empty filter states to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
+    - `worldbuilding-workspace.blade.php`: Upgraded novel settings headers, parent realm labels, scene count indicators, and empty state text to `text-slate-500 dark:text-slate-400` and `text-slate-700 dark:text-slate-300`.
+    - `timeline-chronology.blade.php`: Upgraded historical event subtext, timeline empty state descriptions, and minor beat milestone contrast.
 - **Regression Testing in `tests/Feature/NovelWorkspaceTest.php`:**
-  - Added `test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes()` verifying high-contrast color classes across headers, badge atoms, form inputs, outline views, and editor footers.
+    - Added `test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes()` verifying high-contrast color classes across headers, badge atoms, form inputs, outline views, and editor footers.
 - **Verification Results:**
-  - `php -l`: Clean across modified PHP and Blade files.
-  - `vendor\bin\pint`: Passed style checks on modified files.
-  - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
-  - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
-  - `php artisan test --filter=NovelWorkspaceTest`: 90 passed / 842 assertions.
-  - `git diff --check`: Clean.
+    - `php -l`: Clean across modified PHP and Blade files.
+    - `vendor\bin\pint`: Passed style checks on modified files.
+    - `vendor\bin\phpstan`: Level 5 passed with 0 errors.
+    - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
+    - `php artisan test --filter=NovelWorkspaceTest`: 90 passed / 842 assertions.
+    - `git diff --check`: Clean.

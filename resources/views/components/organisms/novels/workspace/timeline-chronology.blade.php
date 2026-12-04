@@ -78,14 +78,9 @@
                 </button>
 
                 @if ($timelineScope !== 'novel' || $timelineImportanceFilter !== 'all' || $timelineSearch !== '')
-                    <button
-                        type="button"
-                        wire:click="resetTimelineFilters"
-                        class="rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
-                        title="Reset timeline scope, importance, and search"
-                        aria-label="Reset timeline scope, importance, and search"
-                    >
-                        <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>Reset
+                    <button type="button" wire:click="resetTimelineFilters" class="rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Reset timeline scope, importance, and search" aria-label="Reset timeline scope, importance, and search">
+                        <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>
+                        Reset
                     </button>
                 @endif
             </div>
@@ -160,32 +155,13 @@
 
                                 {{-- Actions & Ordering --}}
                                 <div class="flex shrink-0 items-center gap-1">
-                                    <button
-                                        type="button"
-                                        wire:click="moveTimelineEvent({{ $tEvent->id }}, 'up')"
-                                        class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
-                                        title="Move Earlier"
-                                        aria-label="Move event {{ $tEvent->event->name }} earlier"
-                                    >
+                                    <button type="button" wire:click="moveTimelineEvent({{ $tEvent->id }}, 'up')" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800" title="Move Earlier" aria-label="Move event {{ $tEvent->event->name }} earlier">
                                         <i class="fa-solid fa-chevron-up text-xs" aria-hidden="true"></i>
                                     </button>
-                                    <button
-                                        type="button"
-                                        wire:click="moveTimelineEvent({{ $tEvent->id }}, 'down')"
-                                        class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800"
-                                        title="Move Later"
-                                        aria-label="Move event {{ $tEvent->event->name }} later"
-                                    >
+                                    <button type="button" wire:click="moveTimelineEvent({{ $tEvent->id }}, 'down')" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-slate-800" title="Move Later" aria-label="Move event {{ $tEvent->event->name }} later">
                                         <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
                                     </button>
-                                    <button
-                                        type="button"
-                                        wire:click="deleteTimelineEvent({{ $tEvent->id }})"
-                                        wire:confirm="Remove this event from the timeline sequence?"
-                                        class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 dark:hover:bg-rose-950/40"
-                                        title="Remove from Timeline"
-                                        aria-label="Remove event {{ $tEvent->event->name }} from timeline"
-                                    >
+                                    <button type="button" wire:click="deleteTimelineEvent({{ $tEvent->id }})" wire:confirm="Remove this event from the timeline sequence?" class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 dark:hover:bg-rose-950/40" title="Remove from Timeline" aria-label="Remove event {{ $tEvent->event->name }} from timeline">
                                         <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
                                     </button>
                                 </div>
@@ -216,18 +192,12 @@
 
                                 {{-- Linked Scene --}}
                                 @if ($tEvent->scene)
-                                    <button
-                                        type="button"
-                                        wire:click="selectScene({{ $tEvent->scene->id }}, {{ $editorRevision }})"
-                                        class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-600"
-                                        title="Open associated manuscript scene in editor"
-                                        aria-label="Open associated scene {{ $tEvent->scene->title ?: 'Scene' }} in editor"
-                                    >
+                                    <button type="button" wire:click="selectScene({{ $tEvent->scene->id }}, {{ $editorRevision }})" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-600" title="Open associated manuscript scene in editor" aria-label="Open associated scene {{ $tEvent->scene->title ?: 'Scene' }} in editor">
                                         <i class="fa-solid fa-clapperboard text-[10px]" aria-hidden="true"></i>
                                         <span>{{ $tEvent->scene->chapter->title ?? 'Chapter' }}: {{ $tEvent->scene->title ?: 'Scene' }} &rarr;</span>
                                     </button>
                                 @else
-                                    <span class="text-[11px] text-slate-500 dark:text-slate-400 italic">Historical lore event (no scene)</span>
+                                    <span class="text-[11px] text-slate-500 italic dark:text-slate-400">Historical lore event (no scene)</span>
                                 @endif
                             </div>
                         </div>

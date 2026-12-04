@@ -76,7 +76,7 @@ I will create a file in `resources/views/layouts/` subfolder and then `app.blade
 <html>
 <head>
     <!-- head content -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite (['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <header>
@@ -84,7 +84,7 @@ I will create a file in `resources/views/layouts/` subfolder and then `app.blade
     </header>
 
     <main>
-        @yield('content')
+        @yield ('content')
     </main>
 
     <footer>
@@ -97,9 +97,9 @@ I will create a file in `resources/views/layouts/` subfolder and then `app.blade
 And then in the `home.blade.php` instead of all that HTML we delete everything and we do:
 
 ```blade
-@extends('layouts.app')
+@extends ('layouts.app')
 
-@section('content')
+@section ('content')
     <!-- the unique content of the home page -->
 @endsection
 ```
@@ -109,9 +109,9 @@ You can reference Blade files with the dot notation for subfolders. Then we prov
 Let's do the same for the `about.blade.php` – instead of all of that we just cut this, delete everything:
 
 ```blade
-@extends('layouts.app')
+@extends ('layouts.app')
 
-@section('content')
+@section ('content')
     <!-- about page unique content -->
 @endsection
 ```
@@ -160,7 +160,7 @@ Then I replace `home.blade.php` with a more complex page – again extending `la
 How you reference images is with the `asset()` helper, which by default points to the `public` folder:
 
 ```blade
-<img src="{{ asset('images/placeholder.png') }}" alt="...">
+<img src="{{ asset('images/placeholder.png') }}" alt="..." />
 ```
 
 And in addition to home, we will create another page for the article – so **Save As** `article.blade.php` and I will paste it from my notes – it's extending the blog layout but the content is different and a different placeholder for the article. In the routes, for now let's hardcode it and then we will explore how parameters are passed, but for now it will be `/article` and `article` Blade view.
@@ -222,7 +222,7 @@ $categories = DB::table('categories')->get();
 You provide the table name and get the data. Then on the sidebar (which is in our `home.blade.php`) instead of those hardcoded categories we can do a `foreach` loop in Blade:
 
 ```blade
-@foreach($categories as $category)
+@foreach ($categories as $category)
     <li>{{ $category->name }}</li>
 @endforeach
 ```
@@ -304,7 +304,7 @@ This is personal preference – you can use either.
 Now if we go to our `home.blade.php`, let's replace that hardcoded list of articles with a `foreach` loop. So we do:
 
 ```blade
-@foreach($posts as $post)
+@foreach ($posts as $post)
     <article>
         <h2>{{ $post->title }}</h2>
         <p>{{ Str::limit($post->text, 50) }}</p>
@@ -582,11 +582,11 @@ class PageController extends Controller
 Blade is Laravel templating language, so HTML with some constructions on top. So, for example, `@foreach` loop looks like this with Blade. So, Blade directives start with `@`, `@if`, `@foreach`, and others. Also, you see Tailwind classes here and some variables. So, this is how you define the variable in Blade, and that variable come from the controller. So, this array, those keys become the variable in Blade. Also, to have separate pages using the same layout, this is how it looks. There are two ways to do that in Laravel. I will show you one of them. So, `@extends('layouts.app')`. This is the main HTML for the full page. And then, we have `@yield('content')`, which becomes in `home.blade.php` `@section('content')`. And then, if we open `resources/views/about.blade.php`, for example, extends layout, then another section, and then section content, which is different for every page. And that title about is another section here on top, `@yield('title')`. So, this is how you do with templates and same layouts for different pages.
 
 ```blade
-@extends('layouts.app')
+@extends ('layouts.app')
 
-@section('title', 'Home Page')
+@section ('title', 'Home Page')
 
-@section('content')
+@section ('content')
     <h1>Welcome to Our Startup</h1>
     <ul>
         @foreach ($features as $feature)

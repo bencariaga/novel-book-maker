@@ -123,14 +123,13 @@ class PostController extends Controller
 And also you secure that not only from the back end, but from the front end, so if the user is admin, only then they see the delete button:
 
 ```blade
-@if(auth()->user()->is_admin)
+@if (auth()->user()->is_admin)
     <form action="{{ route('posts.destroy', $post) }}" method="POST">
         @csrf
-        @method('DELETE')
+        @method ('DELETE')
         <button type="submit">Delete</button>
     </form>
 @endif
-
 ```
 
 Okay, it's done. But now, how do you ensure that you didn't break anything? And at this point, you need to introduce automated testing. So if you need any restructuring of the code, especially for core features like permissions or something related to money, even worse, you need to absolutely have automated testing. And in this pull request, which is public on GitHub and you can check that out, we're introducing automated testing. Here's the test, `PostControllerTest`. It's a feature test, so we test only two things: `test_non_admin_user_cannot_delete_post` and `test_admin_user_can_delete_post`. And for that to prepare the automated testing, we need to use factories to create fake post and fake user. Then we're doing this `actingAs($user)` and try to call the specific route and see what the response is, forbidden or not:

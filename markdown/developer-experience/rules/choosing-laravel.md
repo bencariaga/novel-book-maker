@@ -183,8 +183,6 @@ This follows the dependency inversion principle from SOLID design, making your c
 Here's another one. Eloquent relationships used correctly. Everyone knows `hasMany` and `belongsTo`, but barely anyone uses the powerful stuff. You need all users who made a purchase in the last 30 days and spent over $100. Most developers write a nightmare of joins and `where` clauses.
 
 > > What the hell is even that?
->
->
 
 Laravel lets you do this with `whereHas` and eager loading in one readable line.
 
@@ -496,7 +494,7 @@ Okay, 2013. I did that in 2013. I want you to know that right now, because if yo
 
 And listen, things were a lot different in 2012. I had just graduated college with a degree in accounting for some reason. This guy was still the president over here. This movie... and honestly, pretty good movie.
 
-Okay, first off, can we just agree that *Looper* was actually a pretty good show? Okay, whatever that guy's name is—Joseph Gordon-Levitt, something like that. I like him, okay? I loved him on *Third Rock from the Sun*, okay? I loved him there. Tommy, I believe was his name, and I love it now. Okay, yeah, I like it. Bruce Willis, okay actor, but Joseph Gordon-Levitt—whatever his name is—loved him.
+Okay, first off, can we just agree that _Looper_ was actually a pretty good show? Okay, whatever that guy's name is—Joseph Gordon-Levitt, something like that. I like him, okay? I loved him on _Third Rock from the Sun_, okay? I loved him there. Tommy, I believe was his name, and I love it now. Okay, yeah, I like it. Bruce Willis, okay actor, but Joseph Gordon-Levitt—whatever his name is—loved him.
 
 Our music went through this real weird "hey ho" phase where we were always shouting "hey ho" in the songs. Hey! I think it's safe to say that a lot has changed. I'm no longer an accountant, and PHP no longer sucks.
 

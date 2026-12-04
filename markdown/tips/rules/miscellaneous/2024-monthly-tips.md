@@ -77,7 +77,7 @@ Also from myself, is about Blade. So, instead of doing `@if(auth()->user())` or 
 
 ```blade
 {{-- Typical way: --}}
-@if(auth()->user())
+@if (auth()->user())
     // The user is authenticated.
 @endif
 
@@ -100,8 +100,8 @@ Even more classical ones, but many people still don't know about `@forelse` Blad
 
 ```blade
 {{-- BEFORE: --}}
-@if($users->count())
-    @foreach($users as $user)
+@if ($users->count())
+    @foreach ($users as $user)
         {{ $user->name }}
     @endforeach
 @else
@@ -109,7 +109,7 @@ Even more classical ones, but many people still don't know about `@forelse` Blad
 @endif
 
 {{-- AFTER: --}}
-@forelse($users as $user)
+@forelse ($users as $user)
     {{ $user->name }}
 @empty
     <p>No users yet.</p>
@@ -122,32 +122,21 @@ Also about Blade with five HTML attributes for conditions, the ones that you can
 
 ```blade
 {{-- @disabled --}}
-<button type="submit" @disabled($errors->isNotEmpty())>Submit</button>
+<button type="submit" @disabled ($errors->isNotEmpty())>Submit</button>
 
 {{-- @readonly --}}
-<input type="email"
-    name="email"
-    value="email@laravel.com"
-    @readonly($user->isNotAdmin()) />
+<input type="email" name="email" value="email@laravel.com" @readonly ($user->isNotAdmin()) />
 
 {{-- @required --}}
-<input type="text"
-    name="title"
-    value="title"
-    @required($user->isAdmin()) />
+<input type="text" name="title" value="title" @required ($user->isAdmin()) />
 
 {{-- @checked --}}
-<input type="checkbox"
-    name="active"
-    value="active"
-    @checked(old('active', $user->active)) />
+<input type="checkbox" name="active" value="active" @checked (old('active', $user->active)) />
 
 {{-- @selected --}}
 <select name="version">
     @foreach ($product->versions as $version)
-        <option value="{{ $version }}" @selected(old('version') == $version)>
-            {{ $version }}
-        </option>
+        <option value="{{ $version }}" @selected (old('version') == $version)>{{ $version }}</option>
     @endforeach
 </select>
 ```
@@ -1857,12 +1846,9 @@ public function create(): View
 ```blade
 {{-- Blade: --}}
 <select name="user_id">
-@foreach ($users as $id => $name)
-    <option value="{{ $id }}"
-        @selected($id === old('user_id'))>
-        {{ $name }}
-    </option>
-@endforeach
+    @foreach ($users as $id => $name)
+        <option value="{{ $id }}" @selected ($id === old('user_id'))>{{ $name }}</option>
+    @endforeach
 </select>
 ```
 

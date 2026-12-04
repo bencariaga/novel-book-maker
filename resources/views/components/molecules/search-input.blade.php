@@ -1,4 +1,4 @@
-@props([
+@props ([
     'placeholder' => 'Search novels, characters, settings, and franchises...',
     'action' => route('search.index'),
     'wireModel' => null,
@@ -14,30 +14,28 @@
 @else
     <form action="{{ $action }}" method="GET" {{ $attributes->merge(['class' => $wrapperClass]) }}>
 @endif
-    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center {{ $iconClass }} text-slate-400">
-        <i class="fa-solid fa-magnifying-glass text-xs"></i>
-    </div>
+<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center {{ $iconClass }} text-slate-400">
+    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+</div>
 
-    <input
-        type="search"
-        @if ($id) id="{{ $id }}" @endif
-        @if ($wireModel)
-            wire:model.live.debounce.250ms="{{ $wireModel }}"
-        @else
-            name="query"
-        @endif
-        value="{{ request('query', '') }}"
-        placeholder="{{ $placeholder }}"
-        class="{{ $inputClass }}"
-    />
-
-    @if ($showShortcut)
-        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
-            <kbd class="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline-block dark:border-slate-700 dark:bg-slate-800">
-                /
-            </kbd>
-        </div>
+<input
+    type="search"
+    @if ($id) id="{{ $id }}" @endif
+    @if ($wireModel)
+        wire:model.live.debounce.250ms="{{ $wireModel }}"
+    @else
+        name="query"
     @endif
+    value="{{ request('query', '') }}"
+    placeholder="{{ $placeholder }}"
+    class="{{ $inputClass }}"
+/>
+
+@if ($showShortcut)
+    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
+        <kbd class="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline-block dark:border-slate-700 dark:bg-slate-800">/</kbd>
+    </div>
+@endif
 @if ($wireModel)
     </div>
 @else

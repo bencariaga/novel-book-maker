@@ -3,42 +3,42 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (DB Models and Eloquent)](db-models-and-eloquent.md) ➡️ [Next (Migrations)](migrations.md)
 
 - [Models Relations](#models-relations)
-  - [OrderBy on Eloquent relationships](#orderby-on-eloquent-relationships)
-  - [Add where statement to Many-to-Many relation](#add-where-statement-to-many-to-many-relation)
-  - [Get the newest (or oldest) item of another relation](#get-the-newest-or-oldest-item-of-another-relation)
-  - [Conditional relationships](#conditional-relationships)
-  - [Raw DB Queries: havingRaw()](#raw-db-queries-havingraw)
-  - [Eloquent has() deeper](#eloquent-has-deeper)
-  - [Has Many. How many exactly?](#has-many-how-many-exactly)
-  - [Default model](#default-model)
-  - [Use hasMany to create Many](#use-hasmany-to-create-many)
-  - [Multi level Eager Loading](#multi-level-eager-loading)
-  - [Eager Loading with Exact Columns](#eager-loading-with-exact-columns)
-  - [Touch parent updated\_at easily](#touch-parent-updated_at-easily)
-  - [Always Check if Relationship Exists](#always-check-if-relationship-exists)
-  - [Use withCount() to Calculate Child Relationships Records](#use-withcount-to-calculate-child-relationships-records)
-  - [Extra Filter Query on Relationships](#extra-filter-query-on-relationships)
-  - [Load Relationships Always, but Dynamically](#load-relationships-always-but-dynamically)
-  - [Instead of belongsTo, use hasMany](#instead-of-belongsto-use-hasmany)
-  - [Rename Pivot Table](#rename-pivot-table)
-  - [Update Parent in One Line](#update-parent-in-one-line)
-  - [Laravel 7+ Foreign Keys](#laravel-7-foreign-keys)
-  - [Combine Two "whereHas"](#combine-two-wherehas)
-  - [Check if Relationship Method Exists](#check-if-relationship-method-exists)
-  - [Pivot Table with Extra Relations](#pivot-table-with-extra-relations)
-  - [Load Count on-the-fly](#load-count-on-the-fly)
-  - [Randomize Relationship Order](#randomize-relationship-order)
-  - [Filter hasMany relationships](#filter-hasmany-relationships)
-  - [Filter by many-to-many relationship pivot column](#filter-by-many-to-many-relationship-pivot-column)
-  - [A shorter way to write whereHas](#a-shorter-way-to-write-wherehas)
-  - [You can add conditions to your relationships](#you-can-add-conditions-to-your-relationships)
-  - [New `whereBelongsTo()` Eloquent query builder method](#new-wherebelongsto-eloquent-query-builder-method)
-  - [The `is()` method of one-to-one relationships for comparing models](#the-is-method-of-one-to-one-relationships-for-comparing-models)
-  - [`whereHas()` multiple connections](#wherehas-multiple-connections)
-  - [Update an existing pivot record](#update-an-existing-pivot-record)
-  - [Relation that will get the newest (or oldest) item](#relation-that-will-get-the-newest-or-oldest-item)
-  - [Replace your custom queries with ofMany](#replace-your-custom-queries-with-ofmany)
-  - [Avoid data leakage when using orWhere on a relationship](#avoid-data-leakage-when-using-orwhere-on-a-relationship)
+    - [OrderBy on Eloquent relationships](#orderby-on-eloquent-relationships)
+    - [Add where statement to Many-to-Many relation](#add-where-statement-to-many-to-many-relation)
+    - [Get the newest (or oldest) item of another relation](#get-the-newest-or-oldest-item-of-another-relation)
+    - [Conditional relationships](#conditional-relationships)
+    - [Raw DB Queries: havingRaw()](#raw-db-queries-havingraw)
+    - [Eloquent has() deeper](#eloquent-has-deeper)
+    - [Has Many. How many exactly?](#has-many-how-many-exactly)
+    - [Default model](#default-model)
+    - [Use hasMany to create Many](#use-hasmany-to-create-many)
+    - [Multi level Eager Loading](#multi-level-eager-loading)
+    - [Eager Loading with Exact Columns](#eager-loading-with-exact-columns)
+    - [Touch parent updated\_at easily](#touch-parent-updated_at-easily)
+    - [Always Check if Relationship Exists](#always-check-if-relationship-exists)
+    - [Use withCount() to Calculate Child Relationships Records](#use-withcount-to-calculate-child-relationships-records)
+    - [Extra Filter Query on Relationships](#extra-filter-query-on-relationships)
+    - [Load Relationships Always, but Dynamically](#load-relationships-always-but-dynamically)
+    - [Instead of belongsTo, use hasMany](#instead-of-belongsto-use-hasmany)
+    - [Rename Pivot Table](#rename-pivot-table)
+    - [Update Parent in One Line](#update-parent-in-one-line)
+    - [Laravel 7+ Foreign Keys](#laravel-7-foreign-keys)
+    - [Combine Two "whereHas"](#combine-two-wherehas)
+    - [Check if Relationship Method Exists](#check-if-relationship-method-exists)
+    - [Pivot Table with Extra Relations](#pivot-table-with-extra-relations)
+    - [Load Count on-the-fly](#load-count-on-the-fly)
+    - [Randomize Relationship Order](#randomize-relationship-order)
+    - [Filter hasMany relationships](#filter-hasmany-relationships)
+    - [Filter by many-to-many relationship pivot column](#filter-by-many-to-many-relationship-pivot-column)
+    - [A shorter way to write whereHas](#a-shorter-way-to-write-wherehas)
+    - [You can add conditions to your relationships](#you-can-add-conditions-to-your-relationships)
+    - [New `whereBelongsTo()` Eloquent query builder method](#new-wherebelongsto-eloquent-query-builder-method)
+    - [The `is()` method of one-to-one relationships for comparing models](#the-is-method-of-one-to-one-relationships-for-comparing-models)
+    - [`whereHas()` multiple connections](#wherehas-multiple-connections)
+    - [Update an existing pivot record](#update-an-existing-pivot-record)
+    - [Relation that will get the newest (or oldest) item](#relation-that-will-get-the-newest-or-oldest-item)
+    - [Replace your custom queries with ofMany](#replace-your-custom-queries-with-ofmany)
+    - [Avoid data leakage when using orWhere on a relationship](#avoid-data-leakage-when-using-orwhere-on-a-relationship)
 
 ## OrderBy on Eloquent relationships
 
@@ -226,11 +226,11 @@ And then, in your Blade file, you will access those number with `{relationship}_
 
 ```blade
 @foreach ($users as $user)
-<tr>
-    <td>{{ $user->name }}</td>
-    <td class="text-center">{{ $user->posts_count }}</td>
-    <td class="text-center">{{ $user->comments_count }}</td>
-</tr>
+    <tr>
+        <td>{{ $user->name }}</td>
+        <td class="text-center">{{ $user->posts_count }}</td>
+        <td class="text-center">{{ $user->comments_count }}</td>
+    </tr>
 @endforeach
 ```
 

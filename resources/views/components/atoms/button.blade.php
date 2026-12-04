@@ -1,4 +1,4 @@
-@props(['type' => 'button', 'variant' => 'primary', 'icon' => null, 'full' => false])
+@props (['type' => 'button', 'variant' => 'primary', 'icon' => null, 'full' => false])
 
 @php
     $baseClasses = 'inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 disabled:cursor-not-allowed';

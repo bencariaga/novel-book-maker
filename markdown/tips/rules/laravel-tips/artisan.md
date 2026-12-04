@@ -3,16 +3,16 @@
 ⬆️ [Go to main menu](README.md#laravel-tips) ⬅️ [Previous (Mail)](mail.md) ➡️ [Next (Factories)](factories.md)
 
 - [Artisan](#artisan)
-  - [Artisan command parameters](#artisan-command-parameters)
-  - [Execute a Closure after command runs without errors or has any errors](#execute-a-closure-after-command-runs-without-errors-or-has-any-errors)
-  - [Run artisan commands on specific environments](#run-artisan-commands-on-specific-environments)
-  - [Maintenance Mode](#maintenance-mode)
-  - [Artisan command help](#artisan-command-help)
-  - [Exact Laravel version](#exact-laravel-version)
-  - [Launch Artisan command from anywhere](#launch-artisan-command-from-anywhere)
-  - [Hide your custom command](#hide-your-custom-command)
-  - [Skip method](#skip-method)
-  - [Connect to database via CLI](#connect-to-database-via-cli)
+    - [Artisan command parameters](#artisan-command-parameters)
+    - [Execute a Closure after command runs without errors or has any errors](#execute-a-closure-after-command-runs-without-errors-or-has-any-errors)
+    - [Run artisan commands on specific environments](#run-artisan-commands-on-specific-environments)
+    - [Maintenance Mode](#maintenance-mode)
+    - [Artisan command help](#artisan-command-help)
+    - [Exact Laravel version](#exact-laravel-version)
+    - [Launch Artisan command from anywhere](#launch-artisan-command-from-anywhere)
+    - [Hide your custom command](#hide-your-custom-command)
+    - [Skip method](#skip-method)
+    - [Connect to database via CLI](#connect-to-database-via-cli)
 
 ## Artisan command parameters
 

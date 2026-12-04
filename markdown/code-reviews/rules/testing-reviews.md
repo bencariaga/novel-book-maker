@@ -130,7 +130,7 @@ So one of the important things while working with automated tests is actually se
 
 So that's it for that quick review. I had planned 30 minutes on that, so 15 minutes while actually setting up and reading the code, then 15 minutes to shoot this video. It will be probably edited down to a 10-minute video or something, but I hope it's still helpful. The tests are going in the right direction, just needed to be implemented for all the other files in that test suite.
 
-If you want to find out more about automated testing in Laravel or my approach to doing that, I have two courses: *Laravel Testing for Beginners* for those who haven't even started, and then for those who want more practice and more interesting and challenging scenarios like faking, mocking, and external APIs, there's *Advanced Laravel Testing*. Both video courses available as part of my membership on laraveldaily.com, so subscribe to yearly or monthly membership there.
+If you want to find out more about automated testing in Laravel or my approach to doing that, I have two courses: _Laravel Testing for Beginners_ for those who haven't even started, and then for those who want more practice and more interesting and challenging scenarios like faking, mocking, and external APIs, there's _Advanced Laravel Testing_. Both video courses available as part of my membership on laraveldaily.com, so subscribe to yearly or monthly membership there.
 
 That's it for this time, and see you guys in other videos!
 

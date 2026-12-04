@@ -13,7 +13,8 @@ And disclaimer: this is not a course about Tailwind 101. This is Tailwind for La
 So if you take a look at the code of Laravel Breeze, it has Blade components like `x-input-label`, `x-text-input`, but also has on top some Tailwind classes like `mt-2` (margin top 2), `w-full`, and others:
 
 ```html
-<input {{ $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-2 w-full']) }}>
+<input {{ $attributes- />
+merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mt-2 w-full']) }}>
 ```
 
 So how does it all work together? As an experiment, if we change that to `mt-4` from `mt-1`, you see the margin is bigger, so margin 4 instead of 1. And this is how you manipulate the classes for each input, like for example with margin here, and this is what makes Tailwind convenient to change and experiment with various small attributes like margins and fonts and colors without even going to CSS files, doing that directly in Blade.
@@ -147,7 +148,7 @@ And then the result is this: `<a>` with link, `<form>` with `DELETE`. And if we 
     <a href="{{ route('users.edit', $user) }}" class="bg-blue-500 text-white px-4 py-2 rounded">Edit</a>
     <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline">
         @csrf
-        @method('DELETE')
+        @method ('DELETE')
         <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded">Delete</button>
     </form>
 </td>
@@ -164,7 +165,7 @@ So a bit more of CSS styling, and if we copy that option, paste here, this is th
     <a href="{{ route('users.edit', $user) }}" class="inline-block bg-blue-500 hover:bg-blue-700 text-white text-xs font-bold py-1 px-3 rounded">Edit</a>
     <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline">
         @csrf
-        @method('DELETE')
+        @method ('DELETE')
         <button type="submit" class="bg-red-500 hover:bg-red-700 text-white text-xs font-bold py-1 px-3 rounded">Delete</button>
     </form>
 </td>
@@ -192,15 +193,11 @@ And then in the final version we have form `onsubmit="return confirm('Are you su
 
 ```blade
 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-    <a href="{{ route('users.edit', $user) }}" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200">
-        Edit
-    </a>
+    <a href="{{ route('users.edit', $user) }}" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200">Edit</a>
     <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
         @csrf
-        @method('DELETE')
-        <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-red-700 bg-red-100 hover:bg-red-200">
-            Delete
-        </button>
+        @method ('DELETE')
+        <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-red-700 bg-red-100 hover:bg-red-200">Delete</button>
     </form>
 </td>
 ```

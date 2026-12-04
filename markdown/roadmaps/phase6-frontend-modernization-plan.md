@@ -8,17 +8,17 @@ Modernize the existing Laravel 13, Livewire 4, Blade, Alpine, and Tailwind 4 fro
 
 Captured before Phase 6 code changes. The worktree was clean at commit `aaf3524` (`Format roadmap markdown files`).
 
-| Check | Baseline |
-| --- | --- |
-| Laravel / PHP / Livewire | Laravel 13.39.0 / PHP 8.5.9 / Livewire 4.4.8 |
-| `php artisan test` | Passed: 48 tests, 199 assertions |
-| `vendor/bin/pint --test` | Passed |
-| Composer validation | Passed |
-| `composer audit --locked` | Passed: no advisories |
-| Laravel boot and routes | Passed: 30 routes |
-| `npm run build` | Passed; existing `/images/book-shelves.png` runtime-resolution warning |
-| Prettier Blade check | Existing baseline: 35 files reported; do not reformat the codebase wholesale |
-| `git diff --check` | Passed |
+| Check                     | Baseline                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| Laravel / PHP / Livewire  | Laravel 13.39.0 / PHP 8.5.9 / Livewire 4.4.8                                 |
+| `php artisan test`        | Passed: 48 tests, 199 assertions                                             |
+| `vendor/bin/pint --test`  | Passed                                                                       |
+| Composer validation       | Passed                                                                       |
+| `composer audit --locked` | Passed: no advisories                                                        |
+| Laravel boot and routes   | Passed: 30 routes                                                            |
+| `npm run build`           | Passed; existing `/images/book-shelves.png` runtime-resolution warning       |
+| Prettier Blade check      | Existing baseline: 35 files reported; do not reformat the codebase wholesale |
+| `git diff --check`        | Passed                                                                       |
 
 ## Architecture and UX findings
 
@@ -91,9 +91,9 @@ Reviewed project guidance indexes and their applicable Laravel, Livewire, Alpine
 
 ## Results
 
-| Phase | Result |
-| --- | --- |
-| 6A | Complete — shared navigation and shell accessibility |
-| 6B | Complete — responsive, collapsible writing panels |
-| 6C | Complete — tab-scoped data and duplicate asset removal |
-| 6D | Complete — 50 tests / 229 assertions; Pint, routes, diff check, and Vite build passed |
+| Phase | Result                                                                                |
+| ----- | ------------------------------------------------------------------------------------- |
+| 6A    | Complete — shared navigation and shell accessibility                                  |
+| 6B    | Complete — responsive, collapsible writing panels                                     |
+| 6C    | Complete — tab-scoped data and duplicate asset removal                                |
+| 6D    | Complete — 50 tests / 229 assertions; Pint, routes, diff check, and Vite build passed |

@@ -86,9 +86,7 @@ And then on the Blade side, basically all you need to do in the form is just `me
 Also there are quick filters, which is an interesting Laravel function, not sure if you're aware: `request()->fullUrlWithQuery()`. It adds a filter—this parameter—to the current full URL including all the current parameters of the `GET` request.
 
 ```blade
-<a href="{{ request()->fullUrlWithQuery(['filter[featured]' => 1]) }}">
-    Featured Only
-</a>
+<a href="{{ request()->fullUrlWithQuery(['filter[featured]' => 1]) }}">Featured Only</a>
 ```
 
 Then for sorting in the table headers, we have `<th>` with a sortable header as another Blade component which is basically just a link, and then dynamically we decide what should be the next sort. So change ascending to descending, add the fields and stuff like that. So it's a dynamic logic inside of the same Blade component, and also showing the icon based on whether that column is active in sort and whether it's ascending or descending.
@@ -101,15 +99,15 @@ And at the end of the table, regular Laravel pagination, nothing really fancy he
 
 So yeah, that's the demo with the code, and now let's try to run through the initial questions and tick the checkboxes as answers:
 
-* **What package can do search functionality?** You saw that in the input search.
-* **Filtering?** Dropdown filters, also saw that. Date ranges are also available. They are not implemented here on the front end, but they are in the `AllowedFilter` with callbacks.
-* **Sorting?** You saw that sorting works with indicators. Of course, part of that job is not the Spatie package. The front end, the Blade, the icons, and the visuals are your custom work.
-* **And then also proper pagination links?** Also check out.
+- **What package can do search functionality?** You saw that in the input search.
+- **Filtering?** Dropdown filters, also saw that. Date ranges are also available. They are not implemented here on the front end, but they are in the `AllowedFilter` with callbacks.
+- **Sorting?** You saw that sorting works with indicators. Of course, part of that job is not the Spatie package. The front end, the Blade, the icons, and the visuals are your custom work.
+- **And then also proper pagination links?** Also check out.
 
 Next question:
 
-* **Standard `paginate()` method for Blade use works? Will pagination links automatically preserve filter?** Yes.
-* **Any limitations for web instead of API?** No. The package works for both cases.
+- **Standard `paginate()` method for Blade use works? Will pagination links automatically preserve filter?** Yes.
+- **Any limitations for web instead of API?** No. The package works for both cases.
 
 And the final overarching question is: **Can I use just that package or need to add raw query builder on top?**
 
@@ -148,7 +146,7 @@ class ItemController extends Controller
             })
             ->when($request->filled('categories'), function ($query) use ($request) {
                 $categories = explode(',', $request->string('categories'));
-                
+
                 $query->whereHas('categories', function ($query) use ($categories) {
                     $query->whereIn('categories.id', $categories);
                 });
@@ -271,10 +269,10 @@ Then in the Blade of that, we do `foreach` of the values with `$key` and `$value
 ```blade
 <form method="POST" action="{{ route('settings.update') }}">
     @csrf
-    @foreach($settings as $key => $value)
+    @foreach ($settings as $key => $value)
         <div>
             <label for="{{ $key }}">{{ ucfirst($key) }}</label>
-            <input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ $value }}">
+            <input type="text" name="{{ $key }}" id="{{ $key }}" value="{{ $value }}" />
         </div>
     @endforeach
     <button type="submit">Save</button>
@@ -602,16 +600,16 @@ And the main thing about this package is not the syntax of PDF view, but the Bla
 ```blade
 <!DOCTYPE html>
 <html>
-    <head>
-        <script src="https://cdn.tailwindcss.com"></script>
-    </head>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
 
-    <body class="p-8 bg-gray-100">
-        <div class="max-w-xl mx-auto bg-white p-6 rounded shadow">
-            <h1 class="text-2xl font-bold mb-4">Invoice #1001</h1>
-            <p class="text-gray-700">Thank you for your business!</p>
-        </div>
-    </body>
+<body class="p-8 bg-gray-100">
+    <div class="max-w-xl mx-auto bg-white p-6 rounded shadow">
+        <h1 class="text-2xl font-bold mb-4">Invoice #1001</h1>
+        <p class="text-gray-700">Thank you for your business!</p>
+    </div>
+</body>
 </html>
 ```
 
@@ -843,9 +841,9 @@ And yeah, as a result of that, from controller to Blade view, we pass the array 
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('operators', () => ({
-            operators: {{ Illuminate\Support\Js::from($operators) }}
-        }))
-    })
+            operators: {{ Illuminate\Support\Js::from($operators) }},
+        }));
+    });
 </script>
 ```
 

@@ -409,11 +409,11 @@ So who can edit post, who can delete post and for example who can view draft, an
 And then in the Blade for example here on the bottom, as you can see, you just call the name of that permission of that gate and that's it:
 
 ```blade
-@can('edit-post', $post)
+@can ('edit-post', $post)
     <a href="{{ route('posts.edit', $post) }}">Edit Post</a>
 @endcan
 
-@can('manage-users')
+@can ('manage-users')
     <a href="{{ route('users.index') }}">Manage Users</a>
 @endcan
 ```

@@ -114,7 +114,7 @@ class FrontendController extends Controller
 
 Notice the variable names: why was `staticPage` in singular when everything else was plural? And `category` as well. Naming things—again, I'm repeating that every time with almost every code review: please make it clear. Variable names are okay, but is it one category or is it multiple categories? If it's `all()`, then it's probably a list, so it should be `$staticPages` and `$categories`. Something like that. So we made our controller shorter without temporary variables.
 
-And if we go to our homepage, let's search for category... no, we don't even see category here! Probably it's in some kind of include—not even sure. Some of those variables might not even be used on the homepage. I may be missing something, but static pages *are* used here as `$staticPages`. Another tip: don't pass variables to the view that you won't use.
+And if we go to our homepage, let's search for category... no, we don't even see category here! Probably it's in some kind of include—not even sure. Some of those variables might not even be used on the homepage. I may be missing something, but static pages _are_ used here as `$staticPages`. Another tip: don't pass variables to the view that you won't use.
 
 Next, let's go through all the other methods in `FrontendController`. Let's see what we have here. `$project->slug`... I also see a lot of junior developers do something like `$where('slug', '=', $slug)`. That `'='` sign is not necessary; `where('slug', $slug)` works by default.
 
@@ -128,7 +128,7 @@ It should probably be `galleries` in plural because it's a `hasMany` relation. T
 
 ```blade
 @foreach ($project->galleries as $gallery)
-    <img src="{{ asset($gallery->image) }}" alt="">
+    <img src="{{ asset($gallery->image) }}" alt="" />
 @endforeach
 ```
 
@@ -470,7 +470,7 @@ Let's investigate further. In `RequisitionController`, inside the `store()` meth
 The actual error here: if we scroll to the right, let's search for `when_wanted`. `when_wanted` is required. If we search for that field name in Blade, it's `when_wanted` here, and the actual issue is that when validation fails, the value disappears! This input doesn't have the `old()` helper value set:
 
 ```blade
-<input type="date" name="when_wanted" value="{{ old('when_wanted') }}" class="form-control">
+<input type="date" name="when_wanted" value="{{ old('when_wanted') }}" class="form-control" />
 ```
 
 It needs `value="{{ old('when_wanted') }}"`. Let's try it again: let's pick a date for `when_wanted`, let's leave another field with a validation error, we save, and the date stays populated now! If we fix the other field and save, it saves correctly.
@@ -532,9 +532,9 @@ So that's it! A quick review which turned out to be not so quick. I hope you sta
 
 If you want to get them all, subscribe to the channel! And if you want to financially support me on this mission of daily videos and reviews of your code, check out one of the three products from myself and my team:
 
-* My Laravel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
-* My 15 courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
-* My set of Livewire components at [livewirekit.com](https://livewirekit.com)
+- My Laravel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
+- My 15 courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
+- My set of Livewire components at [livewirekit.com](https://livewirekit.com)
 
 See you guys in other videos!
 
@@ -607,8 +607,8 @@ There is this Blade syntax: `{{-- --}}`. If you put `@include` in here, as you c
 Now, in all the files for all that project—there's a front end, and then there are pages like 10 or 15 pages—I saw a thing repeating, and I want to challenge that. On `privacy-policy.blade.php`, you can see:
 
 ```blade
-@section('content')
-    @include('frontend.partials.header')
+@section ('content')
+    @include ('frontend.partials.header')
     {{-- Page content --}}
 @endsection
 ```
@@ -616,8 +616,8 @@ Now, in all the files for all that project—there's a front end, and then there
 Then on `feedback.blade.php`:
 
 ```blade
-@section('content')
-    @include('frontend.partials.header')
+@section ('content')
+    @include ('frontend.partials.header')
     {{-- Page content --}}
 @endsection
 ```
@@ -633,10 +633,10 @@ So I think that whole thing should be moved from the specific page here into the
     <title>App</title>
 </head>
 <body>
-    @include('frontend.partials.header')
+    @include ('frontend.partials.header')
 
     <main>
-        @yield('content')
+        @yield ('content')
     </main>
 </body>
 </html>
@@ -776,13 +776,11 @@ Probably a better way would be to handle it in the Blade view `admin/contact/ind
 @if ($contact)
     <form action="{{ route('contact.update', $contact->id) }}" method="POST">
         @csrf
-        @method('PUT')
+        @method ('PUT')
         {{-- Form fields --}}
     </form>
 @else
-    <div class="alert alert-warning">
-        No contact found in the database.
-    </div>
+    <div class="alert alert-warning">No contact found in the database.</div>
 @endif
 ```
 
@@ -796,9 +794,9 @@ I actually learn from these videos about the topics that I need to shoot other v
 
 If you want more code reviews like this one, subscribe to the channel! And if you want to support me on my mission financially, check out one of the three products you can see on the screen:
 
-* My LivewireKit set of components (if we start from the bottom)
-* My courses (now it's 16 courses on Teachable)
-* My QuickAdminPanel Laravel generator
+- My LivewireKit set of components (if we start from the bottom)
+- My courses (now it's 16 courses on Teachable)
+- My QuickAdminPanel Laravel generator
 
 See you guys in other videos!
 
@@ -905,7 +903,7 @@ Now let's go to the `update()`. So in the update order view, I would actually re
 ```blade
 <form action="{{ route('production-orders.update', $productionOrder) }}" method="POST">
     @csrf
-    @method('PUT')
+    @method ('PUT')
     {{-- Form fields --}}
 </form>
 ```
@@ -938,7 +936,7 @@ Then we add `@csrf` after that form, and `@method('DELETE')` similar to what we 
 ```blade
 <form action="{{ route('production-orders.destroy', $productionOrder) }}" method="POST" style="display: inline-block;">
     @csrf
-    @method('DELETE')
+    @method ('DELETE')
     <button type="submit" onclick="return confirm('Are you sure?')">Delete</button>
 </form>
 ```
@@ -1030,9 +1028,9 @@ And again, as I said in a previous video, I'm doing that not to scrutinize or bl
 
 If you want to support me on my mission, you can support me financially by checking out one of three products you can see on the screen:
 
-* Our QuickAdminPanel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
-* My 16 courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
-* My Livewire components kit at [livewirekit.com](https://livewirekit.com)
+- Our QuickAdminPanel admin panel generator at [quickadminpanel.com](https://www.google.com/search?q=https://quickadminpanel.com)
+- My 16 courses at [laraveldaily.teachable.com](https://laraveldaily.teachable.com)
+- My Livewire components kit at [livewirekit.com](https://livewirekit.com)
 
 See you guys in other videos!
 
@@ -1698,7 +1696,7 @@ So just HTML `<body>` (we could even skip that), and then for each of the produc
 </head>
 <body>
     <ul>
-        @foreach($products as $product)
+        @foreach ($products as $product)
             <li>
                 {{ $product->name }} - ${{ number_format($product->price, 2) }}
                 <a href="{{ route('scan', $product->product_code) }}">Scan</a>
@@ -1706,7 +1704,7 @@ So just HTML `<body>` (we could even skip that), and then for each of the produc
         @endforeach
     </ul>
 
-    <hr>
+    <hr />
 
     <h3>Total Price: ${{ number_format($totalPrice, 2) }}</h3>
 </body>
@@ -1787,7 +1785,7 @@ That's it for this time, see you guys in other videos!
 
 Hello, guys! In this video, I want to review one code of a Livewire component of a simple Laravel CMS. At first, when I got this code, I thought, "Wow, another Laravel CMS, boring." But when I looked into the code and looked at the project itself—I've installed it quickly here—it's built with a lot of Livewire and a pretty interesting thing to review, both in terms of how it works (so some of you can learn from that) and also I will review the code and maybe add my own suggestions on how to create a CMS like this with models with Livewire. So when you click "Create", you have this as a modal, fill in the form, slug is automated for example if you type in something—so a lot of fancy things, but at the same time it's simple. Let's take a look at the code.
 
-Before we proceed, if you're not that familiar with Livewire, I have a few courses for you to start or to improve. So if you search "Livewire" on my `laravel-daily.teachable.com`, for beginners I have *Practical Livewire from Scratch*. For more advanced users, I have *Advanced Laravel Livewire* and two practical projects that I've created with Livewire: one with Jetstream, one without Jetstream. So you can choose one of those courses or get all of the courses with my yearly membership, which currently has 32 courses, and you would get everything I will release for a year ahead.
+Before we proceed, if you're not that familiar with Livewire, I have a few courses for you to start or to improve. So if you search "Livewire" on my `laravel-daily.teachable.com`, for beginners I have _Practical Livewire from Scratch_. For more advanced users, I have _Advanced Laravel Livewire_ and two practical projects that I've created with Livewire: one with Jetstream, one without Jetstream. So you can choose one of those courses or get all of the courses with my yearly membership, which currently has 32 courses, and you would get everything I will release for a year ahead.
 
 Now, back to the code. In the code for that page, we have a Livewire component of pages to manage pages. First, let me quickly run through that component, and then we'll stop on some certain things to improve or review.
 
@@ -1884,9 +1882,9 @@ class Pages extends Component
         $this->validate();
         $this->unassignDefaultHomePage();
         $this->unassignDefault404Page();
-        
+
         $this->page->save();
-        
+
         $this->modalFormVisible = false;
         $this->reset();
     }

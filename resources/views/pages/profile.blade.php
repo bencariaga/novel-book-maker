@@ -1,18 +1,14 @@
-@extends('layouts.app', ['title' => 'Profile'])
+@extends ('layouts.app', ['title' => 'Profile'])
 
-@section('content')
+@section ('content')
     <div class="mx-auto max-w-4xl space-y-6 sm:space-y-8">
         {{-- Profile Header --}}
         <header class="surface-panel p-5 sm:p-7">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="page-kicker">Account settings</p>
-                    <h1 class="font-display mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
-                        Author Profile
-                    </h1>
-                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Manage your account information, public display name, and security credentials.
-                    </p>
+                    <h1 class="font-display mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">Author Profile</h1>
+                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Manage your account information, public display name, and security credentials.</p>
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -40,34 +36,14 @@
 
                     <form method="POST" action="{{ route('profile.update') }}" class="mt-5 space-y-4">
                         @csrf
-                        @method('PUT')
+                        @method ('PUT')
 
-                        <x-molecules.input-group
-                            id="profile_name"
-                            name="name"
-                            type="text"
-                            label="Display name"
-                            icon="fa-user"
-                            autocomplete="name"
-                            required
-                            :value="old('name', $user->name)"
-                        />
+                        <x-molecules.input-group id="profile_name" name="name" type="text" label="Display name" icon="fa-user" autocomplete="name" required :value="old('name', $user->name)" />
 
-                        <x-molecules.input-group
-                            id="profile_email"
-                            name="email"
-                            type="email"
-                            label="Email address"
-                            icon="fa-envelope"
-                            autocomplete="email"
-                            required
-                            :value="old('email', $user->email)"
-                        />
+                        <x-molecules.input-group id="profile_email" name="email" type="email" label="Email address" icon="fa-envelope" autocomplete="email" required :value="old('email', $user->email)" />
 
                         <div class="pt-2">
-                            <x-atoms.button type="submit" variant="primary" icon="fa-check">
-                                Save Profile
-                            </x-atoms.button>
+                            <x-atoms.button type="submit" variant="primary" icon="fa-check">Save Profile</x-atoms.button>
                         </div>
                     </form>
                 </div>
@@ -88,44 +64,16 @@
 
                     <form method="POST" action="{{ route('profile.password') }}" class="mt-5 space-y-4">
                         @csrf
-                        @method('PUT')
+                        @method ('PUT')
 
-                        <x-molecules.input-group
-                            id="current_password"
-                            name="current_password"
-                            type="password"
-                            label="Current password"
-                            icon="fa-key"
-                            autocomplete="current-password"
-                            required
-                        />
+                        <x-molecules.input-group id="current_password" name="current_password" type="password" label="Current password" icon="fa-key" autocomplete="current-password" required />
 
-                        <x-molecules.input-group
-                            id="new_password"
-                            name="password"
-                            type="password"
-                            label="New password"
-                            icon="fa-lock"
-                            autocomplete="new-password"
-                            placeholder="At least 8 characters"
-                            required
-                        />
+                        <x-molecules.input-group id="new_password" name="password" type="password" label="New password" icon="fa-lock" autocomplete="new-password" placeholder="At least 8 characters" required />
 
-                        <x-molecules.input-group
-                            id="new_password_confirmation"
-                            name="password_confirmation"
-                            type="password"
-                            label="Confirm new password"
-                            icon="fa-lock"
-                            autocomplete="new-password"
-                            placeholder="Re-enter your new password"
-                            required
-                        />
+                        <x-molecules.input-group id="new_password_confirmation" name="password_confirmation" type="password" label="Confirm new password" icon="fa-lock" autocomplete="new-password" placeholder="Re-enter your new password" required />
 
                         <div class="pt-2">
-                            <x-atoms.button type="submit" variant="primary" icon="fa-shield-halved">
-                                Update Password
-                            </x-atoms.button>
+                            <x-atoms.button type="submit" variant="primary" icon="fa-shield-halved">Update Password</x-atoms.button>
                         </div>
                     </form>
                 </div>
