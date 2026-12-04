@@ -103,7 +103,7 @@
                                 <div class="flex items-center gap-2">
                                     @if ($scene->storylines->first())
                                         <span class="h-2 w-2 shrink-0 rounded-full"
-                                            style="background-color: {{ $scene->storylines->first()->color }}"
+                                            style="background-color: {{ $scene->storylines->first()->colorForDisplay() }}"
                                             aria-hidden="true"></span>
                                     @else
                                         <i class="fa-regular fa-file text-slate-400" aria-hidden="true"></i>
@@ -126,7 +126,7 @@
                             <td class="p-3">
                                 @foreach ($scene->storylines as $storyline)
                                     <span class="mr-1 inline-block h-2.5 w-2.5 rounded-full"
-                                        style="background-color: {{ $storyline->color }}"
+                                        style="background-color: {{ $storyline->colorForDisplay() }}"
                                         title="{{ $storyline->title }}"></span>
                                 @endforeach
                             </td>

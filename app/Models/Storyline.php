@@ -21,6 +21,15 @@ class Storyline extends Model
 
     protected $guarded = [];
 
+    public function colorForDisplay(): string
+    {
+        $color = $this->color;
+
+        return \is_string($color) && preg_match('/\A#[0-9A-Fa-f]{6}\z/', $color) === 1
+            ? $color
+            : '#0d9488';
+    }
+
     public function novel(): BelongsTo
     {
         return $this->belongsTo(Novel::class);

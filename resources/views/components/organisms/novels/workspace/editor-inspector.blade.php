@@ -71,7 +71,7 @@
                     @forelse ($storylines as $sl)
                         <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                             <input type="checkbox" wire:model.live="editorStorylineIds" value="{{ $sl->id }}" class="rounded text-teal-600 focus:ring-teal-500" />
-                            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $sl->color }}"></span>
+                            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $sl->colorForDisplay() }}"></span>
                             <span class="truncate">{{ $sl->title }}</span>
                         </label>
                     @empty

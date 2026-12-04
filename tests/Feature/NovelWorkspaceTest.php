@@ -1184,6 +1184,7 @@ class NovelWorkspaceTest extends TestCase
         $storyline = Storyline::create([
             'novel_id' => $this->novel->id,
             'title' => 'Archive Mystery',
+            'color' => 'red;background:url(//a.co)',
             'sort_order' => 1,
         ]);
         $matchedScene->storylines()->attach($storyline->id);
@@ -1195,7 +1196,9 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Corkboard Chapter')
             ->assertSee('Library Card')
             ->assertSee('Departure Card')
-            ->assertSee('Discover the hidden archive.');
+            ->assertSee('Discover the hidden archive.')
+            ->assertSee('background-color: #0d9488', false)
+            ->assertDontSee('background:url(//a.co)', false);
 
         $component
             ->set('outlineSearch', 'archive')
@@ -1288,6 +1291,36 @@ class NovelWorkspaceTest extends TestCase
             'novel_id' => $this->novel->id,
             'title' => 'Romance Subplot',
             'color' => '#e11d48',
+        ]);
+
+        $storyline = Storyline::query()
+            ->where('novel_id', $this->novel->id)
+            ->where('title', 'Romance Subplot')
+            ->firstOrFail();
+        $injectedColor = 'red;background:url(//a.co)';
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('editStoryline', $storyline->id)
+            ->set('editStorylineColor', $injectedColor)
+            ->call('updateStoryline')
+            ->assertHasErrors(['editStorylineColor']);
+
+        $this->assertDatabaseHas('storylines', [
+            'id' => $storyline->id,
+            'color' => '#e11d48',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newStorylineTitle', 'Unsafe Color')
+            ->set('newStorylineColor', $injectedColor)
+            ->call('createStoryline')
+            ->assertHasErrors(['newStorylineColor']);
+
+        $this->assertDatabaseMissing('storylines', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Unsafe Color',
         ]);
     }
 

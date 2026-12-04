@@ -23,14 +23,14 @@
         @forelse ($storylines as $sLine)
             <article
                 class="surface-card flex flex-col justify-between border-t-4 p-5  hover:shadow-md"
-                style="border-top-color: {{ $sLine->color }}"
+                style="border-top-color: {{ $sLine->colorForDisplay() }}"
             >
                 <div class="space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <h3 class="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                             <span
                                 class="h-3 w-3 shrink-0 rounded-full"
-                                style="background-color: {{ $sLine->color }}"
+                                style="background-color: {{ $sLine->colorForDisplay() }}"
                                 aria-hidden="true"
                             ></span>
                             <span class="truncate">{{ $sLine->title }}</span>

@@ -33,6 +33,9 @@
             <div>
                 <x-atoms.label for="new-storyline-color-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Color Badge</x-atoms.label>
                 <input id="new-storyline-color-input" type="color" wire:model.defer="newStorylineColor" class="h-10 w-full cursor-pointer rounded-lg" />
+                @error('newStorylineColor')
+                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                @enderror
             </div>
             <div>
                 <x-atoms.label for="new-storyline-description-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Description / Goal</x-atoms.label>
@@ -82,6 +85,9 @@
                     <input id="edit-storyline-color-input" type="color" wire:model.defer="editStorylineColor" class="h-9 w-12 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5" />
                     <input type="text" wire:model.defer="editStorylineColor" aria-label="Color hex code" class="field-input text-xs" placeholder="#0d9488" />
                 </div>
+                @error('editStorylineColor')
+                    <p class="text-xs text-rose-500">{{ $message }}</p>
+                @enderror
             </div>
             <div>
                 <x-atoms.label for="edit-storyline-description-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Description</x-atoms.label>

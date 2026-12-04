@@ -14,6 +14,8 @@ Standalone novels are not owners of franchise records. Characters, settings, tim
 
 Project archive imports must validate nested records against explicit allowed keys before persistence. Relationship and ownership keys such as `novel_id` are server-owned and must never be accepted from archive payloads or passed through to mass-assignment operations. Revalidate at import commit so tampered preview state cannot bypass the boundary.
 
+Storyline colors are CSS values and must be restricted to the supported hex format at Livewire and archive-validation boundaries before persistence. Validate again when rendering because legacy database values may predate the boundary. Do not interpolate arbitrary CSS or URL values into inline styles; tests should reject declaration and URL payloads while preserving legitimate hex colors.
+
 Hello guys! Today, I want to talk about Laravel security. Quite often, I see this question online on Twitter and elsewhere: "Is Laravel secure?"
 
 Laravel in itself isn't secure or not secure. It's similar to asking the question: "Is Laravel a fast or slow framework?" A framework in itself is not fast or slow—well, it is as fast as it can be and as secure as it can be, and it has a lot of security measures. But it's actually the developer's code that might make it insecure or slow!

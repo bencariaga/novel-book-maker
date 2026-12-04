@@ -33,7 +33,7 @@
                             @foreach ($storylines as $slHeader)
                                 <th class="min-w-[220px] border-r border-slate-200 p-4 dark:border-slate-800">
                                     <div class="flex items-center gap-2">
-                                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $slHeader->color }}"></span>
+                                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $slHeader->colorForDisplay() }}"></span>
                                         <span class="truncate">{{ $slHeader->title }}</span>
                                     </div>
                                     <span class="text-[10px] font-normal text-slate-400">{{ $slHeader->scenes_count }} scenes in storyline</span>

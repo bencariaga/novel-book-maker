@@ -82,7 +82,7 @@
                                     @if ($scene->storylines->first())
                                         <span
                                             class="inline-block h-2 w-2 shrink-0 rounded-full"
-                                            style="background-color: {{ $scene->storylines->first()->color }}"
+                                            style="background-color: {{ $scene->storylines->first()->colorForDisplay() }}"
                                         ></span>
                                     @else
                                         <i class="fa-regular fa-file-lines text-[10px] opacity-70"></i>

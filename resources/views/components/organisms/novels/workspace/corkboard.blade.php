@@ -110,7 +110,7 @@
                             @if ($scene->storylines->isNotEmpty())
                                 <div class="mb-2 flex flex-wrap gap-1">
                                     @foreach ($scene->storylines as $storyline)
-                                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold text-white" style="background-color: {{ $storyline->color }}">{{ $storyline->title }}</span>
+                                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold text-white" style="background-color: {{ $storyline->colorForDisplay() }}">{{ $storyline->title }}</span>
                                     @endforeach
                                 </div>
                             @endif

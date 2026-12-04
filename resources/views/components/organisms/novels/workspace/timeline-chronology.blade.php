@@ -148,7 +148,7 @@
                                         <span class="rounded px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider {{ $badgeColor }}">{{ $tEvent->importance }}</span>
 
                                         @if ($tEvent->storyline)
-                                            <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style="background-color: {{ $tEvent->storyline->color }}">
+                                            <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style="background-color: {{ $tEvent->storyline->colorForDisplay() }}">
                                                 <i class="fa-solid fa-diagram-project text-[9px]"></i>
                                                 {{ $tEvent->storyline->title }}
                                             </span>

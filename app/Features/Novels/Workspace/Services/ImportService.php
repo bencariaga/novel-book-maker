@@ -714,7 +714,12 @@ class ImportService
             'storylines' => ['sometimes', 'nullable', 'list'],
             'storylines.*' => ['array'],
             'storylines.*.title' => ['sometimes', 'nullable', 'string'],
-            'storylines.*.color' => ['sometimes', 'nullable', 'string'],
+            'storylines.*.color' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'regex:/\A#[0-9A-Fa-f]{6}\z/',
+            ],
             'storylines.*.description' => ['sometimes', 'nullable', 'string'],
             'plot_points' => ['sometimes', 'nullable', 'list'],
             'plot_points.*' => ['array'],

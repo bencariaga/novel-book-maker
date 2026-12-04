@@ -473,6 +473,49 @@ TEXT;
             'id' => $existingChapter->id,
             'deleted_at' => null,
         ]);
+
+        $projectData = [
+            'novel' => ['title' => 'Imported Novel'],
+            'storylines' => [[
+                'title' => 'Unsafe Color',
+                'color' => 'red;background:url(//a.co)',
+            ]],
+        ];
+        $archive = json_encode([
+            'format_version' => '1.0',
+            ...$projectData,
+        ], JSON_THROW_ON_ERROR);
+        $validation = app(ImportService::class)->validateProjectJson($archive);
+
+        static::assertFalse($validation['valid']);
+        static::assertStringContainsString(
+            'Malformed project data:',
+            (string) ($validation['error'] ?? ''),
+        );
+
+        try {
+            app(ImportService::class)->importProject(
+                $this->novel,
+                $projectData,
+                ['mode' => 'replace'],
+            );
+            static::fail('Expected import with an unsafe storyline color to fail.');
+        } catch (\InvalidArgumentException $exception) {
+            static::assertStringContainsString('Malformed project data:', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('chapters', [
+            'id' => $existingChapter->id,
+            'deleted_at' => null,
+        ]);
+        $this->assertDatabaseHas('novels', [
+            'id' => $this->novel->id,
+            'title' => 'Starlight Odyssey',
+        ]);
+        $this->assertDatabaseMissing('storylines', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Unsafe Color',
+        ]);
     }
 
     public function test_replace_import_removes_stale_novel_associations(): void

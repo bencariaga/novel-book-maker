@@ -1143,7 +1143,7 @@ class Workspace extends Component
 
         $this->validate([
             'newStorylineTitle' => 'required|string|max:255',
-            'newStorylineColor' => 'required|string|max:30',
+            'newStorylineColor' => 'required|string|regex:/\A#[0-9A-Fa-f]{6}\z/',
         ]);
 
         app(StorylineMutationAction::class)->create(
@@ -1185,7 +1185,7 @@ class Workspace extends Component
 
         $this->validate([
             'editStorylineTitle' => 'required|string|max:255',
-            'editStorylineColor' => 'required|string|max:30',
+            'editStorylineColor' => 'required|string|regex:/\A#[0-9A-Fa-f]{6}\z/',
         ]);
 
         if (!$this->editingStorylineId) {
