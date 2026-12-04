@@ -22,7 +22,9 @@ class WorldbuildingQuery
      */
     public function findSettingForSelection(Novel $novel, int $settingId): ?Setting
     {
-        return Setting::where('franchise_id', $novel->franchise_id)->find($settingId);
+        return $novel->franchise_id === null
+            ? $novel->settings()->find($settingId)
+            : Setting::where('franchise_id', $novel->franchise_id)->find($settingId);
     }
 
     /**
@@ -102,18 +104,30 @@ class WorldbuildingQuery
             $settings = $settingsQuery->orderBy('name')->get();
         }
 
-        $franchiseSettings = $activeTab === 'world' || $showAttachSettingModal
-            ? Setting::where('franchise_id', $franchiseId)
-                ->whereNotIn('id', $settings->pluck('id'))
-                ->orderBy('name')
-                ->get()
-            : collect();
+        $franchiseSettings = collect();
+        if ($activeTab === 'world' || $showAttachSettingModal) {
+            $franchiseSettings = $franchiseId === null
+                ? Setting::query()
+                    ->whereNull('franchise_id')
+                    ->whereHas('novels', fn ($query) => $query
+                        ->whereNull('franchise_id')
+                        ->where('user_id', $novel->user_id))
+                    ->whereNotIn('id', $settings->pluck('id'))
+                    ->orderBy('name')
+                    ->get()
+                : Setting::where('franchise_id', $franchiseId)
+                    ->whereNotIn('id', $settings->pluck('id'))
+                    ->orderBy('name')
+                    ->get();
+        }
 
         $selectedSetting = null;
         if ($activeTab === 'world' && $selectedSettingId) {
-            $selectedSetting = Setting::where('franchise_id', $franchiseId)
-                ->with(['parent', 'children', 'attributes', 'cultures'])
-                ->find($selectedSettingId);
+            $selectedSetting = $franchiseId === null
+                ? $novel->settings()->with(['parent', 'children', 'attributes', 'cultures'])->find($selectedSettingId)
+                : Setting::where('franchise_id', $franchiseId)
+                    ->with(['parent', 'children', 'attributes', 'cultures'])
+                    ->find($selectedSettingId);
         }
 
         $scenesGroupedBySetting = $activeTab === 'world'
@@ -145,10 +159,12 @@ class WorldbuildingQuery
         ];
 
         if ($activeTab === 'world') {
-            $worldQuery = fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)
-                ->when(!empty(trim($worldSearch)), fn ($query) => $query->where('name', 'like', $searchTerm))
-                ->orderBy('name')
-                ->get();
+            $worldQuery = $franchiseId === null
+                ? fn (string $modelClass) => collect()
+                : fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)
+                    ->when(!empty(trim($worldSearch)), fn ($query) => $query->where('name', 'like', $searchTerm))
+                    ->orderBy('name')
+                    ->get();
 
             $cultures = $worldQuery(Culture::class);
             $species = $worldQuery(Species::class);

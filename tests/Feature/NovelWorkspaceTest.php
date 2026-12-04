@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
+use App\Features\Novels\Workspace\Actions\CharacterMutationAction;
 use App\Features\Novels\Workspace\Actions\SceneCreationAction;
 use App\Features\Novels\Workspace\Actions\SceneUpdateAction;
+use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
+use App\Features\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Features\Novels\Workspace\Queries\ChapterSceneQuery;
 use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Features\Novels\Workspace\Queries\TimelineQuery;
@@ -3550,6 +3553,82 @@ TEXT;
         $component->call('deleteTimelineEvent', $timelineEvent->id)
             ->assertDispatched('toast', message: 'Event unlinked from timeline successfully.', type: 'success')
             ->assertSet('saveNotification', 'Event unlinked from timeline.');
+    }
+
+    public function test_standalone_novel_cannot_create_franchise_timeline(): void
+    {
+        $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
+            'title' => 'Standalone Timeline',
+            'slug' => 'standalone-timeline',
+            'author_name' => 'Owner',
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(TimelineMutationAction::class)->create($standaloneNovel, [
+            'scope' => 'novel',
+            'name' => 'Unauthorized Timeline',
+            'description' => null,
+        ]);
+    }
+
+    public function test_standalone_novel_cannot_create_franchise_character(): void
+    {
+        $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
+            'title' => 'Standalone Character',
+            'slug' => 'standalone-character',
+            'author_name' => 'Owner',
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(CharacterMutationAction::class)->create($standaloneNovel, [
+            'name' => 'Unauthorized Character',
+            'role' => 'Supporting',
+            'significance' => 'Major',
+            'summary' => null,
+        ]);
+    }
+
+    public function test_standalone_novel_cannot_create_franchise_setting(): void
+    {
+        $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
+            'title' => 'Standalone Setting',
+            'slug' => 'standalone-setting',
+            'author_name' => 'Owner',
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(WorldbuildingMutationAction::class)->createSetting($standaloneNovel, [
+            'parent_id' => null,
+            'name' => 'Unauthorized Setting',
+            'type' => 'Planet',
+            'summary' => null,
+            'description' => null,
+        ]);
+    }
+
+    public function test_standalone_novel_cannot_create_franchise_worldbuilding_entity(): void
+    {
+        $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
+            'title' => 'Standalone World',
+            'slug' => 'standalone-world',
+            'author_name' => 'Owner',
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(WorldbuildingMutationAction::class)->createWorldEntity(
+            $standaloneNovel,
+            'culture',
+            'Unauthorized Culture',
+            'Standalone cultures are franchise-owned.',
+        );
     }
 
     public function test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes(): void

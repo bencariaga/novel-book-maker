@@ -140,6 +140,20 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
+    public function test_password_change_hash_mismatch_logs_out_authenticated_session(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('CurrentSecret123!'),
+        ]);
+
+        $response = $this->actingAs($user)
+            ->withSession(['password_hash_web' => 'stale-password-hash'])
+            ->get(route('dashboard'));
+
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
     public function test_password_can_be_reset_with_valid_token(): void
     {
         $user = User::factory()->create([

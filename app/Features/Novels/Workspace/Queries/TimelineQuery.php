@@ -15,7 +15,9 @@ class TimelineQuery
      */
     public function findForSelection(Novel $novel, int $timelineId): ?Timeline
     {
-        return Timeline::where('franchise_id', $novel->franchise_id)->find($timelineId);
+        return $novel->franchise_id === null
+            ? $novel->timelines()->find($timelineId)
+            : Timeline::where('franchise_id', $novel->franchise_id)->find($timelineId);
     }
 
     /**
@@ -59,7 +61,7 @@ class TimelineQuery
 
         $needsFranchiseEvents = \in_array($activeTab, ['editor', 'timeline'], true)
             || $showAttachEventModal;
-        $franchiseEvents = $needsFranchiseEvents
+        $franchiseEvents = $needsFranchiseEvents && $novel->franchise_id !== null
             ? Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()
             : collect();
 
@@ -73,12 +75,14 @@ class TimelineQuery
             ];
         }
 
-        $timelinesQuery = Timeline::where('franchise_id', $novel->franchise_id)
-            ->where(function ($query) use ($novel) {
-                $query->where('novel_id', $novel->id)
-                    ->orWhereNull('novel_id')
-                    ->orWhere('scope', 'franchise');
-            });
+        $timelinesQuery = $novel->franchise_id === null
+            ? $novel->timelines()->getQuery()
+            : Timeline::where('franchise_id', $novel->franchise_id)
+                ->where(function ($query) use ($novel) {
+                    $query->where('novel_id', $novel->id)
+                        ->orWhereNull('novel_id')
+                        ->orWhere('scope', 'franchise');
+                });
 
         if ($timelineScope === 'novel') {
             $timelinesQuery->where('novel_id', $novel->id);
@@ -98,9 +102,11 @@ class TimelineQuery
         }
 
         if ($selectedTimelineId !== null) {
-            $selectedTimeline = Timeline::where('franchise_id', $novel->franchise_id)
-                ->withCount('events')
-                ->find($selectedTimelineId);
+            $selectedTimeline = $novel->franchise_id === null
+                ? $novel->timelines()->withCount('events')->find($selectedTimelineId)
+                : Timeline::where('franchise_id', $novel->franchise_id)
+                    ->withCount('events')
+                    ->find($selectedTimelineId);
 
             if ($selectedTimeline !== null) {
                 $eventsQuery = $selectedTimeline->events()

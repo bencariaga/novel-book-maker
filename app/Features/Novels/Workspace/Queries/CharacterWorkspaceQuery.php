@@ -158,12 +158,22 @@ class CharacterWorkspaceQuery
             }
         }
 
-        $franchiseCharacters = $activeTab === 'characters' || $showAttachCharacterModal
-            ? Character::where('franchise_id', $novel->franchise_id)
-                ->whereNotIn('id', $novel->characters->pluck('id'))
-                ->orderBy('name')
-                ->get()
-            : collect();
+        $franchiseCharacters = collect();
+        if ($activeTab === 'characters' || $showAttachCharacterModal) {
+            $franchiseCharacters = $novel->franchise_id === null
+                ? Character::query()
+                    ->whereNull('franchise_id')
+                    ->whereHas('novels', fn ($query) => $query
+                        ->whereNull('franchise_id')
+                        ->where('user_id', $novel->user_id))
+                    ->whereNotIn('id', $novel->characters->pluck('id'))
+                    ->orderBy('name')
+                    ->get()
+                : Character::where('franchise_id', $novel->franchise_id)
+                    ->whereNotIn('id', $novel->characters->pluck('id'))
+                    ->orderBy('name')
+                    ->get();
+        }
 
         return [
             'characters' => $characters,

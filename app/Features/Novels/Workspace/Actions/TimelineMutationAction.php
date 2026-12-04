@@ -11,11 +11,23 @@ use App\Models\Storyline;
 use App\Models\Timeline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class TimelineMutationAction
 {
+    private function findTimeline(Novel $novel, int $timelineId): Timeline
+    {
+        return $novel->franchise_id === null
+            ? $novel->timelines()->findOrFail($timelineId)
+            : Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+    }
+
     public function create(Novel $novel, array $attributes): Timeline
     {
+        if ($novel->franchise_id === null) {
+            throw new InvalidArgumentException('Standalone novels cannot create franchise timelines.');
+        }
+
         return Timeline::create([
             'franchise_id' => $novel->franchise_id,
             'novel_id' => $attributes['scope'] === 'novel' ? $novel->id : null,
@@ -28,7 +40,7 @@ class TimelineMutationAction
 
     public function update(Novel $novel, int $timelineId, string $name, ?string $description): Timeline
     {
-        $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+        $timeline = $this->findTimeline($novel, $timelineId);
         $timeline->update(['name' => $name, 'description' => $description]);
 
         return $timeline;
@@ -36,13 +48,13 @@ class TimelineMutationAction
 
     public function delete(Novel $novel, int $timelineId): void
     {
-        Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId)->delete();
+        $this->findTimeline($novel, $timelineId)->delete();
     }
 
     public function createEvent(Novel $novel, int $timelineId, array $attributes): Event
     {
         return DB::transaction(function () use ($novel, $timelineId, $attributes) {
-            $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+            $timeline = $this->findTimeline($novel, $timelineId);
             $scene = $attributes['scene_id'] !== null
                 ? Scene::whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                     ->findOrFail($attributes['scene_id'])
@@ -57,16 +69,26 @@ class TimelineMutationAction
                 'description' => $attributes['description'],
             ]);
 
-            if (! empty($attributes['character_ids'])) {
-                $validIds = Character::where('franchise_id', $novel->franchise_id)
-                    ->whereIn('id', $attributes['character_ids'])
-                    ->pluck('id');
+            if (!empty($attributes['character_ids'])) {
+                $validIds = $novel->franchise_id === null
+                    ? Character::query()
+                        ->whereNull('franchise_id')
+                        ->whereHas('novels', fn ($query) => $query
+                            ->whereNull('franchise_id')
+                            ->where('user_id', $novel->user_id))
+                        ->whereIn('id', $attributes['character_ids'])
+                        ->pluck('id')
+                    : Character::where('franchise_id', $novel->franchise_id)
+                        ->whereIn('id', $attributes['character_ids'])
+                        ->pluck('id');
                 $event->characters()->sync($validIds);
             }
 
             if ($attributes['setting_id']) {
-                $setting = Setting::where('franchise_id', $novel->franchise_id)
-                    ->find($attributes['setting_id']);
+                $setting = $novel->franchise_id === null
+                    ? $novel->settings()->find($attributes['setting_id'])
+                    : Setting::where('franchise_id', $novel->franchise_id)
+                        ->find($attributes['setting_id']);
                 if ($setting) {
                     $event->locations()->sync([$setting->id]);
                 }
@@ -93,7 +115,11 @@ class TimelineMutationAction
 
     public function attachEvent(Novel $novel, int $timelineId, int $eventId, ?string $dateLabel): Event
     {
-        $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+        if ($novel->franchise_id === null) {
+            throw new InvalidArgumentException('Standalone novels cannot attach franchise events.');
+        }
+
+        $timeline = $this->findTimeline($novel, $timelineId);
         $event = Event::where('franchise_id', $novel->franchise_id)->findOrFail($eventId);
         $maxOrder = (int) ($timeline->events()->max('sort_order') ?? 0);
         $timeline->events()->create([
@@ -108,13 +134,13 @@ class TimelineMutationAction
 
     public function deleteEvent(Novel $novel, int $timelineId, int $timelineEventId): void
     {
-        $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+        $timeline = $this->findTimeline($novel, $timelineId);
         $timeline->events()->findOrFail($timelineEventId)->delete();
     }
 
     public function moveEvent(Novel $novel, int $timelineId, int $timelineEventId, string $direction): void
     {
-        $timeline = Timeline::where('franchise_id', $novel->franchise_id)->findOrFail($timelineId);
+        $timeline = $this->findTimeline($novel, $timelineId);
         $events = $timeline->events()->orderBy('sort_order')->get();
         $targetIndex = $events->search(fn ($event) => $event->id === $timelineEventId);
 

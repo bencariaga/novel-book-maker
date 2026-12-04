@@ -11,6 +11,10 @@ class CharacterMutationAction
 {
     public function create(Novel $novel, array $attributes): Character
     {
+        if ($novel->franchise_id === null) {
+            throw new InvalidArgumentException('Standalone novels cannot create franchise characters.');
+        }
+
         return DB::transaction(function () use ($novel, $attributes) {
             $character = Character::create([
                 'franchise_id' => $novel->franchise_id,
@@ -33,8 +37,14 @@ class CharacterMutationAction
 
     public function attach(Novel $novel, int $characterId, string $role, string $significance): Character
     {
-        $character = Character::where('franchise_id', $novel->franchise_id)
-            ->findOrFail($characterId);
+        $character = $novel->franchise_id === null
+            ? Character::query()
+                ->whereNull('franchise_id')
+                ->whereHas('novels', fn ($query) => $query
+                    ->whereNull('franchise_id')
+                    ->where('user_id', $novel->user_id))
+                ->findOrFail($characterId)
+            : Character::where('franchise_id', $novel->franchise_id)->findOrFail($characterId);
 
         $novel->characters()->syncWithoutDetaching([
             $character->id => [

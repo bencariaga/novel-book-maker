@@ -8,6 +8,10 @@ Do not add direct password replacement based on `APP_ENV`, `app()->isProduction(
 
 Public authentication endpoints use Laravel route throttling. Login and registration allow 5 attempts per minute per route key, password-reset requests allow 3, and reset completion allows 5. Profile password changes must validate the current password, rotate the remember token, and invalidate other authenticated devices.
 
+Authenticated routes use Laravel's session-authentication middleware so a password or credential hash change invalidates existing sessions. Password changes and password resets must rotate credentials and leave stale sessions unable to access protected routes.
+
+Standalone novels are not owners of franchise records. Characters, settings, timelines, worldbuilding entities, and timeline events remain franchise-owned. Livewire and feature actions must reject franchise-record creation or attachment when the target novel has no franchise. Franchise-owned lookups must always stay within the novel's franchise; standalone attachment and mutation paths must not broaden to nullable-franchise records.
+
 Hello guys! Today, I want to talk about Laravel security. Quite often, I see this question online on Twitter and elsewhere: "Is Laravel secure?"
 
 Laravel in itself isn't secure or not secure. It's similar to asking the question: "Is Laravel a fast or slow framework?" A framework in itself is not fast or slow—well, it is as fast as it can be and as secure as it can be, and it has a lot of security measures. But it's actually the developer's code that might make it insecure or slow!
