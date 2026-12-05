@@ -34,38 +34,61 @@
         </header>
 
         <div class="max-h-[calc(100vh-10rem)] space-y-6 overflow-y-auto p-4 sm:p-5">
+            @php
+                $metadataFields = [
+                    [
+                        'label' => 'Status',
+                        'model' => 'editorStatus',
+                        'selected' => $editorStatus,
+                        'options' => [
+                            ['value' => 'idea', 'label' => 'Idea'],
+                            ['value' => 'outline', 'label' => 'Outline'],
+                            ['value' => 'draft', 'label' => 'Draft'],
+                            ['value' => 'revised', 'label' => 'Revised'],
+                            ['value' => 'finished', 'label' => 'Finished'],
+                        ],
+                    ],
+                    [
+                        'label' => 'Importance',
+                        'model' => 'editorImportance',
+                        'selected' => $editorImportance,
+                        'options' => [
+                            ['value' => '1', 'label' => '1 - Minor'],
+                            ['value' => '2', 'label' => '2 - Supporting'],
+                            ['value' => '3', 'label' => '3 - Standard'],
+                            ['value' => '4', 'label' => '4 - Crucial'],
+                            ['value' => '5', 'label' => '5 - Climax'],
+                        ],
+                    ],
+                    [
+                        'label' => 'POV Character',
+                        'model' => 'editorPovCharacterId',
+                        'selected' => $editorPovCharacterId,
+                        'options' => $characters->map(fn ($character) => ['value' => (string) $character->id, 'label' => $character->name])->prepend(['value' => null, 'label' => 'No POV Assigned'])->all(),
+                    ],
+                    [
+                        'label' => 'Setting / Location',
+                        'model' => 'editorSettingId',
+                        'selected' => $editorSettingId,
+                        'options' => $settings->map(fn ($setting) => ['value' => (string) $setting->id, 'label' => $setting->name])->prepend(['value' => null, 'label' => 'No Location Assigned'])->all(),
+                    ],
+                    [
+                        'label' => 'Linked Timeline Event',
+                        'model' => 'editorEventId',
+                        'selected' => $editorEventId,
+                        'options' => $franchiseEvents->map(fn ($event) => ['value' => (string) $event->id, 'label' => $event->title])->prepend(['value' => null, 'label' => 'No Event Linked'])->all(),
+                    ],
+                ];
+            @endphp
+
             <section aria-label="Scene metadata" class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-                <x-atoms.select-menu
-                    label="Status"
-                    model="editorStatus"
-                    :selected="$editorStatus"
-                    :options="[
-                        ['value' => 'idea', 'label' => 'Idea'],
-                        ['value' => 'outline', 'label' => 'Outline'],
-                        ['value' => 'draft', 'label' => 'Draft'],
-                        ['value' => 'revised', 'label' => 'Revised'],
-                        ['value' => 'finished', 'label' => 'Finished'],
-                    ]"
-                />
-                <x-atoms.select-menu
-                    label="Importance"
-                    model="editorImportance"
-                    :selected="$editorImportance"
-                    :options="[
-                        ['value' => '1', 'label' => '1 - Minor'],
-                        ['value' => '2', 'label' => '2 - Supporting'],
-                        ['value' => '3', 'label' => '3 - Standard'],
-                        ['value' => '4', 'label' => '4 - Crucial'],
-                        ['value' => '5', 'label' => '5 - Climax'],
-                    ]"
-                />
-                <x-atoms.select-menu label="POV Character" model="editorPovCharacterId" :selected="$editorPovCharacterId" :options="$characters->map(fn ($character) => ['value' => (string) $character->id, 'label' => $character->name])->prepend(['value' => null, 'label' => 'No POV Assigned'])->all()" />
-                <x-atoms.select-menu label="Setting / Location" model="editorSettingId" :selected="$editorSettingId" :options="$settings->map(fn ($setting) => ['value' => (string) $setting->id, 'label' => $setting->name])->prepend(['value' => null, 'label' => 'No Location Assigned'])->all()" />
-                <x-atoms.select-menu label="Linked Timeline Event" model="editorEventId" :selected="$editorEventId" :options="$franchiseEvents->map(fn ($event) => ['value' => (string) $event->id, 'label' => $event->title])->prepend(['value' => null, 'label' => 'No Event Linked'])->all()" />
+                @foreach ($metadataFields as $field)
+                    <x-atoms.select-menu :label="$field['label']" :model="$field['model']" :selected="$field['selected']" :options="$field['options']" />
+                @endforeach
                 <div>
                     <x-atoms.label for="scene-target-word-count" class="mb-1 text-[11px] font-semibold tracking-[0.07em] text-slate-500 uppercase dark:text-slate-400">Target Word Count</x-atoms.label>
                     <div class="relative">
-                        <input id="scene-target-word-count" type="number" min="0" step="50" wire:model.live.debounce.500ms="editorTargetWords" placeholder="e.g. 1500" class="field-input min-h-11 pr-14 text-sm" />
+                        <input id="scene-target-word-count" type="number" min="0" step="50" wire:model.live.debounce.500ms="editorTargetWords" placeholder="e.g. 1500" class="field-input h-11 min-h-11 w-full pr-14 text-sm" />
                         <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-slate-400">words</span>
                     </div>
                     @error ('editorTargetWords')
@@ -118,6 +141,10 @@
                     @empty
                         <p class="px-1 text-sm text-slate-500 dark:text-slate-400">No storylines yet.</p>
                     @endforelse
+                    <button type="button" wire:click="$set('showNewStorylineModal', true)" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-700 transition-colors hover:border-teal-300 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-teal-300 dark:hover:border-teal-800 dark:hover:bg-teal-950/50">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        Add storyline
+                    </button>
                 </div>
             </section>
 

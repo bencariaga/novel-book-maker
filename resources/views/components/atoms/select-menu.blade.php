@@ -37,7 +37,7 @@
     "
     class="relative min-w-0"
 >
-    <span id="{{ $selectId }}-label" class="mb-1 block text-[11px] font-bold tracking-wider text-slate-400 uppercase">{{ $label }}</span>
+    <span id="{{ $selectId }}-label" class="mb-1 pt-1 h-6 block text-[11px] align-middle vertical-line font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase">{{ $label }}</span>
 
     <button
         x-ref="trigger"
@@ -72,9 +72,9 @@
         @keydown.end.prevent="if (open) [...$refs.optionList.querySelectorAll('[role=option]')].at(-1)?.focus();"
         @keydown.tab="open = false"
         aria-invalid="{{ $errors->has($model) ? 'true' : 'false' }}"
-        class="field-input flex items-center justify-between gap-1 px-1.5 py-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $errors->has($model) ? 'ring-rose-500' : '' }}"
+        class="field-input flex h-11 min-h-11 w-full items-center justify-between gap-1 px-3.5 py-2.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $errors->has($model) ? 'ring-rose-500' : '' }}"
     >
-        <span class="min-w-0 text-left leading-tight break-words whitespace-normal">{{ $selectedOption['label'] ?? $placeholder }}</span>
+        <span class="min-w-0 flex-1 truncate text-left leading-tight">{{ $selectedOption['label'] ?? $placeholder }}</span>
         <span class="select-menu-indicator shrink-0" :class="{ 'is-open': open }" aria-hidden="true"></span>
     </button>
 

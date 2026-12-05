@@ -164,6 +164,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('The Main Plot')
             ->assertSee('Characters Appearing')
             ->assertSee('Supporting Cast')
+            ->assertSee('Add storyline')
+            ->assertSee('wire:click="$set(\'showNewStorylineModal\', true)"', false)
             ->assertSee('select-menu-indicator', false)
             ->assertSee(":class=\"{ 'is-open': open }\"", false)
             ->assertSee('aria-label="Characters appearing in scene"', false)
