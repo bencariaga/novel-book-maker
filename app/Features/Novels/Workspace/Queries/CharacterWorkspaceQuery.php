@@ -10,6 +10,7 @@ use App\Models\Character;
 use App\Models\Novel;
 use App\Models\Scene;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class CharacterWorkspaceQuery
 {
@@ -77,8 +78,8 @@ class CharacterWorkspaceQuery
      * @return array{
      *     characters: Collection<int, Character>,
      *     selectedCharacter: ?Character,
-     *     characterPovSceneCounts: Collection<int, int>,
-     *     characterPovScenes: Collection<int, Scene>,
+     *     characterAppearanceCounts: Collection<int, int>,
+     *     characterAppearanceScenes: Collection<int, Scene>,
      *     franchiseCharacters: Collection<int, Character>
      * }
      */
@@ -92,8 +93,8 @@ class CharacterWorkspaceQuery
     ): array {
         $characters = collect();
         $selectedCharacter = null;
-        $characterPovSceneCounts = collect();
-        $characterPovScenes = collect();
+        $characterAppearanceCounts = collect();
+        $characterAppearanceScenes = collect();
 
         if ($activeTab === 'editor') {
             $characters = $novel
@@ -147,21 +148,36 @@ class CharacterWorkspaceQuery
         }
 
         if ($activeTab === 'characters') {
-            $characterPovSceneCounts = Scene::query()
-                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
-                ->whereNotNull('pov_character_id')
-                ->selectRaw('pov_character_id, COUNT(*) AS scene_count')
-                ->groupBy('pov_character_id')
-                ->pluck('scene_count', 'pov_character_id');
+            $explicitSceneAppearances = DB::table('scene_characters')
+                ->join('scenes', 'scenes.id', '=', 'scene_characters.scene_id')
+                ->join('chapters', 'chapters.id', '=', 'scenes.chapter_id')
+                ->where('chapters.novel_id', $novel->id)
+                ->select('scene_characters.character_id')
+                ->selectRaw('scenes.id AS scene_id');
+            $povSceneAppearances = DB::table('scenes')
+                ->join('chapters', 'chapters.id', '=', 'scenes.chapter_id')
+                ->where('chapters.novel_id', $novel->id)
+                ->whereNotNull('scenes.pov_character_id')
+                ->selectRaw('scenes.pov_character_id AS character_id, scenes.id AS scene_id');
+
+            $characterAppearanceCounts = DB::query()
+                ->fromSub($explicitSceneAppearances->unionAll($povSceneAppearances), 'scene_appearances')
+                ->select('character_id')
+                ->selectRaw('COUNT(DISTINCT scene_id) AS scene_count')
+                ->groupBy('character_id')
+                ->pluck('scene_count', 'character_id');
 
             if ($selectedCharacter) {
-                $characterPovScenes = Scene::query()
+                $characterAppearanceScenes = Scene::query()
                     ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
-                    ->where('pov_character_id', $selectedCharacter->id)
+                    ->where(static fn ($query) => $query
+                        ->where('pov_character_id', $selectedCharacter->id)
+                        ->orWhereHas('characters', static fn ($characterQuery) => $characterQuery
+                            ->whereKey($selectedCharacter->id)))
                     ->with('chapter:id,title')
                     ->orderBy('chapter_id')
                     ->orderBy('sort_order')
-                    ->get(['id', 'chapter_id', 'title', 'status', 'word_count']);
+                    ->get(['id', 'chapter_id', 'title', 'status', 'word_count', 'pov_character_id']);
             }
         }
 
@@ -186,8 +202,8 @@ class CharacterWorkspaceQuery
         return [
             'characters' => $characters,
             'selectedCharacter' => $selectedCharacter,
-            'characterPovSceneCounts' => $characterPovSceneCounts,
-            'characterPovScenes' => $characterPovScenes,
+            'characterAppearanceCounts' => $characterAppearanceCounts,
+            'characterAppearanceScenes' => $characterAppearanceScenes,
             'franchiseCharacters' => $franchiseCharacters,
         ];
     }

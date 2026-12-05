@@ -123,8 +123,8 @@ class WorkspaceViewDataBuilder
             'viewData' => [
                 'characters' => $data['characters'],
                 'selectedCharacter' => $data['selectedCharacter'],
-                'characterPovSceneCounts' => $data['characterPovSceneCounts'],
-                'characterPovScenes' => $data['characterPovScenes'],
+                'characterAppearanceCounts' => $data['characterAppearanceCounts'],
+                'characterAppearanceScenes' => $data['characterAppearanceScenes'],
                 'franchiseCharacters' => $data['franchiseCharacters'],
             ],
         ];

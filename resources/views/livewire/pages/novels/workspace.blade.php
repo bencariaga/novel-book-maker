@@ -28,7 +28,7 @@
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
     @if ($activeTab === 'editor')
-        <x-organisms.novels.workspace.editor-canvas :distraction-free="$distractionFree" :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :selected-chapter="$selectedChapter" :chapters="$chapters" :editor-revision="$editorRevision" :editor-title="$editorTitle" :editor-content="$editorContent" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :editor-target-words="$editorTargetWords" :current-scene-word-count="$currentSceneWordCount" :current-scene-char-count="$currentSceneCharCount" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
+        <x-organisms.novels.workspace.editor-canvas :distraction-free="$distractionFree" :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :selected-chapter="$selectedChapter" :chapters="$chapters" :editor-revision="$editorRevision" :editor-title="$editorTitle" :editor-content="$editorContent" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :editor-target-words="$editorTargetWords" :current-scene-word-count="$currentSceneWordCount" :current-scene-char-count="$currentSceneCharCount" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
     @endif
     {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}
     @if ($activeTab === 'corkboard')
@@ -47,7 +47,7 @@
 
     {{-- TAB 5: CHARACTERS (MASTER-DETAIL DEVELOPMENT WORKSPACE) --}}
     @if ($activeTab === 'characters')
-        <x-organisms.novels.workspace.character-workspace :franchise-characters="$franchiseCharacters" :characters="$characters" :character-pov-scene-counts="$characterPovSceneCounts" :selected-character-id="$selectedCharacterId" :selected-character="$selectedCharacter" :character-sub-tab="$characterSubTab" :character-pov-scenes="$characterPovScenes" :novel="$novel" :editor-revision="$editorRevision" :character-significance-filter="$characterSignificanceFilter" :character-search="$characterSearch" />
+        <x-organisms.novels.workspace.character-workspace :franchise-characters="$franchiseCharacters" :characters="$characters" :character-appearance-counts="$characterAppearanceCounts" :selected-character-id="$selectedCharacterId" :selected-character="$selectedCharacter" :character-sub-tab="$characterSubTab" :character-appearance-scenes="$characterAppearanceScenes" :novel="$novel" :editor-revision="$editorRevision" :character-significance-filter="$characterSignificanceFilter" :character-search="$characterSearch" />
     @endif
     {{-- TAB 6: PLOTS & STORYLINES (OVERHAULED MANAGEMENT) --}}
     @if ($activeTab === 'storylines')

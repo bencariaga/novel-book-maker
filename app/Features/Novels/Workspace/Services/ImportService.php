@@ -608,10 +608,7 @@ class ImportService
                     // Resolve foreign links by name
                     $povId = null;
                     if (! empty($scData['pov_character_name'])) {
-                        $povId = $characterMap[$scData['pov_character_name']]->id ?? Character::query()
-                            ->where('franchise_id', $franchiseId)
-                            ->where('name', $scData['pov_character_name'])
-                            ->value('id');
+                        $povId = $characterMap[$scData['pov_character_name']]->id ?? null;
                     }
 
                     $settingId = null;
@@ -644,6 +641,14 @@ class ImportService
                         'event_id' => $eventId,
                     ]);
                     $importedScenes++;
+
+                    $characterIds = [];
+                    foreach ($this->projectStrings($scData, 'appearing_character_names') as $characterName) {
+                        if (isset($characterMap[$characterName])) {
+                            $characterIds[] = $characterMap[$characterName]->id;
+                        }
+                    }
+                    $scene->characters()->sync(array_values(array_unique($characterIds)));
 
                     // Attach storylines
                     $storylineNames = $this->projectStrings($scData, 'storyline_names');
@@ -736,6 +741,8 @@ class ImportService
             'chapters.*.scenes.*.notes' => ['sometimes', 'nullable', 'string'],
             'chapters.*.scenes.*.status' => ['sometimes', 'nullable', 'string'],
             'chapters.*.scenes.*.pov_character_name' => ['sometimes', 'nullable', 'string'],
+            'chapters.*.scenes.*.appearing_character_names' => ['sometimes', 'nullable', 'list'],
+            'chapters.*.scenes.*.appearing_character_names.*' => ['string'],
             'chapters.*.scenes.*.setting_name' => ['sometimes', 'nullable', 'string'],
             'chapters.*.scenes.*.event_name' => ['sometimes', 'nullable', 'string'],
             'chapters.*.scenes.*.storyline_names' => ['sometimes', 'nullable', 'list'],

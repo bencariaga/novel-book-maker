@@ -20,7 +20,7 @@ class StorylineMatrixQuery
      *         character: Character,
      *         storylines: array<int, array{
      *             storyline: Storyline,
-     *             pov_scenes_count: int,
+     *             appearance_scenes_count: int,
      *             scenes: Collection<int, Scene>
      *         }>
      *     }>
@@ -42,8 +42,15 @@ class StorylineMatrixQuery
             $storylinesQuery = $novel->storylines();
 
             if ($needsDetailedStorylines) {
-                $storylinesQuery
-                    ->with(['scenes' => static fn ($query) => $query->with('chapter')->orderBy('sort_order')])
+                $storylinesQuery->with([
+                    'scenes' => static function ($query) use ($activeTab) {
+                        $query->with('chapter')->orderBy('sort_order');
+
+                        if ($activeTab === 'matrix') {
+                            $query->with('characters:id,name');
+                        }
+                    },
+                ])
                     ->withCount('scenes');
             }
 
@@ -59,12 +66,15 @@ class StorylineMatrixQuery
                 ];
 
                 foreach ($storylines as $storyline) {
-                    $povScenes = $storyline->scenes->where('pov_character_id', $character->id);
+                    $appearanceScenes = $storyline->scenes->filter(static fn (Scene $scene): bool => (
+                        $scene->pov_character_id === $character->id
+                        || $scene->characters->contains('id', $character->id)
+                    ));
 
                     $characterMatrix['storylines'][$storyline->id] = [
                         'storyline' => $storyline,
-                        'pov_scenes_count' => $povScenes->count(),
-                        'scenes' => $povScenes,
+                        'appearance_scenes_count' => $appearanceScenes->count(),
+                        'scenes' => $appearanceScenes,
                     ];
                 }
 

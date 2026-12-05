@@ -330,6 +330,7 @@ class ExportService
                 'scenes' => static fn ($sq) => $sq->orderBy('sort_order')->with([
                     'storylines',
                     'povCharacter',
+                    'characters',
                     'setting',
                     'event',
                 ]),
@@ -411,8 +412,11 @@ class ExportService
      */
     protected function exportChaptersData(Novel $novel): array
     {
+        $novelCharacterIds = $novel->characters->modelKeys();
+
         return array_values(
-            $novel->chapters->map(static fn ($c) => [
+            $novel->chapters->map(static function ($c) use ($novelCharacterIds): array {
+                return [
                 'title' => $c->title,
                 'content' => $c->content,
                 'summary' => $c->summary,
@@ -420,22 +424,34 @@ class ExportService
                 'status' => $c->status,
                 'scenes' => $c
                     ->scenes
-                    ->map(static fn ($s) => [
-                        'title' => $s->title,
-                        'content' => $s->content,
-                        'summary' => $s->summary,
-                        'notes' => $s->notes,
-                        'sort_order' => $s->sort_order,
-                        'target_words' => $s->target_words,
-                        'status' => $s->status,
-                        'pov_character_name' => $s->povCharacter?->name,
-                        'setting_name' => $s->setting?->name,
-                        'event_name' => $s->event?->name,
-                        'storyline_names' => $s->storylines->pluck('title')->all(),
-                    ])
+                    ->map(static function ($s) use ($novelCharacterIds): array {
+                        $appearingCharacterNames = $s->characters
+                            ->whereIn('id', $novelCharacterIds)
+                            ->pluck('name')
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all();
+
+                        return [
+                            'title' => $s->title,
+                            'content' => $s->content,
+                            'summary' => $s->summary,
+                            'notes' => $s->notes,
+                            'sort_order' => $s->sort_order,
+                            'target_words' => $s->target_words,
+                            'status' => $s->status,
+                            'pov_character_name' => $s->povCharacter?->name,
+                            'appearing_character_names' => $appearingCharacterNames,
+                            'setting_name' => $s->setting?->name,
+                            'event_name' => $s->event?->name,
+                            'storyline_names' => $s->storylines->pluck('title')->all(),
+                        ];
+                    })
                     ->values()
                     ->all(),
-            ])->all(),
+                ];
+            })->all(),
         );
     }
 

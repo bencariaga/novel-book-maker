@@ -14,10 +14,17 @@ class SceneUpdateAction
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<int, int>  $storylineIds
+     * @param  array<int, int>  $characterIds
      */
-    public function update(Novel $novel, int $sceneId, array $attributes, array $storylineIds): Scene
+    public function update(
+        Novel $novel,
+        int $sceneId,
+        array $attributes,
+        array $storylineIds,
+        array $characterIds = [],
+    ): Scene
     {
-        return DB::transaction(static function () use ($novel, $sceneId, $attributes, $storylineIds) {
+        return DB::transaction(static function () use ($novel, $sceneId, $attributes, $storylineIds, $characterIds) {
             $scene = Scene::query()
                 ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->whereKey($sceneId)
@@ -32,6 +39,7 @@ class SceneUpdateAction
 
             $scene->update($attributes);
             $scene->storylines()->sync($storylineIds);
+            $scene->characters()->sync($characterIds);
 
             return $scene;
         });

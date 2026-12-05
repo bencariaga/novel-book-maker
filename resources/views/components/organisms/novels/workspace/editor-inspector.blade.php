@@ -4,6 +4,7 @@
     'editorStatus',
     'editorImportance',
     'editorPovCharacterId',
+    'editorCharacterIds',
     'editorSettingId',
     'editorEventId',
     'characters',
@@ -64,6 +65,40 @@
                     @enderror
                 </div>
             </div>
+
+            @if ($selectedSceneId)
+                <div>
+                    <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">Characters Appearing</x-atoms.label>
+                    <p class="mb-2 text-[10px] text-slate-500 dark:text-slate-400">Track the cast present in this scene. The selected POV character is included automatically.</p>
+                    <div class="grid max-h-32 grid-cols-1 gap-1 overflow-y-auto sm:grid-cols-2">
+                        @forelse ($characters as $character)
+                            @php($isPovCharacter = $editorPovCharacterId === $character->id)
+                            <label class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900">
+                                <input
+                                    type="checkbox"
+                                    wire:model.live="editorCharacterIds"
+                                    value="{{ $character->id }}"
+                                    @checked($isPovCharacter || in_array($character->id, $editorCharacterIds))
+                                    @disabled($isPovCharacter)
+                                    class="rounded text-teal-600 focus:ring-teal-500"
+                                />
+                                <span class="truncate">{{ $character->name }}</span>
+                                @if ($isPovCharacter)
+                                    <span class="ml-auto shrink-0 text-[9px] font-semibold text-teal-700 dark:text-teal-300">POV</span>
+                                @endif
+                            </label>
+                        @empty
+                            <p class="text-xs text-slate-400">Add characters to this novel to track scene appearances.</p>
+                        @endforelse
+                    </div>
+                    @error ('editorCharacterIds')
+                        <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                    @error ('editorCharacterIds.*')
+                        <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
 
             <div>
                 <x-atoms.label class="mb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">Storylines & Plots</x-atoms.label>

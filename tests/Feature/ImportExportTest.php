@@ -201,11 +201,11 @@ class ImportExportTest extends TestCase
         $file = UploadedFile::fake()->createWithContent('novel.md', 'A chapter.');
         $path = $file->getRealPath();
 
-        if (! is_string($path)) {
+        if (!is_string($path)) {
             static::fail('The uploaded test file should have a readable path.');
         }
 
-        if (! unlink($path)) {
+        if (!unlink($path)) {
             static::fail('The uploaded test file should be removable.');
         }
 
@@ -298,6 +298,14 @@ class ImportExportTest extends TestCase
             'name' => 'Ray Vance',
         ]);
         $this->novel->characters()->attach($char->id, ['role' => 'Protagonist', 'significance' => 'primary']);
+        $appearingCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Nia Voss',
+        ]);
+        $this->novel->characters()->attach($appearingCharacter->id, [
+            'role' => 'Supporting',
+            'significance' => 'Supporting',
+        ]);
 
         $setting = Setting::create([
             'franchise_id' => $this->franchise->id,
@@ -343,6 +351,7 @@ class ImportExportTest extends TestCase
             'event_id' => $event->id,
         ]);
         $scene->storylines()->attach($storyline->id);
+        $scene->characters()->attach($appearingCharacter->id);
 
         PlotPoint::create([
             'novel_id' => $this->novel->id,
@@ -360,9 +369,10 @@ class ImportExportTest extends TestCase
         static::assertSame('1.0', $data['format_version']);
         static::assertSame('Starlight Odyssey', $data['novel']['title']);
         static::assertCount(1, $data['chapters']);
-        static::assertCount(1, $data['characters']);
+        static::assertCount(2, $data['characters']);
         static::assertCount(1, $data['storylines']);
         static::assertCount(1, $data['timelines']);
+        static::assertSame(['Nia Voss'], $data['chapters'][0]['scenes'][0]['appearing_character_names']);
 
         // 2. Validate and Restore into a fresh novel
         $targetNovel = Novel::create([
@@ -409,6 +419,44 @@ class ImportExportTest extends TestCase
         static::assertEquals($char->id, $restoredScene->pov_character_id);
         static::assertEquals($setting->id, $restoredScene->setting_id);
         static::assertEquals($event->id, $restoredScene->event_id);
+        static::assertSame(
+            ['Nia Voss'],
+            $restoredScene->characters()->pluck('name')->all(),
+        );
+    }
+
+    public function test_project_import_does_not_link_scene_characters_outside_the_archive_cast(): void
+    {
+        $unattachedCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Unattached Cast Member',
+        ]);
+
+        app(ImportService::class)->importProject($this->novel, [
+            'chapters' => [[
+                'title' => 'Imported Chapter',
+                'scenes' => [[
+                    'title' => 'Imported Scene',
+                    'pov_character_name' => $unattachedCharacter->name,
+                    'appearing_character_names' => [$unattachedCharacter->name],
+                ]],
+            ]],
+        ], ['mode' => 'merge']);
+
+        $novelId = $this->novel->id;
+        $scene = Scene::query()
+            ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novelId))
+            ->firstOrFail();
+
+        static::assertNull($scene->pov_character_id);
+        $this->assertDatabaseMissing('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $unattachedCharacter->id,
+        ]);
+        $this->assertDatabaseMissing('novel_characters', [
+            'novel_id' => $this->novel->id,
+            'character_id' => $unattachedCharacter->id,
+        ]);
     }
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void

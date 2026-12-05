@@ -1,11 +1,11 @@
 @props ([
     'franchiseCharacters',
     'characters',
-    'characterPovSceneCounts',
+    'characterAppearanceCounts',
     'selectedCharacterId',
     'selectedCharacter',
     'characterSubTab',
-    'characterPovScenes',
+    'characterAppearanceScenes',
     'novel',
     'editorRevision' => 0,
     'characterSignificanceFilter' => 'all',
@@ -22,7 +22,7 @@
                 </span>
                 <h2 class="font-display text-2xl font-bold">Character Development Workspace</h2>
             </div>
-            <p class="mt-1 text-xs text-slate-500">Develop multidimensional characters, track behavioral motivations, map narrative arcs, and monitor POV scenes.</p>
+            <p class="mt-1 text-xs text-slate-500">Develop multidimensional characters, track behavioral motivations, map narrative arcs, and monitor scene appearances.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -70,7 +70,7 @@
                     @forelse ($characters as $charItem)
                         @php
                                     $isSelected = $selectedCharacterId === $charItem->id;
-                                    $povCount = $characterPovSceneCounts->get($charItem->id, 0);
+                                    $appearanceCount = $characterAppearanceCounts->get($charItem->id, 0);
                                 @endphp
                         <button type="button" wire:click="selectCharacter({{ $charItem->id }})" role="listitem" @if ($isSelected) aria-current="true" @endif aria-label="Select character {{ $charItem->name }}" class="w-full text-left p-3 rounded-xl my-1 flex items-start justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isSelected ? 'bg-teal-50/80 border border-teal-200 dark:bg-teal-950/40 dark:border-teal-800' : 'hover:bg-slate-50 dark:hover:bg-slate-900/60' }}">
                             <div class="min-w-0 flex-1">
@@ -82,7 +82,7 @@
                                 </div>
                                 <div class="mt-1 flex items-center gap-2">
                                     <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $charItem->pivot->significance === 'Main' ? 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }}">{{ $charItem->pivot->role ?: 'Cast Member' }}</span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ $povCount }} POV {{ Str::plural('scene', $povCount) }}</span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ $appearanceCount }} scene {{ Str::plural('appearance', $appearanceCount) }}</span>
                                 </div>
                             </div>
                             <div class="shrink-0 text-right">
@@ -152,7 +152,7 @@
                                         ['id' => 'motivations', 'label' => 'Internal Motivations', 'icon' => 'fa-bullseye'],
                                         ['id' => 'arcs', 'label' => 'Character Arcs', 'icon' => 'fa-route'],
                                         ['id' => 'relationships', 'label' => 'Relationships', 'icon' => 'fa-heart-circle-bolt'],
-                                        ['id' => 'appearances', 'label' => 'Scene POV & Log', 'icon' => 'fa-clapperboard'],
+                                        ['id' => 'appearances', 'label' => 'Scene Appearances', 'icon' => 'fa-clapperboard'],
                                     ];
                                 @endphp
                         @foreach ($cTabs as $ct)
@@ -202,7 +202,7 @@
                     {{-- SUB-TAB 6: SCENE POV & LOG --}}
                     @if ($characterSubTab === 'appearances')
                         <div id="character-tabpanel-appearances" role="tabpanel" aria-labelledby="character-tab-appearances">
-                            <x-organisms.novels.workspace.character-scene-pov-log :selected-character="$selectedCharacter" :character-pov-scenes="$characterPovScenes" :editor-revision="$editorRevision" />
+                            <x-organisms.novels.workspace.character-scene-pov-log :selected-character="$selectedCharacter" :character-appearance-scenes="$characterAppearanceScenes" :editor-revision="$editorRevision" />
                         </div>
                     @endif
                 </div>

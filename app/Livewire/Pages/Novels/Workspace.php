@@ -102,6 +102,8 @@ class Workspace extends Component
 
     public array $editorStorylineIds = [];
 
+    public array $editorCharacterIds = [];
+
     public ?int $editorTargetWords = null;
 
     // General Book Info fields
@@ -476,6 +478,7 @@ class Workspace extends Component
         $this->editorSettingId = null;
         $this->editorEventId = null;
         $this->editorStorylineIds = [];
+        $this->editorCharacterIds = [];
         $this->editorTargetWords = null;
         $this->saveStatus = 'saved';
         $this->saveNotification = '';
@@ -560,6 +563,7 @@ class Workspace extends Component
         $this->editorSettingId = null;
         $this->editorEventId = null;
         $this->editorStorylineIds = [];
+        $this->editorCharacterIds = [];
         $this->editorTargetWords = null;
         $this->saveStatus = 'saved';
         $this->saveNotification = '';
@@ -604,6 +608,7 @@ class Workspace extends Component
         $this->editorSettingId = $scene->setting_id;
         $this->editorEventId = $scene->event_id;
         $this->editorStorylineIds = $scene->storylines->pluck('id')->all();
+        $this->editorCharacterIds = $scene->characters->pluck('id')->all();
         $this->editorTargetWords = $scene->target_words;
         $this->saveStatus = 'saved';
         $this->saveNotification = '';
@@ -648,6 +653,8 @@ class Workspace extends Component
                     'editorEventId' => 'nullable|integer',
                     'editorStorylineIds' => 'nullable|array',
                     'editorStorylineIds.*' => 'integer',
+                    'editorCharacterIds' => 'nullable|array',
+                    'editorCharacterIds.*' => 'integer',
                     'editorTargetWords' => 'nullable|integer|min:0',
                 ]);
             } catch (Throwable $exception) {
@@ -666,6 +673,7 @@ class Workspace extends Component
                 $settingId = $editorAction->resolveSetting($this->novel, $this->editorSettingId);
                 $eventId = $editorAction->resolveTimelineEvent($this->novel, $this->editorEventId);
                 $validStorylineIds = $editorAction->resolveStorylines($this->novel, $this->editorStorylineIds);
+                $validCharacterIds = $editorAction->resolveCharacters($this->novel, $this->editorCharacterIds);
             } catch (Throwable $exception) {
                 if (! $exception instanceof ValidationException) {
                     throw $exception;
@@ -695,6 +703,7 @@ class Workspace extends Component
                         'word_count' => $wordCount,
                     ],
                     $validStorylineIds,
+                    $validCharacterIds,
                 );
             } catch (Throwable $exception) {
                 if ($exception instanceof ValidationException) {

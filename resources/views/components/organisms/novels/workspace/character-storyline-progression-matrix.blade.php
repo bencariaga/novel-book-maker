@@ -14,7 +14,7 @@
                 </span>
                 <h2 class="font-display text-2xl font-bold">Character–Storyline Progression Matrix</h2>
             </div>
-            <p class="mt-1 text-xs text-slate-500">Cross-sectional overview mapping characters against parallel narrative storylines and tracking POV appearances.</p>
+            <p class="mt-1 text-xs text-slate-500">Cross-sectional overview mapping character appearances across parallel narrative storylines.</p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -69,18 +69,18 @@
                                 @foreach ($storylines as $slCol)
                                     @php
                                         $cell = $mRow['storylines'][$slCol->id] ?? null;
-                                        $povScenes = $cell ? $cell['scenes'] : collect();
+                                        $appearanceScenes = $cell ? $cell['scenes'] : collect();
                                     @endphp
                                     <td class="border-r border-slate-200 p-4 align-top dark:border-slate-800">
-                                        @if ($povScenes->isNotEmpty())
+                                        @if ($appearanceScenes->isNotEmpty())
                                             <div class="space-y-2">
                                                 <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                                     <i class="fa-solid fa-circle-check text-[10px]"></i>
-                                                    <span>{{ $povScenes->count() }} POV {{ Str::plural('Scene', $povScenes->count()) }}</span>
+                                                    <span>{{ $appearanceScenes->count() }} {{ Str::plural('scene appearance', $appearanceScenes->count()) }}</span>
                                                 </div>
 
                                                 <div class="space-y-1">
-                                                    @foreach ($povScenes as $sc)
+                                                    @foreach ($appearanceScenes as $sc)
                                                         <button type="button" wire:click="selectScene({{ $sc->id }}, {{ $editorRevision }})" aria-label="Open scene {{ $sc->title ?: 'Untitled Scene' }} in editor" class="w-full rounded bg-slate-100 px-2 py-1 text-left text-[11px] hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:bg-slate-800 dark:hover:bg-teal-950/60">
                                                             <p class="truncate font-medium text-slate-800 dark:text-slate-200">{{ $sc->title ?: 'Untitled Scene' }}</p>
                                                             <p class="text-[9px] text-slate-400">{{ $sc->chapter->title ?? '' }}</p>
@@ -89,7 +89,7 @@
                                                 </div>
                                             </div>
                                         @else
-                                            <div class="text-[11px] text-slate-300 italic dark:text-slate-700">No POV appearances</div>
+                                            <div class="text-[11px] text-slate-300 italic dark:text-slate-700">No scene appearances</div>
                                         @endif
                                     </td>
                                 @endforeach

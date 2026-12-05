@@ -56,6 +56,14 @@ class Character extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsToMany<Scene, $this>
+     */
+    public function scenes(): BelongsToMany
+    {
+        return $this->belongsToMany(Scene::class, 'scene_characters');
+    }
+
     public function novelCharacters(): HasMany
     {
         return $this->hasMany(NovelCharacter::class);

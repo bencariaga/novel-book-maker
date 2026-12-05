@@ -28,7 +28,7 @@ class ManuscriptEditorPersistenceAction
             ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id));
 
         if ($forSelection) {
-            $query->with('storylines');
+            $query->with(['storylines', 'characters']);
         }
 
         return $query->find($sceneId);
@@ -113,12 +113,43 @@ class ManuscriptEditorPersistenceAction
     }
 
     /**
+     * @param  array<int, int>  $characterIds
+     * @return array<int, int>
+     */
+    public function resolveCharacters(Novel $novel, array $characterIds): array
+    {
+        if ($characterIds === []) {
+            return [];
+        }
+
+        $validIds = $novel
+            ->characters()
+            ->whereIn('characters.id', $characterIds)
+            ->pluck('characters.id')
+            ->all();
+
+        if (\count(\array_unique($characterIds)) !== \count($validIds)) {
+            throw ValidationException::withMessages([
+                'editorCharacterIds' => 'One or more selected characters are not attached to this novel.',
+            ]);
+        }
+
+        return $validIds;
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      * @param  array<int, int>  $storylineIds
+     * @param  array<int, int>  $characterIds
      */
-    public function saveScene(Novel $novel, int $sceneId, array $attributes, array $storylineIds): Scene
-    {
-        return $this->sceneUpdateAction->update($novel, $sceneId, $attributes, $storylineIds);
+    public function saveScene(
+        Novel $novel,
+        int $sceneId,
+        array $attributes,
+        array $storylineIds,
+        array $characterIds = [],
+    ): Scene {
+        return $this->sceneUpdateAction->update($novel, $sceneId, $attributes, $storylineIds, $characterIds);
     }
 
     /**

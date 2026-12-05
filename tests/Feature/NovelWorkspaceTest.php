@@ -104,6 +104,12 @@ class NovelWorkspaceTest extends TestCase
             'status' => 'active',
         ]);
         $this->novel->characters()->attach($character->id, ['role' => 'Lead']);
+        $appearingCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Supporting Cast',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($appearingCharacter->id, ['role' => 'Supporting']);
         $setting = Setting::create([
             'franchise_id' => $this->franchise->id,
             'name' => 'Glass Observatory',
@@ -133,6 +139,7 @@ class NovelWorkspaceTest extends TestCase
             'sort_order' => 1,
         ]);
         $scene->storylines()->attach($storyline->id);
+        $scene->characters()->attach($appearingCharacter->id);
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -145,6 +152,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('editorSettingId', $setting->id)
             ->assertSet('editorEventId', $event->id)
             ->assertSet('editorStorylineIds', [$storyline->id])
+            ->assertSet('editorCharacterIds', [$appearingCharacter->id])
             ->assertSet('editorTargetWords', 900)
             ->assertSee('Scene Inspector')
             ->assertSee('Scene details')
@@ -152,10 +160,24 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Glass Observatory')
             ->assertSee('The Arrival')
             ->assertSee('The Main Plot')
+            ->assertSee('Characters Appearing')
+            ->assertSee('Supporting Cast')
             ->assertSee('wire:model.live.debounce.500ms="editorTargetWords"', false)
+            ->assertSee('wire:model.live="editorCharacterIds"', false)
             ->assertSee('wire:model.live="editorStorylineIds"', false)
             ->assertSee('wire:model.live.debounce.500ms="editorSummary"', false)
             ->assertSee('wire:click="deleteSelectedScene(' . $scene->id . ')"', false)
+            ->call('saveEditor')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $appearingCharacter->id,
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
             ->set('editorTargetWords', -1)
             ->call('saveEditor')
             ->assertHasErrors(['editorTargetWords'])
@@ -544,7 +566,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
-    public function test_scene_update_action_updates_scene_and_storyline_pivot_transactionally(): void
+    public function test_scene_update_action_updates_scene_storyline_and_character_pivots_transactionally(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -558,6 +580,16 @@ class NovelWorkspaceTest extends TestCase
             'content' => 'Original content',
             'sort_order' => 1,
         ]);
+        $removedCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Previous Appearance',
+        ]);
+        $appearingCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'New Appearance',
+        ]);
+        $this->novel->characters()->attach([$removedCharacter->id, $appearingCharacter->id]);
+        $scene->characters()->attach($removedCharacter->id);
         $oldStoryline = Storyline::create([
             'novel_id' => $this->novel->id,
             'title' => 'Old Thread',
@@ -587,11 +619,16 @@ class NovelWorkspaceTest extends TestCase
                 'word_count' => 2,
             ],
             [$newStoryline->id],
+            [$appearingCharacter->id],
         );
 
         static::assertSame('Updated Scene', $updated->title);
         static::assertSame('Updated content', $updated->content);
         static::assertSame([$newStoryline->id], $updated->storylines()->pluck('storylines.id')->all());
+        static::assertSame(
+            [$appearingCharacter->id],
+            $updated->characters()->pluck('characters.id')->all(),
+        );
         $this->assertDatabaseHas('scenes', [
             'id' => $scene->id,
             'title' => 'Updated Scene',
@@ -600,6 +637,14 @@ class NovelWorkspaceTest extends TestCase
         $this->assertDatabaseMissing('scene_storylines', [
             'scene_id' => $scene->id,
             'storyline_id' => $oldStoryline->id,
+        ]);
+        $this->assertDatabaseMissing('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $removedCharacter->id,
+        ]);
+        $this->assertDatabaseHas('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $appearingCharacter->id,
         ]);
     }
 
@@ -1080,6 +1125,11 @@ class NovelWorkspaceTest extends TestCase
             'name' => 'Intruder',
             'status' => 'active',
         ]);
+        $unattachedCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Unattached Cast Member',
+            'status' => 'active',
+        ]);
 
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -1097,9 +1147,28 @@ class NovelWorkspaceTest extends TestCase
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('selectScene', $scene->id)
+            ->set('editorCharacterIds', [$unattachedCharacter->id])
+            ->call('saveEditor')
+            ->assertHasErrors(['editorCharacterIds']);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
             ->set('editorPovCharacterId', $foreignCharacter->id)
             ->call('saveEditor')
             ->assertHasErrors(['editorPovCharacterId']);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('selectScene', $scene->id)
+            ->set('editorCharacterIds', [$foreignCharacter->id])
+            ->call('saveEditor')
+            ->assertHasErrors(['editorCharacterIds']);
+
+        $this->assertDatabaseMissing('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $foreignCharacter->id,
+        ]);
 
         $scene->refresh();
         static::assertNull($scene->pov_character_id);
@@ -1805,7 +1874,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
     }
 
-    public function test_character_tab_renders_pov_counts_and_appearances_without_lazy_loading(): void
+    public function test_character_tab_lists_pov_and_non_pov_appearances_without_lazy_loading(): void
     {
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -1828,6 +1897,12 @@ class NovelWorkspaceTest extends TestCase
             'pov_character_id' => $character->id,
             'sort_order' => 1,
         ]);
+        $nonPovScene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Ensemble Scene',
+            'sort_order' => 2,
+        ]);
+        $nonPovScene->characters()->attach($character->id);
 
         $inactiveData = app(CharacterWorkspaceQuery::class)->forWorkspace(
             $this->novel,
@@ -1838,7 +1913,7 @@ class NovelWorkspaceTest extends TestCase
             false,
         );
         static::assertCount(0, $inactiveData['characters']);
-        static::assertCount(0, $inactiveData['characterPovScenes']);
+        static::assertCount(0, $inactiveData['characterAppearanceScenes']);
         static::assertCount(0, $inactiveData['franchiseCharacters']);
 
         $characterData = app(CharacterWorkspaceQuery::class)->forWorkspace(
@@ -1851,8 +1926,11 @@ class NovelWorkspaceTest extends TestCase
         );
         static::assertCount(1, $characterData['characters']);
         static::assertSame($character->id, $characterData['selectedCharacter']?->id);
-        static::assertSame(1, (int) $characterData['characterPovSceneCounts']->get($character->id));
-        static::assertSame($scene->id, $characterData['characterPovScenes']->first()?->id);
+        static::assertSame(2, (int) $characterData['characterAppearanceCounts']->get($character->id));
+        static::assertSame(
+            [$scene->id, $nonPovScene->id],
+            $characterData['characterAppearanceScenes']->pluck('id')->all(),
+        );
 
         $fallbackData = app(CharacterWorkspaceQuery::class)->forWorkspace(
             $this->novel,
@@ -1864,21 +1942,26 @@ class NovelWorkspaceTest extends TestCase
         );
         static::assertCount(0, $fallbackData['characters']);
         static::assertSame($character->id, $fallbackData['selectedCharacter']?->id);
-        static::assertSame($scene->id, $fallbackData['characterPovScenes']->first()?->id);
+        static::assertSame(
+            [$scene->id, $nonPovScene->id],
+            $fallbackData['characterAppearanceScenes']->pluck('id')->all(),
+        );
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->set('activeTab', 'characters')
             ->call('selectCharacter', $character->id)
             ->call('setCharacterSubTab', 'appearances')
-            ->assertSee('1 POV scene')
+            ->assertSee('2 scene appearances')
             ->assertSee('POV Chapter')
             ->assertSee('POV Scene')
-            ->assertSee('All scenes where POV Character serves')
+            ->assertSee('Scenes where POV Character appears')
+            ->assertSee('Ensemble Scene')
+            ->assertSee('Appears')
             ->assertSee('Status:')
             ->assertSee('Open in Editor')
             ->assertSee('wire:click="selectScene(' . $scene->id . ', ', false)
-            ->assertDontSee('No scenes currently assigned');
+            ->assertDontSee('No scene appearances recorded');
 
         $component
             ->call('selectScene', $scene->id)
@@ -1898,8 +1981,8 @@ class NovelWorkspaceTest extends TestCase
         $component
             ->call('selectCharacter', $emptyCharacter->id)
             ->call('setCharacterSubTab', 'appearances')
-            ->assertSee('No scenes currently assigned with No POV Character as')
-            ->assertSee('Assign POV characters inside the Manuscript Editor sidebar.');
+            ->assertSee('No scene appearances recorded for No POV Character yet.')
+            ->assertSee('Add character appearances from the Manuscript Editor scene inspector.');
     }
 
     public function test_workspace_livewire_can_save_character_identity_and_profile(): void
@@ -2226,6 +2309,12 @@ class NovelWorkspaceTest extends TestCase
             'status' => 'active',
         ]);
         $this->novel->characters()->attach($character->id, ['role' => 'Investigator']);
+        $appearingCharacter = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Mira',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($appearingCharacter->id, ['role' => 'Witness']);
 
         $chapter = Chapter::create([
             'novel_id' => $this->novel->id,
@@ -2242,6 +2331,7 @@ class NovelWorkspaceTest extends TestCase
         ]);
 
         $scene->storylines()->attach($storyline->id);
+        $scene->characters()->attach($appearingCharacter->id);
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -2254,7 +2344,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('1 scenes in storyline')
             ->assertSee('Elian')
             ->assertSee('Investigator')
-            ->assertSee('1 POV Scene')
+            ->assertSee('Mira')
+            ->assertSee('1 scene appearance')
             ->assertSee('Dockside Interrogation')
             ->assertSee('Act 1: Clues')
             ->assertSee('wire:click="selectCharacter(' . $character->id . ')"', false)

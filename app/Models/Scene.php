@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $sort_order
  * @property-read Chapter $chapter
  * @property-read Character|null $povCharacter
+ * @property-read Collection<int, Character> $characters
  * @property-read Setting|null $setting
  * @property-read Event|null $event
  * @property-read Collection<int, Storyline> $storylines
@@ -60,6 +61,14 @@ class Scene extends Model
     public function povCharacter(): BelongsTo
     {
         return $this->belongsTo(Character::class, 'pov_character_id');
+    }
+
+    /**
+     * @return BelongsToMany<Character, $this>
+     */
+    public function characters(): BelongsToMany
+    {
+        return $this->belongsToMany(Character::class, 'scene_characters');
     }
 
     /**
