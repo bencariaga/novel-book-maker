@@ -25,6 +25,21 @@
     "prettier.requireConfig": true,
     "errorLens.enabled": true,
     "errorLens.enabledDiagnosticLevels": ["error", "warning"],
+    "files.watcherExclude": {
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true,
+        "**/node_modules/**": true,
+        "**/vendor/**": true,
+        "**/storage/framework/**": true,
+        "**/storage/logs/**": true,
+        "**/bootstrap/cache/**": true,
+        "**/public/build/**": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/vendor": true,
+        "**/storage": true
+    },
 
     "mago.executablePath": "C:\\Users\\Benhur\\.mago-lsp\\mago.exe",
     "mago.configPath": "C:\\code-projects\\novel-book-maker\\mago.toml",
@@ -39,7 +54,7 @@
     "intelephense.diagnostics.undefinedClasses": true,
     "intelephense.diagnostics.undefinedSymbols": true,
     "intelephense.files.maxSize": 2000000,
-    "intelephense.files.exclude": ["**/.git/**", "**/.svn/**", "**/.hg/**", "**/CVS/**", "**/.DS_Store/**", "**/node_modules/**", "**/bower_components/**", "**/stubs/*.stub", "**/bootstrap/cache/**", "**/storage/framework/cache/**", "**/storage/framework/views/**"],
+    "intelephense.files.exclude": ["**/.git/**", "**/.svn/**", "**/.hg/**", "**/CVS/**", "**/.DS_Store/**", "**/node_modules/**", "**/bower_components/**", "**/stubs/*.stub", "**/vendor/**/{Tests,tests}/**", "**/vendor/**/vendor/**", "**/storage/**", "**/bootstrap/cache/**", "**/public/build/**", "**/public/hot"],
     "intelephense.stubs": ["apache", "bcmath", "bz2", "calendar", "com_dotnet", "Core", "ctype", "curl", "date", "dba", "dom", "enchant", "exif", "FFI", "fileinfo", "filter", "fpm", "ftp", "gd", "gettext", "gmp", "hash", "iconv", "imap", "intl", "json", "ldap", "libxml", "mbstring", "meta", "mysqli", "oci8", "odbc", "openssl", "pcntl", "pcre", "PDO", "pgsql", "Phar", "posix", "pspell", "readline", "Reflection", "session", "shmop", "SimpleXML", "snmp", "soap", "sockets", "sodium", "SPL", "sqlite3", "standard", "superglobals", "sysvmsg", "sysvsem", "sysvshm", "tidy", "tokenizer", "xml", "xmlreader", "xmlrpc", "xmlwriter", "xsl", "Zend OPcache", "zip", "zlib", "wordpress"],
     "phpsab.executablePathCS": "C:\\code-projects\\novel-book-maker\\vendor\\bin\\phpcs.bat",
     "phpsab.executablePathCBF": "C:\\code-projects\\novel-book-maker\\vendor\\bin\\phpcbf.bat",
