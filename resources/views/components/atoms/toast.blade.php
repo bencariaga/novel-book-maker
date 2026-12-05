@@ -63,7 +63,7 @@
         @toast.window="add($event.detail)"
         role="region"
         aria-label="Notifications"
-        class="pointer-events-none fixed right-4 bottom-4 z-[60] flex max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-y-auto sm:right-5 sm:bottom-5 sm:w-[25rem]"
+        class="pointer-events-none fixed right-4 bottom-4 z-[60] flex max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-x-hidden overflow-y-auto sm:right-5 sm:bottom-5 sm:w-[25rem]"
     >
         <div
             id="toast-live-region-status"
@@ -134,7 +134,7 @@
                     <p class="mt-1 text-sm leading-5 break-words text-slate-700 dark:text-slate-200" x-text="item.message"></p>
                 </div>
 
-                <button type="button" @click="dismiss(item.id)" class="shrink-0 rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Dismiss notification">
+                <button type="button" @click="dismiss(item.id)" class="shrink-0 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Dismiss notification">
                     <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
                 </button>
 

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use stdClass;
 
 final class DashboardController extends Controller
 {
@@ -39,11 +40,12 @@ final class DashboardController extends Controller
         $directChapterWords = $novelIds === []
             ? 0
             : DB::table('chapters')
+                ->select('content')
                 ->whereIn('novel_id', $novelIds)
                 ->whereNotNull('content')
                 ->where('content', '<>', '')
-                ->pluck('content')
-                ->sum(static fn (?string $content): int => str_word_count(strip_tags($content ?? '')));
+                ->cursor()
+                ->sum(static fn (stdClass $chapter): int => str_word_count(strip_tags((string) $chapter->content)));
         $sceneWords = $novelIds === []
             ? 0
             : (int) DB::table('scenes')
@@ -53,13 +55,14 @@ final class DashboardController extends Controller
         $legacySceneWords = $novelIds === []
             ? 0
             : DB::table('scenes')
+                ->select('scenes.content')
                 ->join('chapters', 'chapters.id', '=', 'scenes.chapter_id')
                 ->whereIn('chapters.novel_id', $novelIds)
                 ->where('scenes.word_count', 0)
                 ->whereNotNull('scenes.content')
                 ->where('scenes.content', '<>', '')
-                ->pluck('scenes.content')
-                ->sum(static fn (?string $content): int => str_word_count(strip_tags($content ?? '')));
+                ->cursor()
+                ->sum(static fn (stdClass $scene): int => str_word_count(strip_tags((string) $scene->content)));
         $activeSince = now()->subDays(14);
 
         return view('pages.dashboard', [

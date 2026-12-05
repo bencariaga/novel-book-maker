@@ -25,6 +25,7 @@ class GlobalToastNotificationTest extends TestCase
             ->assertSee('fa-circle-info', false)
             ->assertSee('bottom-4', false)
             ->assertSee('sm:w-[25rem]', false)
+            ->assertSee('overflow-x-hidden', false)
             ->assertSee('dark:bg-slate-900', false)
             ->assertSee('x-text="item.message"', false)
             ->assertSee('toast-progress', false)

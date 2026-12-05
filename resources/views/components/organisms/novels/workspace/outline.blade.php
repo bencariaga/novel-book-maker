@@ -9,8 +9,8 @@
 
         <div class="flex flex-wrap items-center gap-2.5">
             <div class="relative w-44 sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400" aria-hidden="true"></i>
-                <input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..." aria-label="Filter outline" class="w-full rounded-xl border border-slate-200 bg-white/80 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-400" />
+                <i class="fa-solid fa-magnifying-glass absolute inset-y-0 left-3 flex items-center text-xs text-slate-400" aria-hidden="true"></i>
+                <x-atoms.input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..." aria-label="Filter outline" :has-icon="true" class="pr-3 text-sm" />
             </div>
 
             @if ($outlineSearch !== '')

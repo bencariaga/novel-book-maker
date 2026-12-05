@@ -90,13 +90,14 @@ class Index extends Component
     {
         return Novel::query()
             ->accessibleTo($user)
+            ->select(['id', 'franchise_id', 'slug', 'title', 'subtitle', 'blurb'])
             ->where(static function (Builder $query) use ($baseQuery) {
                 $query
                     ->where('title', 'like', "%{$baseQuery}%")
                     ->orWhere('subtitle', 'like', "%{$baseQuery}%")
                     ->orWhere('blurb', 'like', "%{$baseQuery}%");
             })
-            ->with('franchise')
+            ->with('franchise:id,name,slug')
             ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('title'))
             ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
@@ -112,6 +113,7 @@ class Index extends Component
     private function searchCharacters(array $franchiseIds, string $baseQuery): Builder
     {
         return Character::query()
+            ->select(['id', 'franchise_id', 'name', 'summary'])
             ->whereIn('franchise_id', $franchiseIds)
             ->where(static function (Builder $query) use ($baseQuery) {
                 $query
@@ -119,7 +121,7 @@ class Index extends Component
                     ->orWhere('full_name', 'like', "%{$baseQuery}%")
                     ->orWhere('summary', 'like', "%{$baseQuery}%");
             })
-            ->with('franchise')
+            ->with('franchise:id,name,slug')
             ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('name'))
             ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
@@ -135,6 +137,7 @@ class Index extends Component
     private function searchSettings(array $franchiseIds, string $baseQuery): Builder
     {
         return Setting::query()
+            ->select(['id', 'franchise_id', 'name', 'summary', 'description'])
             ->whereIn('franchise_id', $franchiseIds)
             ->where(static function (Builder $query) use ($baseQuery) {
                 $query
@@ -142,7 +145,7 @@ class Index extends Component
                     ->orWhere('summary', 'like', "%{$baseQuery}%")
                     ->orWhere('description', 'like', "%{$baseQuery}%");
             })
-            ->with('franchise')
+            ->with('franchise:id,name,slug')
             ->when($this->sort === 'name', static fn (Builder $query) => $query->orderBy('name'))
             ->when($this->sort === 'latest', static fn (Builder $query) => $query->latest())
             ->when(
@@ -158,6 +161,7 @@ class Index extends Component
     private function searchFranchises(array $franchiseIds, string $baseQuery): Builder
     {
         return Franchise::query()
+            ->select(['id', 'name', 'slug', 'description'])
             ->whereIn('id', $franchiseIds)
             ->where(static function (Builder $query) use ($baseQuery) {
                 $query->where('name', 'like', "%{$baseQuery}%")

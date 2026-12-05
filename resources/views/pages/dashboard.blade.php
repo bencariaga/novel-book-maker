@@ -51,17 +51,17 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     @forelse ($novels as $novel)
-                        <div class="group surface-card flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-lg dark:hover:border-teal-600/80">
+                        <div class="group surface-card flex flex-col justify-between p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:shadow-lg dark:hover:border-teal-600/80">
                             <div>
                                 <div class="flex items-start justify-between gap-3">
                                     <span class="chip text-[10px] tracking-wider">{{ $novel->franchise?->name ?? 'Standalone' }}</span>
-                                    <a href="{{ route('novels.show', $novel) }}" wire:navigate class="text-slate-400 transition hover:text-teal-700 dark:hover:text-teal-400" title="View novel overview">
+                                    <a href="{{ route('novels.show', $novel) }}" wire:navigate class="text-slate-400 hover:text-teal-700 dark:hover:text-teal-400" title="View novel overview">
                                         <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                                     </a>
                                 </div>
 
                                 <a href="{{ route('novels.show', $novel) }}" wire:navigate class="block">
-                                    <h3 class="font-display mt-5 text-xl font-bold text-slate-900 transition group-hover:text-teal-800 sm:text-2xl dark:text-slate-100 dark:group-hover:text-teal-300">{{ $novel->title }}</h3>
+                                    <h3 class="font-display mt-5 text-xl font-bold text-slate-900 group-hover:text-teal-800 sm:text-2xl dark:text-slate-100 dark:group-hover:text-teal-300">{{ $novel->title }}</h3>
                                 </a>
 
                                 <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{{ $novel->blurb ?: ($novel->premise_one_sentence ?: 'A story waiting for its next chapter.') }}</p>
@@ -105,12 +105,12 @@
 
                 <div class="space-y-2.5">
                     @forelse ($franchises as $franchise)
-                        <a href="{{ route('franchises.show', $franchise) }}" wire:navigate class="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/70 px-4 py-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-teal-600/80 dark:hover:bg-slate-900">
+                        <a href="{{ route('franchises.show', $franchise) }}" wire:navigate class="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/70 px-4 py-3.5 shadow-2xs transition-transform duration-200 hover:-translate-y-0.5 hover:border-teal-400/80 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-teal-600/80 dark:hover:bg-slate-900">
                             <div class="min-w-0 pr-3">
                                 <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-teal-800 dark:text-slate-200 dark:group-hover:text-teal-300">{{ $franchise->name }}</span>
                                 <span class="text-[11px] text-slate-400">{{ $franchise->novels_count }} {{ \Illuminate\Support\Str::plural('novel', $franchise->novels_count) }}</span>
                             </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-teal-700 dark:group-hover:text-teal-400"></i>
+                            <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700 dark:group-hover:text-teal-400"></i>
                         </a>
                     @empty
                         <div class="surface-card p-6 text-center text-xs text-slate-500 dark:text-slate-400">

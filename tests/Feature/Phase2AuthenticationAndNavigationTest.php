@@ -6,8 +6,10 @@ namespace Tests\Feature;
 
 use App\Livewire\Pages\Characters\Index as CharacterIndex;
 use App\Livewire\Pages\Search\Index as SearchIndex;
+use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -759,6 +761,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Search | ' . config('app.name') . '</title>', false)
             ->assertSee('wire:model.live.debounce.250ms="query"', false)
+            ->assertSee('field-input pl-10 pr-12 text-sm', false)
+            ->assertSee('field-input pl-11 text-sm', false)
             ->assertSee('Search novels, characters, settings, and franchises...');
 
         $this
@@ -770,6 +774,59 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertDontSee('wire:click="$set', false)
             ->assertSee('wire:navigate', false)
             ->assertSee('<title>Characters | ' . config('app.name') . '</title>', false);
+    }
+
+    public function test_search_results_render_their_required_details_with_narrow_queries(): void
+    {
+        $user = User::factory()->create();
+        $franchise = Franchise::create([
+            'user_id' => $user->id,
+            'name' => 'The Lantern Archive',
+            'slug' => 'the-lantern-archive',
+            'description' => 'A universe of lantern-lit stories.',
+        ]);
+        Novel::create([
+            'franchise_id' => $franchise->id,
+            'title' => 'Lantern Novel',
+            'slug' => 'lantern-novel',
+            'author_name' => 'Writer',
+            'subtitle' => 'Lantern subtitle',
+            'blurb' => 'Lantern blurb',
+        ]);
+        Character::create([
+            'franchise_id' => $franchise->id,
+            'name' => 'Lantern Character',
+            'summary' => 'Lantern character summary',
+        ]);
+        Setting::create([
+            'franchise_id' => $franchise->id,
+            'name' => 'Lantern Setting',
+            'summary' => 'Lantern setting summary',
+            'description' => 'Lantern setting description',
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(SearchIndex::class)
+            ->set('query', 'Lantern')
+            ->assertSee('The Lantern Archive')
+            ->assertSee('Lantern Novel')
+            ->assertSee('Lantern Character')
+            ->assertSee('Lantern Setting');
+    }
+
+    public function test_input_groups_associate_validation_errors_with_shared_fields(): void
+    {
+        $this->from(route('login'))
+            ->followingRedirects()
+            ->post(route('login.store'), [
+                'email' => 'invalid-email',
+                'password' => '',
+            ])
+            ->assertOk()
+            ->assertSee('field-input pl-10', false)
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('id="email-error"', false)
+            ->assertSee('id="password-error"', false);
     }
 
     public function test_authenticated_user_can_create_franchise(): void
