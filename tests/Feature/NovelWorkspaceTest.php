@@ -31,10 +31,12 @@ use App\Models\Timeline;
 use App\Models\TimelineEvent;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -162,6 +164,9 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('The Main Plot')
             ->assertSee('Characters Appearing')
             ->assertSee('Supporting Cast')
+            ->assertSee('select-menu-indicator', false)
+            ->assertSee(":class=\"{ 'is-open': open }\"", false)
+            ->assertSee('aria-label="Characters appearing in scene"', false)
             ->assertSee('wire:model.live.debounce.500ms="editorTargetWords"', false)
             ->assertSee('wire:model.live="editorCharacterIds"', false)
             ->assertSee('wire:model.live="editorStorylineIds"', false)
@@ -186,6 +191,120 @@ class NovelWorkspaceTest extends TestCase
         $scene->refresh();
         static::assertSame(900, $scene->target_words);
         static::assertSame('revised', $scene->status);
+    }
+
+    public function test_workspace_navigation_renders_and_selects_all_eleven_sections(): void
+    {
+        $tabs = [
+            'editor' => 'Editor (Redaction)',
+            'world' => 'World & Settings',
+            'corkboard' => 'Corkboard / Cards',
+            'infos' => 'Metadata & Goals',
+            'outline' => 'Outline',
+            'premise' => 'Premise & Synopsis',
+            'characters' => 'Characters',
+            'storylines' => 'Plots & Storylines',
+            'matrix' => 'Progression Matrix',
+            'timeline' => 'Timeline & Chronology',
+            'export' => 'Import / Export',
+        ];
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertSee('workspace-navigation-grid', false)
+            ->assertSee('grid-cols-2 gap-2 p-3 md:grid-cols-8 xl:grid-cols-12', false)
+            ->assertSee('xl:col-start-2', false)
+            ->assertSee('md:col-start-2 xl:col-start-auto', false)
+            ->assertSee('aria-label="Workspace sections"', false);
+
+        static::assertSame(11, substr_count($component->html(), 'wire:key="workspace-tab-'));
+
+        foreach ($tabs as $tab => $label) {
+            $component
+                ->assertSee($label)
+                ->call('setTab', $tab)
+                ->assertSet('activeTab', $tab)
+                ->assertSee('aria-pressed="true"', false)
+                ->assertSee('aria-current="page"', false);
+        }
+
+        $this->actingAs($this->user)
+            ->get(route('novels.write', $this->novel) . '?tab=world')
+            ->assertOk()
+            ->assertSee('World & Settings')
+            ->assertSee('aria-pressed="true"', false)
+            ->assertSee('aria-current="page"', false);
+    }
+
+    public function test_scene_character_pivot_enforces_foreign_keys_uniqueness_and_cascades(): void
+    {
+        static::assertTrue(Schema::hasTable('scene_characters'));
+
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Observatory',
+            'slug' => 'the-observatory',
+            'sort_order' => 1,
+        ]);
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Scene Character',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Supporting']);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'First Meeting',
+            'sort_order' => 1,
+        ]);
+
+        try {
+            DB::table('scene_characters')->insert([
+                'scene_id' => 999999,
+                'character_id' => $character->id,
+            ]);
+            self::fail('The scene-character foreign key must reject missing scenes.');
+        } catch (QueryException) {
+        }
+
+        try {
+            DB::table('scene_characters')->insert([
+                'scene_id' => $scene->id,
+                'character_id' => 999999,
+            ]);
+            self::fail('The scene-character foreign key must reject missing characters.');
+        } catch (QueryException) {
+        }
+
+        $scene->characters()->attach($character->id);
+
+        try {
+            DB::table('scene_characters')->insert([
+                'scene_id' => $scene->id,
+                'character_id' => $character->id,
+            ]);
+            self::fail('The scene-character pair must be unique.');
+        } catch (QueryException) {
+        }
+
+        $scene->delete();
+        $this->assertDatabaseMissing('scene_characters', [
+            'scene_id' => $scene->id,
+            'character_id' => $character->id,
+        ]);
+
+        $secondScene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'A Later Meeting',
+            'sort_order' => 2,
+        ]);
+        $secondScene->characters()->attach($character->id);
+        $character->forceDelete();
+
+        $this->assertDatabaseMissing('scene_characters', [
+            'scene_id' => $secondScene->id,
+            'character_id' => $character->id,
+        ]);
     }
 
     public function test_metadata_goals_organism_renders_and_preserves_saved_book_info(): void
@@ -1646,10 +1765,10 @@ class NovelWorkspaceTest extends TestCase
         ];
 
         $formats = [
-            ['markdown', 'md',   'text/markdown',      'exportMarkdown'],
-            ['txt',      'txt',  'text/plain',         'exportPlainText'],
-            ['html',     'html', 'text/html',          'exportHtml'],
-            ['docx',     'doc',  'application/msword', 'exportDocx'],
+            ['markdown', 'md', 'text/markdown', 'exportMarkdown'],
+            ['txt', 'txt', 'text/plain', 'exportPlainText'],
+            ['html', 'html', 'text/html', 'exportHtml'],
+            ['docx', 'doc', 'application/msword', 'exportDocx'],
         ];
 
         foreach ($formats as [$format, $extension, $contentType, $method]) {
@@ -1897,6 +2016,7 @@ class NovelWorkspaceTest extends TestCase
             'pov_character_id' => $character->id,
             'sort_order' => 1,
         ]);
+        $scene->characters()->attach($character->id);
         $nonPovScene = Scene::create([
             'chapter_id' => $chapter->id,
             'title' => 'Ensemble Scene',

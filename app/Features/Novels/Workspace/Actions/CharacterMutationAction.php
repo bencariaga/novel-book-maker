@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Novels\Workspace\Actions;
 
+use App\Features\Characters\Actions\UpdateCharacterIdentityAction;
 use App\Models\Character;
 use App\Models\Novel;
 use Illuminate\Support\Facades\DB;
@@ -66,26 +67,21 @@ class CharacterMutationAction
     {
         return DB::transaction(static function () use ($novel, $characterId, $attributes) {
             $character = $novel->characters()->findOrFail($characterId);
-            $character->update([
+            app(UpdateCharacterIdentityAction::class)->execute($character, [
                 'name' => $attributes['name'],
                 'full_name' => $attributes['full_name'],
                 'alias' => $attributes['alias'],
                 'status' => $attributes['status'],
                 'summary' => $attributes['summary'],
+                'bio' => $attributes['bio'],
+                'age' => $attributes['age'],
+                'gender' => $attributes['gender'],
             ]);
             $novel->characters()->updateExistingPivot($character->id, [
                 'role' => $attributes['role'],
                 'significance' => $attributes['significance'],
                 'description' => $attributes['summary'],
             ]);
-            $character->profile()->updateOrCreate(
-                ['character_id' => $character->id],
-                [
-                    'bio' => $attributes['bio'],
-                    'age' => $attributes['age'],
-                    'gender' => $attributes['gender'],
-                ],
-            );
 
             return $character;
         });

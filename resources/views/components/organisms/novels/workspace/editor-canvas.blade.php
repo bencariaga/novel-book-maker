@@ -236,6 +236,6 @@
 
     {{-- RIGHT CONTEXTUAL INSPECTOR --}}
     @if (!$distractionFree)
-        <x-organisms.novels.workspace.editor-inspector :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" />
+        <x-organisms.novels.workspace.editor-inspector :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
     @endif
 </div>
