@@ -1,6 +1,8 @@
 <div
-    class="workspace-page-container min-h-screen text-slate-800 dark:text-slate-100 {{ $distractionFree ? 'bg-white dark:bg-slate-950 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto' : 'space-y-4 sm:space-y-6' }}"
+    class="workspace-page-container min-h-screen text-slate-800 dark:text-slate-100"
+    :class="distractionFree ? 'mx-auto max-w-4xl bg-white p-4 dark:bg-slate-950 sm:p-6 lg:p-8' : 'space-y-4 sm:space-y-6'"
     x-data="{
+        distractionFree: false,
         leftSidebarOpen: window.matchMedia('(min-width: 1024px)').matches,
         rightInspectorOpen: window.matchMedia('(min-width: 1024px)').matches,
         collapsedChapters: {},
@@ -21,14 +23,14 @@
             </div>
         </div>
     </div>
-    @if (!$distractionFree)
-        <x-organisms.novels.workspace.header :novel="$novel" :progress-percent="$progressPercent" :total-words="$totalWords" :save-status="$saveStatus" :save-notification="$saveNotification" />
+    <div x-show="!distractionFree" x-cloak class="space-y-4 sm:space-y-6">
+        <x-organisms.novels.workspace.header :novel="$novel" :active-tab="$activeTab" :progress-percent="$progressPercent" :total-words="$totalWords" :save-status="$saveStatus" :save-notification="$saveNotification" />
         <x-organisms.novels.workspace.navigation :active-tab="$activeTab" :editor-revision="$editorRevision" />
-    @endif
+    </div>
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
     @if ($activeTab === 'editor')
-        <x-organisms.novels.workspace.editor-canvas :distraction-free="$distractionFree" :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :selected-chapter="$selectedChapter" :chapters="$chapters" :editor-revision="$editorRevision" :editor-title="$editorTitle" :editor-content="$editorContent" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :editor-target-words="$editorTargetWords" :current-scene-word-count="$currentSceneWordCount" :current-scene-char-count="$currentSceneCharCount" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
+        <x-organisms.novels.workspace.editor-canvas :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :selected-chapter="$selectedChapter" :chapters="$chapters" :editor-revision="$editorRevision" :editor-title="$editorTitle" :editor-content="$editorContent" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :editor-target-words="$editorTargetWords" :current-scene-word-count="$currentSceneWordCount" :current-scene-char-count="$currentSceneCharCount" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
     @endif
     {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}
     @if ($activeTab === 'corkboard')

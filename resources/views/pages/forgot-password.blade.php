@@ -8,13 +8,6 @@
             <p class="login-subtitle mt-2 text-sm text-slate-600 dark:text-slate-300">Enter your account email to receive a secure password-reset link.</p>
         </div>
 
-        @if (session('status'))
-            <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-900/80 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <i class="fa-solid fa-circle-check mr-1.5"></i>
-                {{ session('status') }}
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-4">
             @csrf
 
@@ -26,7 +19,7 @@
         </form>
 
         <div class="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-            <a href="{{ route('login') }}" class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">
+            <a href="{{ route('login') }}" wire:navigate class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">
                 <i class="fa-solid fa-arrow-left mr-1"></i>
                 Return to sign in
             </a>

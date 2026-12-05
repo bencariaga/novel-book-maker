@@ -96,7 +96,7 @@
 
                     <div class="border-t border-slate-200 pt-4 dark:border-slate-800">
                         <div class="flex items-center justify-between">
-                            <a href="{{ route('profile.edit') }}" class="group block text-xs hover:opacity-80">
+                            <a href="{{ route('profile.edit') }}" wire:navigate class="group block text-xs hover:opacity-80">
                                 <p class="group-hover:text-primary-600 dark:group-hover:text-primary-400 font-bold text-slate-800 dark:text-slate-200">{{ auth()->user()->name }}</p>
                                 <p class="max-w-[180px] truncate text-slate-400">{{ auth()->user()->email }}</p>
                             </a>

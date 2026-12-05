@@ -13,8 +13,6 @@ use Livewire\Component;
 #[Layout('layouts.app', ['title' => 'Characters'])]
 class Index extends Component
 {
-    public bool $showCreateForm = false;
-
     public string $name = '';
 
     public string $summary = '';
@@ -44,7 +42,8 @@ class Index extends Component
             'status' => 'active',
         ]);
 
-        $this->reset(['name', 'summary', 'franchiseId', 'showCreateForm']);
+        $this->reset(['name', 'summary', 'franchiseId']);
+        $this->dispatch('character-created');
         $this->dispatch('toast', message: 'Character created.', type: 'success');
     }
 

@@ -99,7 +99,8 @@ class CharacterDetailsTest extends TestCase
             ->set('charEditGender', 'Woman')
             ->call('saveCharacterIdentity')
             ->assertHasNoErrors()
-            ->assertSet('editing', false);
+            ->assertSet('editing', false)
+            ->assertDispatched('character-title-updated', title: 'Nia Voss Calder', appName: config('app.name'));
 
         $character->refresh();
         static::assertSame('Nia Voss Calder', $character->name);
@@ -149,5 +150,33 @@ class CharacterDetailsTest extends TestCase
         $component->call('saveCharacterIdentity')->assertForbidden();
 
         static::assertSame('Nia Voss', $character->fresh()->name);
+    }
+
+    public function test_character_index_and_dossier_links_use_livewire_navigation(): void
+    {
+        $user = User::factory()->createOne();
+        $franchise = Franchise::create([
+            'user_id' => $user->getKey(),
+            'name' => 'The Lantern Archives',
+            'slug' => 'the-lantern-archives',
+        ]);
+        $character = Character::create([
+            'franchise_id' => $franchise->id,
+            'name' => 'Nia Voss',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('characters.index'))
+            ->assertOk()
+            ->assertSee('href="' . route('characters.show', $character) . '" wire:navigate', false)
+            ->assertSee('href="' . route('dashboard') . '" wire:navigate', false);
+
+        $dossier = $this->get(route('characters.show', $character))
+            ->assertOk()
+            ->assertSee('href="' . route('characters.index') . '" wire:navigate', false)
+            ->assertSee('<title>Nia Voss | ' . config('app.name') . '</title>', false);
+
+        self::assertSame(1, substr_count($dossier->getContent(), '<main'));
     }
 }

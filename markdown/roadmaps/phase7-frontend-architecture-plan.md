@@ -1862,3 +1862,25 @@ Browser-level visual and accessibility verification was not performed.
     - `php artisan view:cache`: Cached all Blade views cleanly with 0 errors.
     - `php artisan test --filter=NovelWorkspaceTest`: 90 passed / 842 assertions.
     - `git diff --check`: Clean.
+
+### Character SPA Navigation, Persistent Toasts, and Alpine Presentation State
+
+- **Navigation and title synchronization:**
+    - Added `wire:navigate` to character index/dossier links and selected internal links across novel, franchise, workspace, and authentication views. Existing forms, downloads, and new-tab links retain their HTTP behavior.
+    - Verified dossier navigation, return navigation, browser back/forward, direct URL loading, and refresh. Browser history navigation reused the same document.
+    - Character identity saves now update the shared topbar and browser title immediately through a text-only browser event.
+- **Global notifications:**
+    - Reworked the shared toast atom into a persisted Alpine notification center with success, error, warning, and information styles; accessible live regions; text-only message rendering; independent five-second timers/progress bars; manual dismissal; and duplicate success/status flash suppression.
+    - Browser checks verified simultaneous notifications, five-second progress, automatic and manual dismissal, persistence through navigation, mobile sizing, and that markup-like message text does not create DOM elements.
+- **Client/server boundaries:**
+    - Moved character-create visibility and editor focus mode to Alpine state. Character creation, validation, authorization, manuscript state, and persistence remain server-owned.
+    - Replaced the invalid hard-coded Livewire script URL in the component application layout with the installed Livewire asset directive.
+- **Verification:**
+    - `php artisan test`: 177 passed / 1,292 assertions; one unrelated existing failure remains in `NovelWorkspaceTest::test_workspace_navigation_renders_and_selects_all_eleven_sections`, whose expected `p-3` class does not match the rendered `p-2` class.
+    - `composer phpstan`: passed with 0 errors.
+    - `npm run lint:js`, `npm run format:check`, `npm run build`, and `php artisan view:cache`: passed.
+    - `npm run format:blade`: reports only the pre-existing formatting issue in `resources/views/components/atoms/select-menu.blade.php`.
+    - `composer format:test` reports repository-wide existing Pint issues; a focused Pint run also reports existing formatting rules in modified legacy files. No broad formatting changes were applied.
+    - `git diff --check`: clean.
+
+Phase 7 remains in progress; this increment does not convert the application into a fully client-side SPA.

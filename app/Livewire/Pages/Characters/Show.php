@@ -93,6 +93,11 @@ class Show extends Component
         ]);
 
         $this->editing = false;
+        $this->dispatch(
+            'character-title-updated',
+            title: $this->character->name,
+            appName: config('app.name', 'Novel Book Maker'),
+        );
         $this->dispatch('toast', message: 'Character profile updated.', type: 'success');
     }
 

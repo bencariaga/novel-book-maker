@@ -34,6 +34,21 @@ const applyTheme = (theme) => {
 // Initial sync
 applyTheme(getPreferredTheme());
 
+window.addEventListener('character-title-updated', (event) => {
+    const detail = event.detail;
+    if (!detail || typeof detail.title !== 'string' || typeof detail.appName !== 'string') {
+        return;
+    }
+
+    const pageTitle = document.querySelector('[data-page-title]');
+    if (!pageTitle) {
+        return;
+    }
+
+    pageTitle.textContent = detail.title;
+    document.title = `${detail.title} | ${detail.appName}`;
+});
+
 // Click event listener
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-theme-toggle]');

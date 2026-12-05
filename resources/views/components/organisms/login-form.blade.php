@@ -15,7 +15,7 @@
             </x-atoms.label>
         </div>
 
-        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Forgot password?</a>
+        <a href="{{ route('password.request') }}" wire:navigate class="text-xs font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Forgot password?</a>
     </div>
 
     <div class="pt-2">

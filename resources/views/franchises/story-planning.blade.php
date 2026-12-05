@@ -18,7 +18,7 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('franchises.show', $franchise) }}" class="secondary-button">
+                    <a href="{{ route('franchises.show', $franchise) }}" wire:navigate class="secondary-button">
                         <i class="fa-solid fa-arrow-left"></i>
                         Franchise
                     </a>

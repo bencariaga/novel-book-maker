@@ -15,7 +15,7 @@
                 <x-molecules.breadcrumbs :items="$breadcrumbs" class="mb-1 hidden sm:flex" />
             @endif
 
-            <h1 class="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-100">{{ $title ?? config('app.name', 'Novel Book Maker') }}</h1>
+            <h1 data-page-title class="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-100">{{ $title ?? config('app.name', 'Novel Book Maker') }}</h1>
         </div>
     </div>
 

@@ -393,9 +393,6 @@ class Workspace extends Component
 
     public string $projectImportMode = 'merge'; // 'merge' or 'replace'
 
-    // Full screen distraction-free mode
-    public bool $distractionFree = false;
-
     // Save state indicator: 'idle', 'saving', 'saved', 'error'
     public string $saveStatus = 'saved';
 
@@ -518,11 +515,6 @@ class Workspace extends Component
     {
         $this->autoSavePremise();
         $this->premiseStage = $stage;
-    }
-
-    public function toggleDistractionFree(): void
-    {
-        $this->distractionFree = ! $this->distractionFree;
     }
 
     public function selectChapter(int $chapterId, ?int $expectedRevision = null): void

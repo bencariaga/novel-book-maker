@@ -1,5 +1,4 @@
 @props ([
-    'distractionFree',
     'selectedSceneId',
     'selectedChapterId',
     'selectedChapter',
@@ -24,27 +23,25 @@
     'saveNotification' => '',
 ])
 
-@if (!$distractionFree)
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-xs font-semibold text-slate-500">Writing workspace panels</p>
-        <div class="flex flex-wrap gap-2">
-            <button type="button" @click="leftSidebarOpen = !leftSidebarOpen" :aria-expanded="leftSidebarOpen" aria-controls="structure-panel" aria-label="Toggle structure panel" class="secondary-button px-3 py-2 text-xs">
-                <i class="fa-solid fa-folder-tree" aria-hidden="true"></i>
-                Structure
-            </button>
-            <button type="button" @click="rightInspectorOpen = !rightInspectorOpen" :aria-expanded="rightInspectorOpen" aria-controls="scene-inspector-panel" aria-label="Toggle scene inspector panel" class="secondary-button px-3 py-2 text-xs">
-                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                Inspector
-            </button>
-        </div>
+<div x-show="!distractionFree" x-cloak class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-xs font-semibold text-slate-500">Writing workspace panels</p>
+    <div class="flex flex-wrap gap-2">
+        <button type="button" @click="leftSidebarOpen = !leftSidebarOpen" :aria-expanded="leftSidebarOpen" aria-controls="structure-panel" aria-label="Toggle structure panel" class="secondary-button px-3 py-2 text-xs">
+            <i class="fa-solid fa-folder-tree" aria-hidden="true"></i>
+            Structure
+        </button>
+        <button type="button" @click="rightInspectorOpen = !rightInspectorOpen" :aria-expanded="rightInspectorOpen" aria-controls="scene-inspector-panel" aria-label="Toggle scene inspector panel" class="secondary-button px-3 py-2 text-xs">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            Inspector
+        </button>
     </div>
-@endif
+</div>
 
 <div class="grid grid-cols-1 gap-4 sm:gap-6">
     {{-- LEFT TREE STRUCTURE --}}
-    @if (!$distractionFree)
+    <div x-show="!distractionFree" x-cloak>
         <x-organisms.novels.workspace.editor-structure :chapters="$chapters" :selected-chapter-id="$selectedChapterId" :selected-scene-id="$selectedSceneId" :editor-revision="$editorRevision" />
-    @endif
+    </div>
 
     {{-- CENTER WRITING SURFACE --}}
     <section class="space-y-4">
@@ -117,16 +114,26 @@
             @keydown.window.ctrl.z.prevent="if ($event.target.tagName === 'TEXTAREA') undo();"
             @keydown.window.ctrl.y.prevent="if ($event.target.tagName === 'TEXTAREA') redo();"
         >
-            @if ($distractionFree)
-                <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
-                    <x-atoms.button type="button" wire:click="toggleDistractionFree" variant="secondary" icon="fa-compress">Exit Focus</x-atoms.button>
+            <div x-show="distractionFree" x-cloak class="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+                <x-atoms.button
+                    type="button"
+                    id="writing-focus-exit"
+                    @click="
+                        distractionFree = false;
+                        $nextTick(() => document.getElementById('writing-focus-toggle')?.focus());
+                    "
+                    variant="secondary"
+                    icon="fa-compress"
+                >
+                    Exit Focus
+                </x-atoms.button>
 
-                    <div class="flex items-center gap-3">
-                        <div
-                            role="status"
-                            aria-live="polite"
-                            aria-atomic="true"
-                            class="flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold {{
+                <div class="flex items-center gap-3">
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                        class="flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold {{
                                         match ($saveStatus) {
                                             'saving' => 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
                                             'error' => 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
@@ -134,29 +141,28 @@
                                             default => 'border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
                                         }
                                     }}"
-                        >
-                            @if ($saveStatus === 'saving')
-                                <i class="fa-solid fa-floppy-disk text-[10px]" aria-hidden="true"></i>
-                                <span>Saving...</span>
-                            @elseif ($saveStatus === 'error')
-                                <i class="fa-solid fa-triangle-exclamation text-[10px]" aria-hidden="true"></i>
-                                <span>Save Error</span>
-                            @elseif ($saveStatus === 'unsaved')
-                                <i class="fa-regular fa-circle text-[10px]" aria-hidden="true"></i>
-                                <span>{{ $saveNotification ?: 'Unsaved changes' }}</span>
-                            @else
-                                <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
-                                <span>{{ $saveNotification ?: 'All changes saved' }}</span>
-                            @endif
-                        </div>
-
-                        <span class="text-xs text-slate-500 dark:text-slate-400">
-                            Words:
-                            <strong class="text-slate-800 dark:text-slate-200">{{ $currentSceneWordCount }}</strong>
-                        </span>
+                    >
+                        @if ($saveStatus === 'saving')
+                            <i class="fa-solid fa-floppy-disk text-[10px]" aria-hidden="true"></i>
+                            <span>Saving...</span>
+                        @elseif ($saveStatus === 'error')
+                            <i class="fa-solid fa-triangle-exclamation text-[10px]" aria-hidden="true"></i>
+                            <span>Save Error</span>
+                        @elseif ($saveStatus === 'unsaved')
+                            <i class="fa-regular fa-circle text-[10px]" aria-hidden="true"></i>
+                            <span>{{ $saveNotification ?: 'Unsaved changes' }}</span>
+                        @else
+                            <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                            <span>{{ $saveNotification ?: 'All changes saved' }}</span>
+                        @endif
                     </div>
+
+                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                        Words:
+                        <strong class="text-slate-800 dark:text-slate-200">{{ $currentSceneWordCount }}</strong>
+                    </span>
                 </div>
-            @endif
+            </div>
 
             {{-- Title row & actions --}}
             <div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -235,7 +241,7 @@
     </section>
 
     {{-- RIGHT CONTEXTUAL INSPECTOR --}}
-    @if (!$distractionFree)
+    <div x-show="!distractionFree" x-cloak>
         <x-organisms.novels.workspace.editor-inspector :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
-    @endif
+    </div>
 </div>

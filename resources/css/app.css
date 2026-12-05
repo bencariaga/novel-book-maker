@@ -13,6 +13,10 @@
 }
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
     :root {
         --color-page: #f4efe6;
         --color-page-deep: #e5ded3;
@@ -482,6 +486,16 @@
         @apply bg-teal-50/90 text-teal-800 ring-1 ring-teal-100 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-900/60;
     }
 
+    .toast-progress {
+        animation: toast-lifetime 5s linear forwards;
+    }
+
+    @keyframes toast-lifetime {
+        to {
+            transform: scaleX(0);
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -489,6 +503,10 @@
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
             scroll-behavior: auto !important;
+        }
+
+        .toast-progress {
+            animation: none !important;
         }
     }
 }

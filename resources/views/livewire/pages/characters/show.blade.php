@@ -11,7 +11,7 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <a href="{{ route('characters.index') }}" class="secondary-button">
+                <a href="{{ route('characters.index') }}" wire:navigate class="secondary-button">
                     <i class="fa-solid fa-arrow-left"></i>
                     All characters
                 </a>
@@ -45,7 +45,7 @@
     @endif
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_360px]">
-        <main class="space-y-6">
+        <div class="space-y-6">
             <section class="surface-card p-6">
                 <p class="page-kicker">Overview</p>
                 <p class="mt-4 text-base leading-7 text-slate-700 dark:text-slate-300">{{ $character->summary ?: 'This character does not yet have a written overview.' }}</p>
@@ -159,7 +159,7 @@
                     </div>
                 </section>
             @endif
-        </main>
+        </div>
 
         <aside class="space-y-6">
             <div class="surface-card p-5">

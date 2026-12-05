@@ -336,19 +336,25 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         }
     }
 
-    public function test_login_and_auth_pages_inject_livewire_assets_and_alpine(): void
+    public function test_login_page_injects_livewire_assets(): void
     {
         $response = $this->get(route('login'));
         $response->assertOk();
         $response->assertSee('livewire', false);
+    }
 
-        $registerResponse = $this->get(route('register'));
-        $registerResponse->assertOk();
-        $registerResponse->assertSee('livewire', false);
+    public function test_registration_page_injects_livewire_assets(): void
+    {
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('livewire', false);
+    }
 
-        $forgotPasswordResponse = $this->get(route('password.request'));
-        $forgotPasswordResponse->assertOk();
-        $forgotPasswordResponse->assertSee('livewire', false);
+    public function test_password_recovery_page_injects_livewire_assets(): void
+    {
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('livewire', false);
     }
 
     public function test_authorized_user_can_delete_scene(): void

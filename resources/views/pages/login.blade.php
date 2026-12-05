@@ -43,18 +43,11 @@
             <div class="login-pill">Research</div>
         </div>
 
-        @if (session('status'))
-            <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-900/80 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <i class="fa-solid fa-circle-check mr-1.5"></i>
-                {{ session('status') }}
-            </div>
-        @endif
-
         <x-organisms.login-form :fields="$fields" />
 
         <div class="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
             Don't have an account yet?
-            <a href="{{ route('register') }}" class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Create an account</a>
+            <a href="{{ route('register') }}" wire:navigate class="font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Create an account</a>
         </div>
     </div>
 </x-templates.auth-layout>

@@ -21,11 +21,11 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ route('dashboard') }}" class="secondary-button">
+                    <a href="{{ route('dashboard') }}" wire:navigate class="secondary-button">
                         <i class="fa-solid fa-arrow-left"></i>
                         Dashboard
                     </a>
-                    <a href="{{ route('novels.write', $novel) }}" class="primary-button">
+                    <a href="{{ route('novels.write', $novel) }}" wire:navigate class="primary-button">
                         <i class="fa-solid fa-pen"></i>
                         Continue writing
                     </a>

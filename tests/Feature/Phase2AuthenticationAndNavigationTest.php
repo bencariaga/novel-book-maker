@@ -736,7 +736,6 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(CharacterIndex::class)
-            ->set('showCreateForm', true)
             ->set('name', 'Mara Vale')
             ->set('summary', 'Cartographer and reluctant heroine.')
             ->set('franchiseId', $franchise->id)
@@ -766,7 +765,10 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->get(route('characters.index'))
             ->assertOk()
             ->assertSee('New character')
-            ->assertSee('wire:click="$set(\'showCreateForm\', true)"', false)
+            ->assertSee('x-data="{ showCreateForm: false }"', false)
+            ->assertSee('showCreateForm = true;', false)
+            ->assertDontSee('wire:click="$set', false)
+            ->assertSee('wire:navigate', false)
             ->assertSee('<title>Characters | ' . config('app.name') . '</title>', false);
     }
 

@@ -3,7 +3,7 @@
 @section ('content')
     <div class="space-y-6 sm:space-y-8">
         {{-- Header --}}
-        <header class="surface-panel p-5 sm:p-7">
+        <header class="surface-panel relative z-20 p-5 sm:p-7">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="page-kicker">Manuscripts & Books</p>

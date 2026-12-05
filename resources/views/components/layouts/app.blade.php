@@ -23,12 +23,12 @@
 
     @vite (['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
-    <script src="/livewire/livewire.js" data-livewire-auth-assets defer></script>
 </head>
 
 <body class="min-h-screen font-sans text-slate-900 antialiased dark:text-slate-100">
     <div id="nprogress-bar" aria-hidden="true"></div>
     <x-atoms.toast />
     {{ $slot }}
+    @livewireScripts
 </body>
 </html>

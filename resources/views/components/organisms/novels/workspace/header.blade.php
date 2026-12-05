@@ -1,5 +1,6 @@
 @props ([
     'novel',
+    'activeTab' => 'editor',
     'progressPercent' => 0,
     'totalWords' => 0,
     'saveStatus' => 'saved',
@@ -8,7 +9,7 @@
 
 <header {{ $attributes->class(['surface-panel flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center md:justify-between']) }}>
     <div class="flex min-w-0 items-center gap-3 sm:gap-4">
-        <a href="{{ route('dashboard') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-950 dark:hover:text-teal-400" title="Return to Dashboard">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-teal-950 dark:hover:text-teal-400" title="Return to Dashboard">
             <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i>
             <span class="sr-only">Return to Dashboard</span>
         </a>
@@ -70,9 +71,23 @@
             @endif
         </div>
 
-        <x-atoms.button type="button" wire:click="toggleDistractionFree" variant="secondary" icon="fa-expand">Focus</x-atoms.button>
+        @if ($activeTab === 'editor')
+            <x-atoms.button
+                type="button"
+                id="writing-focus-toggle"
+                @click="
+                    distractionFree = true;
+                    $nextTick(() => document.getElementById('writing-focus-exit')?.focus());
+                "
+                x-bind:aria-pressed="distractionFree"
+                variant="secondary"
+                icon="fa-expand"
+            >
+                Focus
+            </x-atoms.button>
+        @endif
 
-        <a href="{{ route('novels.show', $novel) }}" class="secondary-button px-3 py-2 text-xs">
+        <a href="{{ route('novels.show', $novel) }}" wire:navigate class="secondary-button px-3 py-2 text-xs">
             <i class="fa-solid fa-eye text-xs" aria-hidden="true"></i>
             Overview
         </a>
