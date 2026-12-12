@@ -198,28 +198,30 @@ class NovelWorkspaceTest extends TestCase
     public function test_workspace_navigation_renders_and_selects_all_eleven_sections(): void
     {
         $tabs = [
-            'editor' => 'Editor (Redaction)',
-            'world' => 'World & Settings',
-            'corkboard' => 'Corkboard / Cards',
-            'infos' => 'Metadata & Goals',
+            'infos' => 'Metadata',
+            'premise' => 'Premise',
             'outline' => 'Outline',
-            'premise' => 'Premise & Synopsis',
+            'corkboard' => 'Board',
             'characters' => 'Characters',
-            'storylines' => 'Plots & Storylines',
-            'matrix' => 'Progression Matrix',
-            'timeline' => 'Timeline & Chronology',
+            'storylines' => 'Stories',
+            'matrix' => 'Matrix',
+            'world' => 'World',
+            'timeline' => 'Timeline',
+            'editor' => 'Editor',
             'export' => 'Import / Export',
         ];
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->assertSee('workspace-navigation-grid', false)
-            ->assertSee('grid-cols-2 gap-2 p-3 md:grid-cols-8 xl:grid-cols-12', false)
-            ->assertSee('xl:col-start-2', false)
-            ->assertSee('md:col-start-2 xl:col-start-auto', false)
+            ->assertSee('lg:grid-cols-6', false)
+            ->assertSee('Workspace Workflow Guide')
+            ->assertSee('role="dialog"', false)
+            ->assertSee('aria-modal="true"', false)
             ->assertSee('aria-label="Workspace sections"', false);
 
         static::assertSame(11, substr_count($component->html(), 'wire:key="workspace-tab-'));
+        static::assertSame(1, substr_count($component->html(), '@click="workflowModalOpen = true"'));
 
         foreach ($tabs as $tab => $label) {
             $component
@@ -233,7 +235,7 @@ class NovelWorkspaceTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('novels.write', $this->novel) . '?tab=world')
             ->assertOk()
-            ->assertSee('World & Settings')
+            ->assertSee('World')
             ->assertSee('aria-pressed="true"', false)
             ->assertSee('aria-current="page"', false);
     }

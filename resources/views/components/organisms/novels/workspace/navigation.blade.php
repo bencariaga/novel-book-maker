@@ -1,22 +1,52 @@
 @props (['activeTab' => 'editor', 'editorRevision' => 0])
 
-<div class="surface-card workspace-navigation-grid grid grid-cols-2 gap-2 p-2 md:grid-cols-8 xl:grid-cols-12" role="group" aria-label="Workspace sections">
-    @foreach ([
-        ['id' => 'editor', 'label' => 'Editor (Redaction)', 'icon' => 'fa-feather-pointed'],
-        ['id' => 'world', 'label' => 'World & Settings', 'icon' => 'fa-earth-americas'],
-        ['id' => 'corkboard', 'label' => 'Corkboard / Cards', 'icon' => 'fa-table-cells-large'],
-        ['id' => 'infos', 'label' => 'Metadata & Goals', 'icon' => 'fa-book-open'],
-        ['id' => 'outline', 'label' => 'Outline', 'icon' => 'fa-list-ul'],
-        ['id' => 'premise', 'label' => 'Premise & Synopsis', 'icon' => 'fa-lightbulb'],
-        ['id' => 'characters', 'label' => 'Characters', 'icon' => 'fa-users'],
-        ['id' => 'storylines', 'label' => 'Plots & Storylines', 'icon' => 'fa-diagram-project'],
-        ['id' => 'matrix', 'label' => 'Progression Matrix', 'icon' => 'fa-table-cells'],
-        ['id' => 'timeline', 'label' => 'Timeline & Chronology', 'icon' => 'fa-clock-rotate-left'],
-        ['id' => 'export', 'label' => 'Import / Export', 'icon' => 'fa-file-export'],
-    ] as $index => $tab)
-        <button type="button" wire:key="workspace-tab-{{ $tab['id'] }}" wire:click="setTab('{{ $tab['id'] }}', {{ $editorRevision }})" aria-pressed="{{ $activeTab === $tab['id'] ? 'true' : 'false' }}" @if ($activeTab === $tab['id']) aria-current="page" @endif class="col-span-1 inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-transparent px-1 py-2 text-center text-[14px] font-semibold leading-tight whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 md:col-span-2 {{ $index === 6 ? 'xl:col-start-2' : '' }} {{ $index === 8 ? 'md:col-start-2 xl:col-start-auto' : '' }} {{ $activeTab === $tab['id'] ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200' }}">
-            <i class="fa-solid {{ $tab['icon'] }} text-xs" aria-hidden="true"></i>
-            <span>{{ $tab['label'] }}</span>
-        </button>
-    @endforeach
-</div>
+@php
+	$tabs = [
+		['id' => 'infos', 'label' => 'Metadata', 'icon' => 'fa-book-open', 'description' => 'Define novel information and writing goals'],
+		['id' => 'premise', 'label' => 'Premise', 'icon' => 'fa-lightbulb', 'description' => 'Establish the central idea and synopsis'],
+		['id' => 'outline', 'label' => 'Outline', 'icon' => 'fa-list-ul', 'description' => 'Organize chapters and scenes'],
+		['id' => 'corkboard', 'label' => 'Board', 'icon' => 'fa-table-cells-large', 'description' => 'Visually organize and arrange story cards'],
+		['id' => 'characters', 'label' => 'Characters', 'icon' => 'fa-users', 'description' => 'Develop identities, motivations, and arcs'],
+		['id' => 'storylines', 'label' => 'Stories', 'icon' => 'fa-diagram-project', 'description' => 'Organize interconnected storylines'],
+		['id' => 'matrix', 'label' => 'Matrix', 'icon' => 'fa-table-cells', 'description' => 'Examine character and storyline progression'],
+		['id' => 'world', 'label' => 'World', 'icon' => 'fa-earth-americas', 'description' => 'Develop settings and encyclopedia entries'],
+		['id' => 'timeline', 'label' => 'Timeline', 'icon' => 'fa-clock-rotate-left', 'description' => 'Establish chronological consistency'],
+		['id' => 'editor', 'label' => 'Editor', 'icon' => 'fa-feather-pointed', 'description' => 'Write and revise the manuscript'],
+		['id' => 'export', 'label' => 'Import / Export', 'icon' => 'fa-file-export', 'description' => 'Transfer and back up project data'],
+	];
+@endphp
+
+<nav aria-label="Workspace sections" class="surface-card workspace-navigation-grid grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+	@foreach ($tabs as $tab)
+		@php
+			$isActive = $activeTab === $tab['id'];
+		@endphp
+		<button
+			type="button"
+			wire:key="workspace-tab-{{ $tab['id'] }}"
+			wire:click="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"
+			wire:loading.attr="aria-busy"
+			wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"
+			title="{{ $tab['description'] }}"
+			aria-pressed="{{ $isActive ? 'true' : 'false' }}"
+			@if ($isActive) aria-current="page" @endif
+			class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2 text-center text-sm font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isActive ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100' }}"
+		>
+			<i class="fa-solid {{ $tab['icon'] }} text-xs shrink-0" aria-hidden="true" wire:loading.remove wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
+			<i class="fa-solid fa-spinner fa-spin text-xs shrink-0" aria-hidden="true" wire:loading.inline-block wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
+			<span class="truncate">{{ $tab['label'] }}</span>
+		</button>
+	@endforeach
+
+	<button
+		type="button"
+		@click="workflowModalOpen = true"
+		aria-haspopup="dialog"
+		:aria-expanded="workflowModalOpen ? 'true' : 'false'"
+		title="Open the workspace workflow guide"
+		class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/70 px-3 py-2 text-center text-sm font-semibold leading-tight text-teal-800 transition-colors hover:bg-teal-100 hover:text-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-teal-800/70 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-900/60 dark:hover:text-teal-200"
+	>
+		<i class="fa-solid fa-compass text-xs shrink-0" aria-hidden="true"></i>
+		<span class="truncate">Workflow</span>
+	</button>
+</nav>

@@ -3,6 +3,7 @@
     :class="distractionFree ? 'mx-auto max-w-4xl bg-white p-4 dark:bg-slate-950 sm:p-6 lg:p-8' : 'space-y-4 sm:space-y-6'"
     x-data="{
         distractionFree: false,
+        workflowModalOpen: false,
         leftSidebarOpen: window.matchMedia('(min-width: 1024px)').matches,
         rightInspectorOpen: window.matchMedia('(min-width: 1024px)').matches,
         collapsedChapters: {},
@@ -27,6 +28,9 @@
         <x-organisms.novels.workspace.header :novel="$novel" :active-tab="$activeTab" :progress-percent="$progressPercent" :total-words="$totalWords" :save-status="$saveStatus" :save-notification="$saveNotification" />
         <x-organisms.novels.workspace.navigation :active-tab="$activeTab" :editor-revision="$editorRevision" />
     </div>
+    <x-organisms.novels.workspace.workflow-guide :editor-revision="$editorRevision" />
+
+    <div wire:loading.class="opacity-60 pointer-events-none transition-opacity" wire:target="setTab">
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}
     @if ($activeTab === 'editor')
@@ -80,6 +84,7 @@
     @if ($activeTab === 'export')
         <x-organisms.novels.workspace.import-export :export-format="$exportFormat" :export-scope="$exportScope" :all-chapters="$allChapters" :manuscript-preview="$manuscriptPreview" :project-preview="$projectPreview" />
     @endif
+    </div>
 
     <x-organisms.novels.workspace.modals :all-chapters="$allChapters" :editor-revision="$editorRevision" :event-scene-chapters="$eventSceneChapters" :franchise-characters="$franchiseCharacters" :franchise-events="$franchiseEvents" :franchise-settings="$franchiseSettings" :quick-edit-status="$quickEditStatus" :quick-edit-scene-id="$quickEditSceneId" :settings="$settings" :show-attach-character-modal="$showAttachCharacterModal" :show-attach-event-modal="$showAttachEventModal" :show-attach-setting-modal="$showAttachSettingModal" :show-edit-chapter-modal="$showEditChapterModal" :show-edit-storyline-modal="$showEditStorylineModal" :show-edit-timeline-modal="$showEditTimelineModal" :show-new-chapter-modal="$showNewChapterModal" :show-new-character-modal="$showNewCharacterModal" :show-new-event-modal="$showNewEventModal" :show-new-setting-modal="$showNewSettingModal" :show-new-storyline-modal="$showNewStorylineModal" :show-new-timeline-modal="$showNewTimelineModal" :show-new-world-entity-modal="$showNewWorldEntityModal" :show-quick-edit-card-modal="$showQuickEditCardModal" :storylines="$storylines" />
 </div>
