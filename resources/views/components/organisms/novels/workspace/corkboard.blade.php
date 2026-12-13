@@ -18,10 +18,15 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <div class="relative w-44 sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute inset-y-0 left-3 flex items-center text-xs text-slate-400" aria-hidden="true"></i>
-                <x-atoms.input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Search cards..." aria-label="Search corkboard cards" :has-icon="true" class="pr-3 text-sm" />
-            </div>
+            <x-molecules.search-input
+                wire-model="outlineSearch"
+                placeholder="Search cards..."
+                aria-label="Search corkboard cards"
+                wrapper-class="relative w-52 sm:w-64"
+                input-class="field-input pl-9 pr-3 text-sm"
+                icon-class="pl-3"
+                :show-shortcut="false"
+            />
 
             <select wire:model.live="filterChapterId" class="field-input w-auto px-2.5 py-1.5 text-xs" aria-label="Filter by chapter">
                 <option value="">All Chapters</option>

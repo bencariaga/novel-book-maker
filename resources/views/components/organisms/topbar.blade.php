@@ -22,8 +22,8 @@
     {{-- Topbar Utilities: Search + Theme Toggle + User Actions --}}
     <div class="flex items-center gap-2.5">
         {{-- Global Search Bar --}}
-        <div class="hidden w-64 md:block lg:w-72">
-            <x-molecules.search-input />
+        <div class="hidden md:block md:w-80 lg:w-96 xl:w-[28rem]">
+            <x-molecules.search-input wrapper-class="relative w-full" />
         </div>
 
         {{-- Mobile Search Icon Link --}}
