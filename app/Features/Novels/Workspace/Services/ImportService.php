@@ -33,9 +33,19 @@ class ImportService
         $currentChapter = null;
         /** @var array<string,mixed>|null $currentScene */
         $currentScene = null;
+        /** @var list<string> $chapterBuffer */
+        $chapterBuffer = [];
         $chapterNumber = 0;
         $sceneNumber = 0;
         $totalWords = 0;
+
+        $flushChapterBuffer = static function () use (&$chapterBuffer, &$totalWords): void {
+            if ($chapterBuffer !== []) {
+                $content = trim(implode("\n", $chapterBuffer));
+                $totalWords += str_word_count(strip_tags($content));
+                $chapterBuffer = [];
+            }
+        };
 
         $flushSceneBuffer = static function () use (&$currentScene, &$totalWords) {
             if ($currentScene && ! empty($currentScene['buffer'])) {
@@ -63,6 +73,7 @@ class ImportService
 
             if ($chapterTitle !== null) {
                 $flushSceneBuffer();
+                $flushChapterBuffer();
                 if ($currentScene && $currentChapter) {
                     $currentChapter['scenes'][] = $currentScene;
                     $currentScene = null;
@@ -94,6 +105,7 @@ class ImportService
 
             if ($sceneTitle !== null || preg_match('/^(\*\s*\*\s*\*|---|\*\*\*)$/', $trimmed)) {
                 $flushSceneBuffer();
+                $flushChapterBuffer();
                 if ($currentScene && $currentChapter) {
                     $currentChapter['scenes'][] = $currentScene;
                 }
@@ -123,39 +135,24 @@ class ImportService
             if ($currentScene) {
                 $currentScene['buffer'][] = $line;
             } elseif ($currentChapter) {
-                // If there's content under chapter before first explicit scene, create a default scene
                 if ($trimmed !== '') {
-                    $sceneNumber++;
-                    $currentScene = [
-                        'number' => $sceneNumber,
-                        'title' => 'Scene ' . $sceneNumber,
-                        'word_count' => 0,
-                        'content_preview' => '',
-                        'buffer' => [$line],
-                    ];
+                    $chapterBuffer[] = $line;
                 }
             } else {
-                // Initial content before any chapter heading
                 if ($trimmed !== '') {
                     $chapterNumber++;
                     $currentChapter = [
                         'number' => $chapterNumber,
-                        'title' => 'Chapter 1',
+                        'title' => 'Chapter ' . $chapterNumber,
                         'scenes' => [],
                     ];
-                    $sceneNumber = 1;
-                    $currentScene = [
-                        'number' => $sceneNumber,
-                        'title' => 'Scene 1',
-                        'word_count' => 0,
-                        'content_preview' => '',
-                        'buffer' => [$line],
-                    ];
+                    $chapterBuffer[] = $line;
                 }
             }
         }
 
         $flushSceneBuffer();
+        $flushChapterBuffer();
         if ($currentScene && $currentChapter) {
             $currentChapter['scenes'][] = $currentScene;
         }
@@ -206,7 +203,25 @@ class ImportService
             $sceneSortOrder = 0;
             $buffer = [];
 
-            $flushBuffer = static function () use (&$currentScene, &$currentChapter, &$buffer) {
+            $createChapter = static function (string $title) use (
+                $novel,
+                &$chapterSortOrder,
+                &$chaptersCreated,
+            ): Chapter {
+                $chapterSortOrder++;
+                $chapter = Chapter::create([
+                    'novel_id' => $novel->id,
+                    'title' => $title,
+                    'slug' => Str::slug($title) . '-' . uniqid(),
+                    'sort_order' => $chapterSortOrder,
+                    'status' => 'draft',
+                ]);
+                $chaptersCreated++;
+
+                return $chapter;
+            };
+
+            $flushBuffer = static function () use (&$currentScene, &$currentChapter, &$buffer, $createChapter, &$chapterSortOrder) {
                 $text = trim(implode("\n", $buffer));
                 if ($text === '') {
                     $buffer = [];
@@ -218,7 +233,11 @@ class ImportService
                     $currentScene->content = ($currentScene->content ? $currentScene->content . "\n\n" : '') . $text;
                     $currentScene->word_count = str_word_count(strip_tags($currentScene->content));
                     $currentScene->save();
-                } elseif ($currentChapter) {
+                } else {
+                    if (! $currentChapter) {
+                        $currentChapter = $createChapter('Chapter ' . ($chapterSortOrder + 1));
+                    }
+
                     $currentChapter->content =
                         ($currentChapter->content ? $currentChapter->content . "\n\n" : '') . $text;
                     $currentChapter->save();
@@ -241,17 +260,7 @@ class ImportService
 
                 if ($chapterTitle !== null) {
                     $flushBuffer();
-                    $chapterSortOrder++;
-                    $slug = Str::slug($chapterTitle) . '-' . uniqid();
-
-                    $currentChapter = Chapter::create([
-                        'novel_id' => $novel->id,
-                        'title' => $chapterTitle,
-                        'slug' => $slug,
-                        'sort_order' => $chapterSortOrder,
-                        'status' => 'draft',
-                    ]);
-                    $chaptersCreated++;
+                    $currentChapter = $createChapter($chapterTitle);
                     $currentScene = null;
                     $sceneSortOrder = 0;
 
@@ -272,15 +281,7 @@ class ImportService
                     $flushBuffer();
 
                     if (! $currentChapter) {
-                        $chapterSortOrder++;
-                        $currentChapter = Chapter::create([
-                            'novel_id' => $novel->id,
-                            'title' => 'Chapter ' . $chapterSortOrder,
-                            'slug' => 'chapter-' . $chapterSortOrder . '-' . uniqid(),
-                            'sort_order' => $chapterSortOrder,
-                            'status' => 'draft',
-                        ]);
-                        $chaptersCreated++;
+                        $currentChapter = $createChapter('Chapter ' . ($chapterSortOrder + 1));
                     }
 
                     $sceneSortOrder++;

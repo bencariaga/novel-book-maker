@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\WorldbuildingCategory;
 use App\Models\WorldbuildingElement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -51,6 +52,21 @@ class WorldbuildingChartAndPersonalityTest extends TestCase
             'status' => 'active',
         ]);
         $this->novel->characters()->attach($this->character->id, ['role' => 'Protagonist']);
+    }
+
+    public function test_worldbuilding_relationship_indexes_use_database_safe_names(): void
+    {
+        foreach ([
+            'worldbuilding_relationships' => ['element_id', 'related_element_id'],
+            'worldbuilding_category_links' => ['category_id', 'related_category_id'],
+        ] as $table => $columns) {
+            $index = collect(Schema::getIndexes($table))->first(
+                static fn (array $candidate): bool => $candidate['unique'] && $candidate['columns'] === $columns,
+            );
+
+            $this->assertNotNull($index);
+            $this->assertLessThanOrEqual(64, strlen($index['name']));
+        }
     }
 
     public function test_chart_elements_are_searchable_and_keep_real_styled_relationships(): void

@@ -151,7 +151,7 @@ class ImportExportTest extends TestCase
         $preview = $importService->previewContent($rawText, 'manuscript.txt');
         static::assertSame('manuscript.txt', $preview['filename']);
         static::assertSame(2, $preview['chapter_count']);
-        static::assertGreaterThanOrEqual(2, $preview['scene_count']);
+        static::assertSame(1, $preview['scene_count']);
         $this->assertDatabaseMissing('chapters', ['title' => 'Chapter One: The Awakening']);
 
         // Livewire UI action - Analyze and preview
@@ -184,6 +184,34 @@ class ImportExportTest extends TestCase
         $this->assertDatabaseHas('chapters', [
             'novel_id' => $this->novel->id,
             'title' => 'Chapter Two: Distress Signal',
+            'content' => 'An eerie beacon chimed in the darkness.',
+        ]);
+        $this->assertDatabaseCount('scenes', 1);
+        $this->assertDatabaseHas('scenes', [
+            'chapter_id' => Chapter::query()->where('title', 'Chapter One: The Awakening')->value('id'),
+            'title' => 'Scene 1',
+            'content' => 'Commander Vance wiped the condensation from his helmet.',
+        ]);
+    }
+
+    public function test_unheaded_manuscript_text_is_preserved_as_chapter_content(): void
+    {
+        $rawText = 'A complete opening passage without a chapter heading.';
+        $importService = app(ImportService::class);
+        $preview = $importService->previewContent($rawText);
+
+        static::assertSame(1, $preview['chapter_count']);
+        static::assertSame(0, $preview['scene_count']);
+        static::assertSame(8, $preview['total_words']);
+
+        $result = $importService->importContent($this->novel, $rawText);
+
+        static::assertSame(1, $result['chapters_created']);
+        static::assertSame(0, $result['scenes_created']);
+        $this->assertDatabaseHas('chapters', [
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter 1',
+            'content' => $rawText,
         ]);
     }
 

@@ -42,7 +42,7 @@ return new class extends Migration {
             $table->string('style')->default('solid');
             $table->timestamps();
 
-            $table->unique(['element_id', 'related_element_id']);
+            $table->unique(['element_id', 'related_element_id'], 'worldbuilding_relationships_pair_unique');
         });
 
         Schema::create('worldbuilding_category_links', static function (Blueprint $table) {
@@ -52,7 +52,7 @@ return new class extends Migration {
             $table->string('style')->default('dashed');
             $table->timestamps();
 
-            $table->unique(['category_id', 'related_category_id']);
+            $table->unique(['category_id', 'related_category_id'], 'worldbuilding_category_links_pair_unique');
         });
 
         $categories = [
