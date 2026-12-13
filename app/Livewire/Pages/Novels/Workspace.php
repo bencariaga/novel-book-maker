@@ -18,6 +18,7 @@ use App\Features\Novels\Workspace\Data\WorkspaceViewDataBuilder;
 use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Features\Novels\Workspace\Queries\TimelineQuery;
 use App\Features\Novels\Workspace\Queries\WorldbuildingQuery;
+use App\Features\Novels\Workspace\Services\ManuscriptAnalyticsService;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Novel;
@@ -400,6 +401,13 @@ class Workspace extends Component
 
     #[Locked]
     public int $editorRevision = 0;
+
+    public bool $showFrequencyModal = false;
+
+    /**
+     * @var array{totalWords: int, uniqueWords: int, topWords: array<int, array{word: string, count: int}>}
+     */
+    public array $frequencyStats = ['totalWords' => 0, 'uniqueWords' => 0, 'topWords' => []];
 
     public function mount(Novel $novel): void
     {
@@ -2106,6 +2114,13 @@ class Workspace extends Component
 
         return app(WorkspaceImportExportAction::class)
             ->downloadManuscript($this->novel, $this->exportFormat, $options);
+    }
+
+    public function analyzeManuscriptFrequency(): void
+    {
+        $this->authorize('view', $this->novel);
+        $this->frequencyStats = app(ManuscriptAnalyticsService::class)->analyzeWordFrequency($this->novel);
+        $this->showFrequencyModal = true;
     }
 
     public function render(): View

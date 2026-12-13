@@ -30,6 +30,46 @@
     </div>
     <x-organisms.novels.workspace.workflow-guide :editor-revision="$editorRevision" />
 
+    @if ($showFrequencyModal)
+        <div
+            x-data
+            @keydown.escape.window="$wire.set('showFrequencyModal', false)"
+            @click.self="$wire.set('showFrequencyModal', false)"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="word-frequency-title"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+        >
+            <div class="surface-panel flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex items-center justify-between border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
+                    <div>
+                        <h2 id="word-frequency-title" class="text-base font-bold text-slate-900 dark:text-slate-100">Manuscript Word Frequency</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            {{ number_format($frequencyStats['totalWords']) }} total words · {{ number_format($frequencyStats['uniqueWords']) }} unique significant words (4+ chars)
+                        </p>
+                    </div>
+                    <button type="button" wire:click="$set('showFrequencyModal', false)" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" aria-label="Close word frequency modal">
+                        <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="overflow-y-auto p-5">
+                    @if (empty($frequencyStats['topWords']))
+                        <p class="text-sm text-slate-500 dark:text-slate-400">No significant repeated words found yet. Write some manuscript content first.</p>
+                    @else
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            @foreach ($frequencyStats['topWords'] as $entry)
+                                <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-950/40">
+                                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ $entry['word'] }}</span>
+                                    <span class="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-bold text-teal-800 dark:bg-teal-900/60 dark:text-teal-300">{{ $entry['count'] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div wire:loading.class="opacity-60 pointer-events-none transition-opacity" wire:target="setTab">
 
     {{-- TAB 1: MANUSCRIPT EDITOR (REDACTION) --}}

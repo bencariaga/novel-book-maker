@@ -240,6 +240,49 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('aria-current="page"', false);
     }
 
+    public function test_manuscript_word_frequency_analyzer_counts_significant_words(): void
+    {
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Chapter One',
+            'slug' => 'chapter-one',
+            'sort_order' => 1,
+        ]);
+
+        Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Opening',
+            'sort_order' => 1,
+            'content' => '<p>Lanterns glowed above the lantern market while lanterns flickered.</p>',
+        ]);
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('analyzeManuscriptFrequency')
+            ->assertSet('showFrequencyModal', true)
+            ->assertSet('activeTab', 'editor')
+            ->assertSee('Manuscript Word Frequency')
+            ->assertSee('lanterns')
+            ->assertSee('2');
+    }
+
+    public function test_focus_button_has_no_spinner_and_word_frequency_button_is_scoped(): void
+    {
+        $html = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->html();
+
+        $focusPos = strpos($html, 'id="writing-focus-toggle"');
+        static::assertNotFalse($focusPos);
+        $focusSnippet = substr($html, $focusPos, 400);
+        static::assertStringNotContainsString('fa-spinner', $focusSnippet);
+
+        $freqPos = strpos($html, 'wire:click="analyzeManuscriptFrequency"');
+        static::assertNotFalse($freqPos);
+        $freqSnippet = substr($html, $freqPos, 450);
+        static::assertStringContainsString('group-data-loading:inline-flex', $freqSnippet);
+    }
+
     public function test_scene_character_pivot_enforces_foreign_keys_uniqueness_and_cascades(): void
     {
         static::assertTrue(Schema::hasTable('scene_characters'));
