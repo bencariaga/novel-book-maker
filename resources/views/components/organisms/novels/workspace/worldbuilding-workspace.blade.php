@@ -60,6 +60,31 @@
         </div>
     </div>
 
+    @php
+        $canonicalWorldRecordCount = array_sum($worldCounts);
+    @endphp
+    <section class="surface-card grid grid-cols-1 gap-4 p-4 sm:grid-cols-3 sm:p-5" aria-labelledby="worldbuilding-overview-title">
+        <div class="sm:col-span-3">
+            <h3 id="worldbuilding-overview-title" class="font-display text-base font-bold text-slate-900 dark:text-slate-100">Worldbuilding overview</h3>
+            <p class="mt-1 max-w-4xl text-xs leading-relaxed text-slate-500">The Lore Roster edits your existing canonical locations and encyclopedia records. The Creation Chart is a separate planning layer for optional prompts and saved connections; it does not create duplicate canon records automatically.</p>
+        </div>
+        <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+            <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">{{ $worldSearch !== '' ? 'Matching Lore Records' : 'Existing Lore Roster' }}</p>
+            <p class="font-display mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{{ number_format($canonicalWorldRecordCount) }}</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">Canonical records across locations, cultures, species, religions, factions, and other existing types.</p>
+        </article>
+        <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+            <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">{{ $worldMode === 'chart' && ($worldSearch !== '' || $worldChartPillar !== 'all') ? 'Matching Chart Elements' : 'Creation Chart Elements' }}</p>
+            <p class="font-display mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{{ $worldMode === 'chart' ? number_format($worldbuildingElements->count()) : '—' }}</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">{{ $worldMode === 'chart' ? 'Optional notes attached to chart categories. Search and pillar filters apply.' : 'Switch to Creation Chart to add or inspect planning notes.' }}</p>
+        </article>
+        <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+            <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">Three-pillar method</p>
+            <p class="font-display mt-1 text-base font-bold text-slate-900 dark:text-slate-100">Geography · Population · History</p>
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">Use the chart as prompts, develop only what serves your story, and connect related notes when useful.</p>
+        </article>
+    </section>
+
     {{-- Category Filter Navigation Bar --}}
     <div class="surface-card p-3">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

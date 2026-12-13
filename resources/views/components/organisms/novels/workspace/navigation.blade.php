@@ -17,36 +17,19 @@
 @endphp
 
 <nav aria-label="Workspace sections" class="surface-card workspace-navigation-grid grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-	@foreach ($tabs as $tab)
-		@php
+    @foreach ($tabs as $tab)
+        @php
 			$isActive = $activeTab === $tab['id'];
 		@endphp
-		<button
-			type="button"
-			wire:key="workspace-tab-{{ $tab['id'] }}"
-			wire:click="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"
-			wire:loading.attr="aria-busy"
-			wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"
-			title="{{ $tab['description'] }}"
-			aria-pressed="{{ $isActive ? 'true' : 'false' }}"
-			@if ($isActive) aria-current="page" @endif
-			class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2 text-center text-sm font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isActive ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100' }}"
-		>
-			<i class="fa-solid {{ $tab['icon'] }} text-xs shrink-0" aria-hidden="true" wire:loading.remove wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
-			<i class="fa-solid fa-spinner fa-spin text-xs shrink-0" aria-hidden="true" wire:loading.inline-block wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
-			<span class="truncate">{{ $tab['label'] }}</span>
-		</button>
-	@endforeach
+        <button type="button" wire:key="workspace-tab-{{ $tab['id'] }}" wire:click="setTab('{{ $tab['id'] }}', {{ $editorRevision }})" wire:loading.attr="aria-busy" wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})" title="{{ $tab['description'] }}" aria-pressed="{{ $isActive ? 'true' : 'false' }}" @if ($isActive) aria-current="page" @endif class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2 text-center text-sm font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $isActive ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100' }}">
+            <i class="fa-solid {{ $tab['icon'] }} text-xs shrink-0" aria-hidden="true" wire:loading.remove wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
+            <i class="fa-solid fa-spinner fa-spin shrink-0 text-xs" aria-hidden="true" wire:loading.inline-block wire:target="setTab('{{ $tab['id'] }}', {{ $editorRevision }})"></i>
+            <span class="truncate">{{ $tab['label'] }}</span>
+        </button>
+    @endforeach
 
-	<button
-		type="button"
-		@click="workflowModalOpen = true"
-		aria-haspopup="dialog"
-		:aria-expanded="workflowModalOpen ? 'true' : 'false'"
-		title="Open the workspace workflow guide"
-		class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/70 px-3 py-2 text-center text-sm font-semibold leading-tight text-teal-800 transition-colors hover:bg-teal-100 hover:text-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-teal-800/70 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-900/60 dark:hover:text-teal-200"
-	>
-		<i class="fa-solid fa-compass text-xs shrink-0" aria-hidden="true"></i>
-		<span class="truncate">Workflow</span>
-	</button>
+    <button type="button" @click="workflowModalOpen = true" aria-haspopup="dialog" :aria-expanded="workflowModalOpen ? 'true' : 'false'" title="Open the workspace workflow guide" class="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2 text-center text-sm leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600" :class="workflowModalOpen ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'">
+        <i class="fa-solid fa-compass shrink-0 text-xs" aria-hidden="true"></i>
+        <span class="truncate">Workflow</span>
+    </button>
 </nav>

@@ -15,7 +15,7 @@
     <div class="surface-card flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
         <div>
             <h3 class="font-display text-lg font-bold text-slate-900 dark:text-slate-100">World Creation Chart</h3>
-            <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Use Geography, Population, and History as optional prompts. Categories are a planning taxonomy, not pre-created world entities.</p>
+            <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Use Geography, Population, and History as optional prompts. Categories are a planning taxonomy, not pre-created world entities; saved chart elements and their links are your authored notes.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="World chart view">
@@ -31,6 +31,13 @@
     </div>
 
     @if ($worldChartView === 'grid')
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h4 class="font-display text-base font-bold text-slate-900 dark:text-slate-100">Chart elements</h4>
+                <p class="text-xs text-slate-500">{{ $elements->count() }} matching {{ \Illuminate\Support\Str::plural('element', $elements->count()) }} · arranged by category and pillar</p>
+            </div>
+            <p class="text-[11px] text-slate-500">Choose a card to inspect its details and connections.</p>
+        </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8">
             @forelse ($elements as $element)
                 <article class="surface-card flex min-h-36 flex-col gap-3 p-3 {{ $selectedElement?->id === $element->id ? 'ring-2 ring-teal-500' : '' }}">
@@ -53,9 +60,9 @@
                 </article>
             @empty
                 <div class="surface-card col-span-full p-8 text-center">
-                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ $worldSearch !== '' ? 'No chart elements match this search.' : 'No chart elements yet.' }}</p>
-                    <p class="mt-1 text-xs text-slate-500">The chart stays empty until you choose to add a worldbuilding record.</p>
-                    @if ($worldSearch === '')
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ $worldSearch !== '' || $worldChartPillar !== 'all' ? 'No chart elements match these filters.' : 'No chart elements yet.' }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Prompts never create fictional entities on their own. Add only the chart notes you want to develop.</p>
+                    @if ($worldSearch === '' && $worldChartPillar === 'all')
                         <button type="button" wire:click="startCreatingWorldElement" class="mt-3 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300">Add your first element</button>
                     @endif
                 </div>
@@ -66,23 +73,27 @@
             <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-center dark:border-teal-900 dark:bg-teal-950/30">
                 <span class="text-[10px] font-bold tracking-widest text-teal-700 uppercase dark:text-teal-300">Root</span>
                 <h4 class="font-display mt-1 text-base font-bold text-slate-900 dark:text-slate-100">Creation / Beginning</h4>
-                <p class="mt-1 text-xs text-slate-500">A starting prompt that branches into the three world pillars below.</p>
+                <p class="mt-1 text-xs text-slate-500">A starting prompt that branches into the three world pillars below. It is not a required entity.</p>
                 <span class="mt-2 inline-flex rounded-full border border-dashed border-slate-300 px-2 py-1 text-[10px] text-slate-500 dark:border-slate-700">Optional deity prompt: {{ $categories->firstWhere('slug', 'gods_optional')?->label }}</span>
             </div>
+            <p class="text-center text-[11px] text-slate-500">The pillar layout remains visible as a map; search and pillar filters narrow the authored chart notes within it.</p>
 
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 @foreach (['geography' => 'Geography', 'population' => 'Population', 'history' => 'History'] as $pillar => $label)
                     <section class="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-800" aria-label="{{ $label }} pillar">
+                        @php
+                            $pillarPrompts = $categories->where('pillar', $pillar)->where('branch', '!=', 'pillar');
+                        @endphp
                         <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                             <h4 class="font-display text-base font-bold text-slate-900 dark:text-slate-100">{{ $label }}</h4>
-                            <span class="text-[10px] text-slate-400">{{ $categories->where('pillar', $pillar)->count() }} prompts</span>
+                            <span class="text-[10px] text-slate-400">{{ $pillarPrompts->count() }} prompts</span>
                         </div>
 
                         <div class="space-y-3">
-                            @foreach ($categories->where('pillar', $pillar)->groupBy('branch') as $branch => $branchCategories)
+                            @foreach ($pillarPrompts->groupBy('branch') as $branch => $branchCategories)
                                 <div>
                                     <h5 class="mb-1.5 text-[10px] font-bold tracking-wide text-slate-400 uppercase">{{ $branch === 'lens' ? 'Historical lenses' : ucfirst($branch) }} branch</h5>
-                                    <div class="space-y-2">
+                                    <div class="grid grid-cols-1 gap-2 2xl:grid-cols-2">
                                         @foreach ($branchCategories as $category)
                                             @php
                                                 $categoryElements = $elements->where('category_id', $category->id);
@@ -97,19 +108,31 @@
                                                 </div>
 
                                                 @if ($categoryElements->isNotEmpty())
-                                                    <div class="mt-2 space-y-1">
+                                                    <div class="mt-2 space-y-2">
                                                         @foreach ($categoryElements as $element)
-                                                            <button type="button" wire:click="selectWorldElement({{ $element->id }})" class="block w-full truncate rounded-md bg-teal-50 px-2 py-1 text-left text-[11px] font-medium text-teal-800 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60">{{ $element->name }}</button>
+                                                            <button type="button" wire:click="selectWorldElement({{ $element->id }})" aria-label="Inspect {{ $element->name }}" class="block w-full truncate rounded-md bg-teal-50 px-2 py-1.5 text-left text-[11px] font-semibold text-teal-800 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60">{{ $element->name }}</button>
                                                             @if ($worldChartView === 'graph')
                                                                 @foreach ($element->relationships as $relationship)
-                                                                    <button type="button" wire:click="selectWorldElement({{ $relationship->relatedElement->id }})" class="ml-2 block max-w-[calc(100%-0.5rem)] truncate border-l-2 px-2 py-0.5 text-left text-[10px] text-slate-500 {{ $relationship->style === 'dashed' ? 'border-dashed border-slate-400' : 'border-solid border-teal-500' }}" title="{{ ucfirst($relationship->style) }} relationship to {{ $relationship->relatedElement->name }}">{{ $relationship->relatedElement->name }}</button>
+                                                                    <button type="button" wire:click="selectWorldElement({{ $relationship->relatedElement->id }})" aria-label="{{ $relationship->style === 'dashed' ? 'Secondary connection to' : 'Primary connection to' }} {{ $relationship->relatedElement->name }}" class="ml-2 flex max-w-[calc(100%-0.5rem)] items-center gap-2 truncate rounded-md border-l-4 bg-slate-50 px-2 py-1 text-left text-[10px] text-slate-600 dark:bg-slate-800/70 dark:text-slate-300 {{ $relationship->style === 'dashed' ? 'border-dashed border-slate-400' : 'border-solid border-teal-500' }}" title="{{ ucfirst($relationship->style) }} relationship to {{ $relationship->relatedElement->name }}">
+                                                                        <i class="fa-solid fa-arrows-left-right shrink-0 text-[9px]" aria-hidden="true"></i>
+                                                                        <span class="min-w-0 flex-1 truncate">{{ $relationship->relatedElement->name }}</span>
+                                                                        <span class="shrink-0 text-[9px]">{{ $relationship->style === 'dashed' ? 'Secondary' : 'Primary' }}</span>
+                                                                    </button>
                                                                 @endforeach
                                                                 @foreach ($element->relatedRelationships as $relationship)
-                                                                    <button type="button" wire:click="selectWorldElement({{ $relationship->element->id }})" class="ml-2 block max-w-[calc(100%-0.5rem)] truncate border-l-2 px-2 py-0.5 text-left text-[10px] text-slate-500 {{ $relationship->style === 'dashed' ? 'border-dashed border-slate-400' : 'border-solid border-teal-500' }}" title="{{ ucfirst($relationship->style) }} relationship to {{ $relationship->element->name }}">{{ $relationship->element->name }}</button>
+                                                                    <button type="button" wire:click="selectWorldElement({{ $relationship->element->id }})" aria-label="{{ $relationship->style === 'dashed' ? 'Secondary connection to' : 'Primary connection to' }} {{ $relationship->element->name }}" class="ml-2 flex max-w-[calc(100%-0.5rem)] items-center gap-2 truncate rounded-md border-l-4 bg-slate-50 px-2 py-1 text-left text-[10px] text-slate-600 dark:bg-slate-800/70 dark:text-slate-300 {{ $relationship->style === 'dashed' ? 'border-dashed border-slate-400' : 'border-solid border-teal-500' }}" title="{{ ucfirst($relationship->style) }} relationship to {{ $relationship->element->name }}">
+                                                                        <i class="fa-solid fa-arrows-left-right shrink-0 text-[9px]" aria-hidden="true"></i>
+                                                                        <span class="min-w-0 flex-1 truncate">{{ $relationship->element->name }}</span>
+                                                                        <span class="shrink-0 text-[9px]">{{ $relationship->style === 'dashed' ? 'Secondary' : 'Primary' }}</span>
+                                                                    </button>
                                                                 @endforeach
                                                             @endif
                                                         @endforeach
                                                     </div>
+                                                @endif
+
+                                                @if ($categoryElements->isEmpty() && $worldSearch === '' && ($worldChartPillar === 'all' || $worldChartPillar === $pillar))
+                                                    <p class="mt-2 text-[10px] text-slate-400">No authored chart notes in this prompt yet.</p>
                                                 @endif
 
                                                 @if ($connectedCategories->isNotEmpty())

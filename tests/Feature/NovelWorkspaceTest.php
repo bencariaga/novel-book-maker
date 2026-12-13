@@ -16,6 +16,7 @@ use App\Features\Novels\Workspace\Queries\TimelineQuery;
 use App\Features\Novels\Workspace\Queries\WorldbuildingQuery;
 use App\Features\Novels\Workspace\Services\ExportService;
 use App\Features\Novels\Workspace\Services\ImportService;
+use App\Features\Novels\Workspace\Services\ManuscriptAnalyticsService;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
 use App\Models\Character;
@@ -264,6 +265,17 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Manuscript Word Frequency')
             ->assertSee('lanterns')
             ->assertSee('2');
+    }
+
+    public function test_manuscript_word_frequency_returns_an_empty_result_without_tokens(): void
+    {
+        $result = app(ManuscriptAnalyticsService::class)->analyzeWordFrequency($this->novel);
+
+        static::assertSame([
+            'totalWords' => 0,
+            'uniqueWords' => 0,
+            'topWords' => [],
+        ], $result);
     }
 
     public function test_focus_button_has_no_spinner_and_word_frequency_button_is_scoped(): void

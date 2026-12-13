@@ -15,6 +15,12 @@
     $mbtiType = collect($mbtiPreferences)->every(fn ($preference) => $preference !== '')
         ? implode('', $mbtiPreferences)
         : 'Incomplete';
+    $mbtiPreferenceCount = collect($mbtiPreferences)->filter(fn ($preference) => $preference !== '')->count();
+    $enneagramTypes = [
+        1 => 'Reformer', 2 => 'Helper', 3 => 'Achiever', 4 => 'Individualist', 5 => 'Investigator',
+        6 => 'Loyalist', 7 => 'Enthusiast', 8 => 'Challenger', 9 => 'Peacemaker',
+    ];
+    $enneagramType = $personalityFramework['enneagram_type'] ?? null;
     $bigFiveDimensions = [
         ['name' => 'Openness', 'score' => 'big_five_openness', 'notes' => 'big_five_openness_notes', 'description' => 'Creativity, curiosity, imagination, and exploration.'],
         ['name' => 'Conscientiousness', 'score' => 'big_five_conscientiousness', 'notes' => 'big_five_conscientiousness_notes', 'description' => 'Organization, discipline, responsibility, and self-control.'],
@@ -22,6 +28,7 @@
         ['name' => 'Agreeableness', 'score' => 'big_five_agreeableness', 'notes' => 'big_five_agreeableness_notes', 'description' => 'Cooperation, compassion, trust, and consideration.'],
         ['name' => 'Neuroticism', 'score' => 'big_five_neuroticism', 'notes' => 'big_five_neuroticism_notes', 'description' => 'Emotional sensitivity, anxiety, and vulnerability to stress.'],
     ];
+    $bigFiveRatedCount = collect($bigFiveDimensions)->filter(fn ($dimension) => ($personalityFramework[$dimension['score']] ?? null) !== null && ($personalityFramework[$dimension['score']] ?? null) !== '')->count();
     $tkiModes = [
         ['name' => 'Competing', 'score' => 'tki_competing', 'description' => 'Assertive and less cooperative; pursuing one’s own position.'],
         ['name' => 'Collaborating', 'score' => 'tki_collaborating', 'description' => 'Assertive and cooperative; working toward a shared solution.'],
@@ -29,6 +36,8 @@
         ['name' => 'Avoiding', 'score' => 'tki_avoiding', 'description' => 'Neither immediately pursuing one’s own concern nor the other’s.'],
         ['name' => 'Accommodating', 'score' => 'tki_accommodating', 'description' => 'Cooperative and less assertive; prioritizing the other concern.'],
     ];
+    $tkiRatedCount = collect($tkiModes)->filter(fn ($mode) => ($personalityFramework[$mode['score']] ?? null) !== null && ($personalityFramework[$mode['score']] ?? null) !== '')->count();
+    $selectedTraitCount = $selectedCharacter->traits->count();
     $traitCategories = [
         'positive' => 'Positive',
         'negative' => 'Negative',
@@ -42,6 +51,36 @@
 @endphp
 
 <div class="space-y-5">
+    <section class="surface-card space-y-3 border-l-4 border-teal-500 p-4 sm:p-5" aria-labelledby="personality-development-title">
+        <div>
+            <p class="text-[10px] font-bold tracking-widest text-teal-700 uppercase dark:text-teal-300">Character profile</p>
+            <h3 id="personality-development-title" class="font-display mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">{{ $selectedCharacter->name }}’s personality workspace</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500">Build an author-directed profile from independent frameworks, intended development, and scene-grounded traits. Leave any framework unfinished or unassigned.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 xl:grid-cols-4">
+            <article class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">MBTI preferences</p>
+                <p class="mt-1 font-mono text-lg font-bold text-teal-700 dark:text-teal-300">{{ $mbtiType }}</p>
+                <p class="text-[10px] text-slate-500">{{ $mbtiPreferenceCount }} of 4 selected</p>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">Enneagram</p>
+                <p class="mt-1 text-sm font-bold text-slate-800 dark:text-slate-200">{{ $enneagramType ? 'Type ' . $enneagramType . ' · ' . $enneagramTypes[$enneagramType] : 'Unassigned' }}</p>
+                <p class="text-[10px] text-slate-500">{{ !empty($personalityFramework['enneagram_wing']) ? 'Wing ' . $personalityFramework['enneagram_wing'] : 'Optional wing' }}</p>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">Big Five / OCEAN</p>
+                <p class="mt-1 text-sm font-bold text-slate-800 dark:text-slate-200">{{ $bigFiveRatedCount }} of 5 rated</p>
+                <p class="text-[10px] text-slate-500">Optional author-assigned scores</p>
+            </article>
+            <article class="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+                <p class="text-[10px] font-bold tracking-wide text-slate-500 uppercase">Thomas–Kilmann modes</p>
+                <p class="mt-1 text-sm font-bold text-slate-800 dark:text-slate-200">{{ $tkiRatedCount }} of 5 rated</p>
+                <p class="text-[10px] text-slate-500">{{ $selectedTraitCount }} selected {{ \Illuminate\Support\Str::plural('trait', $selectedTraitCount) }}</p>
+            </article>
+        </div>
+    </section>
+
     <div class="rounded-lg bg-teal-50/70 p-3 text-xs leading-relaxed text-teal-900 dark:bg-teal-950/30 dark:text-teal-200">
         <i class="fa-solid fa-brain mr-1.5" aria-hidden="true"></i>
         Capture how {{ $selectedCharacter->name }} thinks, acts under pressure, and presents to the world. These are author-created characterization notes, not clinical or validated assessment results.
@@ -66,7 +105,7 @@
         <h4 class="font-display text-lg font-bold text-slate-900 dark:text-slate-100">Personality Classification Method</h4>
         <p class="text-xs leading-relaxed text-slate-500">Use any combination of frameworks—or none. The frameworks offer different lenses and should not be treated as interchangeable tests.</p>
 
-        <details open class="surface-card p-4">
+        <details id="personality-mbti" open class="surface-card p-4">
             <summary class="cursor-pointer font-semibold text-slate-800 dark:text-slate-200">
                 MBTI preferences
                 <span class="ml-2 font-mono text-teal-700 dark:text-teal-300">{{ $mbtiType }}</span>
@@ -74,13 +113,14 @@
             <p class="mt-2 text-xs text-slate-500">A popular characterization vocabulary; its categorical theory has received scientific criticism. Select each preference independently. The four-letter type below is derived, never separately entered.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 @foreach ([
-                    ['field' => 'mbti_energy', 'label' => 'Energy orientation', 'left' => 'Extraversion (E)', 'right' => 'Introversion (I)', 'leftValue' => 'E', 'rightValue' => 'I'],
-                    ['field' => 'mbti_information', 'label' => 'Information processing', 'left' => 'Sensing (S)', 'right' => 'Intuition (N)', 'leftValue' => 'S', 'rightValue' => 'N'],
-                    ['field' => 'mbti_decision', 'label' => 'Decision-making', 'left' => 'Thinking (T)', 'right' => 'Feeling (F)', 'leftValue' => 'T', 'rightValue' => 'F'],
-                    ['field' => 'mbti_lifestyle', 'label' => 'Lifestyle orientation', 'left' => 'Judging (J)', 'right' => 'Perceiving (P)', 'leftValue' => 'J', 'rightValue' => 'P'],
+                    ['field' => 'mbti_energy', 'label' => 'Energy orientation', 'description' => 'Where they tend to direct attention and restore energy.', 'left' => 'Extraversion (E)', 'right' => 'Introversion (I)', 'leftValue' => 'E', 'rightValue' => 'I'],
+                    ['field' => 'mbti_information', 'label' => 'Information processing', 'description' => 'Concrete observations or patterns and possibilities.', 'left' => 'Sensing (S)', 'right' => 'Intuition (N)', 'leftValue' => 'S', 'rightValue' => 'N'],
+                    ['field' => 'mbti_decision', 'label' => 'Decision-making', 'description' => 'Impersonal consistency or values and people impact.', 'left' => 'Thinking (T)', 'right' => 'Feeling (F)', 'leftValue' => 'T', 'rightValue' => 'F'],
+                    ['field' => 'mbti_lifestyle', 'label' => 'Lifestyle orientation', 'description' => 'Preference for structure or keeping options open.', 'left' => 'Judging (J)', 'right' => 'Perceiving (P)', 'leftValue' => 'J', 'rightValue' => 'P'],
                 ] as $dimension)
                     <div class="space-y-1">
                         <label for="{{ $dimension['field'] }}" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ $dimension['label'] }}</label>
+                        <p class="text-[10px] leading-relaxed text-slate-500">{{ $dimension['description'] }}</p>
                         <select id="{{ $dimension['field'] }}" wire:model.defer="personalityFramework.{{ $dimension['field'] }}" class="field-input text-xs">
                             <option value="">Unassigned</option>
                             <option value="{{ $dimension['leftValue'] }}">{{ $dimension['left'] }}</option>
@@ -95,7 +135,7 @@
             </div>
         </details>
 
-        <details class="surface-card p-4">
+        <details id="personality-enneagram" class="surface-card p-4">
             <summary class="cursor-pointer font-semibold text-slate-800 dark:text-slate-200">Enneagram motivations</summary>
             <p class="mt-2 text-xs text-slate-500">A literary motivation lens. Empirical support for the complete nine-type model and secondary concepts such as wings is mixed; a wing is optional.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -103,10 +143,7 @@
                     <label for="enneagram-type" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Core type</label>
                     <select id="enneagram-type" wire:model.defer="personalityFramework.enneagram_type" class="field-input text-sm">
                         <option value="">Unassigned</option>
-                        @foreach ([
-                            1 => 'Reformer', 2 => 'Helper', 3 => 'Achiever', 4 => 'Individualist', 5 => 'Investigator',
-                            6 => 'Loyalist', 7 => 'Enthusiast', 8 => 'Challenger', 9 => 'Peacemaker',
-                        ] as $type => $name)
+                        @foreach ($enneagramTypes as $type => $name)
                             <option value="{{ $type }}">Type {{ $type }} — {{ $name }}</option>
                         @endforeach
                     </select>
@@ -115,10 +152,7 @@
                     <label for="enneagram-wing" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Optional wing</label>
                     <select id="enneagram-wing" wire:model.defer="personalityFramework.enneagram_wing" class="field-input text-sm">
                         <option value="">No wing assigned</option>
-                        @foreach ([
-                            1 => 'Reformer', 2 => 'Helper', 3 => 'Achiever', 4 => 'Individualist', 5 => 'Investigator',
-                            6 => 'Loyalist', 7 => 'Enthusiast', 8 => 'Challenger', 9 => 'Peacemaker',
-                        ] as $type => $name)
+                        @foreach ($enneagramTypes as $type => $name)
                             <option value="{{ $type }}">Type {{ $type }} — {{ $name }}</option>
                         @endforeach
                     </select>
@@ -146,7 +180,7 @@
             </div>
         </details>
 
-        <details class="surface-card p-4">
+        <details id="personality-big-five" class="surface-card p-4">
             <summary class="cursor-pointer font-semibold text-slate-800 dark:text-slate-200">Big Five (OCEAN) dimensions</summary>
             <p class="mt-2 text-xs text-slate-500">A well-established dimensional framework. Optional scores are your characterization estimates, not measured or clinical results.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
@@ -165,7 +199,7 @@
                                 @endif
                             </span>
                         </div>
-                        <input id="{{ $dimension['score'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.defer="personalityFramework.{{ $dimension['score'] }}" class="mt-3 w-full accent-teal-600" aria-label="{{ $dimension['name'] }} author-assigned score from 0 to 100" />
+                        <input id="{{ $dimension['score'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.live.debounce.150ms="personalityFramework.{{ $dimension['score'] }}" class="mt-3 w-full accent-teal-600" aria-label="{{ $dimension['name'] }} author-assigned score from 0 to 100" aria-valuetext="{{ $score === null || $score === '' ? 'Not rated; slider thumb starts centered' : $score . ' out of 100' }}" />
                         <div class="mt-1 flex justify-between text-[10px] text-slate-400">
                             <span>0</span>
                             <span>100</span>
@@ -182,7 +216,7 @@
             </div>
         </details>
 
-        <details class="surface-card p-4">
+        <details id="personality-tki" class="surface-card p-4">
             <summary class="cursor-pointer font-semibold text-slate-800 dark:text-slate-200">Thomas–Kilmann conflict modes</summary>
             <p class="mt-2 text-xs text-slate-500">TKI describes conflict-management approaches, not a comprehensive personality type. Tendencies can vary by situation. Assertiveness and cooperativeness are separate author-assigned dimensions.</p>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -196,7 +230,7 @@
                             <label for="{{ $dimension['field'] }}" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ $dimension['label'] }}</label>
                             <span class="text-[10px] text-slate-500">{{ $score === null || $score === '' ? 'Not rated' : $score . ' / 100' }}</span>
                         </div>
-                        <input id="{{ $dimension['field'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.defer="personalityFramework.{{ $dimension['field'] }}" class="mt-2 w-full accent-teal-600" aria-label="{{ $dimension['label'] }} author-assigned score from 0 to 100" />
+                        <input id="{{ $dimension['field'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.live.debounce.150ms="personalityFramework.{{ $dimension['field'] }}" class="mt-2 w-full accent-teal-600" aria-label="{{ $dimension['label'] }} author-assigned score from 0 to 100" aria-valuetext="{{ $score === null || $score === '' ? 'Not rated; slider thumb starts centered' : $score . ' out of 100' }}" />
                         <button type="button" wire:click="$set('personalityFramework.{{ $dimension['field'] }}', null)" class="mt-1 text-[10px] font-semibold text-teal-700 hover:underline dark:text-teal-300">Clear score</button>
                     </div>
                 @endforeach
@@ -212,7 +246,7 @@
                             </div>
                             <span class="shrink-0 text-[10px] text-slate-500">{{ $score === null || $score === '' ? 'Not rated' : $score . ' / 100' }}</span>
                         </div>
-                        <input id="{{ $mode['score'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.defer="personalityFramework.{{ $mode['score'] }}" class="mt-2 w-full accent-teal-600" aria-label="{{ $mode['name'] }} author-assigned tendency score from 0 to 100" />
+                        <input id="{{ $mode['score'] }}" type="range" min="0" max="100" step="1" value="{{ $score ?? 50 }}" wire:model.live.debounce.150ms="personalityFramework.{{ $mode['score'] }}" class="mt-2 w-full accent-teal-600" aria-label="{{ $mode['name'] }} author-assigned tendency score from 0 to 100" aria-valuetext="{{ $score === null || $score === '' ? 'Not rated; slider thumb starts centered' : $score . ' out of 100' }}" />
                         <button type="button" wire:click="$set('personalityFramework.{{ $mode['score'] }}', null)" class="mt-1 text-[10px] font-semibold text-teal-700 hover:underline dark:text-teal-300">Clear score</button>
                     </div>
                 @endforeach
@@ -265,7 +299,7 @@
             <p class="mt-1 text-xs text-slate-500">Browse the shared adjective vocabulary, add descriptors to {{ $selectedCharacter->name }}, and capture the context in which each trait appears.</p>
         </div>
 
-        <div class="rounded-xl border border-dashed border-teal-300 bg-teal-50/40 p-3 dark:border-teal-900 dark:bg-teal-950/20" @dragover.prevent @drop.prevent="$wire.addPersonalityTrait(Number($event.dataTransfer.getData('text/plain')))">
+        <div class="rounded-xl border border-dashed border-teal-300 bg-teal-50/40 p-3 dark:border-teal-900 dark:bg-teal-950/20" @dragover.prevent @drop.prevent="Number.isInteger(Number($event.dataTransfer.getData('text/plain'))) && Number($event.dataTransfer.getData('text/plain')) > 0 && $wire.addPersonalityTrait(Number($event.dataTransfer.getData('text/plain')))">
             <h5 class="text-xs font-bold text-slate-700 dark:text-slate-200">
                 Selected traits
                 <span class="font-normal text-slate-500">(drop a word here or use the add buttons)</span>
@@ -312,7 +346,7 @@
         <div class="flex flex-wrap gap-2" aria-label="Available personality adjectives">
             @forelse ($personalityTraits as $trait)
                 @php $alreadyAssigned = $selectedCharacter->traits->contains(fn ($assignment) => $assignment->personality_trait_id === $trait->id); @endphp
-                <div wire:key="personality-trait-pool-{{ $trait->id }}" draggable="{{ $alreadyAssigned ? 'false' : 'true' }}" @if (!$alreadyAssigned) @dragstart="$event.dataTransfer.setData('text/plain', '{{ $trait->id }}')" @endif class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+                <div wire:key="personality-trait-pool-{{ $trait->id }}" draggable="{{ $alreadyAssigned ? 'false' : 'true' }}" @if (!$alreadyAssigned) @dragstart="$event.dataTransfer.setData('text/plain', '{{ $trait->id }}'); $event.dataTransfer.effectAllowed = 'copy'" @endif class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
                     <span class="text-slate-800 dark:text-slate-200">{{ $trait->name }}</span>
                     <span class="text-[9px] text-slate-400">{{ $traitCategories[$trait->category] ?? 'Context-dependent' }}</span>
                     @if ($alreadyAssigned)

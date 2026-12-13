@@ -55,7 +55,7 @@ class ManuscriptAnalyticsService
 
 		$fullText = mb_strtolower(implode(' ', $chunks));
 		preg_match_all('/[\p{L}\p{N}\']+/u', $fullText, $matches);
-		$tokens = $matches[0] ?? [];
+		$tokens = $matches[0];
 
 		$totalWords = count($tokens);
 		$stopWordsLookup = array_flip(self::STOP_WORDS);
