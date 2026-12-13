@@ -174,6 +174,14 @@ class Novel extends Model
         return $this->belongsToMany(Setting::class, 'novel_settings');
     }
 
+    /**
+     * @return HasMany<WorldbuildingElement, $this>
+     */
+    public function worldbuildingElements(): HasMany
+    {
+        return $this->hasMany(WorldbuildingElement::class);
+    }
+
     public function inspirations(): MorphToMany
     {
         return $this->morphToMany(Inspiration::class, 'inspirationable', 'inspiration_links');

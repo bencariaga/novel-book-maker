@@ -59,11 +59,8 @@
             </div>
 
             {{-- Search & Importance Filter Controls --}}
-            <div class="flex items-center gap-2">
-                <div class="relative min-w-[160px]">
-                    <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
-                    <input type="text" wire:model.live.debounce.300ms="timelineSearch" placeholder="Search events..." class="field-input py-1 pl-8 text-xs" />
-                </div>
+            <div class="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+                <x-molecules.search-input wire-model="timelineSearch" debounce="300ms" placeholder="Search events..." aria-label="Search timeline events" wrapper-class="relative w-full sm:w-64" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
 
                 <select wire:model.live="timelineImportanceFilter" class="field-input py-1 text-xs">
                     <option value="all">All Importance</option>

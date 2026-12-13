@@ -90,6 +90,9 @@ class Character extends Model
         return $this->hasOne(CharacterPersonality::class);
     }
 
+    /**
+     * @return HasMany<CharacterTrait, $this>
+     */
     public function traits(): HasMany
     {
         return $this->hasMany(CharacterTrait::class);

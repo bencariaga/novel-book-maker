@@ -279,21 +279,21 @@
             </div>
 
             {{-- Cast & Character Connections --}}
-            <div class="surface-card space-y-3 p-5">
-                <div class="flex items-center justify-between">
+            <div class="surface-card space-y-4 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <h4 class="font-display text-sm font-bold text-slate-800 dark:text-slate-200">
                         <i class="fa-solid fa-users mr-1.5 text-teal-600"></i>
                         Cast & Core Characters
                     </h4>
                     <button type="button" wire:click="$set('activeTab', 'characters')" class="text-xs text-teal-600 hover:underline dark:text-teal-400">View Cast &rarr;</button>
                 </div>
-                <p class="text-[11px] text-slate-500">Keep these core characters in mind as you develop motivations, turning points, and story stakes.</p>
+                <p class="text-[11px] leading-relaxed text-slate-500">Keep these core characters in mind as you develop motivations, turning points, and story stakes.</p>
 
                 @if ($novel->characters->isNotEmpty())
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         @foreach ($novel->characters->take(6) as $character)
-                            <div class="flex items-center justify-between rounded-lg border border-slate-200/80 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/40">
-                                <div>
+                            <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/40">
+                                <div class="min-w-0">
                                     <p class="font-bold text-slate-800 dark:text-slate-200">{{ $character->full_name }}</p>
                                     <p class="text-[11px] text-slate-500">{{ $character->role ?? 'Role unspecified' }}</p>
                                 </div>

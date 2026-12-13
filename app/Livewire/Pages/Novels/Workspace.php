@@ -8,12 +8,14 @@ use App\Features\Novels\Workspace\Actions\ChapterCreationAction;
 use App\Features\Novels\Workspace\Actions\ChapterSceneMutationAction;
 use App\Features\Novels\Workspace\Actions\CharacterMutationAction;
 use App\Features\Novels\Workspace\Actions\ManuscriptEditorPersistenceAction;
+use App\Features\Novels\Workspace\Actions\PersonalityTraitMutationAction;
 use App\Features\Novels\Workspace\Actions\PremiseBookInfoMutationAction;
 use App\Features\Novels\Workspace\Actions\SceneCreationAction;
 use App\Features\Novels\Workspace\Actions\StorylineMutationAction;
 use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Features\Novels\Workspace\Actions\WorkspaceImportExportAction;
 use App\Features\Novels\Workspace\Actions\WorldbuildingMutationAction;
+use App\Features\Novels\Workspace\Actions\WorldbuildingChartMutationAction;
 use App\Features\Novels\Workspace\Data\WorkspaceViewDataBuilder;
 use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Features\Novels\Workspace\Queries\TimelineQuery;
@@ -28,6 +30,7 @@ use App\Models\Timeline;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -68,6 +71,47 @@ class Workspace extends Component
         'items',
         'technologies',
         'magic_systems',
+    ];
+
+    private const PERSONALITY_FRAMEWORK_DEFAULTS = [
+        'mbti_energy' => '',
+        'mbti_information' => '',
+        'mbti_decision' => '',
+        'mbti_lifestyle' => '',
+        'mbti_notes' => '',
+        'enneagram_type' => '',
+        'enneagram_wing' => '',
+        'enneagram_motivations' => '',
+        'enneagram_fears' => '',
+        'enneagram_desires' => '',
+        'enneagram_tendencies' => '',
+        'enneagram_notes' => '',
+        'big_five_openness' => null,
+        'big_five_conscientiousness' => null,
+        'big_five_extraversion' => null,
+        'big_five_agreeableness' => null,
+        'big_five_neuroticism' => null,
+        'big_five_openness_notes' => '',
+        'big_five_conscientiousness_notes' => '',
+        'big_five_extraversion_notes' => '',
+        'big_five_agreeableness_notes' => '',
+        'big_five_neuroticism_notes' => '',
+        'big_five_notes' => '',
+        'tki_competing' => null,
+        'tki_collaborating' => null,
+        'tki_compromising' => null,
+        'tki_avoiding' => null,
+        'tki_accommodating' => null,
+        'tki_assertiveness' => null,
+        'tki_cooperativeness' => null,
+        'tki_examples' => '',
+        'tki_notes' => '',
+        'expected_tendencies' => '',
+        'expected_strengths' => '',
+        'expected_weaknesses' => '',
+        'expected_development' => '',
+        'expected_changes' => '',
+        'expected_notes' => '',
     ];
 
     public Novel $novel;
@@ -208,6 +252,20 @@ class Workspace extends Component
 
     public string $charPersonalityMannerisms = '';
 
+    public array $personalityFramework = self::PERSONALITY_FRAMEWORK_DEFAULTS;
+
+    public string $traitSearch = '';
+
+    public string $traitCategoryFilter = 'all';
+
+    public string $newPersonalityTraitName = '';
+
+    public string $newPersonalityTraitCategory = 'neutral';
+
+    public array $traitAssignmentNotes = [];
+
+    public array $traitAssignmentPolarity = [];
+
     // Motivation item creation (goal, desire, fear, value, strength, flaw)
     public string $newMotivationType = 'goal'; // goal, desire, fear, value, strength, flaw
 
@@ -258,6 +316,28 @@ class Workspace extends Component
     public ?int $selectedSettingId = null;
 
     public string $worldSearch = '';
+
+    public string $worldMode = 'roster';
+
+    public string $worldChartView = 'grid';
+
+    public string $worldChartPillar = 'all';
+
+    public ?int $selectedWorldElementId = null;
+
+    public ?int $editingWorldElementId = null;
+
+    public ?int $worldElementCategoryId = null;
+
+    public string $worldElementName = '';
+
+    public string $worldElementDescription = '';
+
+    public ?int $worldRelatedElementId = null;
+
+    public string $worldRelationshipStyle = 'solid';
+
+    public bool $showWorldElementForm = false;
 
     // Setting management fields
     public bool $showNewSettingModal = false;
@@ -1059,6 +1139,129 @@ class Workspace extends Component
         $this->worldSearch = '';
     }
 
+    public function setWorldChartView(string $view): void
+    {
+        $this->worldChartView = in_array($view, ['grid', 'graph'], true) ? $view : 'grid';
+    }
+
+    public function setWorldMode(string $mode): void
+    {
+        $this->worldMode = in_array($mode, ['roster', 'chart'], true) ? $mode : 'roster';
+    }
+
+    public function setWorldChartPillar(string $pillar): void
+    {
+        $this->worldChartPillar = in_array($pillar, ['all', 'geography', 'population', 'history'], true)
+            ? $pillar
+            : 'all';
+    }
+
+    public function selectWorldElement(int $elementId): void
+    {
+        $this->authorize('view', $this->novel);
+        $element = $this->novel->worldbuildingElements()->findOrFail($elementId);
+        $this->selectedWorldElementId = $element->id;
+        $this->worldElementCategoryId = $element->category_id;
+        $this->worldElementName = $element->name;
+        $this->worldElementDescription = $element->description ?? '';
+    }
+
+    public function startCreatingWorldElement(): void
+    {
+        $this->authorize('update', $this->novel);
+        $this->editingWorldElementId = null;
+        $this->selectedWorldElementId = null;
+        $this->worldElementCategoryId = null;
+        $this->worldElementName = '';
+        $this->worldElementDescription = '';
+        $this->showWorldElementForm = true;
+    }
+
+    public function saveWorldElement(): void
+    {
+        $this->authorize('update', $this->novel);
+        $this->validate([
+            'worldElementCategoryId' => 'required|integer|exists:worldbuilding_categories,id',
+            'worldElementName' => 'required|string|max:255',
+            'worldElementDescription' => 'nullable|string|max:20000',
+        ]);
+
+        $action = app(WorldbuildingChartMutationAction::class);
+        $element = $this->editingWorldElementId
+            ? $action->update(
+                $this->novel,
+                $this->editingWorldElementId,
+                (int) $this->worldElementCategoryId,
+                $this->worldElementName,
+                $this->worldElementDescription,
+            )
+            : $action->create(
+                $this->novel,
+                (int) $this->worldElementCategoryId,
+                $this->worldElementName,
+                $this->worldElementDescription,
+            );
+
+        $this->selectedWorldElementId = $element->id;
+        $this->editingWorldElementId = null;
+        $this->showWorldElementForm = false;
+        $this->saveNotification = 'Worldbuilding chart element saved.';
+    }
+
+    public function editWorldElement(int $elementId): void
+    {
+        $this->authorize('update', $this->novel);
+        $element = $this->novel->worldbuildingElements()->findOrFail($elementId);
+        $this->editingWorldElementId = $element->id;
+        $this->showWorldElementForm = true;
+        $this->selectWorldElement($elementId);
+    }
+
+    public function deleteWorldElement(int $elementId): void
+    {
+        $this->authorize('update', $this->novel);
+        app(WorldbuildingChartMutationAction::class)->delete($this->novel, $elementId);
+
+        if ($this->selectedWorldElementId === $elementId) {
+            $this->selectedWorldElementId = null;
+            $this->editingWorldElementId = null;
+            $this->showWorldElementForm = false;
+        }
+    }
+
+    public function connectWorldElements(): void
+    {
+        $this->authorize('update', $this->novel);
+        $this->validate([
+            'selectedWorldElementId' => [
+                'required',
+                'integer',
+                Rule::exists('worldbuilding_elements', 'id')->where('novel_id', $this->novel->id),
+            ],
+            'worldRelatedElementId' => [
+                'required',
+                'integer',
+                'different:selectedWorldElementId',
+                Rule::exists('worldbuilding_elements', 'id')->where('novel_id', $this->novel->id),
+            ],
+            'worldRelationshipStyle' => 'required|string|in:solid,dashed',
+        ]);
+
+        app(WorldbuildingChartMutationAction::class)->connect(
+            $this->novel,
+            (int) $this->selectedWorldElementId,
+            $this->worldRelatedElementId,
+            $this->worldRelationshipStyle,
+        );
+        $this->worldRelatedElementId = null;
+    }
+
+    public function deleteWorldRelationship(int $relationshipId): void
+    {
+        $this->authorize('update', $this->novel);
+        app(WorldbuildingChartMutationAction::class)->deleteRelationship($this->novel, $relationshipId);
+    }
+
     public function openQuickEditCard(int $sceneId): void
     {
         $action = app(ChapterSceneMutationAction::class);
@@ -1338,6 +1541,9 @@ class Workspace extends Component
         }
 
         $this->populateCharacterState($character);
+        if ($this->characterSubTab === 'personality') {
+            $this->hydratePersonalityTraitAssignments();
+        }
     }
 
     protected function populateCharacterState(Character $character): void
@@ -1358,6 +1564,13 @@ class Workspace extends Component
         $this->charPersonalityOverview = $state['charPersonalityOverview'];
         $this->charPersonalityTemperament = $state['charPersonalityTemperament'];
         $this->charPersonalityMannerisms = $state['charPersonalityMannerisms'];
+        $this->personalityFramework = array_replace(
+            self::PERSONALITY_FRAMEWORK_DEFAULTS,
+            array_intersect_key(
+                $character->personality?->getAttributes() ?? [],
+                self::PERSONALITY_FRAMEWORK_DEFAULTS,
+            ),
+        );
     }
 
     public function setCharacterSubTab(string $subTab): void
@@ -1369,6 +1582,28 @@ class Workspace extends Component
         )
             ? $subTab
             : 'identity';
+
+        if ($this->characterSubTab === 'personality' && $this->selectedCharacterId) {
+            $this->hydratePersonalityTraitAssignments();
+        }
+    }
+
+    private function hydratePersonalityTraitAssignments(): void
+    {
+        if (! $this->selectedCharacterId) {
+            return;
+        }
+
+        $character = $this->novel->characters()
+            ->with('traits')
+            ->findOrFail($this->selectedCharacterId);
+        $this->traitAssignmentNotes = [];
+        $this->traitAssignmentPolarity = [];
+
+        foreach ($character->traits as $assignment) {
+            $this->traitAssignmentNotes[$assignment->id] = $assignment->notes ?? '';
+            $this->traitAssignmentPolarity[$assignment->id] = $assignment->polarity->value;
+        }
     }
 
     public function saveCharacterIdentity(): void
@@ -1414,17 +1649,195 @@ class Workspace extends Component
             return;
         }
 
+        $rules = [
+            'personalityFramework.mbti_energy' => 'nullable|string|in:E,I',
+            'personalityFramework.mbti_information' => 'nullable|string|in:S,N',
+            'personalityFramework.mbti_decision' => 'nullable|string|in:T,F',
+            'personalityFramework.mbti_lifestyle' => 'nullable|string|in:J,P',
+            'personalityFramework.enneagram_type' => 'nullable|integer|between:1,9',
+            'personalityFramework.enneagram_wing' => 'nullable|integer|between:1,9',
+        ];
+
+        foreach ([
+            'big_five_openness',
+            'big_five_conscientiousness',
+            'big_five_extraversion',
+            'big_five_agreeableness',
+            'big_five_neuroticism',
+            'tki_competing',
+            'tki_collaborating',
+            'tki_compromising',
+            'tki_avoiding',
+            'tki_accommodating',
+            'tki_assertiveness',
+            'tki_cooperativeness',
+        ] as $scoreField) {
+            $rules["personalityFramework.{$scoreField}"] = 'nullable|integer|between:0,100';
+        }
+
+        foreach ([
+            'mbti_notes',
+            'enneagram_motivations',
+            'enneagram_fears',
+            'enneagram_desires',
+            'enneagram_tendencies',
+            'enneagram_notes',
+            'big_five_notes',
+            'big_five_openness_notes',
+            'big_five_conscientiousness_notes',
+            'big_five_extraversion_notes',
+            'big_five_agreeableness_notes',
+            'big_five_neuroticism_notes',
+            'tki_examples',
+            'tki_notes',
+            'expected_tendencies',
+            'expected_strengths',
+            'expected_weaknesses',
+            'expected_development',
+            'expected_changes',
+            'expected_notes',
+        ] as $textField) {
+            $rules["personalityFramework.{$textField}"] = 'nullable|string|max:10000';
+        }
+
+        $validated = $this->validate($rules);
+        $framework = $validated['personalityFramework'];
+        foreach ([
+            'enneagram_type',
+            'enneagram_wing',
+            'big_five_openness',
+            'big_five_conscientiousness',
+            'big_five_extraversion',
+            'big_five_agreeableness',
+            'big_five_neuroticism',
+            'tki_competing',
+            'tki_collaborating',
+            'tki_compromising',
+            'tki_avoiding',
+            'tki_accommodating',
+            'tki_assertiveness',
+            'tki_cooperativeness',
+        ] as $numericField) {
+            if (($framework[$numericField] ?? null) === '') {
+                $framework[$numericField] = null;
+            }
+        }
+
+        if (
+            $framework['enneagram_wing'] !== null
+            && ($framework['enneagram_type'] === null || $framework['enneagram_type'] === '')
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'personalityFramework.enneagram_wing' => 'Choose a core type before assigning a wing.',
+            ]);
+        }
+
+        if (
+            $framework['enneagram_type'] !== null
+            && $framework['enneagram_type'] !== ''
+            && $framework['enneagram_wing'] !== null
+            && $framework['enneagram_wing'] !== ''
+            && ! in_array(
+                (int) $framework['enneagram_wing'],
+                [
+                    ((int) $framework['enneagram_type'] + 7) % 9 + 1,
+                    (int) $framework['enneagram_type'] % 9 + 1,
+                ],
+                true,
+            )
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'personalityFramework.enneagram_wing' => 'Choose an adjacent Enneagram wing.',
+            ]);
+        }
+
         $character = app(CharacterMutationAction::class)->savePersonality(
             $this->novel,
             (int) $this->selectedCharacterId,
-            [
+            array_merge([
                 'overview' => $this->charPersonalityOverview,
                 'temperament' => $this->charPersonalityTemperament,
                 'mannerisms' => $this->charPersonalityMannerisms,
-            ],
+            ], $framework),
         );
 
         $this->saveNotification = "Personality notes saved for '{$character->name}'.";
+    }
+
+    public function addPersonalityTrait(int $traitId): void
+    {
+        $this->authorize('update', $this->novel);
+        if (! $this->selectedCharacterId) {
+            return;
+        }
+
+        app(PersonalityTraitMutationAction::class)->add(
+            $this->novel,
+            $this->selectedCharacterId,
+            $traitId,
+        );
+        $this->hydratePersonalityTraitAssignments();
+    }
+
+    public function createPersonalityTrait(): void
+    {
+        $this->authorize('update', $this->novel);
+        if (! $this->selectedCharacterId) {
+            return;
+        }
+
+        $this->validate([
+            'newPersonalityTraitName' => 'required|string|max:100',
+            'newPersonalityTraitCategory' => 'required|string|in:positive,negative,neutral,emotional,intellectual,social,moral,behavioral',
+        ]);
+
+        app(PersonalityTraitMutationAction::class)->createAndAdd(
+            $this->novel,
+            $this->selectedCharacterId,
+            trim($this->newPersonalityTraitName),
+            $this->newPersonalityTraitCategory,
+        );
+
+        $this->newPersonalityTraitName = '';
+        $this->hydratePersonalityTraitAssignments();
+    }
+
+    public function removePersonalityTrait(int $characterTraitId): void
+    {
+        $this->authorize('update', $this->novel);
+        if (! $this->selectedCharacterId) {
+            return;
+        }
+
+        app(PersonalityTraitMutationAction::class)->remove(
+            $this->novel,
+            $this->selectedCharacterId,
+            $characterTraitId,
+        );
+        unset($this->traitAssignmentNotes[$characterTraitId], $this->traitAssignmentPolarity[$characterTraitId]);
+    }
+
+    public function savePersonalityTraitDetails(int $characterTraitId): void
+    {
+        $this->authorize('update', $this->novel);
+        if (! $this->selectedCharacterId) {
+            return;
+        }
+
+        $polarity = $this->traitAssignmentPolarity[$characterTraitId] ?? 'Neutral';
+        $notes = $this->traitAssignmentNotes[$characterTraitId] ?? null;
+        $validated = Validator::make(
+            ['polarity' => $polarity, 'notes' => $notes],
+            ['polarity' => 'required|string|in:Positive,Negative,Neutral', 'notes' => 'nullable|string|max:5000'],
+        )->validate();
+
+        app(PersonalityTraitMutationAction::class)->update(
+            $this->novel,
+            $this->selectedCharacterId,
+            $characterTraitId,
+            $validated['polarity'],
+            $validated['notes'],
+        );
     }
 
     public function addCharacterMotivation(): void
@@ -2140,11 +2553,18 @@ class Workspace extends Component
             'filterStorylineId' => $this->filterStorylineId,
             'outlineSearch' => $this->outlineSearch,
             'selectedCharacterId' => $this->selectedCharacterId,
+            'characterSubTab' => $this->characterSubTab,
             'showQuickEditCardModal' => $this->showQuickEditCardModal,
             'characterSignificanceFilter' => $this->characterSignificanceFilter,
             'characterSearch' => $this->characterSearch,
+            'traitSearch' => $this->traitSearch,
+            'traitCategoryFilter' => $this->traitCategoryFilter,
             'showAttachCharacterModal' => $this->showAttachCharacterModal,
             'worldSearch' => $this->worldSearch,
+            'worldMode' => $this->worldMode,
+            'worldChartView' => $this->worldChartView,
+            'worldChartPillar' => $this->worldChartPillar,
+            'selectedWorldElementId' => $this->selectedWorldElementId,
             'showNewSettingModal' => $this->showNewSettingModal,
             'showNewEventModal' => $this->showNewEventModal,
             'showAttachSettingModal' => $this->showAttachSettingModal,

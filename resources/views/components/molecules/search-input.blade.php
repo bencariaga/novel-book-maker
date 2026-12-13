@@ -7,12 +7,13 @@
     'wrapperClass' => 'relative w-full max-w-md',
     'id' => null,
     'showShortcut' => true,
+    'debounce' => '250ms',
 ])
 
 @if ($wireModel)
-    <div {{ $attributes->merge(['class' => $wrapperClass]) }}>
+    <div {{ $attributes->except('aria-label')->merge(['class' => $wrapperClass]) }}>
 @else
-    <form action="{{ $action }}" method="GET" {{ $attributes->merge(['class' => $wrapperClass]) }}>
+    <form action="{{ $action }}" method="GET" {{ $attributes->except('aria-label')->merge(['class' => $wrapperClass]) }}>
 @endif
 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center {{ $iconClass }} text-slate-400">
     <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -22,10 +23,11 @@
     type="search"
     @if ($id) id="{{ $id }}" @endif
     @if ($wireModel)
-        wire:model.live.debounce.250ms="{{ $wireModel }}"
+        wire:model.live.debounce.{{ $debounce ?? '250ms' }}="{{ $wireModel }}"
     @else
         name="query"
     @endif
+    {{ $attributes->only('aria-label') }}
     value="{{ request('query', '') }}"
     placeholder="{{ $placeholder }}"
     class="{{ $inputClass }}"

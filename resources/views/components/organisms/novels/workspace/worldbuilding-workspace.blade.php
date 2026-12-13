@@ -16,6 +16,15 @@
     'magicSystems',
     'editorRevision' => 0,
     'worldSearch' => '',
+    'worldbuildingCategories',
+    'worldbuildingCategoryLinks',
+    'worldbuildingElements',
+    'worldbuildingRelationshipCandidates',
+    'selectedWorldElement',
+    'worldMode' => 'roster',
+    'worldChartView' => 'grid',
+    'worldChartPillar' => 'all',
+    'showWorldElementForm' => false,
 ])
 
 <div class="space-y-6">
@@ -32,13 +41,22 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if ($franchiseSettings->isNotEmpty())
-                <x-atoms.button type="button" wire:click="$set('showAttachSettingModal', true)" variant="secondary" icon="fa-link">Link Franchise Location</x-atoms.button>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900" role="group" aria-label="Worldbuilding workspace mode">
+                <button type="button" wire:click="setWorldMode('roster')" aria-pressed="{{ $worldMode === 'roster' ? 'true' : 'false' }}" class="rounded-md px-2.5 py-1.5 text-xs font-semibold {{ $worldMode === 'roster' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Lore Roster</button>
+                <button type="button" wire:click="setWorldMode('chart')" aria-pressed="{{ $worldMode === 'chart' ? 'true' : 'false' }}" class="rounded-md px-2.5 py-1.5 text-xs font-semibold {{ $worldMode === 'chart' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Creation Chart</button>
+            </div>
+
+            @if ($worldMode === 'chart')
+                <x-atoms.button type="button" wire:click="startCreatingWorldElement" variant="primary" icon="fa-plus">New Chart Element</x-atoms.button>
+            @else
+                @if ($franchiseSettings->isNotEmpty())
+                    <x-atoms.button type="button" wire:click="$set('showAttachSettingModal', true)" variant="secondary" icon="fa-link">Link Franchise Location</x-atoms.button>
+                @endif
+
+                <x-atoms.button type="button" wire:click="$set('showNewSettingModal', true)" variant="primary" icon="fa-plus">New Location</x-atoms.button>
+
+                <x-atoms.button type="button" wire:click="$set('showNewWorldEntityModal', true)" variant="secondary" icon="fa-book-bookmark">New Lore Record</x-atoms.button>
             @endif
-
-            <x-atoms.button type="button" wire:click="$set('showNewSettingModal', true)" variant="primary" icon="fa-plus">New Location</x-atoms.button>
-
-            <x-atoms.button type="button" wire:click="$set('showNewWorldEntityModal', true)" variant="secondary" icon="fa-book-bookmark">New Lore Record</x-atoms.button>
         </div>
     </div>
 
@@ -46,7 +64,8 @@
     <div class="surface-card p-3">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-wrap items-center gap-1.5">
-                @php
+                @if ($worldMode === 'roster')
+                    @php
                             $wCategories = [
                                 ['id' => 'settings', 'label' => 'Locations', 'icon' => 'fa-location-dot', 'count' => $worldCounts['settings']],
                                 ['id' => 'cultures', 'label' => 'Cultures', 'icon' => 'fa-users-line', 'count' => $worldCounts['cultures']],
@@ -59,21 +78,23 @@
                                 ['id' => 'magic_systems', 'label' => 'Magic Systems', 'icon' => 'fa-wand-sparkles', 'count' => $worldCounts['magic_systems']],
                             ];
                         @endphp
-                @foreach ($wCategories as $wCat)
-                    <button type="button" wire:click="setWorldCategory('{{ $wCat['id'] }}')" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium  {{ $worldCategory === $wCat['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">
-                        <i class="fa-solid {{ $wCat['icon'] }} text-[11px]"></i>
-                        <span>{{ $wCat['label'] }}</span>
-                        <span class="rounded-full px-1 text-[10px] {{ $worldCategory === $wCat['id'] ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">{{ $wCat['count'] }}</span>
-                    </button>
-                @endforeach
+                    @foreach ($wCategories as $wCat)
+                        <button type="button" wire:click="setWorldCategory('{{ $wCat['id'] }}')" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium  {{ $worldCategory === $wCat['id'] ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">
+                            <i class="fa-solid {{ $wCat['icon'] }} text-[11px]"></i>
+                            <span>{{ $wCat['label'] }}</span>
+                            <span class="rounded-full px-1 text-[10px] {{ $worldCategory === $wCat['id'] ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">{{ $wCat['count'] }}</span>
+                        </button>
+                    @endforeach
+                @else
+                    @foreach (['all' => 'All Pillars', 'geography' => 'Geography', 'population' => 'Population', 'history' => 'History'] as $pillar => $label)
+                        <button type="button" wire:click="setWorldChartPillar('{{ $pillar }}')" class="rounded-lg px-2.5 py-1.5 text-xs font-medium {{ $worldChartPillar === $pillar ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">{{ $label }}</button>
+                    @endforeach
+                @endif
             </div>
 
             {{-- Search Input --}}
-            <div class="flex items-center gap-2">
-                <div class="relative min-w-[200px]">
-                    <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
-                    <input type="text" wire:model.live.debounce.300ms="worldSearch" placeholder="Filter entries..." class="field-input py-1 pl-8 text-xs" />
-                </div>
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <x-molecules.search-input wire-model="worldSearch" debounce="300ms" placeholder="Filter entries..." aria-label="Search worldbuilding entries" wrapper-class="relative w-full sm:w-64" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
 
                 @if ($worldSearch !== '')
                     <button type="button" wire:click="resetWorldSearch" class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Clear worldbuilding search" aria-label="Clear worldbuilding search">
@@ -85,6 +106,9 @@
         </div>
     </div>
 
+    @if ($worldMode === 'chart')
+    <x-organisms.novels.workspace.worldbuilding-chart :categories="$worldbuildingCategories" :category-links="$worldbuildingCategoryLinks" :elements="$worldbuildingElements" :relationship-candidates="$worldbuildingRelationshipCandidates" :selected-element="$selectedWorldElement" :world-search="$worldSearch" :world-mode="$worldMode" :world-chart-view="$worldChartView" :world-chart-pillar="$worldChartPillar" :show-world-element-form="$showWorldElementForm" />
+    @else
     {{-- CATEGORY 1: LOCATIONS & SETTINGS (MASTER-DETAIL WORKSPACE) --}}
     @if ($worldCategory === 'settings')
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -255,5 +279,6 @@
                     };
                 @endphp
 <x-organisms.novels.workspace.world-encyclopedia-grid :current-entity-list="$currentEntityList" :category-title="$categoryTitle" :world-category="$worldCategory" :world-search="$worldSearch" />
+@endif
 @endif
 </div>

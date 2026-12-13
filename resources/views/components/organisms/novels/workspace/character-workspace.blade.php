@@ -10,6 +10,9 @@
     'editorRevision' => 0,
     'characterSignificanceFilter' => 'all',
     'characterSearch' => '',
+    'personalityTraits',
+    'personalityFramework',
+    'charPersonalityOverview',
 ])
 
 <div class="space-y-6">
@@ -174,7 +177,7 @@
                     {{-- SUB-TAB 2: PERSONALITY --}}
                     @if ($characterSubTab === 'personality')
                         <div id="character-tabpanel-personality" role="tabpanel" aria-labelledby="character-tab-personality">
-                            <x-organisms.novels.workspace.character-personality :selected-character="$selectedCharacter" />
+                            <x-organisms.novels.workspace.character-personality :selected-character="$selectedCharacter" :personality-traits="$personalityTraits" :personality-framework="$personalityFramework" :char-personality-overview="$charPersonalityOverview" />
                         </div>
                     @endif
 

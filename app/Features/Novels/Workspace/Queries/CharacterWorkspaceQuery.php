@@ -8,6 +8,7 @@ use App\Enums\CharacterSignificance;
 use App\Enums\CharacterStatus;
 use App\Models\Character;
 use App\Models\Novel;
+use App\Models\PersonalityTrait;
 use App\Models\Scene;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +81,8 @@ class CharacterWorkspaceQuery
      *     selectedCharacter: ?Character,
      *     characterAppearanceCounts: Collection<int, int>,
      *     characterAppearanceScenes: Collection<int, Scene>,
-     *     franchiseCharacters: Collection<int, Character>
+     *     franchiseCharacters: Collection<int, Character>,
+     *     personalityTraits: Collection<int, PersonalityTrait>
      * }
      */
     public function forWorkspace(
@@ -90,11 +92,15 @@ class CharacterWorkspaceQuery
         string $characterSearch,
         ?int $selectedCharacterId,
         bool $showAttachCharacterModal,
+        string $characterSubTab = 'identity',
+        string $traitSearch = '',
+        string $traitCategoryFilter = 'all',
     ): array {
         $characters = collect();
         $selectedCharacter = null;
         $characterAppearanceCounts = collect();
         $characterAppearanceScenes = collect();
+        $personalityTraits = collect();
 
         if ($activeTab === 'editor') {
             $characters = $novel
@@ -134,6 +140,10 @@ class CharacterWorkspaceQuery
                 ]
                 : ['arcs'];
 
+            if ($activeTab === 'characters' && $characterSubTab === 'personality') {
+                $characterRelations[] = 'traits.personalityTrait';
+            }
+
             $characters = $charactersQuery
                 ->with($characterRelations)
                 ->orderBy('name')
@@ -144,6 +154,19 @@ class CharacterWorkspaceQuery
                     ->characters()
                     ->with($characterRelations)
                     ->find($selectedCharacterId);
+            }
+
+            if ($activeTab === 'characters' && $characterSubTab === 'personality') {
+                $personalityTraits = PersonalityTrait::query()
+                    ->availableToNovel($novel)
+                    ->when($traitCategoryFilter !== 'all', static fn ($query) => $query
+                        ->where('category', $traitCategoryFilter))
+                    ->when(trim($traitSearch) !== '', static function ($query) use ($traitSearch) {
+                        $query->where('name', 'like', '%' . trim($traitSearch) . '%');
+                    })
+                    ->orderBy('name')
+                    ->limit(60)
+                    ->get();
             }
         }
 
@@ -205,6 +228,7 @@ class CharacterWorkspaceQuery
             'characterAppearanceCounts' => $characterAppearanceCounts,
             'characterAppearanceScenes' => $characterAppearanceScenes,
             'franchiseCharacters' => $franchiseCharacters,
+            'personalityTraits' => $personalityTraits,
         ];
     }
 }

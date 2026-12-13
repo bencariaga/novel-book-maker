@@ -9,6 +9,7 @@ use App\Features\Novels\Workspace\Queries\CharacterWorkspaceQuery;
 use App\Features\Novels\Workspace\Queries\StorylineMatrixQuery;
 use App\Features\Novels\Workspace\Queries\TimelineQuery;
 use App\Features\Novels\Workspace\Queries\WorldbuildingQuery;
+use App\Features\Novels\Workspace\Queries\WorldbuildingChartQuery;
 use App\Models\Chapter;
 use App\Models\Novel;
 use Illuminate\Support\Collection;
@@ -21,6 +22,7 @@ class WorkspaceViewDataBuilder
         private readonly StorylineMatrixQuery $storylineMatrixQuery,
         private readonly WorldbuildingQuery $worldbuildingQuery,
         private readonly TimelineQuery $timelineQuery,
+        private readonly WorldbuildingChartQuery $worldbuildingChartQuery,
     ) {}
 
     /**
@@ -117,6 +119,9 @@ class WorkspaceViewDataBuilder
             $state['characterSearch'],
             $state['selectedCharacterId'],
             $state['showAttachCharacterModal'],
+            $state['characterSubTab'],
+            $state['traitSearch'],
+            $state['traitCategoryFilter'],
         );
 
         return [
@@ -126,6 +131,7 @@ class WorkspaceViewDataBuilder
                 'characterAppearanceCounts' => $data['characterAppearanceCounts'],
                 'characterAppearanceScenes' => $data['characterAppearanceScenes'],
                 'franchiseCharacters' => $data['franchiseCharacters'],
+                'personalityTraits' => $data['personalityTraits'],
             ],
         ];
     }
@@ -165,6 +171,7 @@ class WorkspaceViewDataBuilder
             $state['worldSearch'],
             $state['selectedSettingId'],
         );
+        $chartData = $this->worldbuildingChartQuery->forWorkspace($novel, $state);
 
         return [
             'settings' => $data['settings'],
@@ -180,6 +187,11 @@ class WorkspaceViewDataBuilder
             'technologies' => $data['technologies'],
             'magicSystems' => $data['magicSystems'],
             'worldCounts' => $data['worldCounts'],
+            'worldbuildingCategories' => $chartData['categories'],
+            'worldbuildingCategoryLinks' => $chartData['categoryLinks'],
+            'worldbuildingElements' => $chartData['elements'],
+            'worldbuildingRelationshipCandidates' => $chartData['relationshipCandidates'],
+            'selectedWorldElement' => $chartData['selectedElement'],
         ];
     }
 
