@@ -2401,6 +2401,52 @@ class NovelWorkspaceTest extends TestCase
         $this->assertDatabaseHas('character_arcs', ['id' => $unrelatedArc->id]);
     }
 
+    public function test_workspace_links_existing_franchise_character_with_clear_feedback(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Basilio',
+            'status' => 'active',
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'characters')
+            ->set('showAttachCharacterModal', true)
+            ->assertSee('wire:loading.attr="disabled"', false)
+            ->assertSee('wire:target="attachExistingCharacter"', false)
+            ->assertSee('wire:loading.remove', false)
+            ->assertSee('Linking character...', false)
+            ->set('attachCharacterId', $character->id)
+            ->call('attachExistingCharacter')
+            ->assertHasNoErrors()
+            ->assertSet('showAttachCharacterModal', false)
+            ->assertSet('attachCharacterId', null)
+            ->assertSet('selectedCharacterId', $character->id)
+            ->assertSet('charEditName', 'Basilio')
+            ->assertSet('saveNotification', "Character 'Basilio' linked to novel.")
+            ->assertDispatched(
+                'toast',
+                message: "Character 'Basilio' linked to novel successfully.",
+                type: 'success',
+            )
+            ->assertSee('Basilio');
+
+        $this->assertDatabaseHas('novel_characters', [
+            'novel_id' => $this->novel->id,
+            'character_id' => $character->id,
+            'role' => 'Supporting',
+            'significance' => 'Supporting',
+        ]);
+
+        $component
+            ->set('attachCharacterId', $character->id)
+            ->call('attachExistingCharacter')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseCount('novel_characters', 1);
+    }
+
     public function test_workspace_livewire_can_link_character_relationships(): void
     {
         $char1 = Character::create([

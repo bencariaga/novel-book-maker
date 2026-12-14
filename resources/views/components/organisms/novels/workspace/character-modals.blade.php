@@ -89,7 +89,10 @@
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showAttachCharacterModal', false)" variant="secondary">Cancel</x-atoms.button>
-                <x-atoms.button type="button" wire:click="attachExistingCharacter" variant="primary">Link to Novel</x-atoms.button>
+                <x-atoms.button type="button" wire:click="attachExistingCharacter" wire:loading.attr="disabled" wire:target="attachExistingCharacter" variant="primary">
+                    <span wire:loading.remove wire:target="attachExistingCharacter">Link to Novel</span>
+                    <span wire:loading wire:target="attachExistingCharacter" aria-live="polite">Linking character...</span>
+                </x-atoms.button>
             </div>
         </div>
     </div>
