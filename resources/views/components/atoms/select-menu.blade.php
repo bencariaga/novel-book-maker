@@ -37,7 +37,7 @@
     "
     class="relative min-w-0"
 >
-    <span id="{{ $selectId }}-label" class="mb-1 pt-1 h-6 block text-[11px] align-middle vertical-line font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase">{{ $label }}</span>
+    <span id="{{ $selectId }}-label" class="vertical-line mb-1 block h-6 pt-1 align-middle text-[11px] font-bold tracking-wider text-slate-600 uppercase dark:text-slate-400">{{ $label }}</span>
 
     <button
         x-ref="trigger"

@@ -87,9 +87,7 @@
             </x-atoms.button>
         @endif
 
-        <x-atoms.button type="button" wire:click="analyzeManuscriptFrequency" variant="secondary" icon="fa-chart-bar">
-            Word Frequency
-        </x-atoms.button>
+        <x-atoms.button type="button" wire:click="analyzeManuscriptFrequency" variant="secondary" icon="fa-chart-bar">Word Frequency</x-atoms.button>
 
         <a href="{{ route('novels.show', $novel) }}" wire:navigate class="secondary-button px-3 py-2 text-xs">
             <i class="fa-solid fa-eye text-xs" aria-hidden="true"></i>

@@ -17,18 +17,18 @@
 @endphp
 
 <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
-	@if ($icon)
-		@if ($hasLivewireLoading)
-			<span class="inline-flex items-center group-data-loading:hidden" aria-hidden="true">
-				<i class="fa-solid {{ $icon }}"></i>
-			</span>
-			<span class="hidden items-center group-data-loading:inline-flex" aria-hidden="true">
-				<i class="fa-solid fa-spinner fa-spin"></i>
-			</span>
-		@else
-			<i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-		@endif
-	@endif
+    @if ($icon)
+        @if ($hasLivewireLoading)
+            <span class="inline-flex items-center group-data-loading:hidden" aria-hidden="true">
+                <i class="fa-solid {{ $icon }}"></i>
+            </span>
+            <span class="hidden items-center group-data-loading:inline-flex" aria-hidden="true">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+            </span>
+        @else
+            <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
+        @endif
+    @endif
 
-	<span>{{ $slot }}</span>
+    <span>{{ $slot }}</span>
 </button>
