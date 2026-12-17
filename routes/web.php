@@ -5,16 +5,16 @@ declare(strict_types=1);
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FranchiseController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NovelController;
 use App\Http\Controllers\ProfileController;
 use App\Livewire\Pages\Characters\Index as CharacterIndexPage;
 use App\Livewire\Pages\Characters\Show as CharacterShowPage;
 use App\Livewire\Pages\Novels\Workspace as NovelWorkspacePage;
 use App\Livewire\Pages\Search\Index as SearchIndexPage;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => Auth::guard()->check() ? redirect()->route('dashboard') : view('pages.login'));
+Route::get('/', HomeController::class);
 
 Route::middleware('guest')
     ->controller(AuthController::class)
