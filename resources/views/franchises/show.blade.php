@@ -24,6 +24,14 @@
                         <i class="fa-solid fa-diagram-project"></i>
                         Story planning
                     </a>
+                    <form method="POST" action="{{ route('franchises.destroy', $franchise) }}" onsubmit="return confirm('Archive franchise &quot;{{ addslashes($franchise->name) }}&quot;? Associated novels will remain accessible.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                            Archive franchise
+                        </button>
+                    </form>
                 </div>
             </div>
         </header>

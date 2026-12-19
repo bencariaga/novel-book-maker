@@ -1227,6 +1227,8 @@ class Workspace extends Component
             $this->editingWorldElementId = null;
             $this->showWorldElementForm = false;
         }
+
+        $this->dispatch('toast', message: 'Worldbuilding element deleted.', type: 'success');
     }
 
     public function connectWorldElements(): void
@@ -1260,6 +1262,7 @@ class Workspace extends Component
     {
         $this->authorize('update', $this->novel);
         app(WorldbuildingChartMutationAction::class)->deleteRelationship($this->novel, $relationshipId);
+        $this->dispatch('toast', message: 'Worldbuilding relationship removed.', type: 'success');
     }
 
     public function openQuickEditCard(int $sceneId): void
@@ -1386,7 +1389,15 @@ class Workspace extends Component
     public function deleteSelectedChapter(int $chapterId): void
     {
         $this->authorize('update', $this->novel);
-        app(ChapterSceneMutationAction::class)->deleteChapter($this->novel, $chapterId);
+        $deleted = app(ChapterSceneMutationAction::class)->deleteChapter($this->novel, $chapterId);
+
+        if (! $deleted) {
+            $this->saveNotification = 'Chapter not found or already deleted.';
+            $this->dispatch('toast', message: 'Chapter not found or already deleted.', type: 'warning');
+
+            return;
+        }
+
         if ($this->filterChapterId === $chapterId) {
             $this->filterChapterId = null;
         }

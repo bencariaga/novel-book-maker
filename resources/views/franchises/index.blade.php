@@ -65,6 +65,13 @@
                             <a href="{{ route('franchises.story-planning', $franchise) }}" wire:navigate class="secondary-button text-xs" title="Story planning">
                                 <i class="fa-solid fa-diagram-project text-xs"></i>
                             </a>
+                            <form method="POST" action="{{ route('franchises.destroy', $franchise) }}" onsubmit="return confirm('Archive franchise &quot;{{ addslashes($franchise->name) }}&quot;? Associated novels will remain accessible.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex min-h-9 items-center justify-center rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40" title="Archive franchise" aria-label="Archive franchise {{ $franchise->name }}">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

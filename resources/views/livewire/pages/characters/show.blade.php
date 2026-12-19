@@ -25,6 +25,10 @@
                         <i class="fa-solid fa-pen" aria-hidden="true"></i>
                         Edit
                     </button>
+                    <button type="button" wire:click="deleteCharacter" wire:confirm="Archive {{ $character->name }}? They will be removed from character listings." class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40">
+                        <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                        Archive
+                    </button>
                 @endif
             </div>
         </div>

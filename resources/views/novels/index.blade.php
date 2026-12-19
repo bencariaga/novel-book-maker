@@ -68,10 +68,17 @@
                         </div>
 
                         <div class="mt-3.5 flex items-center gap-2">
-                            <a href="{{ route('novels.write', $novel) }}" wire:navigate class="primary-button w-full text-xs">
+                            <a href="{{ route('novels.write', $novel) }}" wire:navigate class="primary-button flex-1 text-xs">
                                 <i class="fa-solid fa-pen-nib text-xs"></i>
                                 <span>Continue writing</span>
                             </a>
+                            <form method="POST" action="{{ route('novels.destroy', $novel) }}" onsubmit="return confirm('Move novel &quot;{{ addslashes($novel->title) }}&quot; to archive?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="inline-flex min-h-9 items-center justify-center rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40" title="Archive novel" aria-label="Archive novel {{ $novel->title }}">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

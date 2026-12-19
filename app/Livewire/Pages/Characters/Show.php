@@ -60,6 +60,16 @@ class Show extends Component
         $this->editing = true;
     }
 
+    public function deleteCharacter(): void
+    {
+        $character = $this->findOwnedCharacter();
+        $name = $character->name;
+        $character->delete();
+
+        session()->flash('success', "Character '{$name}' archived.");
+        $this->redirect(route('characters.index'), navigate: true);
+    }
+
     public function cancelEditing(): void
     {
         $this->findOwnedCharacter();
