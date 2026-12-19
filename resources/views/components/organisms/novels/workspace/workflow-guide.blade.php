@@ -104,7 +104,7 @@
 	];
 @endphp
 
-<div x-show="workflowModalOpen" x-cloak x-transition.opacity.duration.150ms x-effect="if (workflowModalOpen) $nextTick(() => $refs.workflowCloseBtn?.focus());" @keydown.escape.window="workflowModalOpen = false" @click.self="workflowModalOpen = false" role="dialog" aria-modal="true" aria-labelledby="workflow-guide-title" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+<div x-show="workflowModalOpen" x-cloak x-transition.opacity.duration.150ms x-effect="if (workflowModalOpen) $nextTick(() => $refs.workflowCloseBtn?.focus());" @keydown.escape.window="workflowModalOpen = false" @click.self="workflowModalOpen = false" role="dialog" aria-modal="true" aria-labelledby="workflow-guide-title" class="fixed inset-0 z-50 m-0 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
     <div class="surface-panel flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-start justify-between gap-4 border-b border-slate-200/80 px-5 py-4 dark:border-slate-800">
             <div class="space-y-1">
