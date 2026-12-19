@@ -8,7 +8,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <div class="relative w-44 sm:w-56">
+            <div class="relative w-full sm:w-56">
                 <i class="fa-solid fa-magnifying-glass absolute inset-y-0 left-3 flex items-center text-xs text-slate-400" aria-hidden="true"></i>
                 <x-atoms.input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..." aria-label="Filter outline" :has-icon="true" class="pr-3 text-sm" />
             </div>

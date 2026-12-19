@@ -8,7 +8,7 @@
 <div class="space-y-6">
     <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                     <i class="fa-solid fa-table-cells text-sm"></i>
                 </span>
@@ -17,7 +17,7 @@
             <p class="mt-1 text-xs text-slate-500">Cross-sectional overview mapping character appearances across parallel narrative storylines.</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <x-atoms.button type="button" wire:click="$set('activeTab', 'characters')" variant="secondary" icon="fa-users">Manage Characters</x-atoms.button>
             <x-atoms.button type="button" wire:click="$set('activeTab', 'storylines')" variant="secondary" icon="fa-diagram-project">Manage Storylines</x-atoms.button>
         </div>
@@ -32,7 +32,7 @@
                             <th class="w-64 border-r border-slate-200 p-4 dark:border-slate-800">Character / Role</th>
                             @foreach ($storylines as $slHeader)
                                 <th class="min-w-[220px] border-r border-slate-200 p-4 dark:border-slate-800">
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $slHeader->colorForDisplay() }}"></span>
                                         <span class="truncate">{{ $slHeader->title }}</span>
                                     </div>

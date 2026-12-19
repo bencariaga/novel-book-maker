@@ -21,7 +21,7 @@
                             <i class="fa-solid fa-plus"></i>
                             <span>New franchise</span>
                         </summary>
-                        <form method="POST" action="{{ route('franchises.store') }}" class="absolute right-0 z-20 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                        <form method="POST" action="{{ route('franchises.store') }}" class="absolute left-0 z-20 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:right-0 sm:left-auto dark:border-slate-700 dark:bg-slate-900">
                             @csrf
                             <label class="text-xs font-bold text-slate-500" for="new-franchise-name">Name</label>
                             <input id="new-franchise-name" name="name" required maxlength="255" class="field-input mt-1.5" value="{{ old('name') }}" />
