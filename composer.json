@@ -79,7 +79,7 @@
         ],
         "format": "@php vendor/bin/pint",
         "format:test": "@php vendor/bin/pint --test",
-        "phpstan": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=1G",
+        "phpstan": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=512M",
         "quality": [
             "@format:test",
             "@phpstan",

@@ -8,3 +8,5 @@ parameters:
         - routes
         - database
     tmpDir: storage/framework/cache/phpstan
+    parallel:
+        maximumNumberOfProcesses: 1
