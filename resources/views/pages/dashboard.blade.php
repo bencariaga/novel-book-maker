@@ -89,8 +89,8 @@
                             <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
                                 <i class="fa-solid fa-book-open text-xl"></i>
                             </div>
-                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No novels in your library</h3>
-                            <p class="mt-1.5 max-w-sm text-xs text-slate-500 dark:text-slate-400">Start your writing journey by creating your first novel or exploring your story ideas.</p>
+                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No novels created yet.</h3>
+                            <p class="mt-1.5 max-w-[16rem] text-xs text-slate-500 dark:text-slate-400">Start your writing journey by creating your first novel or exploring your story ideas.</p>
                         </div>
                     @endforelse
                 </div>
@@ -118,6 +118,7 @@
                                 <i class="fa-solid fa-earth-americas text-xl"></i>
                             </div>
                             <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No franchises created yet.</h3>
+                            <p class="mt-1.5 max-w-[16rem] text-xs text-slate-500 dark:text-slate-400">Start your writing journey by creating your first franchise or exploring your story ideas.</p>
                         </div>
                     @endforelse
                 </div>
