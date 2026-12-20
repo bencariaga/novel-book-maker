@@ -32,6 +32,31 @@ class ChapterSceneQuery
             ->whereNull('parent_id')
             ->orderBy('sort_order');
 
+        $normalizedOutlineSearch = trim(preg_replace('/\s+/u', ' ', $outlineSearch) ?? '');
+        if ($normalizedOutlineSearch !== '') {
+            $term = '%' . $normalizedOutlineSearch . '%';
+            $chaptersQuery->where(static function ($query) use ($term) {
+                $query
+                    ->where('title', 'like', $term)
+                    ->orWhere('summary', 'like', $term)
+                    ->orWhereHas('scenes', static function ($sceneQuery) use ($term) {
+                        $sceneQuery
+                            ->where('title', 'like', $term)
+                            ->orWhere('summary', 'like', $term);
+                    })
+                    ->orWhereHas('children', static function ($childQuery) use ($term) {
+                        $childQuery
+                            ->where('title', 'like', $term)
+                            ->orWhere('summary', 'like', $term)
+                            ->orWhereHas('scenes', static function ($sceneQuery) use ($term) {
+                                $sceneQuery
+                                    ->where('title', 'like', $term)
+                                    ->orWhere('summary', 'like', $term);
+                            });
+                    });
+            });
+        }
+
         if ($filterChapterId !== null) {
             $chaptersQuery->where('id', $filterChapterId);
         }

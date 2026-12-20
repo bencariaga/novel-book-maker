@@ -446,6 +446,12 @@ class Workspace extends Component
 
     public string $outlineSearch = '';
 
+    public string $matrixSceneSearch = '';
+
+    public ?int $matrixCharacterId = null;
+
+    public ?int $matrixStorylineId = null;
+
     // Import / Export properties
     public ?TemporaryUploadedFile $importFile = null;
 
@@ -1555,6 +1561,60 @@ class Workspace extends Component
         if ($this->characterSubTab === 'personality') {
             $this->hydratePersonalityTraitAssignments();
         }
+        $this->activeTab = 'characters';
+    }
+
+    public function openMatrixInspector(int $characterId, int $storylineId): void
+    {
+        $this->authorize('view', $this->novel);
+        $this->novel->characters()->findOrFail($characterId);
+        $this->novel->storylines()->findOrFail($storylineId);
+        $this->matrixCharacterId = $characterId;
+        $this->matrixStorylineId = $storylineId;
+        $this->matrixSceneSearch = '';
+    }
+
+    public function closeMatrixInspector(): void
+    {
+        $this->matrixCharacterId = null;
+        $this->matrixStorylineId = null;
+        $this->matrixSceneSearch = '';
+    }
+
+    public function associateMatrixScene(int $sceneId): void
+    {
+        $this->authorize('update', $this->novel);
+        if ($this->matrixCharacterId === null || $this->matrixStorylineId === null) {
+            throw ValidationException::withMessages([
+                'matrixInspector' => 'Select a character and storyline first.',
+            ]);
+        }
+
+        app(StorylineMutationAction::class)->associateScene(
+            $this->novel,
+            $this->matrixCharacterId,
+            $this->matrixStorylineId,
+            $sceneId,
+        );
+        $this->dispatch('toast', message: 'Scene association saved.', type: 'success');
+    }
+
+    public function detachMatrixScene(int $sceneId): void
+    {
+        $this->authorize('update', $this->novel);
+        if ($this->matrixCharacterId === null || $this->matrixStorylineId === null) {
+            throw ValidationException::withMessages([
+                'matrixInspector' => 'Select a character and storyline first.',
+            ]);
+        }
+
+        app(StorylineMutationAction::class)->detachSceneAssociation(
+            $this->novel,
+            $this->matrixCharacterId,
+            $this->matrixStorylineId,
+            $sceneId,
+        );
+        $this->dispatch('toast', message: 'Scene association removed.', type: 'success');
     }
 
     protected function populateCharacterState(Character $character): void
@@ -2563,6 +2623,7 @@ class Workspace extends Component
             'filterStatus' => $this->filterStatus,
             'filterStorylineId' => $this->filterStorylineId,
             'outlineSearch' => $this->outlineSearch,
+            'matrixSceneSearch' => $this->matrixSceneSearch,
             'selectedCharacterId' => $this->selectedCharacterId,
             'characterSubTab' => $this->characterSubTab,
             'showQuickEditCardModal' => $this->showQuickEditCardModal,

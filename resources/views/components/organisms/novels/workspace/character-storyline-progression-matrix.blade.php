@@ -2,6 +2,9 @@
     'characters',
     'storylines',
     'matrixData',
+    'matrixSceneResults',
+    'matrixCharacterId',
+    'matrixStorylineId',
     'editorRevision',
 ])
 
@@ -22,6 +25,58 @@
             <x-atoms.button type="button" wire:click="$set('activeTab', 'storylines')" variant="secondary" icon="fa-diagram-project">Manage Storylines</x-atoms.button>
         </div>
     </div>
+    @if ($matrixCharacterId && $matrixStorylineId)
+        @php
+            $matrixCharacter = $characters->firstWhere('id', $matrixCharacterId);
+            $matrixStoryline = $storylines->firstWhere('id', $matrixStorylineId);
+        @endphp
+        <div class="surface-card p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Manage Scene Appearances</h3>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        {{ $matrixCharacter?->name ?? 'Character' }} in {{ $matrixStoryline?->title ?? 'Storyline' }}
+                    </p>
+                </div>
+                <button type="button" wire:click="closeMatrixInspector" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">Close</button>
+            </div>
+
+            <div class="mt-4">
+                <label for="matrix-scene-search" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Search scenes</label>
+                <x-molecules.search-input id="matrix-scene-search" wire-model="matrixSceneSearch" placeholder="Search chapter or scene title..." :show-shortcut="false" wrapper-class="relative w-full max-w-lg" />
+            </div>
+
+            @if ($matrixSceneSearch !== '')
+                <div class="mt-4 space-y-2">
+                    @forelse ($matrixSceneResults as $scene)
+                        @php
+                            $characterAttached = $scene->characters->contains('id', $matrixCharacterId);
+                            $storylineAttached = $scene->storylines->contains('id', $matrixStorylineId);
+                            $isAssociated = $characterAttached || $scene->pov_character_id === $matrixCharacterId;
+                        @endphp
+                        <div class="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $scene->title ?: 'Untitled Scene' }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $scene->chapter->title ?? 'Unknown Chapter' }}</p>
+                                @if ($storylineAttached)
+                                    <span class="mt-1 inline-flex text-[10px] font-semibold text-teal-700 dark:text-teal-300">In selected storyline</span>
+                                @endif
+                            </div>
+                            @if ($isAssociated)
+                                <button type="button" wire:click="detachMatrixScene({{ $scene->id }})" class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:border-rose-900/60 dark:text-rose-400">Remove appearance</button>
+                            @else
+                                <button type="button" wire:click="associateMatrixScene({{ $scene->id }})" class="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white dark:bg-teal-600">Add appearance</button>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">No scenes matched “{{ $matrixSceneSearch }}”.</p>
+                    @endforelse
+                </div>
+            @else
+                <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Enter a scene or chapter title to search within this novel.</p>
+            @endif
+        </div>
+    @endif
 
     @if ($characters->isNotEmpty() && $storylines->isNotEmpty())
         <div class="surface-card overflow-hidden">
@@ -77,6 +132,9 @@
                                                 <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                                     <i class="fa-solid fa-circle-check text-[10px]"></i>
                                                     <span>{{ $appearanceScenes->count() }} {{ Str::plural('scene appearance', $appearanceScenes->count()) }}</span>
+                                                    <button type="button" wire:click="openMatrixInspector({{ $mRow['character']->id }}, {{ $slCol->id }})" class="ml-auto text-slate-500 hover:text-teal-600" title="Inspect and manage scene appearances" aria-label="Inspect scene appearances for {{ $mRow['character']->name }} in {{ $slCol->title }}">
+                                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                                    </button>
                                                 </div>
 
                                                 <div class="space-y-1">
@@ -89,7 +147,12 @@
                                                 </div>
                                             </div>
                                         @else
-                                            <div class="text-[11px] text-slate-300 italic dark:text-slate-700">No scene appearances</div>
+                                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 italic dark:text-slate-600">
+                                                <span>No scene appearances</span>
+                                                <button type="button" wire:click="openMatrixInspector({{ $mRow['character']->id }}, {{ $slCol->id }})" class="text-slate-500 hover:text-teal-600" title="Add scene appearance" aria-label="Add scene appearance for {{ $mRow['character']->name }} in {{ $slCol->title }}">
+                                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
                                         @endif
                                     </td>
                                 @endforeach

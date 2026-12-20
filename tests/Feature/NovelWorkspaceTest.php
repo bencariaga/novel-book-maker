@@ -2595,6 +2595,65 @@ class NovelWorkspaceTest extends TestCase
         static::assertSame('The Guild Coup', $storyline->title);
     }
 
+    public function test_matrix_scene_associations_are_searchable_persistent_and_authorized(): void
+    {
+        $storyline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Romantic Reckoning',
+            'sort_order' => 1,
+        ]);
+        $character = Character::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'name' => 'Sofia Matrix',
+            'status' => 'active',
+        ]);
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Protagonist',
+            'significance' => 'Main',
+        ]);
+        $chapter = Chapter::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'The Honest Conversation',
+            'slug' => 'the-honest-conversation',
+            'sort_order' => 1,
+        ]);
+        $scene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Campus Confession',
+            'sort_order' => 1,
+        ]);
+
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->call('openMatrixInspector', $character->id, $storyline->id)
+            ->assertSet('matrixCharacterId', $character->id)
+            ->assertSet('matrixStorylineId', $storyline->id)
+            ->set('matrixSceneSearch', 'Campus')
+            ->assertSee('Campus Confession')
+            ->call('associateMatrixScene', $scene->id)
+            ->assertHasNoErrors();
+
+        static::assertTrue($scene->characters()->whereKey($character->id)->exists());
+        static::assertTrue($scene->storylines()->whereKey($storyline->id)->exists());
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->call('openMatrixInspector', $character->id, $storyline->id)
+            ->set('matrixSceneSearch', 'Campus')
+            ->assertSee('Remove appearance')
+            ->call('detachMatrixScene', $scene->id)
+            ->assertHasNoErrors();
+
+        static::assertFalse($scene->characters()->whereKey($character->id)->exists());
+        static::assertModelExists($scene);
+
+        Livewire::actingAs($this->otherUser)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->assertForbidden();
+    }
+
     public function test_workspace_livewire_can_create_and_manage_settings(): void
     {
         Livewire::actingAs($this->user)

@@ -612,6 +612,48 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertDontSee('Private Standalone Novel');
     }
 
+    public function test_search_finds_owned_novels_and_franchises_with_partial_case_and_whitespace_variants(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $ownedFranchise = Franchise::create([
+            'user_id' => $owner->id,
+            'name' => 'The Billionaire Son Archive',
+            'slug' => 'the-billionaire-son-archive',
+        ]);
+        $ownedNovel = Novel::create([
+            'franchise_id' => $ownedFranchise->id,
+            'title' => 'The Billionaire Son Is in Love With Me',
+            'slug' => 'the-billionaire-son-is-in-love-with-me',
+            'author_name' => $owner->name,
+        ]);
+        Novel::create([
+            'franchise_id' => Franchise::create([
+                'user_id' => $other->id,
+                'name' => 'Private Billionaire Franchise',
+                'slug' => 'private-billionaire-franchise',
+            ])->id,
+            'title' => 'Private Billionaire Novel',
+            'slug' => 'private-billionaire-novel',
+            'author_name' => $other->name,
+        ]);
+
+        Livewire::actingAs($owner)
+            ->test(SearchIndex::class)
+            ->set('query', '  BILLIONaire son  ')
+            ->set('entity', 'novels')
+            ->assertSee($ownedNovel->title)
+            ->assertDontSee('Private Billionaire Novel');
+
+        Livewire::actingAs($owner)
+            ->test(SearchIndex::class)
+            ->set('query', 'billionaire son archive')
+            ->set('entity', 'franchises')
+            ->assertSee($ownedFranchise->name)
+            ->assertDontSee('Private Billionaire Franchise');
+    }
+
     public function test_franchises_index_renders_only_authenticated_users_franchises(): void
     {
         $user = User::factory()->create();
@@ -763,6 +805,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertSee('wire:model.live.debounce.250ms="query"', false)
             ->assertSee('field-input pl-10 pr-12 text-sm', false)
             ->assertSee('field-input pl-11 text-sm', false)
+            ->assertDontSee('md:w-80 lg:w-96 xl:w-[28rem]', false)
             ->assertSee('Search novels, characters, settings, and franchises...');
 
         $this

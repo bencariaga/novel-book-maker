@@ -91,7 +91,15 @@
 
         {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
         @if ($activeTab === 'matrix')
-            <x-organisms.novels.workspace.character-storyline-progression-matrix :characters="$characters" :storylines="$storylines" :matrix-data="$matrixData" :editor-revision="$editorRevision" />
+            <x-organisms.novels.workspace.character-storyline-progression-matrix
+                :characters="$characters"
+                :storylines="$storylines"
+                :matrix-data="$matrixData"
+                :matrix-scene-results="$matrixSceneResults"
+                :matrix-character-id="$matrixCharacterId"
+                :matrix-storyline-id="$matrixStorylineId"
+                :editor-revision="$editorRevision"
+            />
         @endif
 
         {{-- TAB 8: WORLD & SETTINGS --}}

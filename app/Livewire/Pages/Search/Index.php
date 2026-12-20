@@ -32,6 +32,7 @@ class Index extends Component
 
     public function updatedQuery(): void
     {
+        $this->query = $this->normalizeQuery($this->query);
         $this->resetPage();
     }
 
@@ -45,11 +46,20 @@ class Index extends Component
         $this->resetPage();
     }
 
+    private function normalizeQuery(string $query): string
+    {
+        $normalized = preg_replace('/\s+/u', ' ', trim($query));
+
+        return is_string($normalized) ? trim($normalized) : '';
+    }
+
     public function render()
     {
         $user = Auth::guard()->user();
 
-        if (! $user instanceof User || $this->query === '') {
+        $normalizedQuery = $this->normalizeQuery($this->query);
+
+        if (! $user instanceof User || $normalizedQuery === '') {
             return view('livewire.pages.search.index', [
                 'results' => collect(),
                 'hasFilters' => false,
@@ -57,7 +67,7 @@ class Index extends Component
         }
 
         $franchiseIds = $user->franchises()->pluck('id')->all();
-        $results = $this->resolveResults($user, $franchiseIds, trim($this->query));
+        $results = $this->resolveResults($user, $franchiseIds, $normalizedQuery);
 
         return view('livewire.pages.search.index', [
             'results' => $results,

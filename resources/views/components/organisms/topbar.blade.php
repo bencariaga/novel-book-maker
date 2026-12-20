@@ -22,14 +22,16 @@
     {{-- Topbar Utilities: Search + Theme Toggle + User Actions --}}
     <div class="flex items-center gap-2.5">
         {{-- Global Search Bar --}}
-        <div class="hidden md:block md:w-80 lg:w-96 xl:w-[28rem]">
-            <x-molecules.search-input wrapper-class="relative w-full" />
-        </div>
+        @if (! request()->routeIs('search.index'))
+            <div class="hidden md:block md:w-80 lg:w-96 xl:w-[28rem]">
+                <x-molecules.search-input wrapper-class="relative w-full" />
+            </div>
 
-        {{-- Mobile Search Icon Link --}}
-        <a href="{{ route('search.index') }}" wire:navigate class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-teal-700 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400" aria-label="Search">
-            <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
-        </a>
+            {{-- Mobile Search Icon Link --}}
+            <a href="{{ route('search.index') }}" wire:navigate class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-teal-700 md:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+            </a>
+        @endif
 
         {{-- Dark / Light Mode Switcher --}}
         <x-atoms.theme-toggle small />

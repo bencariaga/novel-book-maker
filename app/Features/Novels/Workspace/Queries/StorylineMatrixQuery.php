@@ -13,6 +13,32 @@ use Illuminate\Support\Collection;
 class StorylineMatrixQuery
 {
     /**
+     * @return Collection<int, Scene>
+     */
+    public function searchScenes(Novel $novel, string $search): Collection
+    {
+        $search = trim(preg_replace('/\s+/u', ' ', $search) ?? '');
+        if ($search === '') {
+            return collect();
+        }
+
+        $term = '%' . $search . '%';
+
+        return Scene::query()
+            ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
+            ->where(static function ($query) use ($term) {
+                $query
+                    ->where('title', 'like', $term)
+                    ->orWhere('summary', 'like', $term)
+                    ->orWhereHas('chapter', static fn ($chapterQuery) => $chapterQuery
+                        ->where('title', 'like', $term));
+            })
+            ->with(['chapter', 'characters:id,name', 'storylines:id,title'])
+            ->orderBy('sort_order')
+            ->limit(20)
+            ->get();
+    }
+    /**
      * @param  Collection<int, Character>  $characters
      * @return array{
      *     storylines: Collection<int, Storyline>,

@@ -153,6 +153,9 @@ class WorkspaceViewDataBuilder
         return [
             'storylines' => $data['storylines'],
             'matrixData' => $data['matrixData'],
+            'matrixSceneResults' => $state['activeTab'] === 'matrix'
+                ? $this->storylineMatrixQuery->searchScenes($novel, $state['matrixSceneSearch'])
+                : collect(),
         ];
     }
 

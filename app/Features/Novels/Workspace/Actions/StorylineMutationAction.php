@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Features\Novels\Workspace\Actions;
 
 use App\Models\Novel;
+use App\Models\Scene;
 use App\Models\Storyline;
+use Illuminate\Support\Facades\DB;
 
 class StorylineMutationAction
 {
@@ -61,5 +63,35 @@ class StorylineMutationAction
     public function delete(Novel $novel, int $storylineId): void
     {
         $novel->storylines()->findOrFail($storylineId)->delete();
+    }
+
+    public function associateScene(Novel $novel, int $characterId, int $storylineId, int $sceneId): void
+    {
+        DB::transaction(function () use ($novel, $characterId, $storylineId, $sceneId): void {
+            $character = $novel->characters()->findOrFail($characterId);
+            $storyline = $novel->storylines()->findOrFail($storylineId);
+            $scene = Scene::query()
+                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
+                ->findOrFail($sceneId);
+
+            $scene->characters()->syncWithoutDetaching([$character->id]);
+            $scene->storylines()->syncWithoutDetaching([$storyline->id]);
+        });
+    }
+
+    public function detachSceneAssociation(Novel $novel, int $characterId, int $storylineId, int $sceneId): void
+    {
+        DB::transaction(function () use ($novel, $characterId, $storylineId, $sceneId): void {
+            $novel->characters()->findOrFail($characterId);
+            $novel->storylines()->findOrFail($storylineId);
+            $scene = Scene::query()
+                ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
+                ->findOrFail($sceneId);
+
+            $scene->characters()->detach($characterId);
+            if ($scene->pov_character_id === $characterId) {
+                $scene->update(['pov_character_id' => null]);
+            }
+        });
     }
 }

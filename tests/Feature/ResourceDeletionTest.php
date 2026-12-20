@@ -48,7 +48,8 @@ class ResourceDeletionTest extends TestCase
         $this->actingAs($user)
             ->get(route('franchises.index'))
             ->assertOk()
-            ->assertDontSee('Chronicles of Dawn');
+            ->assertDontSee('/franchises/chronicles-of-dawn', false)
+            ->assertSee('No franchises yet');
     }
 
     public function test_user_cannot_delete_another_users_franchise(): void

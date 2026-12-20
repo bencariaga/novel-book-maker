@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/login');
 
-        $response->assertOk()->assertSee('Continue your story');
+        $response->assertOk()->assertSee('Lay your story on a workspace');
     }
 
     public function test_logged_in_user_can_view_a_novel_with_inspiration_links(): void
