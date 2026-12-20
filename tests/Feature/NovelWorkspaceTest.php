@@ -1644,6 +1644,10 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Finished Farewell');
 
         $component
+            ->set('outlineSearch', ' Opening   Chapter ')
+            ->assertSee('Library Discovery')
+            ->assertSee('Finished Farewell')
+            ->set('outlineSearch', '')
             ->set('outlineSearch', 'archive')
             ->assertSee('Library Discovery')
             ->assertDontSee('Finished Farewell')
@@ -1656,7 +1660,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Library Discovery')
             ->assertDontSee('Finished Farewell')
             ->set('outlineSearch', 'no-such-outline-record')
-            ->assertSee('Opening Chapter')
+            ->assertSee('No outline records match your search filter.')
+            ->assertDontSee('Opening Chapter')
             ->assertDontSee('Library Discovery');
 
         $this->assertDatabaseCount('scenes', 2);
@@ -2622,6 +2627,35 @@ class NovelWorkspaceTest extends TestCase
             'title' => 'Campus Confession',
             'sort_order' => 1,
         ]);
+        $otherStoryline = Storyline::create([
+            'novel_id' => $this->novel->id,
+            'title' => 'Another Storyline',
+            'sort_order' => 2,
+        ]);
+        $otherStorylineScene = Scene::create([
+            'chapter_id' => $chapter->id,
+            'title' => 'Another Storyline Scene',
+            'sort_order' => 2,
+        ]);
+        $otherStorylineScene->characters()->attach($character->id);
+        $otherStorylineScene->storylines()->attach($otherStoryline->id);
+        $otherNovel = Novel::create([
+            'franchise_id' => $this->franchise->id,
+            'title' => 'Another Novel',
+            'slug' => 'another-novel',
+            'author_name' => 'Mara Vale',
+        ]);
+        $otherChapter = Chapter::create([
+            'novel_id' => $otherNovel->id,
+            'title' => 'Another Chapter',
+            'slug' => 'another-chapter',
+            'sort_order' => 1,
+        ]);
+        $foreignScene = Scene::create([
+            'chapter_id' => $otherChapter->id,
+            'title' => 'Campus Foreign Scene',
+            'sort_order' => 1,
+        ]);
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -2631,11 +2665,34 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('matrixStorylineId', $storyline->id)
             ->set('matrixSceneSearch', 'Campus')
             ->assertSee('Campus Confession')
+            ->assertDontSee('Campus Foreign Scene')
+            ->call('associateMatrixScene', $scene->id)
             ->call('associateMatrixScene', $scene->id)
             ->assertHasNoErrors();
 
         static::assertTrue($scene->characters()->whereKey($character->id)->exists());
+        static::assertSame(1, $scene->characters()->whereKey($character->id)->count());
         static::assertTrue($scene->storylines()->whereKey($storyline->id)->exists());
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->call('openMatrixInspector', $character->id, $storyline->id)
+            ->call('detachMatrixScene', $otherStorylineScene->id)
+            ->assertHasNoErrors();
+
+        static::assertTrue($otherStorylineScene->characters()->whereKey($character->id)->exists());
+        static::assertTrue($otherStorylineScene->storylines()->whereKey($otherStoryline->id)->exists());
+
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->call('setTab', 'matrix')
+            ->call('openMatrixInspector', $character->id, $storyline->id)
+            ->call('associateMatrixScene', $foreignScene->id)
+            ->assertNotFound();
+
+        static::assertFalse($foreignScene->characters()->whereKey($character->id)->exists());
+        static::assertFalse($foreignScene->storylines()->whereKey($storyline->id)->exists());
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
@@ -2647,6 +2704,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertHasNoErrors();
 
         static::assertFalse($scene->characters()->whereKey($character->id)->exists());
+        static::assertTrue($scene->storylines()->whereKey($storyline->id)->exists());
         static::assertModelExists($scene);
 
         Livewire::actingAs($this->otherUser)
@@ -3533,7 +3591,8 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee('Prologue Awakening')
             ->assertSee('No scenes in this chapter yet.')
             ->set('outlineSearch', 'Nonexistent')
-            ->assertSee('No scenes in this chapter match')
+            ->assertSee('No outline records match your search filter.')
+            ->assertDontSee('Prologue Awakening')
             ->assertDontSee('No scenes in this chapter yet.');
     }
 

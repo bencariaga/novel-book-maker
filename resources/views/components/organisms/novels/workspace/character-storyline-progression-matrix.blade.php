@@ -3,6 +3,7 @@
     'storylines',
     'matrixData',
     'matrixSceneResults',
+    'matrixSceneSearch',
     'matrixCharacterId',
     'matrixStorylineId',
     'editorRevision',
@@ -52,7 +53,8 @@
                         @php
                             $characterAttached = $scene->characters->contains('id', $matrixCharacterId);
                             $storylineAttached = $scene->storylines->contains('id', $matrixStorylineId);
-                            $isAssociated = $characterAttached || $scene->pov_character_id === $matrixCharacterId;
+                            $isAssociated = $storylineAttached
+                                && ($characterAttached || $scene->pov_character_id === $matrixCharacterId);
                         @endphp
                         <div class="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                             <div>

@@ -96,6 +96,7 @@
                 :storylines="$storylines"
                 :matrix-data="$matrixData"
                 :matrix-scene-results="$matrixSceneResults"
+                :matrix-scene-search="$matrixSceneSearch"
                 :matrix-character-id="$matrixCharacterId"
                 :matrix-storyline-id="$matrixStorylineId"
                 :editor-revision="$editorRevision"

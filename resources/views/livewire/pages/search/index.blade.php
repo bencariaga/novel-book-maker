@@ -75,8 +75,10 @@
                             </div>
 
                             <div class="text-sm text-slate-500 dark:text-slate-400">
-                                @if ($result->franchise)
-                                    {{ $result->franchise->name }}
+                                @if ($result instanceof \App\Models\Novel || $result instanceof \App\Models\Character || $result instanceof \App\Models\Setting)
+                                    @if ($result->franchise)
+                                        {{ $result->franchise->name }}
+                                    @endif
                                 @endif
                             </div>
                         </div>

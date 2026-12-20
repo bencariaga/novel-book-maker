@@ -641,7 +641,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         Livewire::actingAs($owner)
             ->test(SearchIndex::class)
-            ->set('query', '  BILLIONaire son  ')
+            ->set('query', '  BILLIONaire   son  ')
             ->set('entity', 'novels')
             ->assertSee($ownedNovel->title)
             ->assertDontSee('Private Billionaire Novel');
@@ -796,6 +796,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
     public function testSearchAndCharacterPagesUseTheirPageTitlesAndSharedSearchInput(): void
     {
         $user = User::factory()->create();
+        $mobileTopbarSearch = 'href="' . route('search.index') . '" wire:navigate class="flex h-9 w-9';
 
         $this
             ->actingAs($user)
@@ -803,9 +804,9 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Search | ' . config('app.name') . '</title>', false)
             ->assertSee('wire:model.live.debounce.250ms="query"', false)
-            ->assertSee('field-input pl-10 pr-12 text-sm', false)
             ->assertSee('field-input pl-11 text-sm', false)
             ->assertDontSee('md:w-80 lg:w-96 xl:w-[28rem]', false)
+            ->assertDontSee($mobileTopbarSearch, false)
             ->assertSee('Search novels, characters, settings, and franchises...');
 
         $this
@@ -816,6 +817,8 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertSee('showCreateForm = true;', false)
             ->assertDontSee('wire:click="$set', false)
             ->assertSee('wire:navigate', false)
+            ->assertSee('md:w-80 lg:w-96 xl:w-[28rem]', false)
+            ->assertSee($mobileTopbarSearch, false)
             ->assertSee('<title>Characters | ' . config('app.name') . '</title>', false);
     }
 

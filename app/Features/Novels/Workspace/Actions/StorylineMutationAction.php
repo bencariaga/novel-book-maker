@@ -83,10 +83,14 @@ class StorylineMutationAction
     {
         DB::transaction(function () use ($novel, $characterId, $storylineId, $sceneId): void {
             $novel->characters()->findOrFail($characterId);
-            $novel->storylines()->findOrFail($storylineId);
+            $storyline = $novel->storylines()->findOrFail($storylineId);
             $scene = Scene::query()
                 ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->findOrFail($sceneId);
+
+            if (! $scene->storylines()->whereKey($storyline->id)->exists()) {
+                return;
+            }
 
             $scene->characters()->detach($characterId);
             if ($scene->pov_character_id === $characterId) {

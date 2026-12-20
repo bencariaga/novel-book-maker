@@ -43,16 +43,6 @@ class ChapterSceneQuery
                         $sceneQuery
                             ->where('title', 'like', $term)
                             ->orWhere('summary', 'like', $term);
-                    })
-                    ->orWhereHas('children', static function ($childQuery) use ($term) {
-                        $childQuery
-                            ->where('title', 'like', $term)
-                            ->orWhere('summary', 'like', $term)
-                            ->orWhereHas('scenes', static function ($sceneQuery) use ($term) {
-                                $sceneQuery
-                                    ->where('title', 'like', $term)
-                                    ->orWhere('summary', 'like', $term);
-                            });
                     });
             });
         }
@@ -62,7 +52,7 @@ class ChapterSceneQuery
         }
 
         return $chaptersQuery->with([
-            'scenes' => static function ($query) use ($filterStatus, $filterStorylineId, $outlineSearch) {
+            'scenes' => static function ($query) use ($filterStatus, $filterStorylineId, $normalizedOutlineSearch) {
                 $query
                     ->select([
                         'id',
@@ -88,11 +78,17 @@ class ChapterSceneQuery
                     );
                 }
 
-                if (! empty($outlineSearch)) {
-                    $term = '%' . trim($outlineSearch) . '%';
+                if ($normalizedOutlineSearch !== '') {
+                    $term = '%' . $normalizedOutlineSearch . '%';
                     $query->where(static function ($subQuery) use ($term) {
-                        $subQuery->where('title', 'like', $term)
-                            ->orWhere('summary', 'like', $term);
+                        $subQuery
+                            ->where('title', 'like', $term)
+                            ->orWhere('summary', 'like', $term)
+                            ->orWhereHas('chapter', static function ($chapterQuery) use ($term) {
+                                $chapterQuery
+                                    ->where('title', 'like', $term)
+                                    ->orWhere('summary', 'like', $term);
+                            });
                     });
                 }
 
