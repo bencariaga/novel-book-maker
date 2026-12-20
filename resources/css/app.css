@@ -306,14 +306,14 @@
     }
 
     .login-pill-grid {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
     }
 
     .login-pill {
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 2.25rem;
+        height: 1.875rem;
         border-radius: 9999px;
         border: 1px solid rgba(10, 125, 130, 0.2);
         background: rgba(10, 125, 130, 0.06);

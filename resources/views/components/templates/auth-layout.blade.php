@@ -1,5 +1,5 @@
 <x-layouts.app>
-    <div class="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[var(--color-page)] px-4 py-8 sm:px-6 lg:px-8">
+    <div class="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[var(--color-page)] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {{-- Atmospheric Bookshelf Background --}}
         <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/book-shelves.png') }}');" aria-hidden="true"></div>
         {{-- Deep Atmospheric Overlay for Readability --}}

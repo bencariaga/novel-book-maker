@@ -1,6 +1,12 @@
 @props (['fields' => []])
 
-<form method="POST" action="{{ route('login.store') }}" class="space-y-4">
+<div class="text-center">
+    <p class="page-kicker login-page-kicker">Welcome back</p>
+    <h2 class="login-title font-display mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white">Lay your story on a workspace</h2>
+    <p class="login-subtitle mt-1.5 text-sm text-slate-600 dark:text-slate-300">Planning novels, laying down research, and writing drafts.</p>
+</div>
+
+<form method="POST" action="{{ route('login.store') }}" class="space-y-3 mt-3">
     @csrf
 
     @foreach ($fields as $field)
@@ -10,6 +16,7 @@
     <div class="flex items-center justify-between gap-2 pt-1">
         <div class="flex items-center gap-2">
             <x-atoms.checkbox id="remember" name="remember" value="1" />
+
             <x-atoms.label for="remember" class="cursor-pointer text-xs font-medium">
                 <span class="text-slate-600 dark:text-slate-300">Remember me</span>
             </x-atoms.label>
@@ -20,10 +27,5 @@
 
     <div class="pt-2">
         <x-atoms.button type="submit" variant="primary" icon="fa-right-to-bracket" :full="true">Sign In</x-atoms.button>
-    </div>
-
-    <div class="flex items-center justify-center gap-1.5 pt-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
-        <i class="fa-solid fa-shield-halved text-[11px]"></i>
-        <span>Secure Literary Workspace</span>
     </div>
 </form>

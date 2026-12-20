@@ -50,7 +50,7 @@ final class FranchiseController extends Controller
         Gate::authorize('delete', $franchise);
         $franchise->delete();
 
-        return redirect()->route('franchises.index')->with('success', 'Franchise archived.');
+        return redirect()->route('franchises.index')->with('success', "The franchise {$franchise->name} has been deleted.");
     }
 
     public function index(Request $request): View

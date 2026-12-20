@@ -44,7 +44,7 @@
                 <div class="flex items-center justify-between gap-3">
                     <div>
                         <p class="page-kicker">Library</p>
-                        <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Your novels</h2>
+                        <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Your Novels</h2>
                     </div>
                     <span class="rounded-full border border-slate-200/80 bg-white/70 px-3 py-1 text-xs font-medium text-slate-500 shadow-2xs dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">{{ $novels->count() }} {{ \Illuminate\Support\Str::plural('novel', $novels->count()) }}</span>
                 </div>
@@ -100,7 +100,7 @@
             <aside class="space-y-5">
                 <div>
                     <p class="page-kicker">Worlds</p>
-                    <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Your franchises</h2>
+                    <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Your Franchises</h2>
                 </div>
 
                 <div class="space-y-2.5">
@@ -113,9 +113,11 @@
                             <i class="fa-solid fa-chevron-right text-xs text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700 dark:group-hover:text-teal-400"></i>
                         </a>
                     @empty
-                        <div class="surface-card p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                            <i class="fa-solid fa-earth-americas mb-2 text-lg text-slate-400"></i>
-                            <p>No franchises created yet.</p>
+                        <div class="surface-card flex flex-col items-center justify-center p-8 text-center">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                                <i class="fa-solid fa-earth-americas text-xl"></i>
+                            </div>
+                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No franchises created yet.</h3>
                         </div>
                     @endforelse
                 </div>

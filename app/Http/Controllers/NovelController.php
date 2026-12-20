@@ -61,7 +61,7 @@ final class NovelController extends Controller
         Gate::authorize('delete', $novel);
         $novel->delete();
 
-        return redirect()->route('novels.index')->with('success', 'Novel moved to archive.');
+        return redirect()->route('novels.index')->with('success', "The novel {$novel->title} has been deleted.");
     }
 
     public function index(Request $request): View

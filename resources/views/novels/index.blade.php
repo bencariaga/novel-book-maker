@@ -72,10 +72,10 @@
                                 <i class="fa-solid fa-pen-nib text-xs"></i>
                                 <span>Continue writing</span>
                             </a>
-                            <form method="POST" action="{{ route('novels.destroy', $novel) }}" onsubmit="return confirm('Move novel &quot;{{ addslashes($novel->title) }}&quot; to archive?');">
+                            <form method="POST" action="{{ route('novels.destroy', $novel) }}" onsubmit="return confirm('Are you sure you want to delete the novel {{ addslashes($novel->title) }}? You will no longer be able to access it from your active library once deleted.');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="inline-flex min-h-9 items-center justify-center rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40" title="Archive novel" aria-label="Archive novel {{ $novel->title }}">
+                                <button type="submit" class="inline-flex min-h-9 items-center justify-center rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40" title="Delete novel" aria-label="Delete novel {{ $novel->title }}">
                                     <i class="fa-solid fa-trash text-xs"></i>
                                 </button>
                             </form>
