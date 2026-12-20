@@ -20,14 +20,14 @@
         <div class="flex flex-wrap items-center gap-2.5">
             <x-molecules.search-input wire-model="outlineSearch" placeholder="Search cards..." aria-label="Search corkboard cards" wrapper-class="relative w-52 sm:w-64" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
 
-            <select wire:model.live="filterChapterId" class="field-input w-auto px-2.5 py-1.5 text-xs" aria-label="Filter by chapter">
+            <select wire:model.live="filterChapterId" class="field-input w-auto text-sm" aria-label="Filter by chapter">
                 <option value="">All Chapters</option>
                 @foreach ($allChapters as $chapter)
                     <option value="{{ $chapter->id }}">{{ $chapter->title }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="filterStatus" class="field-input w-auto px-2.5 py-1.5 text-xs" aria-label="Filter by status">
+            <select wire:model.live="filterStatus" class="field-input w-auto text-sm" aria-label="Filter by status">
                 <option value="all">All Statuses</option>
                 <option value="idea">Idea</option>
                 <option value="outline">Outline</option>
@@ -37,7 +37,7 @@
             </select>
 
             @if ($storylines->isNotEmpty())
-                <select wire:model.live="filterStorylineId" class="field-input w-auto px-2.5 py-1.5 text-xs" aria-label="Filter by storyline">
+                <select wire:model.live="filterStorylineId" class="field-input w-auto text-sm" aria-label="Filter by storyline">
                     <option value="">All Storylines</option>
                     @foreach ($storylines as $storyline)
                         <option value="{{ $storyline->id }}">{{ $storyline->title }}</option>

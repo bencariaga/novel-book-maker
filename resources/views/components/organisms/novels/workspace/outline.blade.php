@@ -8,10 +8,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <div class="relative w-full sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute inset-y-0 left-3 flex items-center text-xs text-slate-400" aria-hidden="true"></i>
-                <x-atoms.input type="search" wire:model.live.debounce.300ms="outlineSearch" placeholder="Filter outline..." aria-label="Filter outline" :has-icon="true" class="pr-3 text-sm" />
-            </div>
+            <x-molecules.search-input wire-model="outlineSearch" debounce="300ms" placeholder="Filter outline..." aria-label="Filter outline" wrapper-class="relative w-full sm:w-56" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
 
             @if ($outlineSearch !== '')
                 <button type="button" wire:click="resetOutlineSearch" class="rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Clear outline search" aria-label="Clear outline search">

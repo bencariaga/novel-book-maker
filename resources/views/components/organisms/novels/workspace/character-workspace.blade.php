@@ -44,10 +44,7 @@
             <div class="surface-card space-y-3 p-4">
                 {{-- Search & Significance Filter --}}
                 <div class="space-y-2">
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute top-2.5 left-3 text-xs text-slate-400"></i>
-                        <input type="text" wire:model.live.debounce.300ms="characterSearch" placeholder="Filter cast by name..." class="field-input pl-8 text-xs" />
-                    </div>
+                    <x-molecules.search-input wire-model="characterSearch" debounce="300ms" placeholder="Filter cast by name..." aria-label="Filter cast by name" wrapper-class="relative w-full" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
 
                     <div class="flex items-center gap-2">
                         <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Significance:</span>
