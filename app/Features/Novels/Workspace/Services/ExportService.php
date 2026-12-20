@@ -356,7 +356,6 @@ class ExportService
                 'slug' => $novel->slug,
                 'blurb' => $novel->blurb,
                 'target_words' => $novel->target_words,
-                'status' => $novel->status,
                 'novel_type' => $novel->novel_type instanceof NovelType
                     ? $novel->novel_type->value
                     : null,

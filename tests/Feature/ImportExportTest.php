@@ -224,6 +224,15 @@ class ImportExportTest extends TestCase
         app(ExportService::class)->exportProjectJson($this->novel);
     }
 
+    public function test_project_export_does_not_read_nonexistent_novel_status(): void
+    {
+        $projectJson = app(ExportService::class)->exportProjectJson($this->novel);
+        $data = json_decode($projectJson, true, flags: JSON_THROW_ON_ERROR);
+
+        static::assertSame('Starlight Odyssey', $data['novel']['title']);
+        static::assertArrayNotHasKey('status', $data['novel']);
+    }
+
     public function test_uploaded_file_read_failures_are_reported(): void
     {
         $file = UploadedFile::fake()->createWithContent('novel.md', 'A chapter.');

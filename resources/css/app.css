@@ -143,38 +143,65 @@
     }
 
     .theme-toggle {
-        --toggle-track: rgba(255, 255, 255, 0.85);
+        --toggle-track: rgba(255, 255, 255, 0.92);
         position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        flex-shrink: 0;
+        width: 4.25rem;
+        height: 2.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
         border-radius: 9999px;
         background: var(--toggle-track);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.6),
-            0 8px 20px rgba(15, 23, 42, 0.08);
+            inset 0 1px 0 rgba(255, 255, 255, 0.7),
+            0 4px 12px rgba(15, 23, 42, 0.08);
         backdrop-filter: blur(10px);
-        padding: 0.18rem;
+        padding: 0.25rem;
         cursor: pointer;
+        transition:
+            background-color 220ms ease,
+            border-color 220ms ease,
+            box-shadow 220ms ease,
+            transform 150ms ease;
+    }
+
+    .theme-toggle:hover {
+        border-color: rgba(100, 116, 139, 0.5);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.8),
+            0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .theme-toggle:active {
+        transform: scale(0.97);
+    }
+
+    .theme-toggle:focus-visible {
+        outline: 2px solid #0d9488;
+        outline-offset: 2px;
     }
 
     .dark .theme-toggle {
-        background: rgba(22, 34, 50, 0.85);
-        border-color: rgba(148, 163, 184, 0.2);
+        background: rgba(15, 23, 42, 0.85);
+        border-color: rgba(148, 163, 184, 0.25);
         box-shadow:
-            inset 0 1px 0 rgba(148, 163, 184, 0.1),
-            0 10px 22px rgba(2, 6, 23, 0.35);
+            inset 0 1px 0 rgba(148, 163, 184, 0.12),
+            0 6px 16px rgba(2, 6, 23, 0.35);
+    }
+
+    .dark .theme-toggle:hover {
+        border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    .dark .theme-toggle:focus-visible {
+        outline-color: #2dd4bf;
     }
 
     .theme-toggle-small {
-        width: 3.8rem;
-        height: 2.1rem;
-    }
-
-    .theme-toggle:not(.theme-toggle-small) {
-        width: 4.4rem;
-        height: 2.35rem;
+        width: 3.75rem;
+        height: 2rem;
     }
 
     .theme-toggle-track {
@@ -185,84 +212,88 @@
         align-items: center;
         justify-content: space-between;
         border-radius: inherit;
-        padding: 0 0.1rem;
     }
 
     .theme-toggle-indicator {
         position: absolute;
-        left: 0.1rem;
+        left: 0;
         top: 50%;
         transform: translateY(-50%) translateX(0);
-        width: 1.55rem;
-        height: 1.55rem;
+        width: 1.75rem;
+        height: 1.75rem;
         border-radius: 9999px;
         background: linear-gradient(135deg, #f59e0b, #fbbf24);
-        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        transition:
+            transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+            background 260ms ease,
+            box-shadow 260ms ease;
     }
 
     .theme-toggle-small .theme-toggle-indicator {
-        width: 1.35rem;
-        height: 1.35rem;
+        width: 1.5rem;
+        height: 1.5rem;
     }
 
-    .theme-toggle.is-dark .theme-toggle-indicator {
-        transform: translateY(-50%) translateX(2.1rem);
-        background: linear-gradient(135deg, #38bdf8, #2dd4bf);
-        box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
-    }
-
+    .theme-toggle.is-dark .theme-toggle-indicator,
     :root.dark .theme-toggle .theme-toggle-indicator {
-        transform: translateY(-50%) translateX(2.1rem);
-        background: linear-gradient(135deg, #38bdf8, #2dd4bf);
-        box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
+        transform: translateY(-50%) translateX(2rem);
+        background: linear-gradient(135deg, #0ea5e9, #2dd4bf);
+        box-shadow: 0 2px 8px rgba(20, 184, 166, 0.35);
     }
 
-    .theme-toggle-small.is-dark .theme-toggle-indicator {
-        transform: translateY(-50%) translateX(1.8rem);
-    }
-
+    .theme-toggle-small.is-dark .theme-toggle-indicator,
     :root.dark .theme-toggle-small .theme-toggle-indicator {
-        transform: translateY(-50%) translateX(1.8rem);
+        transform: translateY(-50%) translateX(1.75rem);
     }
 
     .theme-toggle-option {
         position: relative;
         z-index: 1;
-        width: 1.55rem;
-        height: 1.55rem;
+        width: 1.75rem;
+        height: 1.75rem;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 9999px;
-        opacity: 0.4;
-        font-size: 0.72rem;
-        color: rgba(51, 65, 85, 0.8);
+        opacity: 0.5;
+        transform: scale(0.9);
+        color: #475569;
+        transition:
+            opacity 200ms ease,
+            color 200ms ease,
+            transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .theme-toggle-small .theme-toggle-option {
-        width: 1.35rem;
-        height: 1.35rem;
-        font-size: 0.65rem;
-    }
-
-    .theme-toggle-option i {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
+        width: 1.5rem;
+        height: 1.5rem;
     }
 
     .dark .theme-toggle-option {
-        color: rgba(203, 213, 225, 0.8);
+        color: #94a3b8;
     }
 
     .theme-toggle-option.is-active {
         opacity: 1;
-        color: rgba(15, 23, 42, 0.95);
+        transform: scale(1);
+        color: #451a03;
     }
 
     .dark .theme-toggle-option.is-active {
-        color: #ffffff;
+        color: #0f172a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-toggle,
+        .theme-toggle-indicator,
+        .theme-toggle-option {
+            transition: none;
+        }
+
+        .theme-toggle:active {
+            transform: none;
+        }
     }
 
     .select-menu-indicator {
