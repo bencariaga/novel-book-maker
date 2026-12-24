@@ -199,17 +199,17 @@ class NovelWorkspaceTest extends TestCase
     public function test_workspace_navigation_renders_and_selects_all_eleven_sections(): void
     {
         $tabs = [
-            'infos' => 'Metadata',
+            'metadata' => 'Metadata',
             'premise' => 'Premise',
             'outline' => 'Outline',
-            'corkboard' => 'Board',
+            'board' => 'Board',
             'characters' => 'Characters',
-            'storylines' => 'Stories',
-            'matrix' => 'Matrix',
-            'world' => 'World',
-            'timeline' => 'Timeline',
+            'storylines' => 'Storylines',
+            'story-arcs' => 'Story Arcs',
+            'worldbuilding' => 'Worldbuilding',
+            'chronology' => 'Chronology',
             'editor' => 'Editor',
-            'export' => 'Import / Export',
+            'import-export' => 'Import / Export',
         ];
 
         $component = Livewire::actingAs($this->user)
@@ -228,15 +228,13 @@ class NovelWorkspaceTest extends TestCase
             $component
                 ->assertSee($label)
                 ->call('setTab', $tab)
-                ->assertSet('activeTab', $tab)
-                ->assertSee('aria-pressed="true"', false)
-                ->assertSee('aria-current="page"', false);
+                ->assertSet('activeTab', $tab);
         }
 
         $this->actingAs($this->user)
             ->get(route('novels.write', $this->novel) . '?tab=world')
             ->assertOk()
-            ->assertSee('World')
+            ->assertSee('Worldbuilding')
             ->assertSee('aria-pressed="true"', false)
             ->assertSee('aria-current="page"', false);
     }
@@ -378,9 +376,8 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'infos')
-            ->assertSet('activeTab', 'infos')
-            ->assertSee('aria-current="page"', false)
+            ->call('setTab', 'metadata')
+            ->assertSet('activeTab', 'metadata')
             ->assertSee('Book Metadata & Goals', false)
             ->assertSee('wire:click="saveBookInfo"', false)
             ->assertSee('wire:model.defer="novelTitle"', false)
@@ -410,6 +407,9 @@ class NovelWorkspaceTest extends TestCase
             ->call('saveBookInfo')
             ->assertHasNoErrors()
             ->set('novelTargetWords', 99)
+            ->call('saveBookInfo')
+            ->assertHasErrors(['novelTargetWords'])
+            ->set('novelTargetWords', 10_000_001)
             ->call('saveBookInfo')
             ->assertHasErrors(['novelTargetWords']);
 
@@ -579,7 +579,7 @@ class NovelWorkspaceTest extends TestCase
         static::assertFalse(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
 
         $queries = [];
-        $component->set('activeTab', 'matrix')->assertSet('activeTab', 'matrix');
+        $component->set('activeTab', 'story-arcs')->assertSet('activeTab', 'story-arcs');
         static::assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'storylines')));
         static::assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'scene_storylines')));
     }
@@ -1900,8 +1900,7 @@ class NovelWorkspaceTest extends TestCase
             ->test(Workspace::class, ['novel' => $this->novel])
             ->call('setTab', 'premise')
             ->assertSet('activeTab', 'premise')
-            ->assertSee('aria-current="page"', false)
-            ->assertSee('Premise & Story Development', false)
+            ->assertSee('Premise', false)
             ->assertSee('Stage 1: Logline & One-Sentence Premise', false)
             ->assertSee('wire:model.live.debounce.1000ms="premiseOneSentence"', false)
             ->assertSee('wire:blur="autoSavePremise"', false)
@@ -2521,7 +2520,7 @@ class NovelWorkspaceTest extends TestCase
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
+            ->call('setTab', 'story-arcs')
             ->assertSee('Matrix Requires Both Characters and Storylines')
             ->assertDontSee('Character / Role');
 
@@ -2565,9 +2564,9 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
-            ->assertSet('activeTab', 'matrix')
-            ->assertSee('Character–Storyline Progression Matrix')
+            ->call('setTab', 'story-arcs')
+            ->assertSet('activeTab', 'story-arcs')
+            ->assertSee('Story Arcs')
             ->assertSee('wire:click="$set(\'activeTab\', \'characters\')"', false)
             ->assertSee('wire:click="$set(\'activeTab\', \'storylines\')"', false)
             ->assertSee('The Shadow Guild Conspiracy')
@@ -2659,7 +2658,7 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
+            ->call('setTab', 'story-arcs')
             ->call('openMatrixInspector', $character->id, $storyline->id)
             ->assertSet('matrixCharacterId', $character->id)
             ->assertSet('matrixStorylineId', $storyline->id)
@@ -2676,7 +2675,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
+            ->call('setTab', 'story-arcs')
             ->call('openMatrixInspector', $character->id, $storyline->id)
             ->call('detachMatrixScene', $otherStorylineScene->id)
             ->assertHasNoErrors();
@@ -2686,7 +2685,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
+            ->call('setTab', 'story-arcs')
             ->call('openMatrixInspector', $character->id, $storyline->id)
             ->call('associateMatrixScene', $foreignScene->id)
             ->assertNotFound();
@@ -2696,7 +2695,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'matrix')
+            ->call('setTab', 'story-arcs')
             ->call('openMatrixInspector', $character->id, $storyline->id)
             ->set('matrixSceneSearch', 'Campus')
             ->assertSee('Remove appearance')

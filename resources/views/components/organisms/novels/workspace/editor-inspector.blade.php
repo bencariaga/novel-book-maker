@@ -88,7 +88,7 @@
                 <div>
                     <x-atoms.label for="scene-target-word-count" class="mb-1 text-[11px] font-semibold tracking-[0.07em] text-slate-500 uppercase dark:text-slate-400">Target Word Count</x-atoms.label>
                     <div class="relative">
-                        <input id="scene-target-word-count" type="number" min="0" step="50" wire:model.live.debounce.500ms="editorTargetWords" placeholder="e.g. 1500" class="field-input h-11 min-h-11 w-full pr-14 text-sm" />
+                        <input id="scene-target-word-count" type="number" min="0" max="1000000" step="50" wire:model.live.debounce.500ms="editorTargetWords" placeholder="e.g. 1500" class="field-input h-11 min-h-11 w-full pr-14 text-sm" />
                         <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-slate-400">words</span>
                     </div>
                     @error ('editorTargetWords')

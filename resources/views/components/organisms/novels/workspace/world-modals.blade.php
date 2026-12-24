@@ -47,7 +47,13 @@
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showNewSettingModal', false)" variant="secondary">Cancel</x-atoms.button>
-                <x-atoms.button type="button" wire:click="createSetting" variant="primary">Create Location</x-atoms.button>
+                <x-atoms.button type="button" wire:click="createSetting" wire:loading.attr="disabled" wire:target="createSetting" variant="primary">
+                    <span wire:loading.remove wire:target="createSetting">Create Location</span>
+                    <span wire:loading.inline-flex wire:target="createSetting" class="items-center gap-1">
+                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                        Creating
+                    </span>
+                </x-atoms.button>
             </div>
         </div>
     </div>
@@ -77,7 +83,13 @@
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showAttachSettingModal', false)" variant="secondary">Cancel</x-atoms.button>
-                <x-atoms.button type="button" wire:click="attachExistingSetting" variant="primary">Link to Novel</x-atoms.button>
+                <x-atoms.button type="button" wire:click="attachExistingSetting" wire:loading.attr="disabled" wire:target="attachExistingSetting" variant="primary">
+                    <span wire:loading.remove wire:target="attachExistingSetting">Link to Novel</span>
+                    <span wire:loading.inline-flex wire:target="attachExistingSetting" class="items-center gap-1">
+                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                        Linking
+                    </span>
+                </x-atoms.button>
             </div>
         </div>
     </div>
@@ -118,7 +130,13 @@
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showNewWorldEntityModal', false)" variant="secondary">Cancel</x-atoms.button>
-                <x-atoms.button type="button" wire:click="createWorldEntity" variant="primary">Save Lore Record</x-atoms.button>
+                <x-atoms.button type="button" wire:click="createWorldEntity" wire:loading.attr="disabled" wire:target="createWorldEntity" variant="primary">
+                    <span wire:loading.remove wire:target="createWorldEntity">Save Lore Record</span>
+                    <span wire:loading.inline-flex wire:target="createWorldEntity" class="items-center gap-1">
+                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                        Saving
+                    </span>
+                </x-atoms.button>
             </div>
         </div>
     </div>

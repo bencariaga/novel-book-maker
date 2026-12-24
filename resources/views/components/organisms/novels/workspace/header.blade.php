@@ -25,8 +25,8 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-1.5 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
+    <div class="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:flex-wrap md:items-center md:justify-end md:gap-3">
+        <div class="col-span-2 flex items-center gap-3 justify-self-start rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-1.5 shadow-xs md:col-span-1 md:justify-self-auto dark:border-slate-800 dark:bg-slate-900/80">
             <div class="relative flex h-8 w-8 items-center justify-center">
                 <svg class="h-8 w-8 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
                     <path class="text-slate-200 dark:text-slate-800" stroke-width="3.2" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />

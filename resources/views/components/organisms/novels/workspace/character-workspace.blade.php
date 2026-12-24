@@ -23,7 +23,7 @@
                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                     <i class="fa-solid fa-users text-sm"></i>
                 </span>
-                <h2 class="font-display text-2xl font-bold">Character Development Workspace</h2>
+                <h2 class="font-display text-2xl font-bold">Characters</h2>
             </div>
             <p class="mt-1 text-xs text-slate-500">Develop multidimensional characters, track behavioral motivations, map narrative arcs, and monitor scene appearances.</p>
         </div>

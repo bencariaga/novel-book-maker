@@ -3,7 +3,7 @@
 <div class="surface-card space-y-6 p-5 sm:p-6">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-            <h2 class="font-display text-2xl font-bold">Manuscript Outline</h2>
+            <h2 class="font-display text-2xl font-bold">Outline</h2>
             <p class="text-xs text-slate-600 dark:text-slate-400">Complete story structure table with status, word counts, POV tracking, and hierarchy ordering.</p>
         </div>
 
@@ -22,7 +22,7 @@
     </div>
 
     <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-        <table class="w-full text-left text-xs">
+        <table class="w-full min-w-[940px] table-fixed text-left text-xs">
             <thead class="bg-slate-50 tracking-wider text-slate-500 uppercase dark:bg-slate-800/60">
                 <tr>
                     <th class="w-10 p-3 text-center align-middle whitespace-nowrap" scope="col">#</th>
@@ -50,7 +50,7 @@
                                 <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
                             </div>
                         </td>
-                        <td class="p-3">
+                        <td class="p-3 text-center">
                             <x-atoms.badge :variant="$chapter->status" size="sm">{{ $chapter->status }}</x-atoms.badge>
                         </td>
                         <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
@@ -92,9 +92,9 @@
                             <td class="p-3 align-middle">
                                 <x-atoms.badge :variant="$scene->status" size="sm">{{ $scene->status }}</x-atoms.badge>
                             </td>
-                            <td class="p-3 align-middle">{{ $scene->povCharacter?->name ?? '—' }}</td>
-                            <td class="p-3 align-middle">{{ $scene->setting?->name ?? '—' }}</td>
-                            <td class="p-3 align-middle">
+                            <td class="p-3 text-center align-middle">{{ $scene->povCharacter?->name ?? '—' }}</td>
+                            <td class="p-3 text-center align-middle">{{ $scene->setting?->name ?? '—' }}</td>
+                            <td class="p-3 text-center align-middle">
                                 @foreach ($scene->storylines as $storyline)
                                     <span class="mr-1 inline-block h-2.5 w-2.5 rounded-full" style="background-color: {{ $storyline->colorForDisplay() }}" title="{{ $storyline->title }}"></span>
                                 @endforeach

@@ -7,6 +7,16 @@
 ])
 
 <div class="space-y-6">
+    <div class="surface-card flex items-center gap-3 p-5 sm:p-6">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+            <i class="fa-solid fa-file-export text-sm" aria-hidden="true"></i>
+        </span>
+        <div>
+            <h2 class="font-display text-2xl font-bold">Import / Export</h2>
+            <p class="text-xs text-slate-500">Transfer manuscript or complete-project data through the formats below.</p>
+        </div>
+    </div>
+
     {{-- TOP ROW: MANUSCRIPT EXPORT & IMPORT --}}
     <div class="grid gap-6 lg:grid-cols-2">
         {{-- EXPORT MANUSCRIPT CARD --}}

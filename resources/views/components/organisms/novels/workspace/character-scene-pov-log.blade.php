@@ -12,7 +12,7 @@
 
     <div class="space-y-2">
         @forelse ($characterAppearanceScenes as $scene)
-            <div class="surface-card flex items-center justify-between p-3.5">
+            <div class="surface-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-semibold text-teal-600 dark:text-teal-400">{{ $scene->chapter->title }}:</span>

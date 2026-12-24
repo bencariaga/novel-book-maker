@@ -125,8 +125,8 @@ class Workspace extends Component
 
     public Novel $novel;
 
-    // Active Navigation Tabs: infos, premise, characters, storylines, outline, corkboard,
-    // editor, world, timeline, export
+    // Canonical tabs are metadata, premise, outline, board, characters, storylines,
+    // story-arcs, worldbuilding, chronology, editor, and import-export.
     #[Url(as: 'tab', history: true, keep: true)]
     public string $activeTab = 'metadata';
 
@@ -755,7 +755,7 @@ class Workspace extends Component
                     'editorStorylineIds.*' => 'integer',
                     'editorCharacterIds' => 'nullable|array',
                     'editorCharacterIds.*' => 'integer',
-                    'editorTargetWords' => 'nullable|integer|min:0',
+                    'editorTargetWords' => 'nullable|integer|min:0|max:1000000',
                 ]);
             } catch (Throwable $exception) {
                 if (! $exception instanceof ValidationException) {
@@ -915,7 +915,7 @@ class Workspace extends Component
         $this->validate([
             'novelTitle' => 'required|string|max:255',
             'novelAuthor' => 'nullable|string|max:255',
-            'novelTargetWords' => 'required|integer|min:100',
+            'novelTargetWords' => 'required|integer|min:1000|max:10000000',
         ]);
 
         app(PremiseBookInfoMutationAction::class)->updateBookInfo($this->novel, [

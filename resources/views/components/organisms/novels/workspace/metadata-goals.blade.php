@@ -42,7 +42,7 @@
 
         <div>
             <x-atoms.label for="novel-target-words" class="mb-1 text-xs font-bold tracking-wider text-slate-500 uppercase">Target Word Count</x-atoms.label>
-            <input id="novel-target-words" type="number" wire:model.defer="novelTargetWords" class="field-input" />
+            <input id="novel-target-words" type="number" min="1000" max="10000000" step="1000" wire:model.defer="novelTargetWords" class="field-input" />
         </div>
 
         <div class="sm:col-span-2">

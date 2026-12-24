@@ -58,7 +58,7 @@
                     @foreach ($recentNovels as $recent)
                         <a href="{{ route('novels.write', $recent) }}" wire:navigate aria-label="Open {{ $recent->title }} in workspace" class="group flex items-start gap-2 rounded-xl px-3 py-2 text-xs hover:bg-slate-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}">
                             <i class="fa-solid fa-feather-pointed mt-0.5 shrink-0 text-[10px] opacity-70 group-hover:text-teal-600" aria-hidden="true"></i>
-                            <span class="min-w-0 break-words leading-snug">{{ $recent->title }}</span>
+                            <span class="min-w-0 leading-snug break-words" title="{{ $recent->title }}">{{ $recent->title }}</span>
                         </a>
                     @endforeach
                 </div>

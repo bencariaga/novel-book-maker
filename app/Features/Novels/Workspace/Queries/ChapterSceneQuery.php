@@ -93,7 +93,7 @@ class ChapterSceneQuery
                 }
 
                 $query
-                    ->with(['povCharacter', 'setting', 'storylines'])
+                    ->with(['povCharacter', 'setting', 'storylines', 'characters:id,name'])
                     ->orderBy('sort_order');
             },
             'children' => static fn ($query) => $query->orderBy('sort_order'),

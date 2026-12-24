@@ -19,7 +19,7 @@
                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                     <i class="fa-solid fa-clock-rotate-left text-sm"></i>
                 </span>
-                <h2 class="font-display text-2xl font-bold">Timeline & Chronology Sequencer</h2>
+                <h2 class="font-display text-2xl font-bold">Chronology</h2>
             </div>
             <p class="mt-1 text-xs text-slate-500">Order in-universe historical milestones, story arcs, and scene events chronologically, separate from manuscript reading order.</p>
         </div>

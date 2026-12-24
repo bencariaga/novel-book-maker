@@ -49,7 +49,7 @@
 		],
 		[
 			'tab' => 'storylines',
-			'label' => 'Stories',
+			'label' => 'Storylines',
 			'icon' => 'fa-diagram-project',
 			'purpose' => 'Organize storylines, subplots, and narrative developments.',
 			'accomplish' => 'Define main plots and subplots to weave through scenes.',
@@ -58,7 +58,7 @@
 		],
 		[
 			'tab' => 'story-arcs',
-			'label' => 'Matrix',
+			'label' => 'Story Arcs',
 			'icon' => 'fa-table-cells',
 			'purpose' => 'Review character involvement and progression across storylines.',
 			'accomplish' => 'Verify balanced character arcs and subplot coverage.',
@@ -67,7 +67,7 @@
 		],
 		[
 			'tab' => 'worldbuilding',
-			'label' => 'World',
+			'label' => 'Worldbuilding',
 			'icon' => 'fa-earth-americas',
 			'purpose' => 'Develop settings, locations, cultures, organizations, and worldbuilding elements.',
 			'accomplish' => 'Document lore and link settings directly to scenes.',
@@ -76,7 +76,7 @@
 		],
 		[
 			'tab' => 'chronology',
-			'label' => 'Timeline',
+			'label' => 'Chronology',
 			'icon' => 'fa-clock-rotate-left',
 			'purpose' => 'Establish chronology and maintain consistency between events.',
 			'accomplish' => 'Order story events and verify cause-and-effect timing.',

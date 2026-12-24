@@ -16,7 +16,7 @@
                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                     <i class="fa-solid fa-table-cells text-sm"></i>
                 </span>
-                <h2 class="font-display text-2xl font-bold">Character–Storyline Progression Matrix</h2>
+                <h2 class="font-display text-2xl font-bold">Story Arcs</h2>
             </div>
             <p class="mt-1 text-xs text-slate-500">Cross-sectional overview mapping character appearances across parallel narrative storylines.</p>
         </div>
@@ -35,9 +35,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Manage Scene Appearances</h3>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        {{ $matrixCharacter?->name ?? 'Character' }} in {{ $matrixStoryline?->title ?? 'Storyline' }}
-                    </p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $matrixCharacter?->name ?? 'Character' }} in {{ $matrixStoryline?->title ?? 'Storyline' }}</p>
                 </div>
                 <button type="button" wire:click="closeMatrixInspector" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">Close</button>
             </div>
@@ -86,7 +84,7 @@
                 <table class="w-full border-collapse text-left">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/80 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
-                            <th class="w-64 border-r border-slate-200 p-4 dark:border-slate-800">Character / Role</th>
+                            <th class="w-64 border-r border-slate-200 p-4 text-center dark:border-slate-800">Character / Role</th>
                             @foreach ($storylines as $slHeader)
                                 <th class="min-w-[220px] border-r border-slate-200 p-4 dark:border-slate-800">
                                     <div class="flex flex-wrap items-center gap-2">

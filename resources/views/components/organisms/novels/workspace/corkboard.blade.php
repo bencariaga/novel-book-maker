@@ -13,7 +13,7 @@
 <div class="space-y-6">
     <div class="surface-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between">
         <div>
-            <h2 class="font-display text-2xl font-bold">Corkboard / Index Cards</h2>
+            <h2 class="font-display text-2xl font-bold">Board</h2>
             <p class="text-xs text-slate-600 dark:text-slate-400">Visual index cards for rapid scene drafting, plot planning, and reordering.</p>
         </div>
 
@@ -114,6 +114,10 @@
                             <div class="flex items-center justify-between text-[11px] text-slate-500">
                                 <span class="truncate">POV: {{ $scene->povCharacter?->name ?? 'None' }}</span>
                                 <span class="shrink-0 font-medium">{{ $scene->word_count ?: $calculateWordCount($scene->content ?? '') }}w</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <span class="truncate">Location: {{ $scene->setting?->name ?? 'Not set' }}</span>
+                                <span class="shrink-0">{{ $scene->characters->count() }} {{ Str::plural('character', $scene->characters->count()) }}</span>
                             </div>
 
                             <div class="flex items-center justify-between gap-1 pt-1">

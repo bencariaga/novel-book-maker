@@ -15,7 +15,7 @@
                     <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                         <i class="fa-solid fa-lightbulb text-sm"></i>
                     </span>
-                    <h2 class="font-display text-2xl font-bold">Premise & Story Development</h2>
+                    <h2 class="font-display text-2xl font-bold">Premise</h2>
                 </div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Progressive narrative architecture inspired by the Snowflake Method. From a single spark to an exhaustive story breakdown.</p>
             </div>
@@ -294,8 +294,8 @@
                         @foreach ($novel->characters->take(6) as $character)
                             <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/40">
                                 <div class="min-w-0">
-                                    <p class="font-bold text-slate-800 dark:text-slate-200">{{ $character->full_name }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $character->role ?? 'Role unspecified' }}</p>
+                                    <p class="truncate font-bold text-slate-800 dark:text-slate-200">{{ $character->full_name ?: $character->name }}</p>
+                                    <p class="truncate text-[11px] text-slate-500">{{ $character->pivot?->role ?: 'Role unspecified' }}</p>
                                 </div>
                                 @if ($character->pivot?->significance)
                                     <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">{{ ucfirst($character->pivot->significance) }}</span>
