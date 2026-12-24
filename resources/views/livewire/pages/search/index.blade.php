@@ -12,8 +12,8 @@
                     <option value="all">All</option>
                     <option value="franchises">Franchises</option>
                     <option value="novels">Novels</option>
-                    <option value="characters">Characters</option>
                     <option value="settings">Settings</option>
+                    <option value="characters">Characters</option>
                 </select>
             </div>
 

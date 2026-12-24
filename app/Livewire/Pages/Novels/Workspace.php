@@ -48,17 +48,26 @@ class Workspace extends Component
     use WithFileUploads;
 
     private const VALID_TABS = [
-        'infos',
+        'metadata',
         'premise',
+        'outline',
+        'board',
         'characters',
         'storylines',
-        'outline',
-        'corkboard',
+        'story-arcs',
+        'worldbuilding',
+        'chronology',
         'editor',
-        'world',
-        'timeline',
-        'export',
-        'matrix',
+        'import-export',
+    ];
+
+    private const LEGACY_TAB_ALIASES = [
+        'infos' => 'metadata',
+        'corkboard' => 'board',
+        'matrix' => 'story-arcs',
+        'world' => 'worldbuilding',
+        'timeline' => 'chronology',
+        'export' => 'import-export',
     ];
 
     private const VALID_CATEGORIES = [
@@ -119,7 +128,7 @@ class Workspace extends Component
     // Active Navigation Tabs: infos, premise, characters, storylines, outline, corkboard,
     // editor, world, timeline, export
     #[Url(as: 'tab', history: true, keep: true)]
-    public string $activeTab = 'editor';
+    public string $activeTab = 'metadata';
 
     // Selection in outline / editor
     public ?int $selectedChapterId = null;
@@ -500,9 +509,7 @@ class Workspace extends Component
         $this->novel = $novel;
         $this->authorize('view', $novel);
 
-        if (! in_array($this->activeTab, self::VALID_TABS, true)) {
-            $this->activeTab = 'editor';
-        }
+        $this->activeTab = $this->resolveTab($this->activeTab);
 
         if (! in_array($this->worldCategory, self::VALID_CATEGORIES, true)) {
             $this->worldCategory = 'settings';
@@ -581,7 +588,9 @@ class Workspace extends Component
             return;
         }
 
-        if (! in_array($tab, self::VALID_TABS, true)) {
+        $resolvedTab = self::LEGACY_TAB_ALIASES[$tab] ?? $tab;
+
+        if (! in_array($resolvedTab, self::VALID_TABS, true)) {
             throw ValidationException::withMessages([
                 'activeTab' => 'The selected workspace section is invalid.',
             ]);
@@ -595,14 +604,19 @@ class Workspace extends Component
         if ($this->activeTab === 'premise') {
             $this->autoSavePremise();
         }
-        $this->activeTab = $tab;
+        $this->activeTab = $resolvedTab;
     }
 
     public function updatedActiveTab(string $tab): void
     {
-        if (! in_array($tab, self::VALID_TABS, true)) {
-            $this->activeTab = 'editor';
-        }
+        $this->activeTab = $this->resolveTab($tab);
+    }
+
+    private function resolveTab(string $tab): string
+    {
+        $resolved = self::LEGACY_TAB_ALIASES[$tab] ?? $tab;
+
+        return in_array($resolved, self::VALID_TABS, true) ? $resolved : 'metadata';
     }
 
     public function setPremiseStage(string $stage): void

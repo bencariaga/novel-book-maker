@@ -55,7 +55,7 @@
                         <i class="fa-solid fa-clapperboard text-[10px]" aria-hidden="true"></i>
                         {{ $sLine->scenes_count }} {{ Str::plural('scene', $sLine->scenes_count) }}
                     </span>
-                    <button type="button" wire:click="$set('activeTab', 'matrix')" class="font-medium text-teal-600 hover:underline dark:text-teal-400">View in Matrix &rarr;</button>
+                    <button type="button" wire:click="$set('activeTab', 'story-arcs')" class="font-medium text-teal-600 hover:underline dark:text-teal-400">View in Story Arcs &rarr;</button>
                 </div>
             </article>
         @empty

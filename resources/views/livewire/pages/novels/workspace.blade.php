@@ -66,7 +66,7 @@
             <x-organisms.novels.workspace.editor-canvas :selected-scene-id="$selectedSceneId" :selected-chapter-id="$selectedChapterId" :selected-chapter="$selectedChapter" :chapters="$chapters" :editor-revision="$editorRevision" :editor-title="$editorTitle" :editor-content="$editorContent" :editor-status="$editorStatus" :editor-importance="$editorImportance" :editor-pov-character-id="$editorPovCharacterId" :editor-character-ids="$editorCharacterIds" :editor-setting-id="$editorSettingId" :editor-event-id="$editorEventId" :editor-target-words="$editorTargetWords" :current-scene-word-count="$currentSceneWordCount" :current-scene-char-count="$currentSceneCharCount" :characters="$characters" :settings="$settings" :franchise-events="$franchiseEvents" :storylines="$storylines" :save-status="$saveStatus" :save-notification="$saveNotification" />
         @endif
         {{-- TAB 2: CORKBOARD / INDEX CARDS VIEW --}}
-        @if ($activeTab === 'corkboard')
+        @if ($activeTab === 'board')
             <x-organisms.novels.workspace.corkboard :chapters="$chapters" :all-chapters="$allChapters" :storylines="$storylines" :editor-revision="$editorRevision" :calculate-word-count="fn ($text) => $this->calculateWordCount($text)" :filter-chapter-id="$filterChapterId" :filter-status="$filterStatus" :filter-storyline-id="$filterStorylineId" :outline-search="$outlineSearch" />
         @endif
 
@@ -90,7 +90,7 @@
         @endif
 
         {{-- TAB 7: CHARACTER-STORYLINE PROGRESSION MATRIX --}}
-        @if ($activeTab === 'matrix')
+        @if ($activeTab === 'story-arcs')
             <x-organisms.novels.workspace.character-storyline-progression-matrix
                 :characters="$characters"
                 :storylines="$storylines"
@@ -104,22 +104,22 @@
         @endif
 
         {{-- TAB 8: WORLD & SETTINGS --}}
-        @if ($activeTab === 'world')
+        @if ($activeTab === 'worldbuilding')
             <x-organisms.novels.workspace.worldbuilding-workspace :franchise-settings="$franchiseSettings" :world-counts="$worldCounts" :world-category="$worldCategory" :settings="$settings" :scenes-grouped-by-setting="$scenesGroupedBySetting" :selected-setting-id="$selectedSettingId" :selected-setting="$selectedSetting" :cultures="$cultures" :species="$species" :languages="$languages" :religions="$religions" :organizations="$organizations" :items="$items" :technologies="$technologies" :magic-systems="$magicSystems" :editor-revision="$editorRevision" :world-search="$worldSearch" :worldbuilding-categories="$worldbuildingCategories" :worldbuilding-category-links="$worldbuildingCategoryLinks" :worldbuilding-elements="$worldbuildingElements" :worldbuilding-relationship-candidates="$worldbuildingRelationshipCandidates" :selected-world-element="$selectedWorldElement" :world-mode="$worldMode" :world-chart-view="$worldChartView" :world-chart-pillar="$worldChartPillar" :show-world-element-form="$showWorldElementForm" />
         @endif
         {{-- TAB: TIMELINE & CHRONOLOGY SEQUENCER --}}
         {{-- TAB 9: TIMELINE & CHRONOLOGY --}}
-        @if ($activeTab === 'timeline')
+        @if ($activeTab === 'chronology')
             <x-organisms.novels.workspace.timeline-chronology :selected-timeline="$selectedTimeline" :franchise-events="$franchiseEvents" :timelines="$timelines" :timeline-scope="$timelineScope" :selected-timeline-id="$selectedTimelineId" :timeline-sort-direction="$timelineSortDirection" :timeline-events="$timelineEvents" :editor-revision="$editorRevision" :timeline-importance-filter="$timelineImportanceFilter" :timeline-search="$timelineSearch" />
         @endif
 
         {{-- TAB 10: METADATA & GOALS --}}
-        @if ($activeTab === 'infos')
+        @if ($activeTab === 'metadata')
             <x-organisms.novels.workspace.metadata-goals />
         @endif
 
         {{-- TAB 11: IMPORT / EXPORT ENGINE --}}
-        @if ($activeTab === 'export')
+        @if ($activeTab === 'import-export')
             <x-organisms.novels.workspace.import-export :export-format="$exportFormat" :export-scope="$exportScope" :all-chapters="$allChapters" :manuscript-preview="$manuscriptPreview" :project-preview="$projectPreview" />
         @endif
     </div>

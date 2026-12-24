@@ -31,7 +31,7 @@ class WorldbuildingChartQuery
      */
     public function forWorkspace(Novel $novel, array $state): array
     {
-        if ($state['activeTab'] !== 'world' || $state['worldMode'] !== 'chart') {
+        if ($state['activeTab'] !== 'worldbuilding' || $state['worldMode'] !== 'chart') {
             return [
                 'categories' => collect(),
                 'categoryLinks' => collect(),

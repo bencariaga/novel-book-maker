@@ -19,7 +19,9 @@
     <section
         x-data="{
             nextId: 0,
+            maxVisible: 7,
             notifications: [],
+            queue: [],
             add(notification) {
                 if (!notification || typeof notification.message !== 'string' || notification.message.length === 0) {
                     return;
@@ -37,6 +39,14 @@
                     removalTimeout: null,
                 };
 
+                if (this.notifications.length >= this.maxVisible) {
+                    this.queue.push(item);
+                    return;
+                }
+
+                this.showItem(item);
+            },
+            showItem(item) {
                 this.notifications.push(item);
                 item.timeout = window.setTimeout(() => this.dismiss(item.id), 5000);
             },
@@ -51,6 +61,9 @@
                 item.visible = false;
                 item.removalTimeout = window.setTimeout(() => {
                     this.notifications = this.notifications.filter((notification) => notification.id !== id);
+                    while (this.queue.length > 0 && this.notifications.length < this.maxVisible) {
+                        this.showItem(this.queue.shift());
+                    }
                 }, 300);
             },
             destroy() {

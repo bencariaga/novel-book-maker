@@ -88,10 +88,10 @@ class Index extends Component
             'settings' => $settings->paginate(10, pageName: 'searchPage'),
             'franchises' => $franchises->paginate(10, pageName: 'searchPage'),
             default => collect([
-                'novels' => $novels->limit(6)->get(),
-                'characters' => $characters->limit(6)->get(),
-                'settings' => $settings->limit(6)->get(),
                 'franchises' => $franchises->limit(6)->get(),
+                'novels' => $novels->limit(6)->get(),
+                'settings' => $settings->limit(6)->get(),
+                'characters' => $characters->limit(6)->get(),
             ]),
         };
     }

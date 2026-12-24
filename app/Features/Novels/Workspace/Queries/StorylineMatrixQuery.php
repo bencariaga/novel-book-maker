@@ -58,9 +58,9 @@ class StorylineMatrixQuery
         bool $showNewEventModal,
         Collection $characters,
     ): array {
-        $needsDetailedStorylines = \in_array($activeTab, ['storylines', 'matrix'], true) || $showNewEventModal;
+        $needsDetailedStorylines = \in_array($activeTab, ['storylines', 'story-arcs'], true) || $showNewEventModal;
         $needsStorylines =
-            \in_array($activeTab, ['editor', 'corkboard', 'outline', 'storylines', 'matrix'], true)
+            \in_array($activeTab, ['editor', 'board', 'outline', 'storylines', 'story-arcs'], true)
             || $showNewEventModal;
         $storylines = collect();
 
@@ -72,7 +72,7 @@ class StorylineMatrixQuery
                     'scenes' => static function ($query) use ($activeTab) {
                         $query->with('chapter')->orderBy('sort_order');
 
-                        if ($activeTab === 'matrix') {
+                        if ($activeTab === 'story-arcs') {
                             $query->with('characters:id,name');
                         }
                     },
@@ -84,7 +84,7 @@ class StorylineMatrixQuery
         }
 
         $matrixData = [];
-        if ($activeTab === 'matrix') {
+        if ($activeTab === 'story-arcs') {
             foreach ($characters as $character) {
                 $characterMatrix = [
                     'character' => $character,

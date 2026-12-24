@@ -84,8 +84,8 @@ class WorldbuildingQuery
         $franchiseId = $novel->franchise_id;
         $searchTerm = '%' . trim($worldSearch) . '%';
 
-        $needsDetailedSettings = $activeTab === 'world' || $showNewSettingModal || $showNewEventModal;
-        $needsSettings = \in_array($activeTab, ['editor', 'world'], true) || $showNewSettingModal || $showNewEventModal;
+        $needsDetailedSettings = $activeTab === 'worldbuilding' || $showNewSettingModal || $showNewEventModal;
+        $needsSettings = \in_array($activeTab, ['editor', 'worldbuilding'], true) || $showNewSettingModal || $showNewEventModal;
         $settings = collect();
 
         if ($needsSettings) {
@@ -103,7 +103,7 @@ class WorldbuildingQuery
         }
 
         $franchiseSettings = collect();
-        if ($activeTab === 'world' || $showAttachSettingModal) {
+        if ($activeTab === 'worldbuilding' || $showAttachSettingModal) {
             $franchiseSettings = $franchiseId === null
                 ? Setting::query()
                     ->whereNull('franchise_id')
@@ -121,7 +121,7 @@ class WorldbuildingQuery
         }
 
         $selectedSetting = null;
-        if ($activeTab === 'world' && $selectedSettingId) {
+        if ($activeTab === 'worldbuilding' && $selectedSettingId) {
             $selectedSetting = $franchiseId === null
                 ? $novel->settings()->with(['parent', 'children', 'attributes', 'cultures'])->find($selectedSettingId)
                 : Setting::query()
@@ -130,7 +130,7 @@ class WorldbuildingQuery
                     ->find($selectedSettingId);
         }
 
-        $scenesGroupedBySetting = $activeTab === 'world'
+        $scenesGroupedBySetting = $activeTab === 'worldbuilding'
             ? Scene::query()
                 ->whereHas('chapter', static fn ($query) => $query->where('novel_id', $novel->id))
                 ->whereNotNull('setting_id')
@@ -159,7 +159,7 @@ class WorldbuildingQuery
             'magic_systems' => 0,
         ];
 
-        if ($activeTab === 'world') {
+        if ($activeTab === 'worldbuilding') {
             $worldQuery = $franchiseId === null
                 ? static fn (string $modelClass) => collect()
                 : static fn (string $modelClass) => $modelClass::where('franchise_id', $franchiseId)

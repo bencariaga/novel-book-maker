@@ -21,7 +21,7 @@ class ChapterSceneQuery
         ?int $filterStorylineId,
         string $outlineSearch,
     ): Collection {
-        $chapterTabs = ['editor', 'outline', 'corkboard'];
+        $chapterTabs = ['editor', 'outline', 'board'];
 
         if (! \in_array($activeTab, $chapterTabs, true)) {
             return collect();
@@ -108,7 +108,7 @@ class ChapterSceneQuery
         string $activeTab,
         bool $showQuickEditCardModal,
     ): Collection {
-        $needsChapterOptions = \in_array($activeTab, ['corkboard', 'export'], true) || $showQuickEditCardModal;
+        $needsChapterOptions = \in_array($activeTab, ['board', 'import-export'], true) || $showQuickEditCardModal;
 
         if (! $needsChapterOptions) {
             return collect();

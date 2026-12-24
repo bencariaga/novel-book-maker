@@ -61,12 +61,12 @@ class TimelineQuery
         $selectedTimeline = null;
         $timelineEvents = collect();
 
-        $needsFranchiseEvents = \in_array($activeTab, ['editor', 'timeline'], true) || $showAttachEventModal;
+        $needsFranchiseEvents = \in_array($activeTab, ['editor', 'chronology'], true) || $showAttachEventModal;
         $franchiseEvents = $needsFranchiseEvents && $novel->franchise_id !== null
             ? Event::where('franchise_id', $novel->franchise_id)->orderBy('name')->get()
             : collect();
 
-        if ($activeTab !== 'timeline') {
+        if ($activeTab !== 'chronology') {
             return [
                 'timelines' => $timelines,
                 'selectedTimelineId' => $selectedTimelineId,

@@ -3,7 +3,7 @@
 @php
 	$steps = [
 		[
-			'tab' => 'infos',
+			'tab' => 'metadata',
 			'label' => 'Metadata',
 			'icon' => 'fa-book-open',
 			'purpose' => 'Establish the novel\'s title, genre, series details, and target word count.',
@@ -30,7 +30,7 @@
 			'supports' => 'Board',
 		],
 		[
-			'tab' => 'corkboard',
+			'tab' => 'board',
 			'label' => 'Board',
 			'icon' => 'fa-table-cells-large',
 			'purpose' => 'Visually arrange and organize scenes and story elements.',
@@ -57,7 +57,7 @@
 			'supports' => 'Matrix',
 		],
 		[
-			'tab' => 'matrix',
+			'tab' => 'story-arcs',
 			'label' => 'Matrix',
 			'icon' => 'fa-table-cells',
 			'purpose' => 'Review character involvement and progression across storylines.',
@@ -66,7 +66,7 @@
 			'supports' => 'World',
 		],
 		[
-			'tab' => 'world',
+			'tab' => 'worldbuilding',
 			'label' => 'World',
 			'icon' => 'fa-earth-americas',
 			'purpose' => 'Develop settings, locations, cultures, organizations, and worldbuilding elements.',
@@ -75,7 +75,7 @@
 			'supports' => 'Timeline',
 		],
 		[
-			'tab' => 'timeline',
+			'tab' => 'chronology',
 			'label' => 'Timeline',
 			'icon' => 'fa-clock-rotate-left',
 			'purpose' => 'Establish chronology and maintain consistency between events.',
@@ -93,7 +93,7 @@
 			'supports' => 'Import / Export',
 		],
 		[
-			'tab' => 'export',
+			'tab' => 'import-export',
 			'label' => 'Import / Export',
 			'icon' => 'fa-file-export',
 			'purpose' => 'Import supported content and export or back up your work.',

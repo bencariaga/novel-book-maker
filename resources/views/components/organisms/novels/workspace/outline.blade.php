@@ -25,14 +25,14 @@
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 tracking-wider text-slate-500 uppercase dark:bg-slate-800/60">
                 <tr>
-                    <th class="w-10 p-3 align-middle whitespace-nowrap" scope="col">#</th>
-                    <th class="p-3 align-middle" scope="col">Title / Summary</th>
-                    <th class="p-3 align-middle whitespace-nowrap" scope="col">Status</th>
-                    <th class="p-3 align-middle whitespace-nowrap" scope="col">POV Character</th>
-                    <th class="p-3 align-middle whitespace-nowrap" scope="col">Location</th>
-                    <th class="p-3 align-middle whitespace-nowrap" scope="col">Storylines</th>
-                    <th class="p-3 align-middle whitespace-nowrap" scope="col">Words</th>
-                    <th class="p-3 text-right align-middle whitespace-nowrap" scope="col">Actions</th>
+                    <th class="w-10 p-3 text-center align-middle whitespace-nowrap" scope="col">#</th>
+                    <th class="p-3 text-center align-middle" scope="col">Title / Summary</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Status</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">POV Character</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Location</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Storylines</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Words</th>
+                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 font-sans dark:divide-slate-800">

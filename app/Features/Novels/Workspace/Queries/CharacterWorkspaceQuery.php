@@ -108,7 +108,7 @@ class CharacterWorkspaceQuery
                 ->select(['characters.id', 'characters.name'])
                 ->orderBy('name')
                 ->get();
-        } elseif (\in_array($activeTab, ['characters', 'matrix'], true)) {
+        } elseif (\in_array($activeTab, ['characters', 'story-arcs'], true)) {
             $charactersQuery = $novel->characters();
 
             if ($characterSignificanceFilter && $characterSignificanceFilter !== 'all') {

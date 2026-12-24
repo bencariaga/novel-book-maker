@@ -87,7 +87,7 @@ class WorkspaceViewDataBuilder
             ? $wordCountChapters->firstWhere('id', $state['selectedChapterId'])
             : null;
 
-        $eventSceneChapters = $state['activeTab'] === 'timeline' && $state['showNewEventModal']
+        $eventSceneChapters = $state['activeTab'] === 'chronology' && $state['showNewEventModal']
             ? $novel
                 ->chapters()
                 ->with(['scenes' => static fn ($query) => $query->orderBy('sort_order')])
@@ -153,7 +153,7 @@ class WorkspaceViewDataBuilder
         return [
             'storylines' => $data['storylines'],
             'matrixData' => $data['matrixData'],
-            'matrixSceneResults' => $state['activeTab'] === 'matrix'
+            'matrixSceneResults' => $state['activeTab'] === 'story-arcs'
                 ? $this->storylineMatrixQuery->searchScenes($novel, $state['matrixSceneSearch'])
                 : collect(),
         ];
