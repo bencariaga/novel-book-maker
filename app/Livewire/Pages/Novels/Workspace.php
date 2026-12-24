@@ -1812,7 +1812,7 @@ class Workspace extends Component
             $framework['enneagram_wing'] !== null
             && ($framework['enneagram_type'] === null || $framework['enneagram_type'] === '')
         ) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'personalityFramework.enneagram_wing' => 'Choose a core type before assigning a wing.',
             ]);
         }
@@ -1831,7 +1831,7 @@ class Workspace extends Component
                 true,
             )
         ) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'personalityFramework.enneagram_wing' => 'Choose an adjacent Enneagram wing.',
             ]);
         }

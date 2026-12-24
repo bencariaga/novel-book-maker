@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read string|null $significance
  * @property-read string|null $description
  * @property-read Pivot|null $pivot
+ * @property-read CharacterPersonality|null $personality
  */
 class Character extends Model
 {
