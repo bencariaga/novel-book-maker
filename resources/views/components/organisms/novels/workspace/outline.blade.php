@@ -21,96 +21,111 @@
         </div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-        <table class="w-full min-w-[940px] table-fixed text-left text-xs">
+    <p id="outline-table-scroll-hint" class="mb-2 flex items-center justify-end gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-arrows-left-right text-[10px]" aria-hidden="true"></i>
+        Scroll horizontally to view all columns.
+    </p>
+    <div class="outline-table-scroll overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800" role="region" aria-label="Chapter and scene outline table" aria-describedby="outline-table-scroll-hint" tabindex="0">
+        <table class="w-full min-w-[1200px] table-fixed text-sm">
+            <caption class="sr-only">Chapters and scenes with status, point-of-view character, location, storylines, word count, and available actions.</caption>
             <thead class="bg-slate-50 tracking-wider text-slate-500 uppercase dark:bg-slate-800/60">
                 <tr>
-                    <th class="w-10 p-3 text-center align-middle whitespace-nowrap" scope="col">#</th>
-                    <th class="p-3 text-center align-middle" scope="col">Title / Summary</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Status</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">POV Character</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Location</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Storylines</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Words</th>
-                    <th class="p-3 text-center align-middle whitespace-nowrap" scope="col">Actions</th>
+                    <th class="w-10 px-4 py-3 text-center align-middle text-xs whitespace-nowrap" scope="col">#</th>
+                    <th class="w-[28%] px-4 py-3 text-left align-middle text-xs" scope="col">Title / Summary</th>
+                    <th class="w-28 px-4 py-3 text-left align-middle text-xs whitespace-nowrap" scope="col">Status</th>
+                    <th class="w-36 px-4 py-3 text-left align-middle text-xs whitespace-nowrap" scope="col">POV Character</th>
+                    <th class="w-32 px-4 py-3 text-left align-middle text-xs whitespace-nowrap" scope="col">Location</th>
+                    <th class="w-32 px-4 py-3 text-center align-middle text-xs whitespace-nowrap" scope="col">Storylines</th>
+                    <th class="w-24 px-4 py-3 text-right align-middle text-xs whitespace-nowrap" scope="col">Words</th>
+                    <th class="w-48 px-4 py-3 text-right align-middle text-xs whitespace-nowrap" scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 font-sans dark:divide-slate-800">
                 @forelse ($chapters as $chapter)
-                    <tr class="bg-slate-100/80 font-bold dark:bg-slate-900">
-                        <td class="p-3 align-middle text-slate-400">
-                            <button type="button" @click="toggleChapter({{ $chapter->id }})" class="text-slate-500 hover:text-teal-600" :aria-expanded="!collapsedChapters[{{ $chapter->id }}]" aria-label="Toggle chapter {{ $chapter->title }}">
+                    <tr class="bg-slate-100/80 font-semibold dark:bg-slate-900">
+                        <td class="px-4 py-3 align-middle text-slate-400">
+                            <button type="button" @click="toggleChapter({{ $chapter->id }})" class="inline-flex size-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-300" :aria-expanded="!collapsedChapters[{{ $chapter->id }}]" aria-label="Toggle chapter {{ $chapter->title }}">
                                 <i class="fa-solid text-[10px]" :class="collapsedChapters[{{ $chapter->id }}] ? 'fa-chevron-right' : 'fa-chevron-down'" aria-hidden="true"></i>
                             </button>
                         </td>
-                        <td class="p-3 align-middle">
+                        <td class="px-4 py-3 align-middle">
                             <div class="flex items-center gap-2">
                                 <i class="fa-regular fa-folder-open text-teal-600" aria-hidden="true"></i>
                                 <span>{{ $chapter->title }}</span>
-                                <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
+                                <span class="text-xs font-normal text-slate-500 dark:text-slate-400">({{ $chapter->scenes->count() }} scenes)</span>
                             </div>
                         </td>
-                        <td class="p-3 text-center">
-                            <x-atoms.badge :variant="$chapter->status" size="sm">{{ $chapter->status }}</x-atoms.badge>
+                        <td class="px-4 py-3">
+                            <x-atoms.badge :variant="$chapter->status">{{ $chapter->status }}</x-atoms.badge>
                         </td>
-                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
-                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
-                        <td class="p-3 text-slate-500 dark:text-slate-400">—</td>
-                        <td class="p-3">{{ $chapter->scenes->sum(fn($scene) => $scene->word_count ?: $calculateWordCount($scene->content ?? '')) }}w</td>
-                        <td class="p-3 text-right align-middle">
-                            <div class="inline-flex items-center justify-end gap-3 whitespace-nowrap">
-                                <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'up')" title="Move up" aria-label="Move chapter {{ $chapter->title }} up" class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
+                        <td class="px-4 py-3 text-left text-slate-500 dark:text-slate-400">—</td>
+                        <td class="px-4 py-3 text-left text-slate-500 dark:text-slate-400">—</td>
+                        <td class="px-4 py-3 text-center text-slate-500 dark:text-slate-400">—</td>
+                        <td class="px-4 py-3 text-right font-medium whitespace-nowrap tabular-nums">{{ $chapter->scenes->sum(fn($scene) => $scene->word_count ?: $calculateWordCount($scene->content ?? '')) }}w</td>
+                        <td class="px-4 py-3 text-right align-middle">
+                            <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                                <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'up')" title="Move chapter up" aria-label="Move chapter {{ $chapter->title }} up" class="outline-table-action">
                                     <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
                                 </button>
-                                <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'down')" title="Move down" aria-label="Move chapter {{ $chapter->title }} down" class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
+                                <button type="button" wire:click="moveChapter({{ $chapter->id }}, 'down')" title="Move chapter down" aria-label="Move chapter {{ $chapter->title }} down" class="outline-table-action">
                                     <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
                                 </button>
-                                <button type="button" wire:click="editChapter({{ $chapter->id }})" aria-label="Rename chapter {{ $chapter->title }}" class="text-slate-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Rename</button>
-                                <button type="button" wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})" aria-label="Add scene to chapter {{ $chapter->title }}" class="font-semibold text-teal-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">+ Scene</button>
+                                <button type="button" wire:click="editChapter({{ $chapter->id }})" title="Rename chapter" aria-label="Rename chapter {{ $chapter->title }}" class="outline-table-action">
+                                    <i class="fa-solid fa-pen text-[10px]" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" wire:click="createScene({{ $chapter->id }}, {{ $editorRevision }})" title="Add scene" aria-label="Add scene to chapter {{ $chapter->title }}" class="outline-table-action">
+                                    <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
 
                     @forelse ($chapter->scenes as $scene)
                         <tr x-show="! collapsedChapters[{{ $chapter->id }}]" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                            <td class="p-3 pl-4 align-middle text-slate-400">
-                                <span class="text-[10px]">{{ $loop->iteration }}</span>
+                            <td class="px-4 py-3 pl-5 align-middle text-slate-400">
+                                <span class="text-xs tabular-nums">{{ $loop->iteration }}</span>
                             </td>
-                            <td class="p-3 pl-8 align-middle">
+                            <td class="px-4 py-3 pl-8 align-middle">
                                 <div class="flex items-center gap-2">
                                     @if ($scene->storylines->first())
                                         <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: {{ $scene->storylines->first()->colorForDisplay() }}" aria-hidden="true"></span>
                                     @else
                                         <i class="fa-regular fa-file text-slate-400" aria-hidden="true"></i>
                                     @endif
-                                    <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');" aria-label="Open scene {{ $scene->title }} in editor" class="truncate font-medium hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">{{ $scene->title }}</button>
+                                    <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');" aria-label="Open scene {{ $scene->title }} in editor" class="truncate text-sm font-semibold hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">{{ $scene->title }}</button>
                                 </div>
                                 @if ($scene->summary)
-                                    <p class="mt-0.5 line-clamp-1 pl-4 text-[11px] text-slate-500">{{ $scene->summary }}</p>
+                                    <p class="mt-1 line-clamp-1 pl-4 text-xs text-slate-500 dark:text-slate-400">{{ $scene->summary }}</p>
                                 @endif
                             </td>
-                            <td class="p-3 align-middle">
-                                <x-atoms.badge :variant="$scene->status" size="sm">{{ $scene->status }}</x-atoms.badge>
+                            <td class="px-4 py-3 align-middle">
+                                <x-atoms.badge :variant="$scene->status">{{ $scene->status }}</x-atoms.badge>
                             </td>
-                            <td class="p-3 text-center align-middle">{{ $scene->povCharacter?->name ?? '—' }}</td>
-                            <td class="p-3 text-center align-middle">{{ $scene->setting?->name ?? '—' }}</td>
-                            <td class="p-3 text-center align-middle">
+                            <td class="px-4 py-3 text-left align-middle">{{ $scene->povCharacter?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 text-left align-middle">{{ $scene->setting?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 text-center align-middle">
                                 @foreach ($scene->storylines as $storyline)
-                                    <span class="mr-1 inline-block h-2.5 w-2.5 rounded-full" style="background-color: {{ $storyline->colorForDisplay() }}" title="{{ $storyline->title }}"></span>
+                                    <span class="mr-1 inline-block h-2.5 w-2.5 rounded-full" style="background-color: {{ $storyline->colorForDisplay() }}" role="img" aria-label="Storyline: {{ $storyline->title }}" title="{{ $storyline->title }}"></span>
                                 @endforeach
                             </td>
-                            <td class="p-3 align-middle whitespace-nowrap">{{ $scene->word_count ?: $calculateWordCount($scene->content ?? '') }}w</td>
-                            <td class="p-3 text-right align-middle">
-                                <div class="inline-flex items-center justify-end gap-3 whitespace-nowrap">
-                                    <button type="button" wire:click="moveScene({{ $scene->id }}, 'up')" title="Move up" aria-label="Move scene {{ $scene->title }} up" class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
+                            <td class="px-4 py-3 text-right align-middle font-medium whitespace-nowrap tabular-nums">{{ $scene->word_count ?: $calculateWordCount($scene->content ?? '') }}w</td>
+                            <td class="px-4 py-3 text-right align-middle">
+                                <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                                    <button type="button" wire:click="moveScene({{ $scene->id }}, 'up')" title="Move scene up" aria-label="Move scene {{ $scene->title }} up" class="outline-table-action">
                                         <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" wire:click="moveScene({{ $scene->id }}, 'down')" title="Move down" aria-label="Move scene {{ $scene->title }} down" class="text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">
+                                    <button type="button" wire:click="moveScene({{ $scene->id }}, 'down')" title="Move scene down" aria-label="Move scene {{ $scene->title }} down" class="outline-table-action">
                                         <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" wire:click="openQuickEditCard({{ $scene->id }})" aria-label="Edit index card for scene {{ $scene->title }}" class="text-slate-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Edit</button>
-                                    <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');" aria-label="Write scene {{ $scene->title }} in editor" class="font-bold text-teal-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600">Write</button>
-                                    <button type="button" wire:click="deleteSelectedScene({{ $scene->id }})" wire:confirm="Are you sure you want to delete this scene?" class="font-bold text-rose-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500" title="Delete scene" aria-label="Delete scene {{ $scene->title }}">Delete</button>
+                                    <button type="button" wire:click="openQuickEditCard({{ $scene->id }})" title="Edit index card" aria-label="Edit index card for scene {{ $scene->title }}" class="outline-table-action">
+                                        <i class="fa-solid fa-pen text-[10px]" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" wire:click="selectScene({{ $scene->id }}, {{ $editorRevision }}); setTab('editor');" title="Write scene" aria-label="Write scene {{ $scene->title }} in editor" class="outline-table-action outline-table-action--primary">
+                                        <i class="fa-solid fa-pen-nib text-[10px]" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" wire:click="deleteSelectedScene({{ $scene->id }})" wire:confirm="Are you sure you want to delete this scene?" class="outline-table-action outline-table-action--danger" title="Delete scene" aria-label="Delete scene {{ $scene->title }}">
+                                        <i class="fa-solid fa-trash-can text-[10px]" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
