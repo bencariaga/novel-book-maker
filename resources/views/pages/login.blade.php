@@ -6,7 +6,7 @@
             'type' => 'email',
             'label' => 'Email address',
             'icon' => 'fa-envelope',
-            'autocomplete' => 'email',
+            'autocomplete' => 'username',
             'placeholder' => 'you@example.com',
             'required' => true,
             'value' => old('email'),

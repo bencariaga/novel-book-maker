@@ -6,22 +6,14 @@
     <p class="login-subtitle mt-1.5 text-sm text-slate-600 dark:text-slate-300">Planning novels, laying down research, and writing drafts.</p>
 </div>
 
-<form method="POST" action="{{ route('login.store') }}" class="space-y-3 mt-3">
+<form method="POST" action="{{ route('login.store') }}" class="mt-3 space-y-3">
     @csrf
 
     @foreach ($fields as $field)
         <x-molecules.input-group :id="$field['id']" :name="$field['name']" :type="$field['type']" :label="$field['label']" :icon="$field['icon']" :autocomplete="$field['autocomplete']" :placeholder="$field['placeholder']" :required="$field['required']" :value="$field['value']" :autofocus="$field['autofocus'] ?? false" />
     @endforeach
 
-    <div class="flex items-center justify-between gap-2 pt-1">
-        <div class="flex items-center gap-2">
-            <x-atoms.checkbox id="remember" name="remember" value="1" />
-
-            <x-atoms.label for="remember" class="cursor-pointer text-xs font-medium">
-                <span class="text-slate-600 dark:text-slate-300">Remember me</span>
-            </x-atoms.label>
-        </div>
-
+    <div class="flex justify-end pt-1">
         <a href="{{ route('password.request') }}" wire:navigate class="text-xs font-semibold text-teal-700 transition hover:text-teal-800 hover:underline dark:text-teal-300 dark:hover:text-teal-200">Forgot password?</a>
     </div>
 

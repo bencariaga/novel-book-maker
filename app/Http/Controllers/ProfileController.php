@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -65,7 +64,7 @@ final class ProfileController extends Controller
 
         $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ])->setRememberToken(Str::random(60));
+        ]);
         $user->save();
 
         return redirect()

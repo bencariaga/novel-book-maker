@@ -11,7 +11,9 @@ use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
@@ -52,6 +54,10 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $user = User::query()->where('email', 'jane@example.com')->first();
         static::assertNotNull($user);
         static::assertTrue(Hash::check('Pride&Prejudice123', $user->password));
+
+        foreach ($response->headers->getCookies() as $cookie) {
+            static::assertFalse(str_starts_with($cookie->getName(), 'remember_web_'));
+        }
     }
 
     public function test_registration_requires_valid_data(): void
@@ -84,7 +90,51 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_with_remember_me_sets_remember_cookie(): void
+    public function test_login_rejects_invalid_credentials(): void
+    {
+        User::factory()->create([
+            'email' => 'author@example.com',
+            'password' => Hash::make('Secret123!'),
+        ]);
+
+        $response = $this->post(route('login.store'), [
+            'email' => 'author@example.com',
+            'password' => 'WrongPassword123!',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertGuest();
+    }
+
+    public function test_login_form_has_no_remember_control_and_keeps_browser_credential_autocomplete_attributes(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response
+            ->assertOk()
+            ->assertDontSee('Remember me')
+            ->assertDontSee('id="remember"', false)
+            ->assertDontSee('name="remember"', false)
+            ->assertSee('id="email"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('type="email"', false)
+            ->assertSee('autocomplete="username"', false)
+            ->assertSee('id="password"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('type="password"', false)
+            ->assertSee('autocomplete="current-password"', false);
+    }
+
+    public function test_authenticated_user_is_redirected_away_from_login_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('login'))
+            ->assertRedirect(route('dashboard'));
+    }
+
+    public function test_login_succeeds_without_remember_parameter_or_recaller_cookie(): void
     {
         $user = User::factory()->create([
             'email' => 'remember@example.com',
@@ -93,6 +143,26 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
 
         $response = $this->post(route('login.store'), [
             'email' => 'remember@example.com',
+            'password' => 'Secret123!',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard'));
+
+        foreach ($response->headers->getCookies() as $cookie) {
+            static::assertFalse(str_starts_with($cookie->getName(), 'remember_web_'));
+        }
+    }
+
+    public function test_legacy_remember_parameter_does_not_enable_persistent_authentication(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'legacy@example.com',
+            'password' => Hash::make('Secret123!'),
+        ]);
+
+        $response = $this->post(route('login.store'), [
+            'email' => 'legacy@example.com',
             'password' => 'Secret123!',
             'remember' => 'on',
         ]);
@@ -100,55 +170,60 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $response->assertRedirect(route('dashboard'));
 
-        $cookieFound = false;
         foreach ($response->headers->getCookies() as $cookie) {
-            if (! str_starts_with($cookie->getName(), 'remember_web_')) {
-                continue;
-            }
-
-            $cookieFound = true;
-            break;
+            static::assertFalse(str_starts_with($cookie->getName(), 'remember_web_'));
         }
-
-        static::assertTrue($cookieFound, 'Remember web cookie was not set when Remember Me was checked.');
     }
 
-    public function test_login_without_remember_me_does_not_set_remember_cookie(): void
+    public function test_legacy_recaller_cookie_is_rejected_and_expired(): void
     {
         $user = User::factory()->create([
-            'email' => 'noremember@example.com',
+            'remember_token' => 'legacy-remember-token',
+        ]);
+        $guard = Auth::guard('web');
+        static::assertInstanceOf(SessionGuard::class, $guard);
+
+        $recallerName = $guard->getRecallerName();
+        $recallerValue = implode('|', [
+            (string) $user->getAuthIdentifier(),
+            (string) $user->getRememberToken(),
+            $guard->hashPasswordForCookie($user->getAuthPassword()),
+        ]);
+
+        Auth::forgetGuards();
+
+        $response = $this->withCookie($recallerName, $recallerValue)
+            ->get(route('dashboard'));
+
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $expiredCookie = $response->getCookie($recallerName, false);
+        static::assertNotNull($expiredCookie);
+        static::assertLessThanOrEqual(time(), $expiredCookie->getExpiresTime());
+    }
+
+    public function test_logout_invalidates_session_and_protected_routes_require_login(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'logout@example.com',
             'password' => Hash::make('Secret123!'),
         ]);
 
-        $response = $this->post(route('login.store'), [
-            'email' => 'noremember@example.com',
+        $this->post(route('login.store'), [
+            'email' => 'logout@example.com',
             'password' => 'Secret123!',
-        ]);
+        ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard'));
 
-        $cookieFound = false;
-        foreach ($response->headers->getCookies() as $cookie) {
-            if (! str_starts_with($cookie->getName(), 'remember_web_')) {
-                continue;
-            }
-
-            $cookieFound = true;
-            break;
-        }
-
-        static::assertFalse($cookieFound, 'Remember web cookie was unexpectedly set when Remember Me was omitted.');
-    }
-
-    public function test_logout_invalidates_session_and_clears_auth(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post(route('logout'));
+        $response = $this->post(route('logout'));
 
         $this->assertGuest();
         $response->assertRedirect(route('login'));
+        Auth::forgetGuards();
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_password_change_hash_mismatch_logs_out_authenticated_session(): void
@@ -269,7 +344,6 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
     {
         $user = User::factory()->create([
             'password' => Hash::make('CurrentSecret123!'),
-            'remember_token' => 'old-remember-token',
         ]);
 
         $response = $this->actingAs($user)->put(route('profile.password'), [
@@ -282,7 +356,6 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertSessionHas('status', 'Password changed successfully.');
 
         static::assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()?->password));
-        static::assertNotSame('old-remember-token', $user->fresh()?->remember_token);
     }
 
     public function test_profile_password_update_fails_with_incorrect_current_password(): void
