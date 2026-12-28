@@ -23,7 +23,7 @@
     'saveNotification' => '',
 ])
 
-<div x-show="!distractionFree" x-cloak class="flex flex-wrap items-center justify-between gap-2">
+<div x-show="!distractionFree" x-cloak class="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
     <p class="text-xs font-semibold text-slate-500">Writing workspace panels</p>
     <div class="flex flex-wrap gap-2">
         <button type="button" @click="leftSidebarOpen = !leftSidebarOpen" :aria-expanded="leftSidebarOpen" aria-controls="structure-panel" aria-label="Toggle structure panel" class="secondary-button px-3 py-2 text-xs">

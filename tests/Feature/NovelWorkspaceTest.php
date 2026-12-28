@@ -2931,9 +2931,9 @@ class NovelWorkspaceTest extends TestCase
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('activeTab', 'timeline')
-            ->assertSet('activeTab', 'timeline')
-            ->assertSee('Chronology Sequencer')
+            ->set('activeTab', 'chronology')
+            ->assertSet('activeTab', 'chronology')
+            ->assertSee('Chronology')
             ->assertSee('No Timeline Created Yet')
             ->assertSee('wire:model.live.debounce.300ms="timelineSearch"', false)
             ->assertSee('wire:model.live="timelineImportanceFilter"', false)
@@ -3023,10 +3023,34 @@ class NovelWorkspaceTest extends TestCase
             'importance' => 'major',
             'sort_order' => 2,
         ]);
+        $normalEvent = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'The Relic Is Mapped',
+            'description' => 'A map reveals the relic route.',
+        ]);
+        $normalTimelineEvent = TimelineEvent::create([
+            'timeline_id' => $novelTimeline->id,
+            'event_id' => $normalEvent->id,
+            'date_label' => 'Year 9',
+            'importance' => 'normal',
+            'sort_order' => 1,
+        ]);
+        $minorEvent = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'The Relic Leaves a Mark',
+            'description' => 'A faint symbol appears.',
+        ]);
+        $minorTimelineEvent = TimelineEvent::create([
+            'timeline_id' => $novelTimeline->id,
+            'event_id' => $minorEvent->id,
+            'date_label' => 'Year 11',
+            'importance' => 'minor',
+            'sort_order' => 3,
+        ]);
 
         $novelData = app(TimelineQuery::class)->forWorkspace(
             $this->novel,
-            'timeline',
+            'chronology',
             null,
             'novel',
             'major',
@@ -3038,23 +3062,83 @@ class NovelWorkspaceTest extends TestCase
         static::assertSame($novelTimeline->id, $novelData['selectedTimelineId']);
         static::assertSame($novelTimeline->id, $novelData['selectedTimeline']?->id);
         static::assertCount(1, $novelData['timelineEvents']);
-        static::assertCount(1, $novelData['franchiseEvents']);
-        static::assertSame($matchingEvent->id, $novelData['franchiseEvents']->first()?->id);
+        static::assertCount(3, $novelData['franchiseEvents']);
+        static::assertTrue($novelData['franchiseEvents']->contains('id', $matchingEvent->id));
         static::assertSame($matchingTimelineEvent->id, $novelData['timelineEvents']->first()?->id);
+
+        $ascendingData = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            'chronology',
+            $novelTimeline->id,
+            'novel',
+            'all',
+            'Relic',
+            'asc',
+        );
+        $descendingData = app(TimelineQuery::class)->forWorkspace(
+            $this->novel,
+            'chronology',
+            $novelTimeline->id,
+            'novel',
+            'all',
+            'Relic',
+            'desc',
+        );
+
+        static::assertSame(
+            [$normalTimelineEvent->id, $matchingTimelineEvent->id, $minorTimelineEvent->id],
+            $ascendingData['timelineEvents']->pluck('id')->all(),
+        );
+        static::assertSame(
+            [$minorTimelineEvent->id, $matchingTimelineEvent->id, $normalTimelineEvent->id],
+            $descendingData['timelineEvents']->pluck('id')->all(),
+        );
+
+        foreach ([
+            'major' => $matchingTimelineEvent->id,
+            'normal' => $normalTimelineEvent->id,
+            'minor' => $minorTimelineEvent->id,
+        ] as $importance => $timelineEventId) {
+            $filteredData = app(TimelineQuery::class)->forWorkspace(
+                $this->novel,
+                'chronology',
+                $novelTimeline->id,
+                'novel',
+                $importance,
+                'Relic',
+                'asc',
+            );
+
+            static::assertSame([$timelineEventId], $filteredData['timelineEvents']->pluck('id')->all());
+        }
+
+        $franchiseEvent = Event::create([
+            'franchise_id' => $this->novel->franchise_id,
+            'title' => 'The Crown Is Claimed',
+            'description' => 'The old crown passes to a new ruler.',
+        ]);
+        $franchiseTimelineEvent = TimelineEvent::create([
+            'timeline_id' => $franchiseTimeline->id,
+            'event_id' => $franchiseEvent->id,
+            'date_label' => 'Era of Crowns',
+            'importance' => 'normal',
+            'sort_order' => 1,
+        ]);
 
         $franchiseData = app(TimelineQuery::class)->forWorkspace(
             $this->novel,
-            'timeline',
-            $franchiseTimeline->id,
+            'chronology',
+            $novelTimeline->id,
             'franchise',
-            'all',
-            '',
+            'normal',
+            'Crown',
             'asc',
         );
 
         static::assertCount(1, $franchiseData['timelines']);
         static::assertSame($franchiseTimeline->id, $franchiseData['selectedTimelineId']);
         static::assertSame($franchiseTimeline->id, $franchiseData['selectedTimeline']?->id);
+        static::assertSame($franchiseTimelineEvent->id, $franchiseData['timelineEvents']->first()?->id);
     }
 
     public function test_timeline_event_creation_and_scene_linking(): void

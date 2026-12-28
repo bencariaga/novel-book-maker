@@ -102,51 +102,41 @@ class TimelineQuery
             ->orderBy('name')
             ->get();
 
-        if ($selectedTimelineId === null) {
-            $firstTimeline = $timelines->first();
+        $selectedTimeline = $selectedTimelineId === null
+            ? null
+            : $timelines->firstWhere('id', $selectedTimelineId);
 
-            if ($firstTimeline !== null) {
-                $selectedTimelineId = $firstTimeline->id;
-            }
+        if ($selectedTimeline === null) {
+            $selectedTimeline = $timelines->first();
         }
 
-        if ($selectedTimelineId !== null) {
-            $selectedTimeline = $novel->franchise_id === null
-                ? Timeline::query()
-                    ->where('novel_id', $novel->id)
-                    ->withCount('events')
-                    ->find($selectedTimelineId)
-                : Timeline::query()
-                    ->where('franchise_id', $novel->franchise_id)
-                    ->withCount('events')
-                    ->find($selectedTimelineId);
+        $selectedTimelineId = $selectedTimeline?->id;
 
-            if ($selectedTimeline !== null) {
-                $eventsQuery = $selectedTimeline
-                    ->events()
-                    ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
+        if ($selectedTimeline !== null) {
+            $eventsQuery = $selectedTimeline
+                ->events()
+                ->with(['event.characters', 'event.locations', 'scene.chapter', 'storyline']);
 
-                if ($importanceFilter !== 'all') {
-                    $eventsQuery->where('importance', $importanceFilter);
-                }
-
-                if (! empty(trim($search))) {
-                    $term = '%' . trim($search) . '%';
-                    $eventsQuery->where(static function ($query) use ($term) {
-                        $query
-                            ->where('date_label', 'like', $term)
-                            ->orWhere('notes', 'like', $term)
-                            ->orWhereHas('event', static fn ($eventQuery) => $eventQuery
-                                ->where('name', 'like', $term)
-                                ->orWhere('description', 'like', $term));
-                    });
-                }
-
-                $direction = strtolower($sortDirection) === 'desc' ? 'desc' : 'asc';
-                $timelineEvents = $eventsQuery
-                    ->orderBy('sort_order', $direction)
-                    ->get();
+            if ($importanceFilter !== 'all') {
+                $eventsQuery->where('importance', $importanceFilter);
             }
+
+            if (!empty(trim($search))) {
+                $term = '%' . trim($search) . '%';
+                $eventsQuery->where(static function ($query) use ($term) {
+                    $query
+                        ->where('date_label', 'like', $term)
+                        ->orWhere('notes', 'like', $term)
+                        ->orWhereHas('event', static fn ($eventQuery) => $eventQuery
+                            ->where('name', 'like', $term)
+                            ->orWhere('description', 'like', $term));
+                });
+            }
+
+            $direction = strtolower($sortDirection) === 'desc' ? 'desc' : 'asc';
+            $timelineEvents = $eventsQuery
+                ->reorder('sort_order', $direction)
+                ->get();
         }
 
         return [

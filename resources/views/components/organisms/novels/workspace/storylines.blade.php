@@ -14,26 +14,26 @@
         <x-atoms.button type="button" wire:click="$set('showNewStorylineModal', true)" variant="primary" icon="fa-plus">New Storyline</x-atoms.button>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         @forelse ($storylines as $sLine)
-            <article class="surface-card flex flex-col justify-between border-t-4 p-5 hover:shadow-md" style="border-top-color: {{ $sLine->colorForDisplay() }}">
+            <article class="surface-card flex h-full min-w-0 flex-col justify-between border-t-4 p-5 hover:shadow-md" style="border-top-color: {{ $sLine->colorForDisplay() }}">
                 <div class="space-y-3">
                     <div class="flex items-start justify-between gap-2">
-                        <h3 class="font-display flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
+                        <h3 class="font-display flex min-w-0 flex-1 items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100">
                             <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: {{ $sLine->colorForDisplay() }}" aria-hidden="true"></span>
-                            <span class="truncate">{{ $sLine->title }}</span>
+                            <span class="min-w-0 break-words">{{ $sLine->title }}</span>
                         </h3>
                         <div class="flex shrink-0 items-center gap-1.5">
-                            <button type="button" wire:click="editStoryline({{ $sLine->id }})" class="p-1 text-slate-400 hover:text-teal-600" aria-label="Edit {{ $sLine->title }}">
+                            <button type="button" wire:click="editStoryline({{ $sLine->id }})" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-teal-50 hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-600 dark:hover:bg-teal-950/40" aria-label="Edit {{ $sLine->title }}">
                                 <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
                             </button>
-                            <button type="button" wire:click="deleteStoryline({{ $sLine->id }})" wire:confirm="Delete storyline '{{ $sLine->title }}'? Scenes will remain preserved." class="p-1 text-slate-400 hover:text-rose-500" aria-label="Delete {{ $sLine->title }}">
+                            <button type="button" wire:click="deleteStoryline({{ $sLine->id }})" wire:confirm="Delete storyline '{{ $sLine->title }}'? Scenes will remain preserved." class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 dark:hover:bg-rose-950/40" aria-label="Delete {{ $sLine->title }}">
                                 <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
 
-                    <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{{ $sLine->description ?: 'No plotline description entered.' }}</p>
+                    <p class="text-xs leading-relaxed break-words text-slate-600 dark:text-slate-300">{{ $sLine->description ?: 'No plotline description entered.' }}</p>
 
                     <div class="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                         <div class="flex items-center justify-between gap-2">
@@ -42,9 +42,9 @@
                         </div>
                         <div class="max-h-36 space-y-1.5 overflow-y-auto pr-1">
                             @forelse ($sLine->scenes as $assignedScene)
-                                <button type="button" wire:click="selectScene({{ $assignedScene->id }}, {{ $editorRevision }}); setTab('editor');" class="flex w-full cursor-pointer items-center justify-between rounded-md bg-slate-50 p-1.5 text-left text-xs hover:bg-teal-50 dark:bg-slate-900/60 dark:hover:bg-teal-950/40">
-                                    <span class="truncate font-medium text-slate-700 dark:text-slate-300">{{ $assignedScene->title ?: 'Untitled Scene' }}</span>
-                                    <span class="shrink-0 text-[10px] text-slate-400">{{ $assignedScene->chapter->title ?? 'Chapter' }}</span>
+                                <button type="button" wire:click="selectScene({{ $assignedScene->id }}, {{ $editorRevision }}); setTab('editor');" class="flex w-full min-w-0 cursor-pointer items-start justify-between gap-2 rounded-md bg-slate-50 p-1.5 text-left text-xs hover:bg-teal-50 dark:bg-slate-900/60 dark:hover:bg-teal-950/40">
+                                    <span class="min-w-0 flex-1 font-medium break-words text-slate-700 dark:text-slate-300">{{ $assignedScene->title ?: 'Untitled Scene' }}</span>
+                                    <span class="max-w-[40%] shrink-0 text-right text-[10px] text-slate-400">{{ $assignedScene->chapter->title ?? 'Chapter' }}</span>
                                 </button>
                             @empty
                                 <p class="text-[11px] text-slate-400 italic">No scenes assigned yet.</p>
@@ -53,12 +53,12 @@
                     </div>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
                     <span class="inline-flex items-center gap-1">
                         <i class="fa-solid fa-clapperboard text-[10px]" aria-hidden="true"></i>
                         {{ $sLine->scenes_count }} {{ Str::plural('scene', $sLine->scenes_count) }}
                     </span>
-                    <button type="button" wire:click="$set('activeTab', 'story-arcs')" class="font-medium text-teal-600 hover:underline dark:text-teal-400">View in Story Arcs &rarr;</button>
+                    <button type="button" wire:click="$set('activeTab', 'story-arcs')" class="font-medium whitespace-nowrap text-teal-600 hover:underline dark:text-teal-400">View in Story Arcs &rarr;</button>
                 </div>
             </article>
         @empty

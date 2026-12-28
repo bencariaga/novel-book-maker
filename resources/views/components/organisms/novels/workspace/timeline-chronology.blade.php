@@ -38,49 +38,63 @@
     </div>
 
     {{-- Timeline Bar: Selector & Scope Filter --}}
-    <div class="surface-card space-y-3 p-4">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {{-- Timeline Selector Pills --}}
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
-                    <button type="button" wire:click="setTimelineScope('novel')" class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'novel' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Novel Timelines</button>
-                    <button type="button" wire:click="setTimelineScope('franchise')" class="rounded-md px-2.5 py-1 text-xs font-semibold  {{ $timelineScope === 'franchise' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Franchise Canon</button>
+    <div class="surface-card space-y-4 p-4">
+        <div class="grid gap-4 lg:grid-cols-2">
+            <section class="min-w-0 space-y-3" aria-label="Timeline scope and selection">
+                <div class="space-y-1.5">
+                    <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Timeline scope</p>
+                    <div class="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900" role="group" aria-label="Timeline scope">
+                        <button type="button" wire:click="setTimelineScope('novel')" aria-pressed="{{ $timelineScope === 'novel' ? 'true' : 'false' }}" class="min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold {{ $timelineScope === 'novel' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Novel Timelines</button>
+                        <button type="button" wire:click="setTimelineScope('franchise')" aria-pressed="{{ $timelineScope === 'franchise' ? 'true' : 'false' }}" class="min-h-9 rounded-md px-3 py-1.5 text-xs font-semibold {{ $timelineScope === 'franchise' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">Franchise Canon</button>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5">
-                    @foreach ($timelines as $tLine)
-                        <button type="button" wire:click="selectTimeline({{ $tLine->id }})" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium  {{ $selectedTimelineId === $tLine->id ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">
-                            <i class="fa-solid fa-timeline text-[10px]"></i>
-                            <span>{{ $tLine->name }}</span>
-                            <span class="rounded-full px-1 text-[10px] {{ $selectedTimelineId === $tLine->id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">{{ $tLine->events_count }}</span>
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- Search & Importance Filter Controls --}}
-            <div class="flex w-full flex-wrap items-center gap-2 lg:w-auto">
-                <x-molecules.search-input wire-model="timelineSearch" debounce="300ms" placeholder="Search events..." aria-label="Search timeline events" wrapper-class="relative w-full sm:w-64" input-class="field-input pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
-
-                <select wire:model.live="timelineImportanceFilter" class="field-input py-1 text-xs">
-                    <option value="all">All Importance</option>
-                    <option value="major">Major Milestones</option>
-                    <option value="normal">Normal Events</option>
-                    <option value="minor">Minor Beats</option>
-                </select>
-
-                <button type="button" wire:click="$set('timelineSortDirection', '{{ $timelineSortDirection === 'asc' ? 'desc' : 'asc' }}')" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800" title="Toggle Chronological Direction">
-                    <i class="fa-solid {{ $timelineSortDirection === 'asc' ? 'fa-arrow-down-short-wide' : 'fa-arrow-up-wide-short' }}"></i>
-                    <span>{{ strtoupper($timelineSortDirection) }}</span>
-                </button>
-
-                @if ($timelineScope !== 'novel' || $timelineImportanceFilter !== 'all' || $timelineSearch !== '')
-                    <button type="button" wire:click="resetTimelineFilters" class="rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Reset timeline scope, importance, and search" aria-label="Reset timeline scope, importance, and search">
-                        <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>
-                        Reset
-                    </button>
+                @if ($timelines->isNotEmpty())
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Available timelines</p>
+                        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Available timelines">
+                            @foreach ($timelines as $tLine)
+                                <button type="button" wire:click="selectTimeline({{ $tLine->id }})" aria-pressed="{{ $selectedTimelineId === $tLine->id ? 'true' : 'false' }}" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium {{ $selectedTimelineId === $tLine->id ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700' }}">
+                                    <i class="fa-solid fa-timeline text-[10px]" aria-hidden="true"></i>
+                                    <span>{{ $tLine->name }}</span>
+                                    <span class="rounded-full px-1 text-[10px] {{ $selectedTimelineId === $tLine->id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">{{ $tLine->events_count }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
                 @endif
-            </div>
+            </section>
+
+            <section class="min-w-0 space-y-2" aria-label="Event search and filters">
+                <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">Search and filter events</p>
+                <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div class="sm:col-span-2">
+                        <x-molecules.search-input wire-model="timelineSearch" debounce="300ms" placeholder="Search events..." aria-label="Search timeline events" wrapper-class="relative w-full" input-class="field-input h-10 w-full pl-9 pr-3 text-sm" icon-class="pl-3" :show-shortcut="false" />
+                    </div>
+
+                    <label class="sr-only" for="timeline-importance-filter">Filter events by importance</label>
+                    <select id="timeline-importance-filter" wire:model.live="timelineImportanceFilter" class="field-input h-10 w-full text-sm">
+                        <option value="all">All Importance</option>
+                        <option value="major">Major Milestones</option>
+                        <option value="normal">Normal Events</option>
+                        <option value="minor">Minor Beats</option>
+                    </select>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" wire:click="$set('timelineSortDirection', '{{ $timelineSortDirection === 'asc' ? 'desc' : 'asc' }}')" aria-label="Sort chronology {{ $timelineSortDirection === 'asc' ? 'ascending' : 'descending' }}" aria-pressed="{{ $timelineSortDirection === 'asc' ? 'true' : 'false' }}" class="inline-flex h-10 min-w-20 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800" title="Toggle Chronological Direction">
+                            <i class="fa-solid {{ $timelineSortDirection === 'asc' ? 'fa-arrow-down-short-wide' : 'fa-arrow-up-wide-short' }}" aria-hidden="true"></i>
+                            <span>{{ strtoupper($timelineSortDirection) }}</span>
+                        </button>
+
+                        @if ($timelineScope !== 'novel' || $timelineImportanceFilter !== 'all' || $timelineSearch !== '')
+                            <button type="button" wire:click="resetTimelineFilters" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white/80 px-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800" title="Reset timeline scope, importance, and search" aria-label="Reset timeline scope, importance, and search">
+                                <i class="fa-solid fa-xmark mr-1 text-[10px]" aria-hidden="true"></i>
+                                Reset
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            </section>
         </div>
 
         {{-- Selected Timeline Details Bar --}}
