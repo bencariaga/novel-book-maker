@@ -21,6 +21,10 @@
     'worldbuildingElements',
     'worldbuildingRelationshipCandidates',
     'selectedWorldElement',
+    'editingWorldElementId' => null,
+    'showAttachSettingModal' => false,
+    'showNewSettingModal' => false,
+    'showNewWorldEntityModal' => false,
     'worldMode' => 'roster',
     'worldChartView' => 'grid',
     'worldChartPillar' => 'all',
@@ -29,8 +33,8 @@
 
 <div class="space-y-6">
     {{-- Header Actions --}}
-    <div class="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-        <div>
+    <div class="surface-card flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0">
             <div class="flex items-center gap-2">
                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                     <i class="fa-solid fa-earth-americas text-sm"></i>
@@ -40,16 +44,16 @@
             <p class="mt-1 text-xs text-slate-500">Manage hierarchical locations, cultures, species, factions, and relics linked to your manuscript and franchise canon.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900" role="group" aria-label="Worldbuilding workspace mode">
-                <button type="button" wire:click="setWorldMode('roster')" wire:loading.attr="disabled" wire:target="setWorldMode" aria-pressed="{{ $worldMode === 'roster' ? 'true' : 'false' }}" class="rounded-md px-2.5 py-1.5 text-xs font-semibold {{ $worldMode === 'roster' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">
+        <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+            <div class="inline-flex w-full shrink-0 rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900 sm:w-auto" role="group" aria-label="Worldbuilding workspace mode">
+                <button type="button" wire:click="setWorldMode('roster')" wire:loading.attr="disabled" wire:target="setWorldMode" aria-pressed="{{ $worldMode === 'roster' ? 'true' : 'false' }}" class="rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $worldMode === 'roster' ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800' }}">
                     <span wire:loading.remove wire:target="setWorldMode('roster')">Lore Roster</span>
                     <span wire:loading.inline-flex wire:target="setWorldMode('roster')" class="items-center gap-1">
                         <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
                         Loading
                     </span>
                 </button>
-                <button type="button" wire:click="setWorldMode('chart')" wire:loading.attr="disabled" wire:target="setWorldMode" aria-pressed="{{ $worldMode === 'chart' ? 'true' : 'false' }}" class="rounded-md px-2.5 py-1.5 text-xs font-semibold {{ $worldMode === 'chart' ? 'bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-400' }}">
+                <button type="button" wire:click="setWorldMode('chart')" wire:loading.attr="disabled" wire:target="setWorldMode" aria-pressed="{{ $worldMode === 'chart' ? 'true' : 'false' }}" class="rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 {{ $worldMode === 'chart' ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-white dark:text-slate-400 dark:hover:bg-slate-800' }}">
                     <span wire:loading.remove wire:target="setWorldMode('chart')">Creation Chart</span>
                     <span wire:loading.inline-flex wire:target="setWorldMode('chart')" class="items-center gap-1">
                         <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
@@ -58,35 +62,37 @@
                 </button>
             </div>
 
-            @if ($worldMode === 'chart')
-                <x-atoms.button type="button" wire:click="startCreatingWorldElement" wire:loading.attr="disabled" wire:target="startCreatingWorldElement" variant="primary" icon="fa-plus">
-                    <span wire:loading.remove wire:target="startCreatingWorldElement">New Chart Element</span>
-                    <span wire:loading.inline-flex wire:target="startCreatingWorldElement" class="items-center gap-1">
-                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
-                        Loading
-                    </span>
-                </x-atoms.button>
-            @else
-                @if ($franchiseSettings->isNotEmpty())
-                    <x-atoms.button type="button" wire:click="$set('showAttachSettingModal', true)" variant="secondary" icon="fa-link">Link Franchise Location</x-atoms.button>
+            <div class="grid w-full grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:w-auto sm:items-center sm:justify-end">
+                @if ($worldMode === 'chart')
+                    <x-atoms.button type="button" wire:click="startCreatingWorldElement" wire:loading.attr="disabled" wire:target="startCreatingWorldElement" class="min-h-10 w-full sm:w-auto" variant="primary" icon="fa-plus">
+                        <span wire:loading.remove wire:target="startCreatingWorldElement">New Chart Element</span>
+                        <span wire:loading.inline-flex wire:target="startCreatingWorldElement" class="items-center gap-1">
+                            <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                            Opening
+                        </span>
+                    </x-atoms.button>
+                @else
+                    @if ($franchiseSettings->isNotEmpty())
+                        <x-atoms.button type="button" wire:click="$set('showAttachSettingModal', true)" class="min-h-10 w-full sm:w-auto" variant="secondary" icon="fa-link">Link Franchise Location</x-atoms.button>
+                    @endif
+
+                    <x-atoms.button type="button" wire:click="openNewSettingModal" wire:loading.attr="disabled" wire:target="openNewSettingModal" class="min-h-10 w-full sm:w-auto" variant="primary" icon="fa-plus">
+                        <span wire:loading.remove wire:target="openNewSettingModal">New Location</span>
+                        <span wire:loading.inline-flex wire:target="openNewSettingModal" class="items-center gap-1">
+                            <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                            Opening
+                        </span>
+                    </x-atoms.button>
+
+                    <x-atoms.button type="button" wire:click="openNewWorldEntityModal" wire:loading.attr="disabled" wire:target="openNewWorldEntityModal" class="min-h-10 w-full sm:w-auto" variant="secondary" icon="fa-book-bookmark">
+                        <span wire:loading.remove wire:target="openNewWorldEntityModal">New Lore Record</span>
+                        <span wire:loading.inline-flex wire:target="openNewWorldEntityModal" class="items-center gap-1">
+                            <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
+                            Opening
+                        </span>
+                    </x-atoms.button>
                 @endif
-
-                <x-atoms.button type="button" wire:click="$set('showNewSettingModal', true)" wire:loading.attr="disabled" wire:target="showNewSettingModal" variant="primary" icon="fa-plus">
-                    <span wire:loading.remove wire:target="showNewSettingModal">New Location</span>
-                    <span wire:loading.inline-flex wire:target="showNewSettingModal" class="items-center gap-1">
-                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
-                        Opening
-                    </span>
-                </x-atoms.button>
-
-                <x-atoms.button type="button" wire:click="$set('showNewWorldEntityModal', true)" wire:loading.attr="disabled" wire:target="showNewWorldEntityModal" variant="secondary" icon="fa-book-bookmark">
-                    <span wire:loading.remove wire:target="showNewWorldEntityModal">New Lore Record</span>
-                    <span wire:loading.inline-flex wire:target="showNewWorldEntityModal" class="items-center gap-1">
-                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i>
-                        Opening
-                    </span>
-                </x-atoms.button>
-            @endif
+            </div>
         </div>
     </div>
 
@@ -204,7 +210,7 @@
                         </button>
                     @else
                         <p class="font-medium text-slate-700 dark:text-slate-300">No settings recorded yet.</p>
-                        <button type="button" wire:click="$set('showNewSettingModal', true)" class="mt-2 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600">
+                        <button type="button" wire:click="openNewSettingModal" class="mt-2 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600">
                             <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
                             Create first setting
                         </button>
@@ -335,5 +341,55 @@
                 @endphp
 <x-organisms.novels.workspace.world-encyclopedia-grid :current-entity-list="$currentEntityList" :category-title="$categoryTitle" :world-category="$worldCategory" :world-search="$worldSearch" />
 @endif
+@endif
+
+<x-organisms.novels.workspace.world-modals
+    :franchise-settings="$franchiseSettings"
+    :settings="$settings"
+    :show-attach-setting-modal="$showAttachSettingModal"
+    :show-new-setting-modal="$showNewSettingModal"
+    :show-new-world-entity-modal="$showNewWorldEntityModal"
+/>
+
+@if ($showWorldElementForm && $editingWorldElementId === null)
+    <div id="new-world-element-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="new-world-element-title" x-data x-trap.inert.noscroll="true" @keydown.escape.window="$wire.set('showWorldElementForm', false)">
+        <div class="surface-panel max-h-[85vh] w-full max-w-2xl space-y-4 overflow-y-auto p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+                <h3 id="new-world-element-title" class="font-display text-lg font-bold text-slate-900 dark:text-slate-100">New chart element</h3>
+                <button type="button" wire:click="$set('showWorldElementForm', false)" aria-label="Close new chart element modal" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                    <label for="world-element-category" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Chart category</label>
+                    <select id="world-element-category" wire:model="worldElementCategoryId" class="field-input text-sm">
+                        <option value="">Choose a prompt</option>
+                        @foreach ($worldbuildingCategories as $category)
+                            <option value="{{ $category->id }}">{{ ucfirst($category->pillar) }} — {{ $category->label }}</option>
+                        @endforeach
+                    </select>
+                    @error ('worldElementCategoryId')
+                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="world-element-name" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Element name</label>
+                    <input id="world-element-name" type="text" wire:model="worldElementName" class="field-input text-sm" maxlength="255" />
+                    @error ('worldElementName')
+                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="world-element-description" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Notes and details</label>
+                    <textarea id="world-element-description" wire:model="worldElementDescription" rows="3" class="field-input text-sm"></textarea>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                    <x-atoms.button type="button" wire:click="$set('showWorldElementForm', false)" variant="secondary">Cancel</x-atoms.button>
+                    <x-atoms.button type="button" wire:click="saveWorldElement" wire:loading.attr="disabled" wire:target="saveWorldElement" variant="primary" icon="fa-floppy-disk">Save Element</x-atoms.button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endif
 </div>

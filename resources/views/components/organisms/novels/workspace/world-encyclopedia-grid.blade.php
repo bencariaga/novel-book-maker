@@ -44,7 +44,7 @@
                         <h4 class="font-display text-lg font-bold text-slate-700 dark:text-slate-300">No records found</h4>
                         <p class="mx-auto mt-1 max-w-sm text-xs text-slate-400">Expand your fictional realm by adding new worldbuilding lore.</p>
                         <div class="mt-4">
-                            <x-atoms.button type="button" wire:click="$set('showNewWorldEntityModal', true)" variant="primary" icon="fa-plus">Add First Record</x-atoms.button>
+                            <x-atoms.button type="button" wire:click="openNewWorldEntityModal" variant="primary" icon="fa-plus">Add First Record</x-atoms.button>
                         </div>
                     </div>
                 @endif

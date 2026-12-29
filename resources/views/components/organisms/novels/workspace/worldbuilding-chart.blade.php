@@ -254,38 +254,5 @@
                 </div>
             </div>
         </section>
-    @elseif ($showWorldElementForm)
-        <section class="surface-card space-y-3 p-4 sm:p-5" aria-labelledby="new-world-element-title">
-            <h4 id="new-world-element-title" class="font-display text-base font-bold">New chart element</h4>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                    <label for="world-element-category" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Chart category</label>
-                    <select id="world-element-category" wire:model="worldElementCategoryId" class="field-input text-sm">
-                        <option value="">Choose a prompt</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ ucfirst($category->pillar) }} — {{ $category->label }}</option>
-                        @endforeach
-                    </select>
-                    @error ('worldElementCategoryId')
-                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div>
-                    <label for="world-element-name" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Element name</label>
-                    <input id="world-element-name" type="text" wire:model="worldElementName" class="field-input text-sm" maxlength="255" />
-                    @error ('worldElementName')
-                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div class="sm:col-span-2">
-                    <label for="world-element-description" class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Notes and details</label>
-                    <textarea id="world-element-description" wire:model="worldElementDescription" rows="3" class="field-input text-sm"></textarea>
-                </div>
-                <div class="flex justify-end gap-2 sm:col-span-2">
-                    <button type="button" wire:click="$set('showWorldElementForm', false)" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">Cancel</button>
-                    <x-atoms.button type="button" wire:click="saveWorldElement" variant="primary" icon="fa-floppy-disk">Save Element</x-atoms.button>
-                </div>
-            </div>
-        </section>
     @endif
 </div>

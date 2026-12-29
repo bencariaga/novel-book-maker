@@ -69,6 +69,41 @@ class WorldbuildingChartAndPersonalityTest extends TestCase
         }
     }
 
+    public function test_worldbuilding_creation_dialogs_open_from_their_actions_and_reset_stale_state(): void
+    {
+        $component = Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'world')
+            ->set('worldMode', 'roster')
+            ->set('settingName', 'Stale Location')
+            ->set('settingSummary', 'Stale summary')
+            ->call('openNewSettingModal')
+            ->assertSet('showNewSettingModal', true)
+            ->assertSet('settingName', '')
+            ->assertSet('settingSummary', '')
+            ->assertSee('id="new-setting-dialog"', false)
+            ->call('setWorldMode', 'chart')
+            ->assertSee('id="new-setting-dialog"', false)
+            ->set('showNewSettingModal', false)
+            ->set('newWorldEntityType', 'item')
+            ->set('newWorldEntityName', 'Stale Record')
+            ->set('newWorldEntityDescription', 'Stale description')
+            ->call('openNewWorldEntityModal')
+            ->assertSet('showNewWorldEntityModal', true)
+            ->assertSet('newWorldEntityType', 'culture')
+            ->assertSet('newWorldEntityName', '')
+            ->assertSet('newWorldEntityDescription', '')
+            ->assertSee('id="new-world-entity-dialog"', false)
+            ->call('setWorldMode', 'roster')
+            ->assertSee('id="new-world-entity-dialog"', false)
+            ->set('showNewWorldEntityModal', false)
+            ->call('setWorldMode', 'chart')
+            ->call('startCreatingWorldElement')
+            ->assertSet('showWorldElementForm', true)
+            ->assertSee('id="new-world-element-dialog"', false)
+            ->assertSee('role="dialog"', false);
+    }
+
     public function test_chart_elements_are_searchable_and_keep_real_styled_relationships(): void
     {
         $naturalLaws = WorldbuildingCategory::query()->where('slug', 'natural_laws')->firstOrFail();

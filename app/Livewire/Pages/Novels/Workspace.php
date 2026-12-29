@@ -1169,6 +1169,28 @@ class Workspace extends Component
         $this->worldMode = in_array($mode, ['roster', 'chart'], true) ? $mode : 'roster';
     }
 
+    public function openNewSettingModal(): void
+    {
+        $this->authorize('update', $this->novel);
+        $this->resetValidation(['settingName', 'settingType', 'settingParentId']);
+        $this->settingName = '';
+        $this->settingType = 'City';
+        $this->settingParentId = null;
+        $this->settingSummary = '';
+        $this->settingDescription = '';
+        $this->showNewSettingModal = true;
+    }
+
+    public function openNewWorldEntityModal(): void
+    {
+        $this->authorize('update', $this->novel);
+        $this->resetValidation(['newWorldEntityType', 'newWorldEntityName']);
+        $this->newWorldEntityType = 'culture';
+        $this->newWorldEntityName = '';
+        $this->newWorldEntityDescription = '';
+        $this->showNewWorldEntityModal = true;
+    }
+
     public function setWorldChartPillar(string $pillar): void
     {
         $this->worldChartPillar = in_array($pillar, ['all', 'geography', 'population', 'history'], true)
@@ -1189,6 +1211,7 @@ class Workspace extends Component
     public function startCreatingWorldElement(): void
     {
         $this->authorize('update', $this->novel);
+        $this->resetValidation(['worldElementCategoryId', 'worldElementName', 'worldElementDescription']);
         $this->editingWorldElementId = null;
         $this->selectedWorldElementId = null;
         $this->worldElementCategoryId = null;

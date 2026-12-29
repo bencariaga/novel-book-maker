@@ -10,17 +10,14 @@
     'settings',
     'showAttachCharacterModal' => false,
     'showAttachEventModal' => false,
-    'showAttachSettingModal' => false,
     'showEditChapterModal' => false,
     'showEditStorylineModal' => false,
     'showEditTimelineModal' => false,
     'showNewChapterModal' => false,
     'showNewCharacterModal' => false,
     'showNewEventModal' => false,
-    'showNewSettingModal' => false,
     'showNewStorylineModal' => false,
     'showNewTimelineModal' => false,
-    'showNewWorldEntityModal' => false,
     'showQuickEditCardModal' => false,
     'storylines',
 ])
@@ -30,7 +27,5 @@
 <x-organisms.novels.workspace.storyline-modals :show-edit-storyline-modal="$showEditStorylineModal" :show-new-storyline-modal="$showNewStorylineModal" />
 
 <x-organisms.novels.workspace.character-modals :franchise-characters="$franchiseCharacters" :show-attach-character-modal="$showAttachCharacterModal" :show-new-character-modal="$showNewCharacterModal" />
-
-<x-organisms.novels.workspace.world-modals :franchise-settings="$franchiseSettings" :settings="$settings" :show-attach-setting-modal="$showAttachSettingModal" :show-new-setting-modal="$showNewSettingModal" :show-new-world-entity-modal="$showNewWorldEntityModal" />
 
 <x-organisms.novels.workspace.timeline-modals :event-scene-chapters="$eventSceneChapters" :franchise-events="$franchiseEvents" :settings="$settings" :show-attach-event-modal="$showAttachEventModal" :show-edit-timeline-modal="$showEditTimelineModal" :show-new-event-modal="$showNewEventModal" :show-new-timeline-modal="$showNewTimelineModal" :storylines="$storylines" />
