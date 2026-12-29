@@ -78,10 +78,10 @@
             @empty
                 <div class="surface-card flex flex-col items-center justify-center p-12 text-center sm:col-span-2 lg:col-span-3">
                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-                        <i class="fa-solid fa-earth-americas text-xl"></i>
+                        <i class="fa-solid fa-earth-americas text-xl" aria-hidden="true"></i>
                     </div>
                     <h2 class="font-display mt-4 text-xl font-bold text-slate-900 dark:text-slate-100">No franchises yet</h2>
-                    <p class="mt-1.5 max-w-sm text-xs text-slate-500 dark:text-slate-400">Create franchises to group your book series, character rosters, and worldbuilding lore.</p>
+                    <p class="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">Franchises group interconnected novels, shared character rosters, and worldbuilding lore in one universe. Use <strong>New franchise</strong> above to create your first universe.</p>
                 </div>
             @endforelse
         </div>

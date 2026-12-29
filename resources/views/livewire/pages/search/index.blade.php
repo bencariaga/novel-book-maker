@@ -31,10 +31,15 @@
     @if ($query === '')
         <div class="surface-card p-8 text-center text-slate-600 dark:text-slate-300">
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                <i class="fa-solid fa-book-open"></i>
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
             </div>
             <h2 class="mt-4 text-xl font-semibold text-slate-900 dark:text-slate-100">Start exploring your creative universe</h2>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Search for a character, a place, a story idea, or a franchise to jump back into the right context.</p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <a href="{{ route('novels.index') }}" wire:navigate class="secondary-button text-xs">Browse novels</a>
+                <a href="{{ route('franchises.index') }}" wire:navigate class="secondary-button text-xs">Browse franchises</a>
+                <a href="{{ route('characters.index') }}" wire:navigate class="secondary-button text-xs">Browse characters</a>
+            </div>
         </div>
     @else
         @php
