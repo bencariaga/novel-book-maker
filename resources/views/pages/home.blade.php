@@ -3,19 +3,19 @@
 @section ('content')
     <div class="min-h-screen bg-[var(--color-page)] text-[var(--color-text)]">
         {{-- Top Navigation --}}
-        <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-            <a href="{{ url('/') }}" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-                <img src="{{ asset('images/novel-book-maker-logo.png') }}" alt="Novel Book Maker" class="h-10 w-10 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900" />
-                <div>
-                    <span class="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ config('app.name', 'Novel Book Maker') }}</span>
-                    <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Author Studio &amp; Worldbuilding</span>
+        <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
+            <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:gap-3">
+                <img src="{{ asset('images/novel-book-maker-logo.png') }}" alt="Novel Book Maker" class="h-9 w-9 shrink-0 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:h-10 sm:w-10 dark:border-slate-800 dark:bg-slate-900" />
+                <div class="min-w-0">
+                    <span class="font-display block truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg dark:text-slate-100">{{ config('app.name', 'Novel Book Maker') }}</span>
+                    <span class="hidden text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">Author Studio &amp; Worldbuilding</span>
                 </div>
             </a>
 
-            <div class="flex items-center gap-3">
+            <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                 <x-atoms.theme-toggle small />
-                <a href="{{ route('login') }}" wire:navigate class="secondary-button text-xs sm:text-sm">Sign in</a>
-                <a href="{{ route('register') }}" wire:navigate class="primary-button text-xs sm:text-sm">Start writing</a>
+                <a href="{{ route('login') }}" wire:navigate class="secondary-button whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">Sign in</a>
+                <a href="{{ route('register') }}" wire:navigate class="primary-button whitespace-nowrap px-3 py-2 text-xs sm:px-4 sm:text-sm">Start writing</a>
             </div>
         </header>
 
@@ -25,7 +25,7 @@
                 <div>
                     <p class="page-kicker">For Novelists &amp; Worldbuilders</p>
                     <h1 class="font-display mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-slate-100">
-                        Your stories, characters, and worlds in one calm studio.
+                        Your stories, characters, and worlds in one calm, focused studio.
                     </h1>
                     <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                         Novel Book Maker brings together a distraction-conscious manuscript editor, structured story planning, a deep character bible, and a connected universe encyclopedia—whether you are drafting a standalone novel or managing a multi-book franchise.
