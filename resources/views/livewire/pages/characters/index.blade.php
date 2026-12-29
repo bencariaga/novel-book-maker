@@ -22,6 +22,7 @@
             <div>
                 <p class="page-kicker">Character bible</p>
                 <h1 class="page-title mt-3">Characters</h1>
+                <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">Develop character identities, motivations, relationships, and story arcs across your franchises.</p>
             </div>
 
             <div class="flex items-center gap-3">

@@ -1,4 +1,6 @@
-<x-templates.guest-layout title="Write, Plan, and Build Fictional Worlds">
+@extends ('layouts.guest', ['title' => 'Write, Plan, and Build Fictional Worlds'])
+
+@section ('content')
     <div class="min-h-screen bg-[var(--color-page)] text-[var(--color-text)]">
         {{-- Top Navigation --}}
         <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
@@ -90,4 +92,4 @@
             </section>
         </main>
     </div>
-</x-templates.guest-layout>
+@endsection
