@@ -312,7 +312,6 @@
             </div>
         @endif
     </div>
-</div>
 @else
 {{-- ENCYCLOPEDIA CATEGORIES (CULTURES, SPECIES, FACTIONS, RELICS, ARCANUM, ETC.) --}}
 @php
@@ -343,13 +342,15 @@
 @endif
 @endif
 
-<x-organisms.novels.workspace.world-modals
-    :franchise-settings="$franchiseSettings"
-    :settings="$settings"
-    :show-attach-setting-modal="$showAttachSettingModal"
-    :show-new-setting-modal="$showNewSettingModal"
-    :show-new-world-entity-modal="$showNewWorldEntityModal"
-/>
+<div wire:key="world-modals-container">
+    <x-organisms.novels.workspace.world-modals
+        :franchise-settings="$franchiseSettings"
+        :settings="$settings"
+        :show-attach-setting-modal="$showAttachSettingModal"
+        :show-new-setting-modal="$showNewSettingModal"
+        :show-new-world-entity-modal="$showNewWorldEntityModal"
+    />
+</div>
 
 @if ($showWorldElementForm && $editingWorldElementId === null)
     <div id="new-world-element-dialog" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="new-world-element-title" x-data x-trap.inert.noscroll="true" @keydown.escape.window="$wire.set('showWorldElementForm', false)">
