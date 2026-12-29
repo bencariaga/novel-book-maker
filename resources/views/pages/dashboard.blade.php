@@ -1,7 +1,26 @@
 @extends ('layouts.app', ['title' => 'Dashboard'])
 
 @section ('content')
-    <div class="space-y-6 sm:space-y-8">
+    <div class="space-y-6">
+        {{-- Welcome & Quick Actions --}}
+        <header class="surface-panel p-4 mb-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Welcome back, {{ auth()->user()->name }}!</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('novels.index') }}" wire:navigate class="primary-button text-xs sm:text-sm">
+                        <i class="fa-solid fa-book" aria-hidden="true"></i>
+                        <span>Manage novels</span>
+                    </a>
+                    <a href="{{ route('franchises.index') }}" wire:navigate class="secondary-button text-xs sm:text-sm">
+                        <i class="fa-solid fa-earth-americas" aria-hidden="true"></i>
+                        <span>Manage franchises</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
         {{-- Statistics Metrics --}}
         <div class="grid gap-4 sm:grid-cols-3">
             @php
@@ -14,7 +33,7 @@
                     [
                         'label' => 'Chapters',
                         'value' => number_format($stats['chapters']),
-                        'icon' => 'fa-book-open',
+                        'icon' => 'fa-file-lines',
                     ],
                     [
                         'label' => 'Active novels',
@@ -87,10 +106,14 @@
                     @empty
                         <div class="surface-card flex flex-col items-center justify-center p-8 text-center sm:col-span-2">
                             <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-                                <i class="fa-solid fa-book-open text-xl"></i>
+                                <i class="fa-solid fa-book-open text-xl" aria-hidden="true"></i>
                             </div>
-                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No novels created yet.</h3>
-                            <p class="mt-1.5 max-w-[16rem] text-xs text-slate-500 dark:text-slate-400">Start your writing journey by creating your first novel or exploring your story ideas.</p>
+                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No novels created yet</h3>
+                            <p class="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">Create your first novel to start drafting chapters, outlining scenes, and building characters.</p>
+                            <a href="{{ route('novels.index') }}" wire:navigate class="primary-button mt-4 text-xs">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Create your first novel</span>
+                            </a>
                         </div>
                     @endforelse
                 </div>
@@ -115,10 +138,14 @@
                     @empty
                         <div class="surface-card flex flex-col items-center justify-center p-8 text-center">
                             <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-                                <i class="fa-solid fa-earth-americas text-xl"></i>
+                                <i class="fa-solid fa-earth-americas text-xl" aria-hidden="true"></i>
                             </div>
-                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No franchises created yet.</h3>
-                            <p class="mt-1.5 max-w-[16rem] text-xs text-slate-500 dark:text-slate-400">Start your writing journey by creating your first franchise or exploring your story ideas.</p>
+                            <h3 class="font-display mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">No franchises created yet</h3>
+                            <p class="mt-1.5 max-w-[16rem] text-xs leading-relaxed text-slate-500 dark:text-slate-400">A franchise groups interconnected novels and shared worldbuilding lore in one universe.</p>
+                            <a href="{{ route('franchises.index') }}" wire:navigate class="secondary-button mt-4 text-xs">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Create a franchise</span>
+                            </a>
                         </div>
                     @endforelse
                 </div>

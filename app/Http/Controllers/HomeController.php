@@ -14,6 +14,6 @@ final class HomeController extends Controller
     {
         return Auth::guard()->check()
             ? redirect()->route('dashboard')
-            : view('pages.login');
+            : view('pages.home');
     }
 }
