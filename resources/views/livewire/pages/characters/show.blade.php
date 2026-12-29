@@ -52,11 +52,13 @@
         <div class="space-y-6">
             <section class="surface-card p-6">
                 <p class="page-kicker">Overview</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">A brief summary of who this character is and their role in your story.</p>
                 <p class="mt-4 text-base leading-7 text-slate-700 dark:text-slate-300">{{ $character->summary ?: 'This character does not yet have a written overview.' }}</p>
             </section>
 
             <section class="surface-card p-6">
                 <p class="page-kicker">Core profile</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Essential identity details shared across your franchise.</p>
 
                 <div class="mt-5 grid gap-4 md:grid-cols-2">
                     <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80">

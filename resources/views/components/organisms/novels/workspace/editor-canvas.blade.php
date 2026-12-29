@@ -176,10 +176,10 @@
                     {{-- Undo and Redo Controls --}}
                     <div class="mr-1 flex items-center gap-1 border-r border-slate-200/80 pr-2 dark:border-slate-800">
                         <button type="button" @click="undo()" :disabled="!canUndo" title="Undo (Ctrl+Z)" aria-label="Undo" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                            <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
                         </button>
                         <button type="button" @click="redo()" :disabled="!canRedo" title="Redo (Ctrl+Y)" aria-label="Redo" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                            <i class="fa-solid fa-rotate-right text-xs"></i>
+                            <i class="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
                         </button>
                     </div>
 
@@ -190,8 +190,8 @@
             </div>
 
             {{-- Writing Surface Textarea with reliable debounced auto-save & client-side undo/redo history --}}
-            <div class="relative">
-                <textarea wire:model.live.debounce.800ms="editorContent" @input="record($event.target.value)" rows="22" placeholder="Begin writing your narrative here..." class="w-full resize-y rounded-2xl border-0 bg-white/95 p-5 font-serif text-base leading-relaxed text-slate-800 shadow-inner ring-1 ring-slate-200/80 focus:ring-2 focus:ring-teal-700 focus:outline-none sm:p-7 sm:text-lg dark:bg-slate-900/95 dark:text-slate-100 dark:ring-slate-800"></textarea>
+            <div class="relative mx-auto max-w-3xl">
+                <textarea wire:model.live.debounce.800ms="editorContent" @input="record($event.target.value)" rows="22" aria-label="Manuscript content" placeholder="Begin writing your narrative here..." class="w-full resize-y rounded-2xl border-0 bg-white/95 p-5 font-serif text-base leading-7 text-slate-800 shadow-inner ring-1 ring-slate-200/80 focus:ring-2 focus:ring-teal-700 focus:outline-none sm:p-8 sm:text-lg sm:leading-8 dark:bg-slate-900/95 dark:text-slate-100 dark:ring-slate-800"></textarea>
             </div>
 
             @if ($selectedSceneId && $selectedChapter)
