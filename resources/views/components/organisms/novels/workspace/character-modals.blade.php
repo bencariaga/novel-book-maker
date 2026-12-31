@@ -16,17 +16,13 @@
             <div>
                 <x-atoms.label for="new-character-name-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Name</x-atoms.label>
                 <input id="new-character-name-input" type="text" wire:model.defer="newCharacterName" class="field-input" placeholder="Character Name" autofocus />
-                @error ('newCharacterName')
-                    <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
-                @enderror
+                <x-atoms.validation-error field="newCharacterName" />
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <x-atoms.label for="new-character-role-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Role</x-atoms.label>
                     <input id="new-character-role-input" type="text" wire:model.defer="newCharacterRole" class="field-input text-xs" placeholder="e.g. Protagonist, Detective" />
-                    @error ('newCharacterRole')
-                        <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
-                    @enderror
+                    <x-atoms.validation-error field="newCharacterRole" />
                 </div>
                 <div>
                     <x-atoms.label for="new-character-significance-select" class="mb-1 text-xs font-bold text-slate-500 uppercase">Significance</x-atoms.label>
@@ -68,9 +64,7 @@
                         <option value="{{ $fChar->id }}">{{ $fChar->name }} ({{ $fChar->full_name ?: 'No canon name' }})</option>
                     @endforeach
                 </select>
-                @error ('attachCharacterId')
-                    <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
-                @enderror
+                <x-atoms.validation-error field="attachCharacterId" />
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>

@@ -91,9 +91,7 @@
                         <input id="scene-target-word-count" type="number" min="0" max="1000000" step="50" wire:model.live.debounce.500ms="editorTargetWords" placeholder="e.g. 1500" class="field-input h-11 min-h-11 w-full pr-14 text-sm" />
                         <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-slate-400">words</span>
                     </div>
-                    @error ('editorTargetWords')
-                        <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
-                    @enderror
+                    <x-atoms.validation-error field="editorTargetWords" />
                 </div>
             </section>
 
@@ -120,12 +118,8 @@
                             <p class="col-span-full px-2 py-3 text-xs text-slate-500 dark:text-slate-400">Add characters to this novel to track scene appearances.</p>
                         @endforelse
                     </div>
-                    @error ('editorCharacterIds')
-                        <p class="text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
-                    @enderror
-                    @error ('editorCharacterIds.*')
-                        <p class="text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p>
-                    @enderror
+                    <x-atoms.validation-error field="editorCharacterIds" />
+                    <x-atoms.validation-error field="editorCharacterIds.*" />
                 </section>
             @endif
 

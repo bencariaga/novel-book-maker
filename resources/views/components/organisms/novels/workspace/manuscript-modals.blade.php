@@ -75,9 +75,7 @@
             <div>
                 <x-atoms.label for="new-chapter-title-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Chapter Title</x-atoms.label>
                 <input id="new-chapter-title-input" type="text" wire:model.defer="newChapterTitle" wire:keydown.enter="createChapter" placeholder="e.g. Chapter 1: The First Step" class="field-input" autofocus />
-                @error ('newChapterTitle')
-                    <span class="text-xs text-rose-600">{{ $message }}</span>
-                @enderror
+                <x-atoms.validation-error field="newChapterTitle" />
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showNewChapterModal', false)" variant="secondary">Cancel</x-atoms.button>
@@ -92,16 +90,14 @@
         <div class="surface-panel w-full max-w-md space-y-4 p-6">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h3 id="edit-chapter-title" class="font-display text-xl font-bold">Rename Chapter</h3>
-                <button type="button" wire:click="$set('showEditChapterModal', false)" aria-label="Close rename chapter modal" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+                <button type="button" wire:click="$set('showEditChapterModal', false)" aria-label="Close rename chapter modal" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-slate-800 dark:hover:text-slate-200">
                     <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
                 </button>
             </div>
             <div>
                 <x-atoms.label for="edit-chapter-title-input" class="mb-1 text-xs font-bold text-slate-500 uppercase">Chapter Title</x-atoms.label>
                 <input id="edit-chapter-title-input" type="text" wire:model.defer="editingChapterTitle" wire:keydown.enter="updateChapter" class="field-input" autofocus />
-                @error ('editingChapterTitle')
-                    <span class="text-xs text-rose-600">{{ $message }}</span>
-                @enderror
+                <x-atoms.validation-error field="editingChapterTitle" />
             </div>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <x-atoms.button type="button" wire:click="$set('showEditChapterModal', false)" variant="secondary">Cancel</x-atoms.button>

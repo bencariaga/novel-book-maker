@@ -189,7 +189,7 @@
 
             {{-- Writing Surface Textarea with reliable debounced auto-save & client-side undo/redo history --}}
             <div class="relative mx-auto max-w-3xl">
-                <textarea wire:model.live.debounce.800ms="editorContent" @input="record($event.target.value)" rows="22" aria-label="Manuscript content" placeholder="Begin writing your narrative here..." class="w-full resize-y rounded-2xl border-0 bg-white/95 p-5 font-serif text-base leading-7 text-slate-800 shadow-inner ring-1 ring-slate-200/80 focus:ring-2 focus:ring-teal-700 focus:outline-none sm:p-8 sm:text-lg sm:leading-8 dark:bg-slate-900/95 dark:text-slate-100 dark:ring-slate-800"></textarea>
+                <textarea wire:model.live.debounce.800ms="editorContent" @input="record($event.target.value)" rows="22" aria-label="Manuscript content" placeholder="Begin writing your narrative here..." class="field-input w-full resize-y rounded-2xl p-5 font-serif text-base leading-7 sm:p-8 sm:text-lg sm:leading-8"></textarea>
             </div>
 
             @if ($selectedSceneId && $selectedChapter)
