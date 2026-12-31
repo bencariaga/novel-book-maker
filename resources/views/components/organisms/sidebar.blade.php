@@ -16,7 +16,7 @@
 
         {{-- Primary Navigation --}}
         <div>
-            <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Core Library</p>
+            <p class="px-3 text-[10px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">Core Library</p>
             <x-molecules.sidebar-nav :items="$navItems" :active="$currentNav" class="mt-2" />
         </div>
 
@@ -28,9 +28,10 @@
                 ->take(3)
                 ->get();
         @endphp
-        @if ($recentNovels->isNotEmpty())
+
+        @if($recentNovels->isNotEmpty())
             <div class="border-t border-slate-200/80 pt-3 dark:border-slate-800">
-                <p class="px-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Recent Manuscripts</p>
+                <p class="px-3 text-[10px] font-bold tracking-widest text-slate-500 dark:text-slate-400 uppercase">Recent Manuscripts</p>
                 <div class="mt-2 space-y-1">
                     @foreach ($recentNovels as $recent)
                         <a href="{{ route('novels.write', $recent) }}" wire:navigate aria-label="Open {{ $recent->title }} in workspace" class="group flex items-start gap-2 rounded-xl px-3 py-2 text-xs hover:bg-slate-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:hover:bg-slate-800/60 {{ request()->is('novels/' . $recent->slug . '*') ? 'text-teal-700 dark:text-teal-400 font-bold' : 'text-slate-600 dark:text-slate-400' }}">

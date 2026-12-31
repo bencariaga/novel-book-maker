@@ -35,7 +35,7 @@
     <div class="grid gap-3 lg:grid-cols-[1fr_1.25fr_auto]">
         @foreach ($tabGroups as $group)
             <div class="space-y-1.5">
-                <p class="px-1 text-[10px] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">{{ $group['label'] }}</p>
+                <p class="px-1 text-[10px] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">{{ $group['label'] }}</p>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach ($group['tabs'] as $tab)
                         @php

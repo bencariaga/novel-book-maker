@@ -65,7 +65,7 @@
                         <p class="page-kicker">Library</p>
                         <h2 class="font-display mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">Your Novels</h2>
                     </div>
-                    <span class="rounded-full border border-slate-200/80 bg-white/70 px-3 py-1 text-xs font-medium text-slate-500 shadow-2xs dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">{{ $novels->count() }} {{ \Illuminate\Support\Str::plural('novel', $novels->count()) }}</span>
+                    <span class="rounded-full border border-slate-300 bg-white/70 px-3 py-1 text-sm font-semibold text-slate-500 shadow-2xs dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">{{ $novels->count() }} {{ \Illuminate\Support\Str::plural('novel', $novels->count()) }}</span>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">

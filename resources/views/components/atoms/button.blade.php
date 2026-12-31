@@ -1,7 +1,7 @@
 @props (['type' => 'button', 'variant' => 'primary', 'icon' => null, 'full' => false])
 
 @php
-	$baseClasses = 'group inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 disabled:cursor-not-allowed data-loading:opacity-75 data-loading:pointer-events-none';
+	$baseClasses = 'group inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 disabled:cursor-not-allowed data-loading:opacity-75 data-loading:pointer-events-none';
 
 	$variants = [
 		'primary' => 'primary-button shadow-xs hover:shadow-md',
