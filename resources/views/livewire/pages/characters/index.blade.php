@@ -53,9 +53,7 @@
             <div>
                 <label for="character-name" class="text-xs font-bold text-slate-500 dark:text-slate-400">Name</label>
                 <input id="character-name" x-ref="characterName" type="text" wire:model="name" class="field-input mt-1.5" placeholder="Character name" />
-                @error ('name')
-                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                @enderror
+                <x-atoms.validation-error field="name" />
             </div>
             <div>
                 <label for="character-franchise" class="text-xs font-bold text-slate-500 dark:text-slate-400">Franchise</label>
@@ -65,9 +63,7 @@
                         <option value="{{ $franchise->id }}">{{ $franchise->name }}</option>
                     @endforeach
                 </select>
-                @error ('franchiseId')
-                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                @enderror
+                <x-atoms.validation-error field="franchiseId" />
             </div>
             <div>
                 <label for="character-summary" class="text-xs font-bold text-slate-500 dark:text-slate-400">Summary</label>

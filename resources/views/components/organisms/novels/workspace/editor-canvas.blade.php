@@ -167,9 +167,7 @@
             <div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div class="min-w-0 flex-1">
                     <input type="text" wire:model.live.debounce.500ms="editorTitle" @input="markDirty()" placeholder="{{ $selectedSceneId ? 'Scene title...' : 'Chapter title...' }}" class="font-display w-full border-0 bg-transparent p-0 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:ring-0 sm:text-3xl dark:text-slate-100 dark:placeholder:text-slate-600" />
-                    @error ('editorTitle')
-                        <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                    @enderror
+                    <x-atoms.validation-error field="editorTitle" />
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
