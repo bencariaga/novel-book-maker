@@ -1,5 +1,5 @@
 @props ([
-    'placeholder' => 'Search novels, characters, settings, and franchises...',
+    'placeholder' => 'Search novels, franchises, characters, and settings...',
     'action' => route('search.index'),
     'wireModel' => null,
     'inputClass' => 'field-input pl-10 pr-12 text-sm',
@@ -16,7 +16,7 @@
     <form action="{{ $action }}" method="GET" {{ $attributes->except('aria-label')->merge(['class' => $wrapperClass]) }}>
 @endif
 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center {{ $iconClass }} text-slate-400">
-    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+    <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
 </div>
 
 <input

@@ -6,7 +6,7 @@
 <header {{ $attributes->merge(['class' => 'workspace-topbar p-3.5 sm:p-4 lg:p-5 flex flex-wrap items-center justify-between gap-3']) }}>
     <div class="flex items-center gap-3">
         {{-- Mobile Menu Hamburger Button --}}
-        <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" aria-controls="mobile-navigation-dialog" :aria-expanded="mobileMenuOpen" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300" aria-label="Toggle navigation menu">
+        <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" aria-controls="mobile-navigation-dialog" :aria-expanded="mobileMenuOpen" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-slate-200/70 text-slate-700 hover:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Toggle navigation menu">
             <i class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
         </button>
 
