@@ -22,7 +22,6 @@ class CrossFranchiseIsolationTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_setting_hierarchy_cannot_reference_another_franchises_setting(): void
     {
         $owner = User::factory()->create();
@@ -95,7 +94,6 @@ class CrossFranchiseIsolationTest extends TestCase
         static::assertTrue($updateRejected);
         static::assertNull($setting->fresh()->parent_id);
     }
-
 
     public function test_timeline_event_cannot_reference_another_franchises_scene_or_storyline(): void
     {
@@ -177,5 +175,4 @@ class CrossFranchiseIsolationTest extends TestCase
             'name' => 'Unauthorized Event 1',
         ]);
     }
-
 }

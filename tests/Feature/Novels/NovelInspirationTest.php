@@ -16,7 +16,6 @@ class NovelInspirationTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_logged_in_user_can_view_a_novel_with_inspiration_links(): void
     {
         $user = User::factory()->create();

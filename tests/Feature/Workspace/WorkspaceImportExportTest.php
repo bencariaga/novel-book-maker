@@ -29,7 +29,6 @@ class WorkspaceImportExportTest extends TestCase
 
     protected Novel $novel;
 
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,7 +50,6 @@ class WorkspaceImportExportTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
 
     public function test_export_service_compiles_markdown_html_and_text(): void
     {
@@ -84,7 +82,6 @@ class WorkspaceImportExportTest extends TestCase
         static::assertStringContainsString('The City Beneath Glass', $plain);
         static::assertStringContainsString('Chapter One', $plain);
     }
-
 
     public function test_workspace_import_export_tab_renders_controls_and_previews(): void
     {
@@ -154,7 +151,6 @@ class WorkspaceImportExportTest extends TestCase
         static::assertSame($chapterCount, Chapter::query()->where('novel_id', $this->novel->id)->count());
     }
 
-
     public function test_workspace_export_actions_preserve_download_contracts(): void
     {
         $exportService = app(ExportService::class);
@@ -206,7 +202,6 @@ class WorkspaceImportExportTest extends TestCase
             );
     }
 
-
     public function test_import_service_splits_chapters_and_scenes(): void
     {
         $rawText = <<<'TEXT'
@@ -236,5 +231,4 @@ class WorkspaceImportExportTest extends TestCase
             'title' => 'Chapter 2: The Return',
         ]);
     }
-
 }

@@ -31,8 +31,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,8 +52,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_workspace_livewire_can_create_chapter_and_scene(): void
     {
@@ -79,8 +75,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
             'title' => 'Scene 1',
         ]);
     }
-
-
 
     public function test_chapter_creation_action_creates_chapter_and_initial_scene_transactionally(): void
     {
@@ -112,8 +106,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
             'title' => 'Scene 1',
         ]);
     }
-
-
 
     public function test_scene_update_action_updates_scene_storyline_and_character_pivots_transactionally(): void
     {
@@ -197,8 +189,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         ]);
     }
 
-
-
     public function test_scene_creation_action_appends_owned_scene_with_default_or_custom_title(): void
     {
         $chapter = Chapter::create([
@@ -235,8 +225,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         $this->assertDatabaseCount('scenes', 4);
     }
 
-
-
     public function test_deleting_chapter_eager_loads_scenes_before_deleting_them(): void
     {
         $chapter = Chapter::create([
@@ -263,8 +251,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         $this->assertDatabaseMissing('scenes', ['id' => $scene->id]);
     }
 
-
-
     public function test_workspace_livewire_can_rename_chapter(): void
     {
         $chapter = Chapter::create([
@@ -284,8 +270,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         $chapter->refresh();
         static::assertSame('Chapter 1: The Unmapped', $chapter->title);
     }
-
-
 
     public function test_workspace_livewire_can_reorder_chapters(): void
     {
@@ -330,8 +314,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
             ->assertHasErrors(['orderedIds.0' => 'integer']);
     }
 
-
-
     public function test_chapter_content_remains_visible_and_independently_editable_when_scenes_exist(): void
     {
         $chapter = Chapter::create([
@@ -365,8 +347,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         static::assertSame('Updated chapter-level manuscript.', $chapter->content);
         static::assertSame('Distinct scene-level manuscript.', $scene->content);
     }
-
-
 
     public function test_cannot_attach_foreign_character_or_storyline_to_scene(): void
     {
@@ -430,8 +410,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         static::assertNull($scene->pov_character_id);
     }
 
-
-
     public function test_can_reorder_scenes_within_chapter_and_batch_reorder(): void
     {
         $chapter = Chapter::create([
@@ -480,8 +458,6 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
             ->assertHasErrors(['orderedIds.0' => 'integer']);
     }
 
-
-
     public function test_can_move_scene_across_chapters(): void
     {
         $ch1 = Chapter::create([
@@ -512,6 +488,4 @@ class WorkspaceChapterAndSceneCrudTest extends TestCase
         static::assertEquals($ch2->id, $scene->chapter_id);
         static::assertSame(1, $scene->sort_order);
     }
-
-
 }

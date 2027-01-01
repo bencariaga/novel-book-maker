@@ -31,8 +31,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,8 +52,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_workspace_corkboard_and_outline_filter_state_management(): void
     {
@@ -92,8 +88,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('outlineSearch', '');
     }
 
-
-
     public function test_deleting_filtered_chapter_clears_filter_chapter_id(): void
     {
         $chapter = Chapter::create([
@@ -112,8 +106,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
         $this->assertSoftDeleted('chapters', ['id' => $chapter->id]);
     }
 
-
-
     public function test_deleting_filtered_storyline_clears_filter_storyline_id(): void
     {
         $storyline = Storyline::create([
@@ -130,8 +122,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
 
         $this->assertDatabaseMissing('storylines', ['id' => $storyline->id]);
     }
-
-
 
     public function test_workspace_character_and_timeline_filter_state_management(): void
     {
@@ -162,8 +152,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertDontSee('wire:click="resetTimelineFilters"', false);
     }
 
-
-
     public function test_character_and_timeline_filter_resets_are_isolated(): void
     {
         Livewire::actingAs($this->user)
@@ -188,8 +176,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('timelineImportanceFilter', 'all')
             ->assertSet('timelineSearch', '');
     }
-
-
 
     public function test_workspace_worldbuilding_search_and_clear(): void
     {
@@ -229,8 +215,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSee('Whispering Catacombs');
     }
 
-
-
     public function test_worldbuilding_search_reset_is_isolated(): void
     {
         Livewire::actingAs($this->user)
@@ -247,8 +231,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('timelineSearch', 'Coronation')
             ->assertSet('outlineSearch', 'Mystery');
     }
-
-
 
     public function test_character_roster_empty_state_distinguishes_filtered_vs_empty_collection(): void
     {
@@ -279,8 +261,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSee('Reset character filters')
             ->assertDontSee('No characters created yet.');
     }
-
-
 
     public function test_timeline_chronology_empty_state_distinguishes_filtered_vs_empty_collection(): void
     {
@@ -323,8 +303,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertDontSee('No Events in this Timeline');
     }
 
-
-
     public function test_worldbuilding_settings_empty_state_distinguishes_filtered_vs_empty_collection(): void
     {
         Livewire::actingAs($this->user)
@@ -354,8 +332,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertDontSee('No settings recorded yet.');
     }
 
-
-
     public function test_outline_empty_state_distinguishes_filtered_vs_empty_collection(): void
     {
         Livewire::actingAs($this->user)
@@ -381,8 +357,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertDontSee('Prologue Awakening')
             ->assertDontSee('No scenes in this chapter yet.');
     }
-
-
 
     public function test_delete_chapter_and_storyline_and_timeline_dispatch_toasts(): void
     {
@@ -419,8 +393,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('saveNotification', 'Timeline deleted.');
     }
 
-
-
     public function test_world_encyclopedia_grid_empty_state_distinguishes_search_from_empty_collection(): void
     {
         Livewire::actingAs($this->user)
@@ -435,8 +407,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSee('Clear search')
             ->assertDontSee('Add First Record');
     }
-
-
 
     public function test_storyline_create_and_update_dispatch_toasts(): void
     {
@@ -467,8 +437,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertNotDispatched('toast', message: 'Storyline created successfully.');
     }
 
-
-
     public function test_setting_delete_and_detach_dispatch_toasts(): void
     {
         $setting = Setting::create([
@@ -497,8 +465,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('selectedSettingId', null);
     }
 
-
-
     public function test_workspace_url_synchronization_restores_valid_tab_and_category(): void
     {
         Livewire::withQueryParams(['tab' => 'characters'])
@@ -515,8 +481,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSee('Cultures & Traditions');
     }
 
-
-
     public function test_workspace_url_synchronization_falls_back_on_invalid_parameters(): void
     {
         Livewire::withQueryParams(['tab' => 'invalid-tab', 'category' => 'invalid-category'])
@@ -525,8 +489,6 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('activeTab', 'metadata')
             ->assertSet('worldCategory', 'settings');
     }
-
-
 
     public function test_workspace_url_query_updates_when_tab_or_category_changes(): void
     {
@@ -541,6 +503,4 @@ class WorkspaceFiltersAndEmptyStatesTest extends TestCase
             ->assertSet('worldCategory', 'magic_systems')
             ->assertSee('Magic Systems & Powers');
     }
-
-
 }

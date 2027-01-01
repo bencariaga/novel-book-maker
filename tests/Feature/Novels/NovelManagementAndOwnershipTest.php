@@ -20,7 +20,6 @@ class NovelManagementAndOwnershipTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_novels_index_renders_standalone_and_authorized_franchise_novels(): void
     {
         $user = User::factory()->create();
@@ -78,7 +77,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertDontSee('Forbidden Realm');
     }
 
-
     public function test_an_unowned_standalone_novel_is_not_accessible_to_other_users(): void
     {
         $otherUser = User::factory()->create();
@@ -104,7 +102,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->delete(route('novels.destroy', $novel))
             ->assertForbidden();
     }
-
 
     public function test_accessible_novel_scope_matches_franchise_and_standalone_ownership_exactly(): void
     {
@@ -187,7 +184,6 @@ class NovelManagementAndOwnershipTest extends TestCase
         );
     }
 
-
     public function test_accessible_novel_scope_includes_soft_deleted_owned_franchises(): void
     {
         $owner = User::factory()->create();
@@ -229,7 +225,6 @@ class NovelManagementAndOwnershipTest extends TestCase
         static::assertFalse($visibleIds->contains($foreignNovel->id));
     }
 
-
     public function test_novel_ownership_migration_backfills_franchise_owners_only(): void
     {
         $owner = User::factory()->create();
@@ -259,7 +254,6 @@ class NovelManagementAndOwnershipTest extends TestCase
         $this->assertDatabaseHas('novels', ['id' => $standaloneNovel->id, 'user_id' => null]);
     }
 
-
     public function test_standalone_novels_from_soft_deleted_franchises_remain_private(): void
     {
         $owner = User::factory()->create();
@@ -288,7 +282,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->get(route('novels.show', $novel))
             ->assertForbidden();
     }
-
 
     public function test_standalone_novel_search_and_sidebar_are_owner_scoped(): void
     {
@@ -321,7 +314,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertSee('Owner Standalone Novel')
             ->assertDontSee('Private Standalone Novel');
     }
-
 
     public function test_search_finds_owned_novels_and_franchises_with_partial_case_and_whitespace_variants(): void
     {
@@ -364,7 +356,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertSee($ownedFranchise->name)
             ->assertDontSee('Private Billionaire Franchise');
     }
-
 
     public function test_novel_show_resolves_via_slug_and_enforces_authorization(): void
     {
@@ -411,7 +402,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertForbidden();
     }
 
-
     public function test_authenticated_user_can_create_standalone_novel(): void
     {
         $user = User::factory()->create();
@@ -439,7 +429,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertForbidden();
     }
 
-
     public function test_authenticated_user_cannot_create_novel_in_another_users_franchise(): void
     {
         $owner = User::factory()->create();
@@ -457,7 +446,6 @@ class NovelManagementAndOwnershipTest extends TestCase
 
         $this->assertDatabaseMissing('novels', ['title' => 'Stolen Manuscript']);
     }
-
 
     public function test_authenticated_user_can_create_and_character_creation_is_owned_by_franchise(): void
     {
@@ -483,8 +471,7 @@ class NovelManagementAndOwnershipTest extends TestCase
         ]);
     }
 
-
-    public function testSearchAndCharacterPagesUseTheirPageTitlesAndSharedSearchInput(): void
+    public function test_search_and_character_pages_use_their_page_titles_and_shared_search_input(): void
     {
         $user = User::factory()->create();
         $mobileTopbarSearch = 'href="' . route('search.index') . '" wire:navigate class="flex h-9 w-9';
@@ -512,7 +499,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertSee($mobileTopbarSearch, false)
             ->assertSee('<title>Characters | ' . config('app.name') . '</title>', false);
     }
-
 
     public function test_search_results_render_their_required_details_with_narrow_queries(): void
     {
@@ -552,7 +538,6 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertSee('Lantern Setting');
     }
 
-
     public function test_input_groups_associate_validation_errors_with_shared_fields(): void
     {
         $this->from(route('login'))
@@ -567,5 +552,4 @@ class NovelManagementAndOwnershipTest extends TestCase
             ->assertSee('id="email-error"', false)
             ->assertSee('id="password-error"', false);
     }
-
 }

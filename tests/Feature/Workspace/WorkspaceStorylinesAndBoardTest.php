@@ -29,7 +29,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
 
     protected Novel $novel;
 
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,7 +50,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
 
     public function test_corkboard_quick_edit_card_updates_scene_data(): void
     {
@@ -98,7 +96,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
         static::assertEquals($ch2->id, $scene->chapter_id);
     }
 
-
     public function test_quick_edit_requires_scene_and_destination_chapter_ids(): void
     {
         $chapter = Chapter::create([
@@ -123,7 +120,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
 
         static::assertSame('Original scene', $scene->fresh()->title);
     }
-
 
     public function test_corkboard_and_outline_filters_do_not_mutate_data(): void
     {
@@ -164,7 +160,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
         // Verify total records in DB remain completely unchanged
         static::assertSame(2, $ch->scenes()->count());
     }
-
 
     public function test_corkboard_organism_renders_cards_and_preserves_filters(): void
     {
@@ -228,7 +223,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
 
         $this->assertDatabaseCount('scenes', 2);
     }
-
 
     public function test_outline_organism_renders_hierarchy_and_preserves_filters(): void
     {
@@ -294,7 +288,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
         $this->assertDatabaseCount('scenes', 2);
     }
 
-
     public function test_workspace_livewire_can_manage_storylines(): void
     {
         Livewire::actingAs($this->user)
@@ -340,7 +333,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
             'title' => 'Unsafe Color',
         ]);
     }
-
 
     public function test_workspace_livewire_can_manage_storylines_and_render_matrix(): void
     {
@@ -424,7 +416,6 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
         $storyline->refresh();
         static::assertSame('The Guild Coup', $storyline->title);
     }
-
 
     public function test_matrix_scene_associations_are_searchable_persistent_and_authorized(): void
     {
@@ -537,5 +528,4 @@ class WorkspaceStorylinesAndBoardTest extends TestCase
             ->test(Workspace::class, ['novel' => $this->novel])
             ->assertForbidden();
     }
-
 }

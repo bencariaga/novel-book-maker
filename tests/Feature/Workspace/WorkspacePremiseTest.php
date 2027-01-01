@@ -26,8 +26,6 @@ class WorkspacePremiseTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -49,8 +47,6 @@ class WorkspacePremiseTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_workspace_livewire_can_save_all_premise_stages(): void
     {
@@ -114,8 +110,6 @@ class WorkspacePremiseTest extends TestCase
         static::assertStringContainsString('apprentice cartographer', $premiseOneSentence);
     }
 
-
-
     public function test_workspace_livewire_auto_saves_premise_on_stage_switching(): void
     {
         Livewire::actingAs($this->user)
@@ -131,8 +125,6 @@ class WorkspacePremiseTest extends TestCase
         $this->novel->refresh();
         static::assertSame('Original logline before switching', $this->novel->premise_one_sentence);
     }
-
-
 
     public function test_editing_earlier_premise_stage_does_not_overwrite_downstream_stages(): void
     {
@@ -155,8 +147,6 @@ class WorkspacePremiseTest extends TestCase
         static::assertSame('Initial one-page synopsis', $this->novel->premise_one_page);
         static::assertSame('Initial full breakdown', $this->novel->full_synopsis);
     }
-
-
 
     public function test_premise_updates_do_not_modify_existing_chapters_or_scenes(): void
     {
@@ -185,8 +175,6 @@ class WorkspacePremiseTest extends TestCase
         static::assertSame('Untouched scene manuscript text.', $scene->content);
         static::assertSame('Prologue', $chapter->title);
     }
-
-
 
     public function test_unauthorized_user_cannot_access_or_update_novel_premise(): void
     {

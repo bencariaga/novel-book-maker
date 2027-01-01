@@ -9,14 +9,11 @@ use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Features\Novels\Workspace\Actions\WorldbuildingMutationAction;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
-use App\Models\Character;
-use App\Models\Culture;
 use App\Models\Franchise;
 use App\Models\MagicSystem;
 use App\Models\Novel;
 use App\Models\Scene;
 use App\Models\Setting;
-use App\Models\Timeline;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -33,7 +30,6 @@ class WorkspaceWorldbuildingTest extends TestCase
     protected Franchise $franchise;
 
     protected Novel $novel;
-
 
     protected function setUp(): void
     {
@@ -56,7 +52,6 @@ class WorkspaceWorldbuildingTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
 
     public function test_workspace_livewire_can_create_and_manage_settings(): void
     {
@@ -172,7 +167,6 @@ class WorkspaceWorldbuildingTest extends TestCase
             ->assertSet('selectedChapterId', $chapter->id);
     }
 
-
     public function test_workspace_livewire_can_link_and_unlink_franchise_settings(): void
     {
         $franchiseSetting = Setting::create([
@@ -210,7 +204,6 @@ class WorkspaceWorldbuildingTest extends TestCase
             'name' => 'Old Capital of Vael',
         ]);
     }
-
 
     public function test_workspace_livewire_can_create_and_delete_worldbuilding_encyclopedia_entities(): void
     {
@@ -261,7 +254,6 @@ class WorkspaceWorldbuildingTest extends TestCase
         ]);
     }
 
-
     public function test_unauthorized_user_cannot_modify_worldbuilding(): void
     {
         $setting = Setting::create([
@@ -276,7 +268,6 @@ class WorkspaceWorldbuildingTest extends TestCase
             ->get(route('novels.write', $this->novel))
             ->assertForbidden();
     }
-
 
     public function test_standalone_novel_cannot_create_franchise_timeline(): void
     {
@@ -296,7 +287,6 @@ class WorkspaceWorldbuildingTest extends TestCase
         ]);
     }
 
-
     public function test_standalone_novel_cannot_create_franchise_character(): void
     {
         $standaloneNovel = Novel::create([
@@ -315,7 +305,6 @@ class WorkspaceWorldbuildingTest extends TestCase
             'summary' => null,
         ]);
     }
-
 
     public function test_standalone_novel_cannot_create_franchise_setting(): void
     {
@@ -337,7 +326,6 @@ class WorkspaceWorldbuildingTest extends TestCase
         ]);
     }
 
-
     public function test_standalone_novel_cannot_create_franchise_worldbuilding_entity(): void
     {
         $standaloneNovel = Novel::create([
@@ -356,5 +344,4 @@ class WorkspaceWorldbuildingTest extends TestCase
             'Standalone cultures are franchise-owned.',
         );
     }
-
 }

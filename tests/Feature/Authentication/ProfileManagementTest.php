@@ -7,20 +7,17 @@ namespace Tests\Feature\Authentication;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class ProfileManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_profile_page_requires_authentication(): void
     {
         $response = $this->get(route('profile.edit'));
         $response->assertRedirect(route('login'));
     }
-
 
     public function test_authenticated_user_can_view_profile_page(): void
     {
@@ -37,7 +34,6 @@ class ProfileManagementTest extends TestCase
             ->assertSee('Virginia Woolf')
             ->assertSee('virginia@example.com');
     }
-
 
     public function test_user_can_update_profile_details(): void
     {
@@ -61,7 +57,6 @@ class ProfileManagementTest extends TestCase
         ]);
     }
 
-
     public function test_profile_email_update_rejects_duplicate_email(): void
     {
         $user1 = User::factory()->create(['email' => 'first@example.com']);
@@ -75,7 +70,6 @@ class ProfileManagementTest extends TestCase
         $response->assertSessionHasErrors(['email']);
         static::assertSame('second@example.com', $user2->fresh()?->email);
     }
-
 
     public function test_user_can_update_password_with_correct_current_password(): void
     {
@@ -95,7 +89,6 @@ class ProfileManagementTest extends TestCase
         static::assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()?->password));
     }
 
-
     public function test_profile_password_update_fails_with_incorrect_current_password(): void
     {
         $user = User::factory()->create([
@@ -112,7 +105,6 @@ class ProfileManagementTest extends TestCase
         static::assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
 
-
     public function test_profile_password_update_fails_with_mismatched_confirmation(): void
     {
         $user = User::factory()->create([
@@ -128,5 +120,4 @@ class ProfileManagementTest extends TestCase
         $response->assertSessionHasErrors(['password']);
         static::assertTrue(Hash::check('CurrentSecret123!', $user->fresh()?->password));
     }
-
 }

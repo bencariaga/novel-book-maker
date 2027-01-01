@@ -32,8 +32,6 @@ class WorkspaceAccessibilityTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -55,8 +53,6 @@ class WorkspaceAccessibilityTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_workspace_modals_render_accessible_dialog_semantics_and_focus_attributes(): void
     {
@@ -164,8 +160,6 @@ class WorkspaceAccessibilityTest extends TestCase
             ->assertSee('aria-label="Close link canon event modal"', false);
     }
 
-
-
     public function test_workspace_interactive_lists_and_tables_render_accessible_roles_and_controls(): void
     {
         $character = Character::create([
@@ -244,8 +238,6 @@ class WorkspaceAccessibilityTest extends TestCase
             ->assertSee('aria-label="Write scene Keyboard Scene in editor"', false)
             ->assertSee('aria-label="Delete scene card Keyboard Scene"', false);
     }
-
-
 
     public function test_asynchronous_mutations_expose_screen_reader_announcements_and_toasts(): void
     {
@@ -383,8 +375,6 @@ class WorkspaceAccessibilityTest extends TestCase
             ->assertDispatched('toast', message: 'Event unlinked from timeline successfully.', type: 'success')
             ->assertSet('saveNotification', 'Event unlinked from timeline.');
     }
-
-
 
     public function test_workspace_renders_wcag_compliant_contrast_classes_across_light_and_dark_modes(): void
     {

@@ -16,7 +16,6 @@ class LoginAndSessionTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_registration_screen_can_be_rendered(): void
     {
         $response = $this->get(route('register'));
@@ -26,7 +25,6 @@ class LoginAndSessionTest extends TestCase
             ->assertSee('Create your account')
             ->assertSee('Already have an account?');
     }
-
 
     public function test_new_users_can_register_and_are_automatically_authenticated(): void
     {
@@ -54,7 +52,6 @@ class LoginAndSessionTest extends TestCase
         }
     }
 
-
     public function test_registration_rotates_the_guest_session_id(): void
     {
         $cookieName = config('session.cookie');
@@ -80,7 +77,6 @@ class LoginAndSessionTest extends TestCase
         $this->assertAuthenticated();
     }
 
-
     public function test_registration_requires_valid_data(): void
     {
         $response = $this->post(route('register.store'), [
@@ -93,7 +89,6 @@ class LoginAndSessionTest extends TestCase
         $response->assertSessionHasErrors(['name', 'email', 'password']);
         $this->assertGuest();
     }
-
 
     public function test_registration_rejects_duplicate_email(): void
     {
@@ -112,7 +107,6 @@ class LoginAndSessionTest extends TestCase
         $this->assertGuest();
     }
 
-
     public function test_login_rejects_invalid_credentials(): void
     {
         User::factory()->create([
@@ -128,7 +122,6 @@ class LoginAndSessionTest extends TestCase
         $response->assertSessionHasErrors(['email']);
         $this->assertGuest();
     }
-
 
     public function test_login_form_has_no_remember_control_and_keeps_browser_credential_autocomplete_attributes(): void
     {
@@ -149,7 +142,6 @@ class LoginAndSessionTest extends TestCase
             ->assertSee('autocomplete="current-password"', false);
     }
 
-
     public function test_authenticated_user_is_redirected_away_from_login_page(): void
     {
         $user = User::factory()->create();
@@ -158,7 +150,6 @@ class LoginAndSessionTest extends TestCase
             ->get(route('login'))
             ->assertRedirect(route('dashboard'));
     }
-
 
     public function test_login_succeeds_without_remember_parameter_or_recaller_cookie(): void
     {
@@ -180,7 +171,6 @@ class LoginAndSessionTest extends TestCase
         }
     }
 
-
     public function test_legacy_remember_parameter_does_not_enable_persistent_authentication(): void
     {
         $user = User::factory()->create([
@@ -201,7 +191,6 @@ class LoginAndSessionTest extends TestCase
             static::assertFalse(str_starts_with($cookie->getName(), 'remember_web_'));
         }
     }
-
 
     public function test_legacy_recaller_cookie_is_rejected_and_expired(): void
     {
@@ -231,7 +220,6 @@ class LoginAndSessionTest extends TestCase
         static::assertLessThanOrEqual(time(), $expiredCookie->getExpiresTime());
     }
 
-
     public function test_logout_invalidates_session_and_protected_routes_require_login(): void
     {
         $user = User::factory()->create([
@@ -255,7 +243,6 @@ class LoginAndSessionTest extends TestCase
         $this->assertGuest();
     }
 
-
     public function test_password_change_hash_mismatch_logs_out_authenticated_session(): void
     {
         $user = User::factory()->create([
@@ -270,7 +257,6 @@ class LoginAndSessionTest extends TestCase
         $response->assertRedirect(route('login'));
         $this->assertGuest();
     }
-
 
     public function test_password_can_be_reset_with_valid_token(): void
     {
@@ -295,7 +281,6 @@ class LoginAndSessionTest extends TestCase
         static::assertTrue(Hash::check('NewPassword123!', $user->fresh()?->password));
     }
 
-
     public function test_password_reset_fails_with_invalid_token(): void
     {
         $user = User::factory()->create([
@@ -314,12 +299,10 @@ class LoginAndSessionTest extends TestCase
         static::assertTrue(Hash::check('OldPassword123!', $user->fresh()?->password));
     }
 
-
     public function test_guest_can_view_login_page(): void
     {
         $response = $this->get('/login');
 
         $response->assertOk()->assertSee('Lay your story on a workspace');
     }
-
 }

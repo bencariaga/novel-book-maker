@@ -19,7 +19,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_workspace_mount_eager_loads_chapters_scenes_and_characters_without_lazy_load_exception(): void
     {
         $user = User::factory()->create();
@@ -71,7 +70,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
             ->assertSee('Protagonist');
     }
 
-
     public function test_workspace_allows_updating_and_deleting_scene(): void
     {
         $user = User::factory()->create();
@@ -118,7 +116,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
 
         $this->assertDatabaseMissing('scenes', ['id' => $scene->id]);
     }
-
 
     public function test_workspace_allows_editing_and_detaching_character(): void
     {
@@ -175,7 +172,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
         ]);
     }
 
-
     public function test_unauthorized_user_cannot_modify_or_delete_scenes(): void
     {
         $user1 = User::factory()->create();
@@ -210,7 +206,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
             ->test(Workspace::class, ['novel' => $novel])
             ->assertForbidden();
     }
-
 
     public function test_workspace_tabs_render_without_lazy_loading_violation(): void
     {
@@ -271,7 +266,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
         }
     }
 
-
     public function test_authorized_user_can_delete_scene(): void
     {
         $user = User::factory()->create();
@@ -312,7 +306,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
         $this->assertDatabaseHas('chapters', ['id' => $chapter->id]);
     }
 
-
     public function test_unauthorized_user_cannot_delete_scene(): void
     {
         $owner = User::factory()->create();
@@ -345,7 +338,6 @@ class WorkspaceAccessAndSecurityTest extends TestCase
 
         $this->assertDatabaseHas('scenes', ['id' => $scene->id]);
     }
-
 
     public function test_dark_mode_initial_html_renders_dark_class_when_cookie_is_present(): void
     {

@@ -36,8 +36,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -60,8 +58,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         ]);
     }
 
-
-
     private function assertInactiveWorldbuildingData(): void
     {
         $worldbuildingQuery = app(WorldbuildingQuery::class);
@@ -79,8 +75,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         $this->assertCount(0, $inactiveData['magicSystems']);
         $this->assertSame(0, $inactiveData['worldCounts']['magic_systems']);
     }
-
-
 
     private function assertActiveWorldbuildingData(): void
     {
@@ -100,8 +94,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         $this->assertInstanceOf(Collection::class, $activeData['magicSystems']);
     }
 
-
-
     public function test_authenticated_user_can_access_novel_workspace(): void
     {
         $this
@@ -119,8 +111,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             ->assertSee('aria-live="polite"', false)
             ->assertSee(':aria-current="!workflowModalOpen ? \'page\' : null"', false);
     }
-
-
 
     public function test_workspace_navigation_renders_and_selects_all_eleven_sections(): void
     {
@@ -164,8 +154,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             ->assertSee(':aria-current="!workflowModalOpen ? \'page\' : null"', false);
     }
 
-
-
     public function test_manuscript_word_frequency_analyzer_counts_significant_words(): void
     {
         $chapter = Chapter::create([
@@ -193,8 +181,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             ->assertSee('2');
     }
 
-
-
     public function test_manuscript_word_frequency_returns_an_empty_result_without_tokens(): void
     {
         $result = app(ManuscriptAnalyticsService::class)->analyzeWordFrequency($this->novel);
@@ -205,8 +191,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             'topWords' => [],
         ], $result);
     }
-
-
 
     public function test_focus_button_has_no_spinner_and_word_frequency_button_is_scoped(): void
     {
@@ -225,8 +209,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         $freqSnippet = substr($html, $freqPos, 450);
         static::assertStringContainsString('group-data-loading:inline-flex', $freqSnippet);
     }
-
-
 
     public function test_scene_character_pivot_enforces_foreign_keys_uniqueness_and_cascades(): void
     {
@@ -299,8 +281,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         ]);
     }
 
-
-
     public function test_metadata_goals_organism_renders_and_preserves_saved_book_info(): void
     {
         $this->novel->update([
@@ -363,8 +343,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         ]);
     }
 
-
-
     public function test_authenticated_layout_has_accessible_livewire_navigation(): void
     {
         $this
@@ -381,8 +359,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             ->assertSee('x-trap.inert.noscroll="mobileMenuOpen"', false)
             ->assertSee('@keydown.escape.window="mobileMenuOpen = false"', false);
     }
-
-
 
     public function test_workspace_loads_worldbuilding_datasets_only_when_needed(): void
     {
@@ -425,8 +401,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         $this->assertActiveWorldbuildingData();
     }
 
-
-
     public function test_workspace_does_not_hydrate_all_novel_characters_for_editor_options(): void
     {
         $character = Character::create([
@@ -452,8 +426,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         static::assertCount(1, $characterOptionQueries);
         static::assertStringContainsString('select "characters"."id", "characters"."name"', $characterOptionQueries[0]);
     }
-
-
 
     public function test_workspace_loads_storyline_scene_data_only_for_relevant_tabs(): void
     {
@@ -494,8 +466,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         static::assertTrue(collect($queries)->contains(static fn ($sql) => str_contains($sql, 'scene_storylines')));
     }
 
-
-
     public function test_workspace_chapter_scene_query_only_loads_for_relevant_tabs(): void
     {
         $chapter = Chapter::create([
@@ -524,8 +494,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         static::assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
         static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'board', false));
     }
-
-
 
     public function test_workspace_word_counts_use_cached_scene_totals_and_preserve_legacy_fallback(): void
     {
@@ -557,8 +525,6 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
         static::assertSame(7, $component->viewData('totalWords'));
     }
 
-
-
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
     {
         $this
@@ -566,6 +532,4 @@ class WorkspaceOverviewAndQueriesTest extends TestCase
             ->get(route('novels.write', $this->novel))
             ->assertForbidden();
     }
-
-
 }

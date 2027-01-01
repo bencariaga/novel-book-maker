@@ -30,7 +30,6 @@ class ManuscriptImportExportTest extends TestCase
 
     protected Novel $novel;
 
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -58,7 +57,6 @@ class ManuscriptImportExportTest extends TestCase
             'full_synopsis' => 'Comprehensive story breakdown.',
         ]);
     }
-
 
     public function test_manuscript_export_with_custom_options(): void
     {
@@ -124,7 +122,6 @@ class ManuscriptImportExportTest extends TestCase
         static::assertStringContainsString('Chapter 1: Departure', $docx);
     }
 
-
     public function test_manuscript_import_preview_and_commit(): void
     {
         $rawText = <<<'TEXT'
@@ -187,7 +184,6 @@ class ManuscriptImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_unheaded_manuscript_text_is_preserved_as_chapter_content(): void
     {
         $rawText = 'A complete opening passage without a chapter heading.';
@@ -208,5 +204,4 @@ class ManuscriptImportExportTest extends TestCase
             'content' => $rawText,
         ]);
     }
-
 }

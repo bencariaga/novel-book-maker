@@ -32,8 +32,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -55,8 +53,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_editor_inspector_renders_selected_scene_context_and_validation(): void
     {
@@ -163,8 +159,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
         static::assertSame('revised', $scene->status);
     }
 
-
-
     public function test_workspace_tab_switch_skips_clean_editor_saves_and_flushes_unsaved_content(): void
     {
         $chapter = Chapter::create([
@@ -204,8 +198,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
         static::assertSame('Unsaved manuscript text.', $scene->refresh()->content);
     }
 
-
-
     public function test_workspace_livewire_can_save_editor_content(): void
     {
         $chapter = Chapter::create([
@@ -239,8 +231,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
         static::assertSame(8, $scene->word_count);
     }
 
-
-
     public function test_editor_validation_failure_prevents_workspace_tab_switch(): void
     {
         $chapter = Chapter::create([
@@ -267,8 +257,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             ->assertSet('saveStatus', 'error');
     }
 
-
-
     public function test_workspace_defaults_to_metadata_and_rejects_invalid_tab_state(): void
     {
         Livewire::actingAs($this->user)
@@ -277,8 +265,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             ->set('activeTab', 'invalid')
             ->assertSet('activeTab', 'metadata');
     }
-
-
 
     public function test_deleted_scene_reference_reports_save_error(): void
     {
@@ -307,8 +293,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             ->assertSet('saveStatus', 'error')
             ->assertSet('saveNotification', 'Scene not found or was deleted.');
     }
-
-
 
     public function test_editor_autosave_lifecycle_updates_save_status_and_persists_quietly(): void
     {
@@ -344,8 +328,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
         static::assertSame(3, $scene->word_count);
     }
 
-
-
     public function test_editor_distraction_free_mode_renders_live_save_status_indicator(): void
     {
         $chapter = Chapter::create([
@@ -375,8 +357,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             ->assertSee('Unsaved changes');
     }
 
-
-
     public function test_editor_canvas_contains_beforeunload_navigation_protection_script(): void
     {
         $chapter = Chapter::create([
@@ -401,8 +381,6 @@ class WorkspaceEditorAndAutosaveTest extends TestCase
             ->assertSee('markDirty()', false)
             ->assertSee('saveStatus === \'unsaved\'', false);
     }
-
-
 
     public function test_editor_title_and_content_changes_transition_to_unsaved_state(): void
     {

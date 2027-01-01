@@ -26,8 +26,6 @@ class WorkspaceRevisionConflictTest extends TestCase
 
     protected Novel $novel;
 
-
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -49,8 +47,6 @@ class WorkspaceRevisionConflictTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
-
 
     public function test_creating_scene_flushes_pending_chapter_content_without_changing_existing_scenes(): void
     {
@@ -86,8 +82,6 @@ class WorkspaceRevisionConflictTest extends TestCase
         ]);
     }
 
-
-
     public function test_creating_chapter_flushes_pending_scene_content_before_selection_changes(): void
     {
         $chapter = Chapter::create([
@@ -119,8 +113,6 @@ class WorkspaceRevisionConflictTest extends TestCase
             'title' => 'Next Chapter',
         ]);
     }
-
-
 
     public function test_stale_scene_selection_action_cannot_replace_the_newer_editor_selection(): void
     {
@@ -161,8 +153,6 @@ class WorkspaceRevisionConflictTest extends TestCase
         static::assertSame('Original B', $sceneB->content);
     }
 
-
-
     public function test_switching_scenes_saves_pending_dirty_content_automatically(): void
     {
         $chapter = Chapter::create([
@@ -200,8 +190,6 @@ class WorkspaceRevisionConflictTest extends TestCase
         static::assertSame(7, $sceneA->word_count);
     }
 
-
-
     public function test_switching_chapters_saves_pending_scene_content_before_selection_changes(): void
     {
         $chapterA = Chapter::create([
@@ -236,8 +224,6 @@ class WorkspaceRevisionConflictTest extends TestCase
         $sceneA->refresh();
         static::assertSame('Saved before changing chapter', $sceneA->content);
     }
-
-
 
     public function test_stale_editor_revision_cannot_save_after_selection_changes(): void
     {
@@ -274,8 +260,6 @@ class WorkspaceRevisionConflictTest extends TestCase
         static::assertSame('Original B', $sceneB->content);
     }
 
-
-
     public function test_editor_stale_revision_rejected_during_autosave(): void
     {
         $chapter = Chapter::create([
@@ -304,6 +288,4 @@ class WorkspaceRevisionConflictTest extends TestCase
         $scene->refresh();
         static::assertSame('Base text', $scene->content);
     }
-
-
 }

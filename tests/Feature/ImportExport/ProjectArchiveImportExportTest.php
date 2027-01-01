@@ -43,7 +43,6 @@ class ProjectArchiveImportExportTest extends TestCase
 
     protected Novel $novel;
 
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -72,7 +71,6 @@ class ProjectArchiveImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_project_export_throws_for_invalid_json_encoding_data(): void
     {
         $this->novel->title = "\xB1";
@@ -82,7 +80,6 @@ class ProjectArchiveImportExportTest extends TestCase
         app(ExportService::class)->exportProjectJson($this->novel);
     }
 
-
     public function test_project_export_does_not_read_nonexistent_novel_status(): void
     {
         $projectJson = app(ExportService::class)->exportProjectJson($this->novel);
@@ -91,7 +88,6 @@ class ProjectArchiveImportExportTest extends TestCase
         static::assertSame('Starlight Odyssey', $data['novel']['title']);
         static::assertArrayNotHasKey('status', $data['novel']);
     }
-
 
     public function test_uploaded_file_read_failures_are_reported(): void
     {
@@ -110,7 +106,6 @@ class ProjectArchiveImportExportTest extends TestCase
 
         app(WorkspaceImportExportAction::class)->previewManuscriptFile($file);
     }
-
 
     public function test_invalid_project_import_mode_is_rejected_before_restoring(): void
     {
@@ -140,7 +135,6 @@ class ProjectArchiveImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_import_services_reject_unsupported_modes_without_mutating_data(): void
     {
         $existingChapter = Chapter::create([
@@ -167,7 +161,6 @@ class ProjectArchiveImportExportTest extends TestCase
 
         static::assertModelExists($existingChapter);
     }
-
 
     public function test_complete_project_export_and_restoration(): void
     {
@@ -402,7 +395,6 @@ class ProjectArchiveImportExportTest extends TestCase
         );
     }
 
-
     public function test_project_import_creates_franchise_scoped_themes_and_genres_by_name(): void
     {
         $theme = Theme::create([
@@ -455,7 +447,6 @@ class ProjectArchiveImportExportTest extends TestCase
             'genre_id' => $restoredGenre->id,
         ]);
     }
-
 
     public function test_project_merge_preserves_existing_theme_notes_and_story_arc_roles(): void
     {
@@ -510,7 +501,6 @@ class ProjectArchiveImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_project_import_does_not_link_scene_characters_outside_the_archive_cast(): void
     {
         $unattachedCharacter = Character::create([
@@ -544,7 +534,6 @@ class ProjectArchiveImportExportTest extends TestCase
             'character_id' => $unattachedCharacter->id,
         ]);
     }
-
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
     {
@@ -614,7 +603,6 @@ class ProjectArchiveImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_project_import_rejects_franchise_data_without_a_franchise(): void
     {
         $standaloneNovel = Novel::create([
@@ -650,7 +638,6 @@ class ProjectArchiveImportExportTest extends TestCase
         $this->assertDatabaseMissing('events', ['name' => 'Unassigned Event']);
         $this->assertDatabaseMissing('themes', ['name' => 'Unassigned Theme']);
     }
-
 
     public function test_standalone_project_import_reuses_global_genres_without_creating_shared_records(): void
     {
@@ -691,7 +678,6 @@ class ProjectArchiveImportExportTest extends TestCase
         $this->assertDatabaseMissing('genres', ['name' => 'Unlisted Shared Genre']);
     }
 
-
     public function test_project_archive_validation_rejects_malformed_record_collections(): void
     {
         $importService = app(ImportService::class);
@@ -730,7 +716,6 @@ class ProjectArchiveImportExportTest extends TestCase
             static::assertStringContainsString('Malformed project data:', $validation['error']);
         }
     }
-
 
     public function test_malformed_project_data_is_rejected_before_replace_import_changes_data(): void
     {
@@ -801,7 +786,6 @@ class ProjectArchiveImportExportTest extends TestCase
         ]);
     }
 
-
     public function test_replace_import_removes_stale_novel_associations(): void
     {
         $character = Character::create([
@@ -838,7 +822,6 @@ class ProjectArchiveImportExportTest extends TestCase
             'id' => $storyline->id,
         ]);
     }
-
 
     public function test_replace_import_deletes_chapters_across_query_chunks(): void
     {

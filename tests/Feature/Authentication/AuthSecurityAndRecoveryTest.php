@@ -15,7 +15,6 @@ class AuthSecurityAndRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_password_recovery_requires_a_reset_notification_not_a_plain_password(): void
     {
         Notification::fake();
@@ -37,7 +36,6 @@ class AuthSecurityAndRecoveryTest extends TestCase
         static::assertTrue(Hash::check('OldSecretPassword123!', $user->fresh()?->password));
     }
 
-
     public function test_password_recovery_validates_the_email_address(): void
     {
         $response = $this->post(route('password.email'), [
@@ -48,7 +46,6 @@ class AuthSecurityAndRecoveryTest extends TestCase
 
         $response->assertSessionHasErrors(['email']);
     }
-
 
     public function test_login_endpoint_is_throttled_after_repeated_failed_attempts(): void
     {
@@ -66,7 +63,6 @@ class AuthSecurityAndRecoveryTest extends TestCase
             ->assertTooManyRequests();
     }
 
-
     public function test_password_reset_request_endpoint_is_throttled(): void
     {
         for ($attempt = 0; $attempt < 3; $attempt++) {
@@ -81,14 +77,12 @@ class AuthSecurityAndRecoveryTest extends TestCase
             ->assertTooManyRequests();
     }
 
-
     public function test_login_page_injects_livewire_assets(): void
     {
         $response = $this->get(route('login'));
         $response->assertOk();
         $response->assertSee('livewire', false);
     }
-
 
     public function test_registration_page_injects_livewire_assets(): void
     {
@@ -97,12 +91,10 @@ class AuthSecurityAndRecoveryTest extends TestCase
             ->assertSee('livewire', false);
     }
 
-
     public function test_password_recovery_page_injects_livewire_assets(): void
     {
         $this->get(route('password.request'))
             ->assertOk()
             ->assertSee('livewire', false);
     }
-
 }

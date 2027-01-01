@@ -30,7 +30,6 @@ class WorkspaceTimelinesTest extends TestCase
 
     protected Novel $novel;
 
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,7 +51,6 @@ class WorkspaceTimelinesTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
 
     public function test_timeline_tab_renders_and_can_create_novel_and_franchise_timelines(): void
     {
@@ -98,7 +96,6 @@ class WorkspaceTimelinesTest extends TestCase
         ]);
     }
 
-
     public function test_timeline_query_returns_no_data_outside_timeline_tab(): void
     {
         Timeline::create([
@@ -123,7 +120,6 @@ class WorkspaceTimelinesTest extends TestCase
         static::assertCount(0, $data['franchiseEvents']);
         static::assertNull($data['selectedTimelineId']);
     }
-
 
     public function test_timeline_query_preserves_scope_search_and_sort_behavior(): void
     {
@@ -270,7 +266,6 @@ class WorkspaceTimelinesTest extends TestCase
         static::assertSame($franchiseTimelineEvent->id, $franchiseData['timelineEvents']->first()?->id);
     }
 
-
     public function test_timeline_event_creation_and_scene_linking(): void
     {
         $chapter = Chapter::create([
@@ -346,7 +341,6 @@ class WorkspaceTimelinesTest extends TestCase
         static::assertEquals($event->id, $scene->event_id);
     }
 
-
     public function test_timeline_event_scene_options_are_loaded_when_modal_opens(): void
     {
         $chapter = Chapter::create([
@@ -369,7 +363,6 @@ class WorkspaceTimelinesTest extends TestCase
             ->assertSee('Timeline Chapter')
             ->assertSee('Timeline Scene Option');
     }
-
 
     public function test_timeline_event_reordering_preserves_non_linear_manuscript_order(): void
     {
@@ -444,7 +437,6 @@ class WorkspaceTimelinesTest extends TestCase
         static::assertSame(2, $scene2->sort_order);
     }
 
-
     public function test_editor_can_link_and_persist_historical_event_to_scene(): void
     {
         $chapter = Chapter::create([
@@ -477,7 +469,6 @@ class WorkspaceTimelinesTest extends TestCase
         static::assertEquals($event->id, $scene->event_id);
     }
 
-
     public function test_unauthorized_user_cannot_modify_or_delete_another_users_timeline(): void
     {
         $timeline = Timeline::create([
@@ -507,5 +498,4 @@ class WorkspaceTimelinesTest extends TestCase
             'id' => $timeline->id,
         ]);
     }
-
 }

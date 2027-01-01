@@ -11,7 +11,6 @@ use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Scene;
-use App\Models\Timeline;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -28,7 +27,6 @@ class WorkspaceCharactersTest extends TestCase
     protected Franchise $franchise;
 
     protected Novel $novel;
-
 
     protected function setUp(): void
     {
@@ -51,7 +49,6 @@ class WorkspaceCharactersTest extends TestCase
             'target_words' => 50_000,
         ]);
     }
-
 
     public function test_workspace_livewire_can_create_and_select_character(): void
     {
@@ -78,7 +75,6 @@ class WorkspaceCharactersTest extends TestCase
             'role' => 'Rogue Navigator',
         ]);
     }
-
 
     public function test_character_tab_lists_pov_and_non_pov_appearances_without_lazy_loading(): void
     {
@@ -192,7 +188,6 @@ class WorkspaceCharactersTest extends TestCase
             ->assertSee('Add character appearances from the Manuscript Editor scene inspector.');
     }
 
-
     public function test_workspace_livewire_can_save_character_identity_and_profile(): void
     {
         $character = Character::create([
@@ -246,7 +241,6 @@ class WorkspaceCharactersTest extends TestCase
         static::assertSame('Chief Astrologer', $pivot?->role);
     }
 
-
     public function test_workspace_livewire_can_save_character_personality(): void
     {
         $character = Character::create([
@@ -282,7 +276,6 @@ class WorkspaceCharactersTest extends TestCase
         static::assertSame('Calculating, quiet, observant.', $character->personality->overview);
         static::assertSame('Taps brass coin against knuckles when impatient.', $character->personality->mannerisms);
     }
-
 
     public function test_workspace_livewire_can_manage_character_motivations(): void
     {
@@ -339,7 +332,6 @@ class WorkspaceCharactersTest extends TestCase
 
         $this->assertDatabaseMissing('character_goals', ['id' => $goal->id]);
     }
-
 
     public function test_workspace_livewire_can_manage_character_arcs(): void
     {
@@ -433,7 +425,6 @@ class WorkspaceCharactersTest extends TestCase
         $this->assertDatabaseHas('character_arcs', ['id' => $unrelatedArc->id]);
     }
 
-
     public function test_workspace_links_existing_franchise_character_with_clear_feedback(): void
     {
         $character = Character::create([
@@ -479,7 +470,6 @@ class WorkspaceCharactersTest extends TestCase
 
         $this->assertDatabaseCount('novel_characters', 1);
     }
-
 
     public function test_workspace_livewire_can_link_character_relationships(): void
     {
@@ -545,5 +535,4 @@ class WorkspaceCharactersTest extends TestCase
             'id' => $relationship->id,
         ]);
     }
-
 }

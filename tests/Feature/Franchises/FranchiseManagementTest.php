@@ -13,7 +13,6 @@ class FranchiseManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_franchises_index_renders_only_authenticated_users_franchises(): void
     {
         $user = User::factory()->create();
@@ -39,7 +38,6 @@ class FranchiseManagementTest extends TestCase
             ->assertDontSee('Hidden Galactic Empire');
     }
 
-
     public function test_authenticated_user_can_create_franchise(): void
     {
         $user = User::factory()->create();
@@ -55,7 +53,6 @@ class FranchiseManagementTest extends TestCase
         static::assertSame($user->id, $franchise->user_id);
         $response->assertRedirect(route('franchises.show', $franchise));
     }
-
 
     public function test_franchise_show_resolves_via_slug_and_enforces_authorization(): void
     {

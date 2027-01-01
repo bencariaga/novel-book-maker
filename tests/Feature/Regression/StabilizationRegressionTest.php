@@ -204,7 +204,7 @@ class StabilizationRegressionTest extends TestCase
 
                 return $visibleNovel->is($novel)
                     && $visibleNovel->getAttribute('chapters_count') === 1
-                    && ! $visibleNovel->relationLoaded('chapters');
+                    && !$visibleNovel->relationLoaded('chapters');
             });
     }
 
