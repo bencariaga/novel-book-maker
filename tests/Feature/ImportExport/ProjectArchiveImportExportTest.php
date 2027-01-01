@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ImportExportTest extends TestCase
+class ProjectArchiveImportExportTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -42,6 +42,7 @@ class ImportExportTest extends TestCase
     protected Franchise $franchise;
 
     protected Novel $novel;
+
 
     protected function setUp(): void
     {
@@ -71,152 +72,6 @@ class ImportExportTest extends TestCase
         ]);
     }
 
-    public function test_manuscript_export_with_custom_options(): void
-    {
-        $ch1 = Chapter::create([
-            'novel_id' => $this->novel->id,
-            'title' => 'Departure',
-            'slug' => 'departure',
-            'sort_order' => 1,
-        ]);
-        Scene::create([
-            'chapter_id' => $ch1->id,
-            'title' => 'The Shipyard',
-            'content' => 'Engines humming in the quiet bay.',
-            'sort_order' => 1,
-        ]);
-
-        $ch2 = Chapter::create([
-            'novel_id' => $this->novel->id,
-            'title' => 'Deep Void',
-            'slug' => 'deep-void',
-            'sort_order' => 2,
-        ]);
-        Scene::create([
-            'chapter_id' => $ch2->id,
-            'title' => 'Hyperspace',
-            'content' => 'Stars streaking into azure ribbons.',
-            'sort_order' => 1,
-        ]);
-
-        $exportService = app(ExportService::class);
-
-        // 1. Markdown with numbering and summary
-        $md = $exportService->exportMarkdown($this->novel, [
-            'include_numbering' => true,
-            'include_summary' => true,
-            'include_scene_titles' => true,
-        ]);
-
-        static::assertStringContainsString('# Starlight Odyssey', $md);
-        static::assertStringContainsString('## Chapter 1: Departure', $md);
-        static::assertStringContainsString('### The Shipyard', $md);
-        static::assertStringContainsString('Engines humming in the quiet bay.', $md);
-        static::assertStringContainsString('## Chapter 2: Deep Void', $md);
-
-        // 2. Filtered chapters (only ch2)
-        $filteredMd = $exportService->exportMarkdown($this->novel, [
-            'chapter_ids' => [$ch2->id],
-        ]);
-        static::assertStringNotContainsString('Departure', $filteredMd);
-        static::assertStringContainsString('Deep Void', $filteredMd);
-
-        // 3. Plain text
-        $plain = $exportService->exportPlainText($this->novel, ['include_numbering' => true]);
-        static::assertStringContainsString('Chapter 1: Departure', $plain);
-        static::assertStringContainsString('Engines humming in the quiet bay.', $plain);
-
-        // 4. HTML
-        $html = $exportService->exportHtml($this->novel, ['include_numbering' => true]);
-        static::assertStringContainsString('Chapter 1: Departure</h2>', $html);
-
-        // 5. DOCX Word XML
-        $docx = $exportService->exportDocx($this->novel, ['include_numbering' => true]);
-        static::assertStringContainsString('Chapter 1: Departure', $docx);
-    }
-
-    public function test_manuscript_import_preview_and_commit(): void
-    {
-        $rawText = <<<'TEXT'
-            # Chapter One: The Awakening
-            The solar storm battered the station hulls.
-
-            * * *
-            Commander Vance wiped the condensation from his helmet.
-
-            ## Chapter Two: Distress Signal
-            An eerie beacon chimed in the darkness.
-            TEXT;
-
-        $importService = app(ImportService::class);
-
-        // Preview without DB write
-        $preview = $importService->previewContent($rawText, 'manuscript.txt');
-        static::assertSame('manuscript.txt', $preview['filename']);
-        static::assertSame(2, $preview['chapter_count']);
-        static::assertSame(1, $preview['scene_count']);
-        $this->assertDatabaseMissing('chapters', ['title' => 'Chapter One: The Awakening']);
-
-        // Livewire UI action - Analyze and preview
-        $file = UploadedFile::fake()->createWithContent('novel.md', $rawText);
-        $component = Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('importFile', $file)
-            ->call('analyzeManuscriptFile')
-            ->assertHasNoErrors();
-
-        static::assertNotNull($component->get('manuscriptPreview'));
-        static::assertSame(2, $component->get('manuscriptPreview')['chapter_count']);
-
-        $component
-            ->set('importMode', 'invalid')
-            ->call('commitManuscriptImport')
-            ->assertHasErrors(['importMode']);
-        $this->assertDatabaseMissing('chapters', [
-            'novel_id' => $this->novel->id,
-            'title' => 'Chapter One: The Awakening',
-        ]);
-
-        // Commit import
-        $component->set('importMode', 'append')->call('commitManuscriptImport')->assertHasNoErrors();
-
-        $this->assertDatabaseHas('chapters', [
-            'novel_id' => $this->novel->id,
-            'title' => 'Chapter One: The Awakening',
-        ]);
-        $this->assertDatabaseHas('chapters', [
-            'novel_id' => $this->novel->id,
-            'title' => 'Chapter Two: Distress Signal',
-            'content' => 'An eerie beacon chimed in the darkness.',
-        ]);
-        $this->assertDatabaseCount('scenes', 1);
-        $this->assertDatabaseHas('scenes', [
-            'chapter_id' => Chapter::query()->where('title', 'Chapter One: The Awakening')->value('id'),
-            'title' => 'Scene 1',
-            'content' => 'Commander Vance wiped the condensation from his helmet.',
-        ]);
-    }
-
-    public function test_unheaded_manuscript_text_is_preserved_as_chapter_content(): void
-    {
-        $rawText = 'A complete opening passage without a chapter heading.';
-        $importService = app(ImportService::class);
-        $preview = $importService->previewContent($rawText);
-
-        static::assertSame(1, $preview['chapter_count']);
-        static::assertSame(0, $preview['scene_count']);
-        static::assertSame(8, $preview['total_words']);
-
-        $result = $importService->importContent($this->novel, $rawText);
-
-        static::assertSame(1, $result['chapters_created']);
-        static::assertSame(0, $result['scenes_created']);
-        $this->assertDatabaseHas('chapters', [
-            'novel_id' => $this->novel->id,
-            'title' => 'Chapter 1',
-            'content' => $rawText,
-        ]);
-    }
 
     public function test_project_export_throws_for_invalid_json_encoding_data(): void
     {
@@ -227,6 +82,7 @@ class ImportExportTest extends TestCase
         app(ExportService::class)->exportProjectJson($this->novel);
     }
 
+
     public function test_project_export_does_not_read_nonexistent_novel_status(): void
     {
         $projectJson = app(ExportService::class)->exportProjectJson($this->novel);
@@ -235,6 +91,7 @@ class ImportExportTest extends TestCase
         static::assertSame('Starlight Odyssey', $data['novel']['title']);
         static::assertArrayNotHasKey('status', $data['novel']);
     }
+
 
     public function test_uploaded_file_read_failures_are_reported(): void
     {
@@ -253,6 +110,7 @@ class ImportExportTest extends TestCase
 
         app(WorkspaceImportExportAction::class)->previewManuscriptFile($file);
     }
+
 
     public function test_invalid_project_import_mode_is_rejected_before_restoring(): void
     {
@@ -282,6 +140,7 @@ class ImportExportTest extends TestCase
         ]);
     }
 
+
     public function test_import_services_reject_unsupported_modes_without_mutating_data(): void
     {
         $existingChapter = Chapter::create([
@@ -308,6 +167,7 @@ class ImportExportTest extends TestCase
 
         static::assertModelExists($existingChapter);
     }
+
 
     public function test_complete_project_export_and_restoration(): void
     {
@@ -542,6 +402,7 @@ class ImportExportTest extends TestCase
         );
     }
 
+
     public function test_project_import_creates_franchise_scoped_themes_and_genres_by_name(): void
     {
         $theme = Theme::create([
@@ -594,6 +455,7 @@ class ImportExportTest extends TestCase
             'genre_id' => $restoredGenre->id,
         ]);
     }
+
 
     public function test_project_merge_preserves_existing_theme_notes_and_story_arc_roles(): void
     {
@@ -648,6 +510,7 @@ class ImportExportTest extends TestCase
         ]);
     }
 
+
     public function test_project_import_does_not_link_scene_characters_outside_the_archive_cast(): void
     {
         $unattachedCharacter = Character::create([
@@ -681,6 +544,7 @@ class ImportExportTest extends TestCase
             'character_id' => $unattachedCharacter->id,
         ]);
     }
+
 
     public function test_unauthorized_user_cannot_export_or_import_another_users_novel(): void
     {
@@ -750,6 +614,7 @@ class ImportExportTest extends TestCase
         ]);
     }
 
+
     public function test_project_import_rejects_franchise_data_without_a_franchise(): void
     {
         $standaloneNovel = Novel::create([
@@ -785,6 +650,7 @@ class ImportExportTest extends TestCase
         $this->assertDatabaseMissing('events', ['name' => 'Unassigned Event']);
         $this->assertDatabaseMissing('themes', ['name' => 'Unassigned Theme']);
     }
+
 
     public function test_standalone_project_import_reuses_global_genres_without_creating_shared_records(): void
     {
@@ -825,6 +691,7 @@ class ImportExportTest extends TestCase
         $this->assertDatabaseMissing('genres', ['name' => 'Unlisted Shared Genre']);
     }
 
+
     public function test_project_archive_validation_rejects_malformed_record_collections(): void
     {
         $importService = app(ImportService::class);
@@ -863,6 +730,7 @@ class ImportExportTest extends TestCase
             static::assertStringContainsString('Malformed project data:', $validation['error']);
         }
     }
+
 
     public function test_malformed_project_data_is_rejected_before_replace_import_changes_data(): void
     {
@@ -933,6 +801,7 @@ class ImportExportTest extends TestCase
         ]);
     }
 
+
     public function test_replace_import_removes_stale_novel_associations(): void
     {
         $character = Character::create([
@@ -969,6 +838,7 @@ class ImportExportTest extends TestCase
             'id' => $storyline->id,
         ]);
     }
+
 
     public function test_replace_import_deletes_chapters_across_query_chunks(): void
     {

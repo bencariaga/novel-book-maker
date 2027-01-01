@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class WorkspaceOverviewAndPremiseTest extends TestCase
+class WorkspaceOverviewAndQueriesTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -52,6 +52,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     protected Franchise $franchise;
 
     protected Novel $novel;
+
 
 
     protected function setUp(): void
@@ -77,6 +78,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     private function assertInactiveWorldbuildingData(): void
     {
         $worldbuildingQuery = app(WorldbuildingQuery::class);
@@ -94,6 +96,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
         $this->assertCount(0, $inactiveData['magicSystems']);
         $this->assertSame(0, $inactiveData['worldCounts']['magic_systems']);
     }
+
 
 
     private function assertActiveWorldbuildingData(): void
@@ -115,6 +118,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_authenticated_user_can_access_novel_workspace(): void
     {
         $this
@@ -132,6 +136,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
             ->assertSee('aria-live="polite"', false)
             ->assertSee(':aria-current="!workflowModalOpen ? \'page\' : null"', false);
     }
+
 
 
     public function test_workspace_navigation_renders_and_selects_all_eleven_sections(): void
@@ -177,6 +182,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_manuscript_word_frequency_analyzer_counts_significant_words(): void
     {
         $chapter = Chapter::create([
@@ -205,6 +211,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_manuscript_word_frequency_returns_an_empty_result_without_tokens(): void
     {
         $result = app(ManuscriptAnalyticsService::class)->analyzeWordFrequency($this->novel);
@@ -215,6 +222,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
             'topWords' => [],
         ], $result);
     }
+
 
 
     public function test_focus_button_has_no_spinner_and_word_frequency_button_is_scoped(): void
@@ -234,6 +242,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
         $freqSnippet = substr($html, $freqPos, 450);
         static::assertStringContainsString('group-data-loading:inline-flex', $freqSnippet);
     }
+
 
 
     public function test_scene_character_pivot_enforces_foreign_keys_uniqueness_and_cascades(): void
@@ -308,6 +317,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_metadata_goals_organism_renders_and_preserves_saved_book_info(): void
     {
         $this->novel->update([
@@ -371,6 +381,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_authenticated_layout_has_accessible_livewire_navigation(): void
     {
         $this
@@ -387,6 +398,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
             ->assertSee('x-trap.inert.noscroll="mobileMenuOpen"', false)
             ->assertSee('@keydown.escape.window="mobileMenuOpen = false"', false);
     }
+
 
 
     public function test_workspace_loads_worldbuilding_datasets_only_when_needed(): void
@@ -431,6 +443,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_workspace_does_not_hydrate_all_novel_characters_for_editor_options(): void
     {
         $character = Character::create([
@@ -456,6 +469,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
         static::assertCount(1, $characterOptionQueries);
         static::assertStringContainsString('select "characters"."id", "characters"."name"', $characterOptionQueries[0]);
     }
+
 
 
     public function test_workspace_loads_storyline_scene_data_only_for_relevant_tabs(): void
@@ -498,6 +512,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_workspace_chapter_scene_query_only_loads_for_relevant_tabs(): void
     {
         $chapter = Chapter::create([
@@ -526,6 +541,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
         static::assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
         static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'board', false));
     }
+
 
 
     public function test_workspace_word_counts_use_cached_scene_totals_and_preserve_legacy_fallback(): void
@@ -559,6 +575,7 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
     }
 
 
+
     public function test_unauthorized_user_cannot_access_another_users_novel_workspace(): void
     {
         $this
@@ -567,145 +584,5 @@ class WorkspaceOverviewAndPremiseTest extends TestCase
             ->assertForbidden();
     }
 
-
-    public function test_workspace_livewire_can_save_all_premise_stages(): void
-    {
-        $component = Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'premise')
-            ->assertSet('activeTab', 'premise')
-            ->assertSee('Premise', false)
-            ->assertSee('Stage 1: Logline & One-Sentence Premise', false)
-            ->assertSee('wire:model.live.debounce.1000ms="premiseOneSentence"', false)
-            ->assertSee('wire:blur="autoSavePremise"', false)
-            ->assertSee('wire:click="savePremise"', false)
-            ->set(
-                'premiseOneSentence',
-                'When an apprentice cartographer discovers a forged coastline, '
-                . 'she must navigate uncharted reefs or let her civilization fall.',
-            )
-            ->set(
-                'premiseOneParagraph',
-                'A dedicated cartographer discovers anomalies in royal maps. '
-                . 'She embarks on a dangerous ocean voyage with a rogue crew. '
-                . 'At the outer barrier, they encounter ancient ruins. '
-                . 'After surviving betrayal, she returns with proof, forcing the empire into a new maritime age.',
-            )
-            ->set(
-                'premiseOnePage',
-                'The complete one-page synopsis detailing the 3-act narrative arc, '
-                . 'character motives, turning points, and thematic resonance.',
-            )
-            ->set(
-                'fullSynopsis',
-                'Exhaustive master plot breakdown detailing character emotional journeys, '
-                . 'lore rules, magic system constraints, and subplots.',
-            )
-            ->call('savePremise')
-            ->assertHasNoErrors();
-
-        $this->novel->refresh();
-        $premiseOneSentence = $this->novel->premise_one_sentence;
-        $premiseOneParagraph = $this->novel->premise_one_paragraph;
-        $premiseOnePage = $this->novel->premise_one_page;
-        $fullSynopsis = $this->novel->full_synopsis;
-        static::assertNotNull($premiseOneSentence);
-        static::assertNotNull($premiseOneParagraph);
-        static::assertNotNull($premiseOnePage);
-        static::assertNotNull($fullSynopsis);
-        static::assertStringContainsString('apprentice cartographer', $premiseOneSentence);
-        static::assertStringContainsString('dangerous ocean voyage', $premiseOneParagraph);
-        static::assertStringContainsString('one-page synopsis', $premiseOnePage);
-        static::assertStringContainsString('Exhaustive master plot', $fullSynopsis);
-
-        $component
-            ->set('premiseOneSentence', str_repeat('x', 10_001))
-            ->call('savePremise')
-            ->assertHasErrors(['premiseOneSentence'])
-            ->assertSee('10000 characters');
-
-        $this->novel->refresh();
-        $premiseOneSentence = $this->novel->premise_one_sentence;
-        static::assertNotNull($premiseOneSentence);
-        static::assertStringContainsString('apprentice cartographer', $premiseOneSentence);
-    }
-
-
-    public function test_workspace_livewire_auto_saves_premise_on_stage_switching(): void
-    {
-        Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->call('setTab', 'premise')
-            ->assertSet('activeTab', 'premise')
-            ->set('premiseOneSentence', 'Original logline before switching')
-            ->call('setPremiseStage', '2')
-            ->assertSet('premiseStage', '2')
-            ->assertSee('Stage 2: One-Paragraph Story Summary')
-            ->assertHasNoErrors();
-
-        $this->novel->refresh();
-        static::assertSame('Original logline before switching', $this->novel->premise_one_sentence);
-    }
-
-
-    public function test_editing_earlier_premise_stage_does_not_overwrite_downstream_stages(): void
-    {
-        $this->novel->update([
-            'premise_one_sentence' => 'Initial sentence',
-            'premise_one_paragraph' => 'Initial paragraph',
-            'premise_one_page' => 'Initial one-page synopsis',
-            'full_synopsis' => 'Initial full breakdown',
-        ]);
-
-        Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('premiseOneSentence', 'Updated only the sentence hook')
-            ->call('autoSavePremise')
-            ->assertHasNoErrors();
-
-        $this->novel->refresh();
-        static::assertSame('Updated only the sentence hook', $this->novel->premise_one_sentence);
-        static::assertSame('Initial paragraph', $this->novel->premise_one_paragraph);
-        static::assertSame('Initial one-page synopsis', $this->novel->premise_one_page);
-        static::assertSame('Initial full breakdown', $this->novel->full_synopsis);
-    }
-
-
-    public function test_premise_updates_do_not_modify_existing_chapters_or_scenes(): void
-    {
-        $chapter = Chapter::create([
-            'novel_id' => $this->novel->id,
-            'title' => 'Prologue',
-            'slug' => 'prologue',
-            'sort_order' => 1,
-        ]);
-
-        $scene = Scene::create([
-            'chapter_id' => $chapter->id,
-            'title' => 'Opening Scene',
-            'content' => 'Untouched scene manuscript text.',
-            'sort_order' => 1,
-        ]);
-
-        Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('premiseOneSentence', 'A brand new premise')
-            ->call('savePremise');
-
-        $scene->refresh();
-        $chapter->refresh();
-
-        static::assertSame('Untouched scene manuscript text.', $scene->content);
-        static::assertSame('Prologue', $chapter->title);
-    }
-
-
-    public function test_unauthorized_user_cannot_access_or_update_novel_premise(): void
-    {
-        $this
-            ->actingAs($this->otherUser)
-            ->get(route('novels.write', $this->novel))
-            ->assertForbidden();
-    }
 
 }
