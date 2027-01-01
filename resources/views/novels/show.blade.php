@@ -54,7 +54,7 @@
         </div>
 
         <div class="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_340px]">
-            <section class="space-y-5">
+            <section class="min-w-0 space-y-5">
                 <div class="flex items-center justify-between gap-3">
                     <div>
                         <p class="page-kicker">Manuscript</p>
@@ -102,7 +102,7 @@
                 </div>
             </section>
 
-            <aside class="space-y-5">
+            <aside class="min-w-0 space-y-5">
                 <div class="surface-card p-5">
                     <p class="page-kicker">Story desk</p>
                     <h2 class="font-display mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">At a glance</h2>

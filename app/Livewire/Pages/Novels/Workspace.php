@@ -1548,6 +1548,8 @@ class Workspace extends Component
 
         $charName = $character->name;
         $this->newCharacterName = '';
+        $this->newCharacterRole = 'Protagonist';
+        $this->newCharacterSignificance = 'Main';
         $this->newCharacterSummary = '';
         $this->showNewCharacterModal = false;
         $this->saveNotification = "Character '{$charName}' created.";

@@ -76,6 +76,23 @@ class WorkspaceCharactersTest extends TestCase
         ]);
     }
 
+    public function test_workspace_resets_new_character_form_after_successful_creation(): void
+    {
+        Livewire::actingAs($this->user)
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('newCharacterName', 'Clara Bennett')
+            ->set('newCharacterRole', 'Witness')
+            ->set('newCharacterSignificance', 'Supporting')
+            ->set('newCharacterSummary', 'A trusted employee who saw part of the gathering.')
+            ->call('createCharacter')
+            ->assertHasNoErrors()
+            ->assertSet('newCharacterName', '')
+            ->assertSet('newCharacterRole', 'Protagonist')
+            ->assertSet('newCharacterSignificance', 'Main')
+            ->assertSet('newCharacterSummary', '')
+            ->assertSet('showNewCharacterModal', false);
+    }
+
     public function test_character_tab_lists_pov_and_non_pov_appearances_without_lazy_loading(): void
     {
         $chapter = Chapter::create([
