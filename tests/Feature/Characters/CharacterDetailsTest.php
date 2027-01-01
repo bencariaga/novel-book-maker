@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\Characters;
 
 use App\Livewire\Pages\Characters\Show;
 use App\Models\Chapter;

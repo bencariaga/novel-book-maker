@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\Worldbuilding;
 
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Character;

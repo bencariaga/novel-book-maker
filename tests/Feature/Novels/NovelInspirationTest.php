@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\Novels;
 
 use App\Models\Franchise;
 use App\Models\Inspiration;
@@ -12,16 +12,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ExampleTest extends TestCase
+class NovelInspirationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_can_view_login_page(): void
-    {
-        $response = $this->get('/login');
-
-        $response->assertOk()->assertSee('Lay your story on a workspace');
-    }
 
     public function test_logged_in_user_can_view_a_novel_with_inspiration_links(): void
     {

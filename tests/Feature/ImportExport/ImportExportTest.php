@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\ImportExport;
 
 use App\Features\Novels\Workspace\Actions\WorkspaceImportExportAction;
 use App\Features\Novels\Workspace\Services\ExportService;

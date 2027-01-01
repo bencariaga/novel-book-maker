@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\Regression;
 
 use App\Models\Chapter;
 use App\Models\Character;
