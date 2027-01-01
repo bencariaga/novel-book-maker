@@ -134,7 +134,7 @@ class Novel extends Model
      */
     public function themes(): BelongsToMany
     {
-        return $this->belongsToMany(Theme::class, 'novel_themes');
+        return $this->belongsToMany(Theme::class, 'novel_themes')->withPivot('description');
     }
 
     /**
@@ -145,6 +145,9 @@ class Novel extends Model
         return $this->belongsToMany(Genre::class, 'novel_genres');
     }
 
+    /**
+     * @return HasMany<StoryArc, $this>
+     */
     public function storyArcs(): HasMany
     {
         return $this->hasMany(StoryArc::class);

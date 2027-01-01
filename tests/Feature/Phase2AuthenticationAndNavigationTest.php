@@ -60,6 +60,31 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
         }
     }
 
+    public function test_registration_rotates_the_guest_session_id(): void
+    {
+        $cookieName = config('session.cookie');
+        $guestResponse = $this->get(route('register'));
+        $guestCookie = $guestResponse->getCookie($cookieName, false);
+        $guestSession = $guestResponse->getCookie($cookieName);
+
+        static::assertNotNull($guestCookie);
+        static::assertNotNull($guestSession);
+
+        $response = $this->withCookie($cookieName, $guestCookie->getValue())
+            ->post(route('register.store'), [
+                'name' => 'New Author',
+                'email' => 'new-author@example.com',
+                'password' => 'Password123!',
+                'password_confirmation' => 'Password123!',
+            ]);
+
+        $registeredSession = $response->getCookie($cookieName);
+
+        static::assertNotNull($registeredSession);
+        static::assertNotSame($guestSession->getValue(), $registeredSession->getValue());
+        $this->assertAuthenticated();
+    }
+
     public function test_registration_requires_valid_data(): void
     {
         $response = $this->post(route('register.store'), [
@@ -880,7 +905,7 @@ class Phase2AuthenticationAndNavigationTest extends TestCase
             ->assertSee('field-input pl-11 text-sm', false)
             ->assertDontSee('md:w-80 lg:w-96 xl:w-[28rem]', false)
             ->assertDontSee($mobileTopbarSearch, false)
-            ->assertSee('Search novels, characters, settings, and franchises...');
+            ->assertSee('Search novels, franchises, characters, and settings...');
 
         $this
             ->get(route('characters.index'))

@@ -21,6 +21,9 @@ class StoryArc extends Model
         return $this->belongsTo(Novel::class);
     }
 
+    /**
+     * @return BelongsToMany<Character, $this>
+     */
     public function characters(): BelongsToMany
     {
         return $this

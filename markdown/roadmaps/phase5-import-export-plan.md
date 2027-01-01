@@ -10,6 +10,8 @@
     - Needs structured, versioned JSON archive (`novel-book-maker-project-v1.json` or bundled ZIP).
     - Contains: Novel core fields, premise stages, narrative settings, metadata, chapters & scenes (including scene storylines, pov character, setting/location, status, word counts, sort orders), novel characters & pivot info, storylines, plot points, story arcs, novel settings & worldbuilding references, novel-scoped timelines and timeline events, themes, genres.
     - Excludes: Sensitive user tokens, passwords, sessions, or records outside the novel's scope. Canonical franchise references mapped by name/identifier rather than raw database IDs.
+    - Archive-local chapter references use zero-based indexes into the exported chapter list. Character first/last chapter assignments and story-arc boundaries are restored against the imported chapters.
+    - Themes and genres preserve their names and descriptions; themes also retain the novel-specific description. Story arcs preserve name/type/description, character roles, and chapter boundaries.
 - **Novel Project Import (Restoration):**
     - Upload JSON/ZIP file.
     - Validate schema, version compatibility, and size.

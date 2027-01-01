@@ -371,8 +371,11 @@ class ExportService
             'storylines' => $this->exportStorylinesData($novel),
             'plot_points' => $this->exportPlotPointsData($novel),
             'characters' => $this->exportCharactersData($novel),
+            'story_arcs' => $this->exportStoryArcsData($novel),
             'settings' => $this->exportSettingsData($novel),
             'timelines' => $this->exportTimelinesData($novel),
+            'themes' => $this->exportThemesData($novel),
+            'genres' => $this->exportGenresData($novel),
         ];
     }
 
@@ -412,9 +415,10 @@ class ExportService
     protected function exportChaptersData(Novel $novel): array
     {
         $novelCharacterIds = $novel->characters->modelKeys();
+        $chapters = $novel->chapters->sortBy('sort_order')->values();
 
         return array_values(
-            $novel->chapters->map(static function ($c) use ($novelCharacterIds): array {
+            $chapters->map(static function ($c) use ($novelCharacterIds): array {
                 return [
                 'title' => $c->title,
                 'content' => $c->content,
@@ -489,12 +493,44 @@ class ExportService
      */
     protected function exportCharactersData(Novel $novel): array
     {
+        $chapterIndexes = $this->chapterIndexes($novel);
+
         return array_values(
-            $novel->characters->map(static fn ($ch) => [
-                'name' => $ch->name,
-                'role' => $ch->pivot?->getAttribute('role') ?: $ch->role ?: 'Supporting',
-                'significance' => $ch->pivot?->getAttribute('significance') ?: 'major',
-                'description' => $ch->pivot?->getAttribute('description') ?: $ch->summary ?: '',
+            $novel->characters->map(static fn ($character): array => [
+                'name' => $character->name,
+                'role' => $character->pivot?->getAttribute('role') ?: $character->role ?: 'Supporting',
+                'significance' => $character->pivot?->getAttribute('significance') ?: 'major',
+                'description' => $character->pivot?->getAttribute('description') ?? $character->summary ?? '',
+                'first_chapter_index' => $chapterIndexes[$character->pivot?->getAttribute('first_chapter_id')] ?? null,
+                'last_chapter_index' => $chapterIndexes[$character->pivot?->getAttribute('last_chapter_id')] ?? null,
+            ])->all(),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportStoryArcsData(Novel $novel): array
+    {
+        $chapterIndexes = $this->chapterIndexes($novel);
+        $novelCharacterIds = $novel->characters->modelKeys();
+
+        return array_values(
+            $novel->storyArcs->map(static fn ($arc) => [
+                'name' => $arc->name,
+                'arc_type' => $arc->arc_type,
+                'description' => $arc->description,
+                'start_chapter_index' => $chapterIndexes[$arc->start_chapter_id] ?? null,
+                'end_chapter_index' => $chapterIndexes[$arc->end_chapter_id] ?? null,
+                'characters' => $arc->characters
+                    ->whereIn('id', $novelCharacterIds)
+                    ->sortBy('name')
+                    ->map(static fn ($character) => [
+                        'name' => $character->name,
+                        'role' => $character->pivot?->getAttribute('role'),
+                    ])
+                    ->values()
+                    ->all(),
             ])->all(),
         );
     }
@@ -509,6 +545,33 @@ class ExportService
                 'name' => $st->name,
                 'setting_type' => $st->setting_type,
                 'description' => $st->description,
+            ])->all(),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportThemesData(Novel $novel): array
+    {
+        return array_values(
+            $novel->themes->map(static fn ($theme) => [
+                'name' => $theme->name,
+                'description' => $theme->description,
+                'novel_description' => $theme->pivot?->getAttribute('description'),
+            ])->all(),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportGenresData(Novel $novel): array
+    {
+        return array_values(
+            $novel->genres->map(static fn ($genre) => [
+                'name' => $genre->name,
+                'description' => $genre->description,
             ])->all(),
         );
     }
@@ -537,6 +600,20 @@ class ExportService
                     ->all(),
             ])->all(),
         );
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function chapterIndexes(Novel $novel): array
+    {
+        $indexes = [];
+
+        foreach ($novel->chapters->sortBy('sort_order')->values() as $index => $chapter) {
+            $indexes[$chapter->getKey()] = $index;
+        }
+
+        return $indexes;
     }
 
     /**

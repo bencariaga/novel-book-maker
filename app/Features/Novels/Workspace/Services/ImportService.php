@@ -7,11 +7,14 @@ namespace App\Features\Novels\Workspace\Services;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
+use App\Models\Genre;
 use App\Models\Novel;
 use App\Models\PlotPoint;
 use App\Models\Scene;
 use App\Models\Setting;
+use App\Models\StoryArc;
 use App\Models\Storyline;
+use App\Models\Theme;
 use App\Models\Timeline;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -404,6 +407,7 @@ class ImportService
                     'characters' => $this->projectRecords($projectData, 'characters'),
                     'settings' => $this->projectRecords($projectData, 'settings'),
                     'timelines' => $this->projectRecords($projectData, 'timelines'),
+                    'themes' => $this->projectRecords($projectData, 'themes'),
                 ];
 
                 foreach ($franchiseOwnedCollections as $collection => $entities) {
@@ -419,12 +423,24 @@ class ImportService
 
             if ($mode === 'replace') {
                 // Delete existing novel chapters, plot points, timelines
+                if (\array_key_exists('story_arcs', $projectData)) {
+                    $targetNovel->storyArcs()->delete();
+                }
+
                 $this->deleteChapters($targetNovel);
                 $targetNovel->plotPoints()->delete();
                 $targetNovel->timelines()->delete();
                 $targetNovel->storylines()->delete();
                 $targetNovel->characters()->detach();
                 $targetNovel->settings()->detach();
+
+                if (\array_key_exists('themes', $projectData)) {
+                    $targetNovel->themes()->detach();
+                }
+
+                if (\array_key_exists('genres', $projectData)) {
+                    $targetNovel->genres()->detach();
+                }
 
                 if (\array_key_exists('narrative_settings', $projectData)) {
                     $targetNovel->narrativeSettings()->delete();
@@ -463,9 +479,82 @@ class ImportService
                 );
             }
 
+            foreach ($this->projectRecords($projectData, 'themes') as $themeData) {
+                $themeName = $themeData['name'] ?? null;
+
+                if (! \is_string($themeName) || trim($themeName) === '') {
+                    continue;
+                }
+
+                $theme = Theme::query()
+                    ->where('franchise_id', $franchiseId)
+                    ->where('name', $themeName)
+                    ->first();
+
+                if ($theme === null) {
+                    if ($franchiseId === null) {
+                        throw new InvalidArgumentException('Cannot import a theme into a novel without an associated franchise.');
+                    }
+
+                    $theme = Theme::create([
+                        'franchise_id' => $franchiseId,
+                        'name' => $themeName,
+                        'slug' => Str::slug($themeName) . '-' . uniqid(),
+                        'description' => $themeData['description'] ?? null,
+                    ]);
+                }
+
+                if (! $targetNovel->themes()->where('theme_id', $theme->id)->exists()) {
+                    $targetNovel->themes()->attach(
+                        $theme->id,
+                        ['description' => $themeData['novel_description'] ?? null],
+                    );
+                }
+            }
+
+            foreach ($this->projectRecords($projectData, 'genres') as $genreData) {
+                $genreName = $genreData['name'] ?? null;
+
+                if (! \is_string($genreName) || trim($genreName) === '') {
+                    continue;
+                }
+
+                $genre = $franchiseId === null
+                    ? null
+                    : Genre::query()
+                        ->where('franchise_id', $franchiseId)
+                        ->where('name', $genreName)
+                        ->first();
+
+                if ($genre === null) {
+                    $genre = Genre::query()
+                        ->whereNull('franchise_id')
+                        ->where('name', $genreName)
+                        ->first();
+                }
+
+                if ($genre === null) {
+                    if ($franchiseId === null) {
+                        throw new InvalidArgumentException('Cannot import a genre into a standalone novel unless it already exists globally.');
+                    }
+
+                    $genre = Genre::create([
+                        'franchise_id' => $franchiseId,
+                        'name' => $genreName,
+                        'slug' => Str::slug($genreName) . '-' . uniqid(),
+                        'description' => $genreData['description'] ?? null,
+                    ]);
+                }
+
+                $targetNovel->genres()->syncWithoutDetaching([$genre->id]);
+            }
+
             // 2. Resolve or associate franchise Characters
             $characterMap = []; // name => Character model
-            foreach ($this->projectRecords($projectData, 'characters') as $charData) {
+            $newCharacterIds = [];
+            $characterData = $this->projectRecords($projectData, 'characters');
+
+            foreach ($characterData as $charData) {
                 if (empty($charData['name'])) {
                     continue;
                 }
@@ -486,7 +575,9 @@ class ImportService
                     $targetNovel->characters()->attach($character->id, [
                         'role' => $charData['role'] ?? 'Supporting',
                         'significance' => $charData['significance'] ?? 'major',
+                        'description' => $charData['description'] ?? null,
                     ]);
+                    $newCharacterIds[$character->id] = true;
                 }
             }
 
@@ -587,9 +678,10 @@ class ImportService
             // 6. Chapters & Scenes
             $importedChapters = 0;
             $importedScenes = 0;
+            $importedChapterMap = [];
             $chapterSort = (int) ($targetNovel->chapters()->max('sort_order') ?? 0);
 
-            foreach ($this->projectRecords($projectData, 'chapters') as $chData) {
+            foreach ($this->projectRecords($projectData, 'chapters') as $chapterIndex => $chData) {
                 $chapterSort++;
                 $chapter = Chapter::create([
                     'novel_id' => $targetNovel->id,
@@ -601,6 +693,7 @@ class ImportService
                     'status' => $chData['status'] ?? 'draft',
                 ]);
                 $importedChapters++;
+                $importedChapterMap[$chapterIndex] = $chapter;
 
                 $sceneSort = 0;
                 foreach ($this->projectRecords($chData, 'scenes') as $scData) {
@@ -667,6 +760,53 @@ class ImportService
                             $scene->storylines()->sync($storylineIds);
                         }
                     }
+                }
+            }
+
+            foreach ($characterData as $charData) {
+                $character = $characterMap[$charData['name'] ?? ''] ?? null;
+
+                if ($character === null || ! isset($newCharacterIds[$character->id])) {
+                    continue;
+                }
+
+                $targetNovel->characters()->updateExistingPivot($character->id, [
+                    'first_chapter_id' => $this->chapterIdFromIndex($charData, 'first_chapter_index', $importedChapterMap),
+                    'last_chapter_id' => $this->chapterIdFromIndex($charData, 'last_chapter_index', $importedChapterMap),
+                ]);
+            }
+
+            foreach ($this->projectRecords($projectData, 'story_arcs') as $arcData) {
+                $arcName = $arcData['name'] ?? null;
+
+                if (! \is_string($arcName) || trim($arcName) === '') {
+                    continue;
+                }
+
+                $arc = StoryArc::firstOrCreate(
+                    [
+                        'novel_id' => $targetNovel->id,
+                        'name' => $arcName,
+                    ],
+                    [
+                        'arc_type' => $arcData['arc_type'] ?? null,
+                        'description' => $arcData['description'] ?? null,
+                        'start_chapter_id' => $this->chapterIdFromIndex($arcData, 'start_chapter_index', $importedChapterMap),
+                        'end_chapter_id' => $this->chapterIdFromIndex($arcData, 'end_chapter_index', $importedChapterMap),
+                    ],
+                );
+
+                $arcCharacters = [];
+                foreach ($this->projectRecords($arcData, 'characters') as $arcCharacter) {
+                    $character = $characterMap[$arcCharacter['name'] ?? ''] ?? null;
+
+                    if ($character !== null && ! $arc->characters()->where('character_id', $character->id)->exists()) {
+                        $arcCharacters[$character->id] = ['role' => $arcCharacter['role'] ?? null];
+                    }
+                }
+
+                if ($arcCharacters !== []) {
+                    $arc->characters()->attach($arcCharacters);
                 }
             }
 
@@ -771,11 +911,33 @@ class ImportService
             'characters.*.role' => ['sometimes', 'nullable', 'string'],
             'characters.*.significance' => ['sometimes', 'nullable', 'string'],
             'characters.*.description' => ['sometimes', 'nullable', 'string'],
+            'characters.*.first_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'characters.*.last_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'settings' => ['sometimes', 'nullable', 'list'],
             'settings.*' => ['array'],
             'settings.*.name' => ['sometimes', 'nullable', 'string'],
             'settings.*.setting_type' => ['sometimes', 'nullable', 'string'],
             'settings.*.description' => ['sometimes', 'nullable', 'string'],
+            'themes' => ['sometimes', 'nullable', 'list'],
+            'themes.*' => ['array'],
+            'themes.*.name' => ['sometimes', 'nullable', 'string'],
+            'themes.*.description' => ['sometimes', 'nullable', 'string'],
+            'themes.*.novel_description' => ['sometimes', 'nullable', 'string'],
+            'genres' => ['sometimes', 'nullable', 'list'],
+            'genres.*' => ['array'],
+            'genres.*.name' => ['sometimes', 'nullable', 'string'],
+            'genres.*.description' => ['sometimes', 'nullable', 'string'],
+            'story_arcs' => ['sometimes', 'nullable', 'list'],
+            'story_arcs.*' => ['array'],
+            'story_arcs.*.name' => ['sometimes', 'nullable', 'string'],
+            'story_arcs.*.arc_type' => ['sometimes', 'nullable', 'string'],
+            'story_arcs.*.description' => ['sometimes', 'nullable', 'string'],
+            'story_arcs.*.start_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'story_arcs.*.end_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'story_arcs.*.characters' => ['sometimes', 'nullable', 'list'],
+            'story_arcs.*.characters.*' => ['array'],
+            'story_arcs.*.characters.*.name' => ['required', 'string'],
+            'story_arcs.*.characters.*.role' => ['sometimes', 'nullable', 'string'],
             'timelines' => ['sometimes', 'nullable', 'list'],
             'timelines.*' => ['array'],
             'timelines.*.name' => ['sometimes', 'nullable', 'string'],
@@ -793,9 +955,27 @@ class ImportService
 
         $errors = Validator::make($data, $rules)->errors();
 
-        return $errors->isNotEmpty()
-            ? 'Malformed project data: ' . $errors->first()
-            : null;
+        if ($errors->isNotEmpty()) {
+            return 'Malformed project data: ' . $errors->first();
+        }
+
+        $chapters = $this->projectRecords($data, 'chapters');
+        foreach ([
+            'characters' => ['first_chapter_index', 'last_chapter_index'],
+            'story_arcs' => ['start_chapter_index', 'end_chapter_index'],
+        ] as $collection => $fields) {
+            foreach ($this->projectRecords($data, $collection) as $recordIndex => $record) {
+                foreach ($fields as $field) {
+                    $chapterIndex = $record[$field] ?? null;
+
+                    if ($chapterIndex !== null && ! \array_key_exists($chapterIndex, $chapters)) {
+                        return "Malformed project data: {$collection}.{$recordIndex}.{$field} references a missing chapter.";
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -838,6 +1018,25 @@ class ImportService
         }
 
         return $values;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $data
+     * @param  array<int, Chapter>  $chapterMap
+     */
+    private function chapterIdFromIndex(array $data, string $key, array $chapterMap): ?int
+    {
+        $index = $data[$key] ?? null;
+
+        if ($index === null) {
+            return null;
+        }
+
+        if (! \array_key_exists($index, $chapterMap)) {
+            throw new LogicException("Validated project chapter reference {$key} was not imported.");
+        }
+
+        return (int) $chapterMap[$index]->getKey();
     }
 
     private function deleteChapters(Novel $novel): void

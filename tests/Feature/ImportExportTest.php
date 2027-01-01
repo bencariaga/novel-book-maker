@@ -12,13 +12,16 @@ use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\Event;
 use App\Models\Franchise;
+use App\Models\Genre;
 use App\Models\NarrativeSetting;
 use App\Models\Novel;
 use App\Models\NovelMetadata;
 use App\Models\PlotPoint;
 use App\Models\Scene;
 use App\Models\Setting;
+use App\Models\StoryArc;
 use App\Models\Storyline;
+use App\Models\Theme;
 use App\Models\Timeline;
 use App\Models\TimelineEvent;
 use App\Models\User;
@@ -334,7 +337,13 @@ class ImportExportTest extends TestCase
             'franchise_id' => $this->franchise->id,
             'name' => 'Ray Vance',
         ]);
-        $this->novel->characters()->attach($char->id, ['role' => 'Protagonist', 'significance' => 'primary']);
+        $this->novel->characters()->attach($char->id, [
+            'role' => 'Protagonist',
+            'significance' => 'primary',
+            'first_chapter_id' => $ch->id,
+            'last_chapter_id' => $ch->id,
+            'description' => 'The central witness in the opening chapter.',
+        ]);
         $appearingCharacter = Character::create([
             'franchise_id' => $this->franchise->id,
             'name' => 'Nia Voss',
@@ -343,6 +352,34 @@ class ImportExportTest extends TestCase
             'role' => 'Supporting',
             'significance' => 'Supporting',
         ]);
+
+        $storyArc = StoryArc::create([
+            'novel_id' => $this->novel->id,
+            'name' => "Ray's Search for the Truth",
+            'arc_type' => 'character',
+            'description' => 'Ray learns to trust the people closest to him.',
+            'start_chapter_id' => $ch->id,
+            'end_chapter_id' => $ch->id,
+        ]);
+        $storyArc->characters()->attach($char->id, ['role' => 'protagonist']);
+
+        $theme = Theme::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Trust and Evidence',
+            'slug' => 'trust-and-evidence',
+            'description' => 'The danger of relying on incomplete testimony.',
+        ]);
+        $this->novel->themes()->attach($theme->id, [
+            'description' => 'Trust is tested as each witness changes their account.',
+        ]);
+
+        $genre = Genre::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Mystery Drama',
+            'slug' => 'mystery-drama',
+            'description' => 'An investigation shaped by family conflict.',
+        ]);
+        $this->novel->genres()->attach($genre->id);
 
         $setting = Setting::create([
             'franchise_id' => $this->franchise->id,
@@ -410,6 +447,29 @@ class ImportExportTest extends TestCase
         static::assertCount(1, $data['storylines']);
         static::assertCount(1, $data['timelines']);
         static::assertSame(['Nia Voss'], $data['chapters'][0]['scenes'][0]['appearing_character_names']);
+        static::assertSame(0, $data['characters'][0]['first_chapter_index']);
+        static::assertSame(0, $data['characters'][0]['last_chapter_index']);
+        static::assertSame('The central witness in the opening chapter.', $data['characters'][0]['description']);
+        static::assertSame([[
+            'name' => 'Trust and Evidence',
+            'description' => 'The danger of relying on incomplete testimony.',
+            'novel_description' => 'Trust is tested as each witness changes their account.',
+        ]], $data['themes']);
+        static::assertSame([[
+            'name' => 'Mystery Drama',
+            'description' => 'An investigation shaped by family conflict.',
+        ]], $data['genres']);
+        static::assertSame([[
+            'name' => "Ray's Search for the Truth",
+            'arc_type' => 'character',
+            'description' => 'Ray learns to trust the people closest to him.',
+            'start_chapter_index' => 0,
+            'end_chapter_index' => 0,
+            'characters' => [[
+                'name' => 'Ray Vance',
+                'role' => 'protagonist',
+            ]],
+        ]], $data['story_arcs']);
 
         // 2. Validate and Restore into a fresh novel
         $targetNovel = Novel::create([
@@ -447,6 +507,26 @@ class ImportExportTest extends TestCase
             'meta_key' => 'editor',
             'meta_value' => 'A. Editor',
         ]);
+        $restoredChapter = $targetNovel->chapters()->where('title', 'Prologue')->firstOrFail();
+        $restoredCharacter = $targetNovel->characters()->where('name', 'Ray Vance')->firstOrFail();
+        static::assertSame($restoredChapter->id, $restoredCharacter->pivot->first_chapter_id);
+        static::assertSame($restoredChapter->id, $restoredCharacter->pivot->last_chapter_id);
+        static::assertSame('The central witness in the opening chapter.', $restoredCharacter->pivot->description);
+        $this->assertDatabaseHas('novel_themes', [
+            'novel_id' => $targetNovel->id,
+            'theme_id' => $theme->id,
+            'description' => 'Trust is tested as each witness changes their account.',
+        ]);
+        $this->assertDatabaseHas('novel_genres', [
+            'novel_id' => $targetNovel->id,
+            'genre_id' => $genre->id,
+        ]);
+        $restoredArc = $targetNovel->storyArcs()->with('characters')->firstOrFail();
+        static::assertSame("Ray's Search for the Truth", $restoredArc->name);
+        static::assertSame('character', $restoredArc->arc_type);
+        static::assertSame($restoredChapter->id, $restoredArc->start_chapter_id);
+        static::assertSame($restoredChapter->id, $restoredArc->end_chapter_id);
+        static::assertSame('protagonist', $restoredArc->characters->sole()->pivot->role);
 
         $restoredScene = Scene::query()
             ->whereHas('chapter', static fn ($q) => $q->where('novel_id', $targetNovel->id))
@@ -460,6 +540,112 @@ class ImportExportTest extends TestCase
             ['Nia Voss'],
             $restoredScene->characters()->pluck('name')->all(),
         );
+    }
+
+    public function test_project_import_creates_franchise_scoped_themes_and_genres_by_name(): void
+    {
+        $theme = Theme::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Justice and Doubt',
+            'slug' => 'justice-and-doubt',
+            'description' => 'Truth remains uncertain until evidence is tested.',
+        ]);
+        $this->novel->themes()->attach($theme->id, ['description' => 'A witness questions a family verdict.']);
+        $genre = Genre::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Mystery Drama',
+            'slug' => 'mystery-drama',
+        ]);
+        $this->novel->genres()->attach($genre->id);
+
+        $targetFranchise = Franchise::create([
+            'user_id' => $this->user->id,
+            'name' => 'A Separate Collection',
+            'slug' => 'a-separate-collection',
+        ]);
+        $targetNovel = Novel::create([
+            'franchise_id' => $targetFranchise->id,
+            'title' => 'A Separate Mystery',
+            'slug' => 'a-separate-mystery',
+            'author_name' => 'Restorer',
+        ]);
+        $archive = app(ExportService::class)->exportProjectData($this->novel);
+
+        app(ImportService::class)->importProject($targetNovel, $archive);
+
+        $restoredTheme = Theme::query()
+            ->where('franchise_id', $targetFranchise->id)
+            ->where('name', 'Justice and Doubt')
+            ->firstOrFail();
+        $restoredGenre = Genre::query()
+            ->where('franchise_id', $targetFranchise->id)
+            ->where('name', 'Mystery Drama')
+            ->firstOrFail();
+
+        static::assertNotSame($theme->id, $restoredTheme->id);
+        static::assertNotSame($genre->id, $restoredGenre->id);
+        $this->assertDatabaseHas('novel_themes', [
+            'novel_id' => $targetNovel->id,
+            'theme_id' => $restoredTheme->id,
+            'description' => 'A witness questions a family verdict.',
+        ]);
+        $this->assertDatabaseHas('novel_genres', [
+            'novel_id' => $targetNovel->id,
+            'genre_id' => $restoredGenre->id,
+        ]);
+    }
+
+    public function test_project_merge_preserves_existing_theme_notes_and_story_arc_roles(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Existing Arc Character',
+        ]);
+        $this->novel->characters()->attach($character->id, ['role' => 'Lead']);
+
+        $theme = Theme::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Conflicting Accounts',
+            'slug' => 'conflicting-accounts',
+        ]);
+        $this->novel->themes()->attach($theme->id, ['description' => 'Source archive note.']);
+
+        $storyArc = StoryArc::create([
+            'novel_id' => $this->novel->id,
+            'name' => 'The Investigator Changes',
+            'arc_type' => 'character',
+        ]);
+        $storyArc->characters()->attach($character->id, ['role' => 'investigator']);
+
+        $targetNovel = Novel::create([
+            'franchise_id' => $this->franchise->id,
+            'title' => 'Existing Destination',
+            'slug' => 'existing-destination',
+            'author_name' => 'Restorer',
+        ]);
+        $targetNovel->themes()->attach($theme->id, ['description' => 'Keep this destination note.']);
+        $targetArc = StoryArc::create([
+            'novel_id' => $targetNovel->id,
+            'name' => 'The Investigator Changes',
+            'arc_type' => 'character',
+        ]);
+        $targetArc->characters()->attach($character->id, ['role' => 'witness']);
+
+        app(ImportService::class)->importProject(
+            $targetNovel,
+            app(ExportService::class)->exportProjectData($this->novel),
+        );
+
+        $this->assertDatabaseHas('novel_themes', [
+            'novel_id' => $targetNovel->id,
+            'theme_id' => $theme->id,
+            'description' => 'Keep this destination note.',
+        ]);
+        $this->assertDatabaseHas('arc_characters', [
+            'story_arc_id' => $targetArc->id,
+            'character_id' => $character->id,
+            'role' => 'witness',
+        ]);
     }
 
     public function test_project_import_does_not_link_scene_characters_outside_the_archive_cast(): void
@@ -583,6 +769,7 @@ class ImportExportTest extends TestCase
                     'events' => [['event_name' => 'Unassigned Event']],
                 ]],
             ],
+            ['themes' => [['name' => 'Unassigned Theme']]],
         ] as $projectData) {
             try {
                 $importService->importProject($standaloneNovel, $projectData);
@@ -596,6 +783,46 @@ class ImportExportTest extends TestCase
         $this->assertDatabaseMissing('settings', ['name' => 'Unassigned Setting']);
         $this->assertDatabaseMissing('timelines', ['name' => 'Unassigned Timeline']);
         $this->assertDatabaseMissing('events', ['name' => 'Unassigned Event']);
+        $this->assertDatabaseMissing('themes', ['name' => 'Unassigned Theme']);
+    }
+
+    public function test_standalone_project_import_reuses_global_genres_without_creating_shared_records(): void
+    {
+        $standaloneNovel = Novel::create([
+            'user_id' => $this->user->id,
+            'title' => 'Standalone Novel',
+            'slug' => 'standalone-novel',
+            'author_name' => 'Independent Author',
+        ]);
+        $globalGenre = Genre::create([
+            'franchise_id' => null,
+            'name' => 'Mystery',
+            'slug' => 'mystery',
+        ]);
+        $importService = app(ImportService::class);
+
+        $importService->importProject($standaloneNovel, [
+            'genres' => [['name' => 'Mystery']],
+        ]);
+
+        $this->assertDatabaseHas('novel_genres', [
+            'novel_id' => $standaloneNovel->id,
+            'genre_id' => $globalGenre->id,
+        ]);
+
+        try {
+            $importService->importProject($standaloneNovel, [
+                'genres' => [['name' => 'Unlisted Shared Genre']],
+            ]);
+            static::fail('Expected importing a missing global genre into a standalone novel to fail.');
+        } catch (\InvalidArgumentException $exception) {
+            static::assertSame(
+                'Cannot import a genre into a standalone novel unless it already exists globally.',
+                $exception->getMessage(),
+            );
+        }
+
+        $this->assertDatabaseMissing('genres', ['name' => 'Unlisted Shared Genre']);
     }
 
     public function test_project_archive_validation_rejects_malformed_record_collections(): void
@@ -607,6 +834,9 @@ class ImportExportTest extends TestCase
             ['chapters' => ['not-an-object']],
             ['timelines' => [['name' => 'Timeline', 'events' => 'not-a-list']]],
             ['characters' => [['name' => ['not-a-string']]]],
+            ['themes' => 'not-a-list'],
+            ['genres' => [['name' => ['not-a-string']]]],
+            ['story_arcs' => [['name' => 'Arc', 'characters' => 'not-a-list']]],
             ['novel' => ['title' => 'Valid Novel', 'subtitle' => ['not-a-string']]],
             ['storylines' => [['title' => 'Storyline', 'sort_order' => ['not-an-integer']]]],
             [
@@ -615,6 +845,10 @@ class ImportExportTest extends TestCase
                 ],
             ],
             ['plot_points' => [['title' => 'Plot point', 'sort_order' => ['not-an-integer']]]],
+            [
+                'chapters' => [['title' => 'Only Chapter']],
+                'characters' => [['name' => 'Character', 'first_chapter_index' => 1]],
+            ],
         ];
 
         foreach ($malformedCollections as $malformedCollection) {

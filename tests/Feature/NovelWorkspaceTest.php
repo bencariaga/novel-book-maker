@@ -79,7 +79,7 @@ class NovelWorkspaceTest extends TestCase
     {
         $this
             ->actingAs($this->user)
-            ->get(route('novels.write', $this->novel))
+            ->get(route('novels.write', $this->novel) . '?tab=editor')
             ->assertOk()
             ->assertSee('The City Beneath Glass')
             ->assertSee('class="grid grid-cols-1 gap-4 sm:gap-6"', false)
@@ -90,7 +90,7 @@ class NovelWorkspaceTest extends TestCase
             ->assertSee(':aria-expanded="leftSidebarOpen"', false)
             ->assertSee(':aria-expanded="rightInspectorOpen"', false)
             ->assertSee('aria-live="polite"', false)
-            ->assertSee('aria-pressed="true"', false);
+            ->assertSee(':aria-current="!workflowModalOpen ? \'page\' : null"', false);
     }
 
     public function test_editor_inspector_renders_selected_scene_context_and_validation(): void
@@ -146,6 +146,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->assertSet('selectedSceneId', $scene->id)
             ->assertSet('selectedChapterId', $chapter->id)
@@ -185,6 +186,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->set('editorTargetWords', -1)
             ->call('saveEditor')
@@ -214,8 +216,8 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->assertSee('workspace-navigation-grid', false)
-            ->assertSee('lg:grid-cols-6', false)
+            ->assertSee('Plan & Structure')
+            ->assertSee('lg:grid-cols-[1fr_1.25fr_auto]', false)
             ->assertSee('Workspace Workflow Guide')
             ->assertSee('role="dialog"', false)
             ->assertSee('aria-modal="true"', false)
@@ -235,8 +237,7 @@ class NovelWorkspaceTest extends TestCase
             ->get(route('novels.write', $this->novel) . '?tab=world')
             ->assertOk()
             ->assertSee('Worldbuilding')
-            ->assertSee('aria-pressed="true"', false)
-            ->assertSee('aria-current="page"', false);
+            ->assertSee(':aria-current="!workflowModalOpen ? \'page\' : null"', false);
     }
 
     public function test_manuscript_word_frequency_analyzer_counts_significant_words(): void
@@ -257,6 +258,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('analyzeManuscriptFrequency')
             ->assertSet('showFrequencyModal', true)
             ->assertSet('activeTab', 'editor')
@@ -280,6 +282,7 @@ class NovelWorkspaceTest extends TestCase
     {
         $html = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->html();
 
         $focusPos = strpos($html, 'id="writing-focus-toggle"');
@@ -476,7 +479,7 @@ class NovelWorkspaceTest extends TestCase
         $this->assertInactiveWorldbuildingData();
 
         $queriedTables = [];
-        $component->call('setTab', 'world')->assertSet('activeTab', 'world');
+        $component->call('setTab', 'world')->assertSet('activeTab', 'worldbuilding');
 
         static::assertContains('cultures', $queriedTables);
         static::assertContains('magic_systems', $queriedTables);
@@ -499,7 +502,8 @@ class NovelWorkspaceTest extends TestCase
         });
 
         Livewire::actingAs($this->user)
-            ->test(Workspace::class, ['novel' => $this->novel]);
+            ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor');
 
         $characterOptionQueries = collect($queries)
             ->filter(static fn (string $sql): bool => str_contains($sql, 'from "characters" inner join "novel_characters"'))
@@ -532,7 +536,7 @@ class NovelWorkspaceTest extends TestCase
         $worldbuildingQuery = app(WorldbuildingQuery::class);
         $activeData = $worldbuildingQuery->forWorkspace(
             $this->novel,
-            'world',
+            'worldbuilding',
             false,
             false,
             false,
@@ -610,7 +614,7 @@ class NovelWorkspaceTest extends TestCase
         static::assertNull($editorScene->content);
 
         static::assertCount(0, $query->chapterOptionsForWorkspace($this->novel, 'premise', false));
-        static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'corkboard', false));
+        static::assertCount(1, $query->chapterOptionsForWorkspace($this->novel, 'board', false));
     }
 
     public function test_workspace_word_counts_use_cached_scene_totals_and_preserve_legacy_fallback(): void
@@ -969,6 +973,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->set('editorContent', 'New rich draft text for the novel scene.')
             ->set('editorStatus', 'revised')
@@ -1001,6 +1006,7 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->assertSet('editorContent', 'Distinct scene-level manuscript.')
             ->assertSee('Chapter-level manuscript')
@@ -1099,6 +1105,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->set('editorTitle', '')
             ->call('setTab', 'premise')
@@ -1107,13 +1114,13 @@ class NovelWorkspaceTest extends TestCase
             ->assertSet('saveStatus', 'error');
     }
 
-    public function test_workspace_defaults_to_editor_and_rejects_invalid_tab_state(): void
+    public function test_workspace_defaults_to_metadata_and_rejects_invalid_tab_state(): void
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->assertSet('activeTab', 'editor')
+            ->assertSet('activeTab', 'metadata')
             ->set('activeTab', 'invalid')
-            ->assertSet('activeTab', 'editor');
+            ->assertSet('activeTab', 'metadata');
     }
 
     public function test_stale_scene_selection_action_cannot_replace_the_newer_editor_selection(): void
@@ -1528,6 +1535,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'board')
             ->set('outlineSearch', 'library')
             ->assertSee('Searchable Key Scene')
             ->assertDontSee('Another Scene')
@@ -1575,8 +1583,8 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('activeTab', 'corkboard')
-            ->assertSee('Corkboard / Index Cards')
+            ->set('activeTab', 'board')
+            ->assertSee('Board')
             ->assertSee('Corkboard Chapter')
             ->assertSee('Library Card')
             ->assertSee('Departure Card')
@@ -1638,7 +1646,7 @@ class NovelWorkspaceTest extends TestCase
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
             ->set('activeTab', 'outline')
-            ->assertSee('Manuscript Outline')
+            ->assertSee('Outline')
             ->assertSee('Opening Chapter')
             ->assertSee('Library Discovery')
             ->assertSee('Finished Farewell');
@@ -1756,8 +1764,8 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->set('activeTab', 'export')
-            ->assertSet('activeTab', 'export')
+            ->set('activeTab', 'import-export')
+            ->assertSet('activeTab', 'import-export')
             ->assertSet('exportFormat', 'markdown')
             ->assertSet('exportScope', 'all')
             ->assertSee('Export Manuscript')
@@ -3797,7 +3805,7 @@ class NovelWorkspaceTest extends TestCase
         Livewire::withQueryParams(['tab' => 'world', 'category' => 'cultures'])
             ->actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->assertSet('activeTab', 'world')
+            ->assertSet('activeTab', 'worldbuilding')
             ->assertSet('worldCategory', 'cultures')
             ->assertSee('Cultures & Traditions');
     }
@@ -3807,7 +3815,7 @@ class NovelWorkspaceTest extends TestCase
         Livewire::withQueryParams(['tab' => 'invalid-tab', 'category' => 'invalid-category'])
             ->actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->assertSet('activeTab', 'editor')
+            ->assertSet('activeTab', 'metadata')
             ->assertSet('worldCategory', 'settings');
     }
 
@@ -3815,10 +3823,10 @@ class NovelWorkspaceTest extends TestCase
     {
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
-            ->assertSet('activeTab', 'editor')
+            ->assertSet('activeTab', 'metadata')
             ->assertSet('worldCategory', 'settings')
-            ->call('setTab', 'corkboard')
-            ->assertSet('activeTab', 'corkboard')
+            ->call('setTab', 'board')
+            ->assertSet('activeTab', 'board')
             ->call('setTab', 'world')
             ->call('setWorldCategory', 'magic_systems')
             ->assertSet('worldCategory', 'magic_systems')
@@ -3905,6 +3913,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->assertSee('Exit Focus')
             ->assertSee('@click="distractionFree = true;', false)
@@ -3933,6 +3942,7 @@ class NovelWorkspaceTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel])
+            ->set('activeTab', 'editor')
             ->call('selectScene', $scene->id)
             ->assertSee('beforeunload', false)
             ->assertSee('isLocallyDirty', false)
@@ -4040,6 +4050,7 @@ class NovelWorkspaceTest extends TestCase
         // Worldbuilding modals: New Setting, Attach Setting, New Lore Entity
         $component
             ->set('showAttachCharacterModal', false)
+            ->set('activeTab', 'worldbuilding')
             ->set('showNewSettingModal', true)
             ->assertSee('id="new-setting-dialog"', false)
             ->assertSee('aria-labelledby="new-setting-title"', false)
@@ -4401,6 +4412,7 @@ class NovelWorkspaceTest extends TestCase
 
         $component = Livewire::actingAs($this->user)
             ->test(Workspace::class, ['novel' => $this->novel]);
+        $component->set('activeTab', 'editor');
 
         // 1. Header contrast classes
         $component->assertSee('text-slate-500 uppercase dark:text-slate-400', false);

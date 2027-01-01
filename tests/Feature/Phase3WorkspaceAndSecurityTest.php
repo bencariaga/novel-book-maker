@@ -135,6 +135,7 @@ class Phase3WorkspaceAndSecurityTest extends TestCase
         // LazyLoadingViolationException or MissingAttributeException.
         Livewire::actingAs($user)
             ->test(Workspace::class, ['novel' => $novel])
+            ->set('activeTab', 'characters')
             ->assertOk()
             ->assertSee('The Great Tale')
             ->assertSee('Protagonist');
