@@ -605,10 +605,7 @@ class ImportService
                 }
 
                 if ($genre === null) {
-            /**
-     * @param  array<string, mixed>  $projectData
-     */
-    private function validateFranchiseOwnershipForProject(array $projectData): void
+                    if ($franchiseId === null) {
                         throw new InvalidArgumentException(
                             'Cannot import a genre into a standalone novel unless it already exists globally.',
                         );
@@ -636,26 +633,6 @@ class ImportService
         $characterMap = [];
         $newCharacterIds = [];
 
-        return [
-            'importedChapters' => $importedChapters,
-            'importedScenes' => $importedScenes,
-            'importedChapterMap' => $importedChapterMap,
-        ];
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $characterData
-     * @param  array<string, Character>  $characterMap
-     * @param  array<int, true>  $newCharacterIds
-     * @param  array<int, Chapter>  $importedChapterMap
-     */
-    private function updateImportedCharacterChapterBounds(
-        Novel $targetNovel,
-        array $characterData,
-        array $characterMap,
-        array $newCharacterIds,
-        array $importedChapterMap,
-    ): void {
         foreach ($characterData as $charData) {
                 if (empty($charData['name'])) {
                     continue;
@@ -1023,8 +1000,6 @@ class ImportService
                     'sort_order' => (int) ($ppData['sort_order'] ?? 0),
                 ]);
             }
-
-        }
     }
 
     /**
