@@ -224,7 +224,13 @@ class ImportService
                 return $chapter;
             };
 
-            $flushBuffer = static function () use (&$currentScene, &$currentChapter, &$buffer, $createChapter, &$chapterSortOrder) {
+            $flushBuffer = static function () use (
+                &$currentScene,
+                &$currentChapter,
+                &$buffer,
+                $createChapter,
+                &$chapterSortOrder,
+            ) {
                 $text = trim(implode("\n", $buffer));
                 if ($text === '') {
                     $buffer = [];
@@ -403,29 +409,88 @@ class ImportService
             $franchiseId = $targetNovel->franchise_id ?? $targetNovel->franchise?->id;
 
             if ($franchiseId === null) {
-                $franchiseOwnedCollections = [
-                    'characters' => $this->projectRecords($projectData, 'characters'),
-                    'settings' => $this->projectRecords($projectData, 'settings'),
-                    'timelines' => $this->projectRecords($projectData, 'timelines'),
-                    'themes' => $this->projectRecords($projectData, 'themes'),
-                ];
-
-                foreach ($franchiseOwnedCollections as $collection => $entities) {
-                    foreach ($entities as $entityData) {
-                        if (! empty($entityData['name'])) {
-                            throw new InvalidArgumentException(
-                                "Cannot import {$collection} into a novel without an associated franchise.",
-                            );
-                        }
-                    }
-                }
+                $this->validateFranchiseOwnershipForProject($projectData);
             }
 
             if ($mode === 'replace') {
-                // Delete existing novel chapters, plot points, timelines
-                if (\array_key_exists('story_arcs', $projectData)) {
-                    $targetNovel->storyArcs()->delete();
+                $this->clearNovelForProjectReplace($targetNovel, $projectData);
+            }
+
+            $this->importProjectNovelMetadata($targetNovel, $projectData, $franchiseId);
+
+            $characterData = $this->projectRecords($projectData, 'characters');
+            ['characterMap' => $characterMap, 'newCharacterIds' => $newCharacterIds] = $this->importProjectCharacters(
+                $targetNovel,
+                $characterData,
+                $franchiseId,
+            );
+            $settingMap = $this->importProjectSettings($targetNovel, $projectData, $franchiseId);
+            $storylineMap = $this->importProjectStorylines($targetNovel, $projectData);
+            $this->importProjectTimelines($targetNovel, $projectData, $franchiseId);
+
+            [
+                'importedChapters' => $importedChapters,
+                'importedScenes' => $importedScenes,
+                'importedChapterMap' => $importedChapterMap,
+            ] = $this->importProjectChaptersAndScenes(
+                $targetNovel,
+                $projectData,
+                $franchiseId,
+                $characterMap,
+                $settingMap,
+                $storylineMap,
+            );
+
+            $this->updateImportedCharacterChapterBounds(
+                $targetNovel,
+                $characterData,
+                $characterMap,
+                $newCharacterIds,
+                $importedChapterMap,
+            );
+            $this->importProjectStoryArcs($targetNovel, $projectData, $characterMap, $importedChapterMap);
+            $this->importProjectPlotPoints($targetNovel, $projectData);
+
+            return [
+                'chapters_imported' => $importedChapters,
+                'scenes_imported' => $importedScenes,
+                'storylines_imported' => \count($storylineMap),
+                'characters_imported' => \count($characterMap),
+            ];
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function validateFranchiseOwnershipForProject(array $projectData): void
+    {
+        $franchiseOwnedCollections = [
+            'characters' => $this->projectRecords($projectData, 'characters'),
+            'settings' => $this->projectRecords($projectData, 'settings'),
+            'timelines' => $this->projectRecords($projectData, 'timelines'),
+            'themes' => $this->projectRecords($projectData, 'themes'),
+        ];
+
+        foreach ($franchiseOwnedCollections as $collection => $entities) {
+            foreach ($entities as $entityData) {
+                if (! empty($entityData['name'])) {
+                    throw new InvalidArgumentException(
+                        "Cannot import {$collection} into a novel without an associated franchise.",
+                    );
                 }
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function clearNovelForProjectReplace(Novel $targetNovel, array $projectData): void
+    {
+        if (\array_key_exists('story_arcs', $projectData)) {
+            $targetNovel->storyArcs()->delete();
+        }
 
                 $this->deleteChapters($targetNovel);
                 $targetNovel->plotPoints()->delete();
@@ -446,12 +511,16 @@ class ImportService
                     $targetNovel->narrativeSettings()->delete();
                 }
 
-                if (\array_key_exists('metadata', $projectData)) {
-                    $targetNovel->metadata()->delete();
-                }
-            }
+        if (\array_key_exists('metadata', $projectData)) {
+            $targetNovel->metadata()->delete();
+        }
+    }
 
-            // 1. Update Novel attributes (premise, blurb, etc)
+    /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function importProjectNovelMetadata(Novel $targetNovel, array $projectData, ?int $franchiseId): void
+    {
             $novelData = $projectData['novel'] ?? [];
             if (! empty($novelData)) {
                 $targetNovel->update([
@@ -493,7 +562,9 @@ class ImportService
 
                 if ($theme === null) {
                     if ($franchiseId === null) {
-                        throw new InvalidArgumentException('Cannot import a theme into a novel without an associated franchise.');
+                        throw new InvalidArgumentException(
+                            'Cannot import a theme into a novel without an associated franchise.',
+                        );
                     }
 
                     $theme = Theme::create([
@@ -534,8 +605,13 @@ class ImportService
                 }
 
                 if ($genre === null) {
-                    if ($franchiseId === null) {
-                        throw new InvalidArgumentException('Cannot import a genre into a standalone novel unless it already exists globally.');
+            /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function validateFranchiseOwnershipForProject(array $projectData): void
+                        throw new InvalidArgumentException(
+                            'Cannot import a genre into a standalone novel unless it already exists globally.',
+                        );
                     }
 
                     $genre = Genre::create([
@@ -549,12 +625,38 @@ class ImportService
                 $targetNovel->genres()->syncWithoutDetaching([$genre->id]);
             }
 
-            // 2. Resolve or associate franchise Characters
-            $characterMap = []; // name => Character model
-            $newCharacterIds = [];
-            $characterData = $this->projectRecords($projectData, 'characters');
+    }
 
-            foreach ($characterData as $charData) {
+    /**
+     * @param  list<array<string, mixed>>  $characterData
+     * @return array{characterMap: array<string, Character>, newCharacterIds: array<int, true>}
+     */
+    private function importProjectCharacters(Novel $targetNovel, array $characterData, ?int $franchiseId): array
+    {
+        $characterMap = [];
+        $newCharacterIds = [];
+
+        return [
+            'importedChapters' => $importedChapters,
+            'importedScenes' => $importedScenes,
+            'importedChapterMap' => $importedChapterMap,
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $characterData
+     * @param  array<string, Character>  $characterMap
+     * @param  array<int, true>  $newCharacterIds
+     * @param  array<int, Chapter>  $importedChapterMap
+     */
+    private function updateImportedCharacterChapterBounds(
+        Novel $targetNovel,
+        array $characterData,
+        array $characterMap,
+        array $newCharacterIds,
+        array $importedChapterMap,
+    ): void {
+        foreach ($characterData as $charData) {
                 if (empty($charData['name'])) {
                     continue;
                 }
@@ -581,8 +683,19 @@ class ImportService
                 }
             }
 
-            // 3. Resolve or associate Settings
-            $settingMap = [];
+        return [
+            'characterMap' => $characterMap,
+            'newCharacterIds' => $newCharacterIds,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     * @return array<string, Setting>
+     */
+    private function importProjectSettings(Novel $targetNovel, array $projectData, ?int $franchiseId): array
+    {
+        $settingMap = [];
             foreach ($this->projectRecords($projectData, 'settings') as $setData) {
                 if (empty($setData['name'])) {
                     continue;
@@ -606,8 +719,16 @@ class ImportService
                 }
             }
 
-            // 4. Storylines
-            $storylineMap = [];
+        return $settingMap;
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     * @return array<string, Storyline>
+     */
+    private function importProjectStorylines(Novel $targetNovel, array $projectData): array
+    {
+        $storylineMap = [];
             foreach ($this->projectRecords($projectData, 'storylines') as $slData) {
                 if (empty($slData['title'])) {
                     continue;
@@ -627,7 +748,14 @@ class ImportService
                 $storylineMap[$slData['title']] = $storyline;
             }
 
-            // 5. Timelines & Events
+        return $storylineMap;
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function importProjectTimelines(Novel $targetNovel, array $projectData, ?int $franchiseId): void
+    {
             foreach ($this->projectRecords($projectData, 'timelines') as $tlData) {
                 if (empty($tlData['name'])) {
                     continue;
@@ -675,7 +803,23 @@ class ImportService
                 }
             }
 
-            // 6. Chapters & Scenes
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     * @param  array<string, Character>  $characterMap
+     * @param  array<string, Setting>  $settingMap
+     * @param  array<string, Storyline>  $storylineMap
+     * @return array{importedChapters: int, importedScenes: int, importedChapterMap: array<int, Chapter>}
+     */
+    private function importProjectChaptersAndScenes(
+        Novel $targetNovel,
+        array $projectData,
+        ?int $franchiseId,
+        array $characterMap,
+        array $settingMap,
+        array $storylineMap,
+    ): array {
             $importedChapters = 0;
             $importedScenes = 0;
             $importedChapterMap = [];
@@ -763,7 +907,27 @@ class ImportService
                 }
             }
 
-            foreach ($characterData as $charData) {
+        return [
+            'importedChapters' => $importedChapters,
+            'importedScenes' => $importedScenes,
+            'importedChapterMap' => $importedChapterMap,
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $characterData
+     * @param  array<string, Character>  $characterMap
+     * @param  array<int, true>  $newCharacterIds
+     * @param  array<int, Chapter>  $importedChapterMap
+     */
+    private function updateImportedCharacterChapterBounds(
+        Novel $targetNovel,
+        array $characterData,
+        array $characterMap,
+        array $newCharacterIds,
+        array $importedChapterMap,
+    ): void {
+        foreach ($characterData as $charData) {
                 $character = $characterMap[$charData['name'] ?? ''] ?? null;
 
                 if ($character === null || ! isset($newCharacterIds[$character->id])) {
@@ -771,12 +935,33 @@ class ImportService
                 }
 
                 $targetNovel->characters()->updateExistingPivot($character->id, [
-                    'first_chapter_id' => $this->chapterIdFromIndex($charData, 'first_chapter_index', $importedChapterMap),
-                    'last_chapter_id' => $this->chapterIdFromIndex($charData, 'last_chapter_index', $importedChapterMap),
+                    'first_chapter_id' => $this->chapterIdFromIndex(
+                        $charData,
+                        'first_chapter_index',
+                        $importedChapterMap,
+                    ),
+                    'last_chapter_id' => $this->chapterIdFromIndex(
+                        $charData,
+                        'last_chapter_index',
+                        $importedChapterMap,
+                    ),
                 ]);
             }
 
-            foreach ($this->projectRecords($projectData, 'story_arcs') as $arcData) {
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     * @param  array<string, Character>  $characterMap
+     * @param  array<int, Chapter>  $importedChapterMap
+     */
+    private function importProjectStoryArcs(
+        Novel $targetNovel,
+        array $projectData,
+        array $characterMap,
+        array $importedChapterMap,
+    ): void {
+        foreach ($this->projectRecords($projectData, 'story_arcs') as $arcData) {
                 $arcName = $arcData['name'] ?? null;
 
                 if (! \is_string($arcName) || trim($arcName) === '') {
@@ -791,8 +976,16 @@ class ImportService
                     [
                         'arc_type' => $arcData['arc_type'] ?? null,
                         'description' => $arcData['description'] ?? null,
-                        'start_chapter_id' => $this->chapterIdFromIndex($arcData, 'start_chapter_index', $importedChapterMap),
-                        'end_chapter_id' => $this->chapterIdFromIndex($arcData, 'end_chapter_index', $importedChapterMap),
+                        'start_chapter_id' => $this->chapterIdFromIndex(
+                            $arcData,
+                            'start_chapter_index',
+                            $importedChapterMap,
+                        ),
+                        'end_chapter_id' => $this->chapterIdFromIndex(
+                            $arcData,
+                            'end_chapter_index',
+                            $importedChapterMap,
+                        ),
                     ],
                 );
 
@@ -810,8 +1003,14 @@ class ImportService
                 }
             }
 
-            // 7. Plot points
-            foreach ($this->projectRecords($projectData, 'plot_points') as $ppData) {
+    }
+
+    /**
+     * @param  array<string, mixed>  $projectData
+     */
+    private function importProjectPlotPoints(Novel $targetNovel, array $projectData): void
+    {
+        foreach ($this->projectRecords($projectData, 'plot_points') as $ppData) {
                 if (empty($ppData['title'])) {
                     continue;
                 }
@@ -825,13 +1024,7 @@ class ImportService
                 ]);
             }
 
-            return [
-                'chapters_imported' => $importedChapters,
-                'scenes_imported' => $importedScenes,
-                'storylines_imported' => \count($storylineMap),
-                'characters_imported' => \count($characterMap),
-            ];
-        });
+        }
     }
 
     /**
@@ -960,16 +1153,19 @@ class ImportService
         }
 
         $chapters = $this->projectRecords($data, 'chapters');
-        foreach ([
+        $chapterReferenceFields = [
             'characters' => ['first_chapter_index', 'last_chapter_index'],
             'story_arcs' => ['start_chapter_index', 'end_chapter_index'],
-        ] as $collection => $fields) {
+        ];
+
+        foreach ($chapterReferenceFields as $collection => $fields) {
             foreach ($this->projectRecords($data, $collection) as $recordIndex => $record) {
                 foreach ($fields as $field) {
                     $chapterIndex = $record[$field] ?? null;
 
                     if ($chapterIndex !== null && ! \array_key_exists($chapterIndex, $chapters)) {
-                        return "Malformed project data: {$collection}.{$recordIndex}.{$field} references a missing chapter.";
+                        return "Malformed project data: {$collection}.{$recordIndex}.{$field}"
+                            . ' references a missing chapter.';
                     }
                 }
             }

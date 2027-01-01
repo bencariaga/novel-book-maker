@@ -42,6 +42,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read Collection<int, Character> $characters
  * @property-read Collection<int, Storyline> $storylines
  * @property-read Collection<int, PlotPoint> $plotPoints
+ * @property-read Collection<int, StoryArc> $storyArcs
+ * @property-read Collection<int, Theme> $themes
+ * @property-read Collection<int, Genre> $genres
  * @property-read NarrativeSetting|null $narrativeSettings
  * @property-read Collection<int, Setting> $settings
  * @property-read Collection<int, Timeline> $timelines
