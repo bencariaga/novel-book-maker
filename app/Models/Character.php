@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\CharacterStatus;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,7 +29,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read string|null $significance
  * @property-read string|null $description
  * @property-read Pivot|null $pivot
+ * @property-read CharacterProfile|null $profile
  * @property-read CharacterPersonality|null $personality
+ * @property-read Collection<int, CharacterRelationship> $relationships
  */
 class Character extends Model
 {
@@ -139,6 +142,9 @@ class Character extends Model
         return $this->hasMany(CharacterRole::class);
     }
 
+    /**
+     * @return HasMany<CharacterRelationship, $this>
+     */
     public function relationships(): HasMany
     {
         return $this->hasMany(CharacterRelationship::class, 'character_id');

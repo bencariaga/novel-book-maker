@@ -4,14 +4,61 @@ declare(strict_types=1);
 
 namespace App\Features\Novels\Workspace\Services;
 
+use App\Enums\CharacterStatus;
 use App\Enums\NovelType;
+use App\Enums\SettingType;
 use App\Models\Chapter;
+use App\Models\Character;
 use App\Models\Novel;
 use Illuminate\Database\Eloquent\Collection;
 use RuntimeException;
 
 class ExportService
 {
+    private const CHARACTER_PERSONALITY_FIELDS = [
+        'overview',
+        'temperament',
+        'mannerisms',
+        'mbti_energy',
+        'mbti_information',
+        'mbti_decision',
+        'mbti_lifestyle',
+        'mbti_notes',
+        'enneagram_type',
+        'enneagram_wing',
+        'enneagram_motivations',
+        'enneagram_fears',
+        'enneagram_desires',
+        'enneagram_tendencies',
+        'enneagram_notes',
+        'big_five_openness',
+        'big_five_conscientiousness',
+        'big_five_extraversion',
+        'big_five_agreeableness',
+        'big_five_neuroticism',
+        'big_five_openness_notes',
+        'big_five_conscientiousness_notes',
+        'big_five_extraversion_notes',
+        'big_five_agreeableness_notes',
+        'big_five_neuroticism_notes',
+        'big_five_notes',
+        'tki_competing',
+        'tki_collaborating',
+        'tki_compromising',
+        'tki_avoiding',
+        'tki_accommodating',
+        'tki_assertiveness',
+        'tki_cooperativeness',
+        'tki_examples',
+        'tki_notes',
+        'expected_tendencies',
+        'expected_strengths',
+        'expected_weaknesses',
+        'expected_development',
+        'expected_changes',
+        'expected_notes',
+    ];
+
     /**
      * Filter chapters and scenes according to user options.
      *
@@ -338,7 +385,9 @@ class ExportService
             'storylines' => static fn ($q) => $q->orderBy('sort_order'),
             'plotPoints' => static fn ($q) => $q->orderBy('sort_order'),
             'storyArcs' => static fn ($q) => $q->with('characters'),
-            'characters',
+            'characters.profile.setting',
+            'characters.personality',
+            'characters.relationships',
             'settings',
             'timelines' => static fn ($q) => $q->with(['events' => static fn ($eq) => $eq->with('event')]),
             'themes',
@@ -494,17 +543,111 @@ class ExportService
     protected function exportCharactersData(Novel $novel): array
     {
         $chapterIndexes = $this->chapterIndexes($novel);
+        $includedCharacters = $novel->characters
+            ->filter(static fn ($character): bool => $novel->franchise_id === null
+                ? $character->franchise_id === null
+                : (int) $character->franchise_id === (int) $novel->franchise_id)
+            ->keyBy('id');
 
         return array_values(
-            $novel->characters->map(static fn ($character): array => [
+            $includedCharacters->map(fn (Character $character): array => [
                 'name' => $character->name,
+                'full_name' => $character->full_name,
+                'alias' => $character->alias,
+                'status' => $character->status instanceof CharacterStatus
+                    ? $character->status->value
+                    : $character->status,
+                'summary' => $character->summary,
                 'role' => $character->pivot?->getAttribute('role') ?: $character->role ?: 'Supporting',
                 'significance' => $character->pivot?->getAttribute('significance') ?: 'major',
                 'description' => $character->pivot?->getAttribute('description') ?? $character->summary ?? '',
                 'first_chapter_index' => $chapterIndexes[$character->pivot?->getAttribute('first_chapter_id')] ?? null,
                 'last_chapter_index' => $chapterIndexes[$character->pivot?->getAttribute('last_chapter_id')] ?? null,
+                'profile' => $this->exportCharacterProfileData($character, $novel->franchise_id),
+                'personality' => $this->exportCharacterPersonalityData($character),
+                'relationships' => $this->exportCharacterRelationshipsData($character, $includedCharacters),
             ])->all(),
         );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function exportCharacterProfileData(Character $character, ?int $franchiseId): ?array
+    {
+        $profile = $character->profile;
+
+        if ($profile === null) {
+            return null;
+        }
+
+        $setting = $profile->setting;
+
+        return [
+            'age' => $profile->age,
+            'birth_place' => $profile->birth_place,
+            'gender' => $profile->gender,
+            'orientation' => $profile->orientation,
+            'bio' => $profile->bio,
+            'appearance' => $profile->appearance,
+            'setting' => $setting !== null && $franchiseId !== null
+                && (int) $setting->franchise_id === $franchiseId
+                ? [
+                    'name' => $setting->name,
+                    'setting_type' => $setting->setting_type instanceof SettingType
+                        ? $setting->setting_type->value
+                        : $setting->setting_type,
+                    'description' => $setting->description,
+                ]
+                : null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function exportCharacterPersonalityData(Character $character): ?array
+    {
+        $personality = $character->personality;
+
+        if ($personality === null) {
+            return null;
+        }
+
+        $data = [];
+        foreach (self::CHARACTER_PERSONALITY_FIELDS as $field) {
+            $data[$field] = $personality->getAttribute($field);
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  Collection<int, Character>  $includedCharacters
+     * @return list<array<string, mixed>>
+     */
+    private function exportCharacterRelationshipsData(
+        Character $character,
+        Collection $includedCharacters,
+    ): array
+    {
+        $relationships = [];
+
+        foreach ($character->relationships as $relationship) {
+            $relatedCharacter = $includedCharacters->get($relationship->related_character_id);
+
+            if ($relatedCharacter === null) {
+                continue;
+            }
+
+            $relationships[] = [
+                'related_character_name' => $relatedCharacter->name,
+                'type' => $relationship->type,
+                'description' => $relationship->description,
+            ];
+        }
+
+        return $relationships;
     }
 
     /**
@@ -543,7 +686,9 @@ class ExportService
         return array_values(
             $novel->settings->map(static fn ($st) => [
                 'name' => $st->name,
-                'setting_type' => $st->setting_type,
+                'setting_type' => $st->setting_type instanceof SettingType
+                    ? $st->setting_type->value
+                    : $st->setting_type,
                 'description' => $st->description,
             ])->all(),
         );

@@ -10,6 +10,9 @@ use App\Features\Novels\Workspace\Services\ImportService;
 use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
 use App\Models\Character;
+use App\Models\CharacterPersonality;
+use App\Models\CharacterProfile;
+use App\Models\CharacterRelationship;
 use App\Models\Event;
 use App\Models\Franchise;
 use App\Models\Genre;
@@ -395,6 +398,152 @@ class ProjectArchiveImportExportTest extends TestCase
         );
     }
 
+    public function test_project_archive_round_trips_character_details_without_exporting_out_of_cast_relationships(): void
+    {
+        $character = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Eleanor Whitmore',
+            'full_name' => 'Eleanor Grace Whitmore',
+            'alias' => 'Ellie',
+            'status' => 'deceased',
+            'summary' => 'A meticulous investigator.',
+        ]);
+        $relatedCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Daniel Reeves',
+        ]);
+        $outsideCastCharacter = Character::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Franchise Character Not In This Novel',
+        ]);
+
+        $this->novel->characters()->attach($character->id, [
+            'role' => 'Investigator',
+            'significance' => 'Main',
+            'description' => 'Leads the investigation.',
+        ]);
+        $this->novel->characters()->attach($relatedCharacter->id, [
+            'role' => 'Witness',
+            'significance' => 'Supporting',
+        ]);
+
+        $setting = Setting::create([
+            'franchise_id' => $this->franchise->id,
+            'name' => 'Whitmore House',
+            'setting_type' => 'Building',
+            'description' => 'The family home.',
+            'slug' => 'whitmore-house',
+        ]);
+        $this->novel->settings()->attach($setting->id);
+
+        CharacterProfile::create([
+            'character_id' => $character->id,
+            'setting_id' => $setting->id,
+            'age' => '42',
+            'birth_place' => 'Portland',
+            'gender' => 'Woman',
+            'orientation' => 'Straight',
+            'bio' => 'A former detective.',
+            'appearance' => 'Dark hair and a silver ring.',
+        ]);
+        CharacterPersonality::create([
+            'character_id' => $character->id,
+            'overview' => 'Patient and analytical.',
+            'temperament' => 'Calm under pressure.',
+            'mannerisms' => 'Taps a pencil when thinking.',
+            'mbti_energy' => 'I',
+            'mbti_information' => 'N',
+            'mbti_decision' => 'T',
+            'mbti_lifestyle' => 'J',
+            'mbti_notes' => 'Values evidence over instinct.',
+            'enneagram_type' => 5,
+            'enneagram_wing' => 4,
+            'big_five_openness' => 82,
+            'big_five_openness_notes' => 'Enjoys unusual theories.',
+            'tki_collaborating' => 68,
+            'tki_examples' => 'Shares evidence with trusted allies.',
+            'expected_development' => 'Learns to trust her team.',
+        ]);
+        CharacterRelationship::create([
+            'character_id' => $character->id,
+            'related_character_id' => $relatedCharacter->id,
+            'type' => 'Trusted ally',
+            'description' => 'They investigate together.',
+        ]);
+        CharacterRelationship::create([
+            'character_id' => $character->id,
+            'related_character_id' => $outsideCastCharacter->id,
+            'type' => 'Franchise-only connection',
+            'description' => 'Not part of this novel.',
+        ]);
+
+        $archive = app(ExportService::class)->exportProjectData($this->novel);
+        $archiveCharacter = collect($archive['characters'])->firstWhere('name', 'Eleanor Whitmore');
+
+        static::assertSame('Eleanor Grace Whitmore', $archiveCharacter['full_name']);
+        static::assertSame('Ellie', $archiveCharacter['alias']);
+        static::assertSame('deceased', $archiveCharacter['status']);
+        static::assertSame('A meticulous investigator.', $archiveCharacter['summary']);
+        static::assertSame([
+            'age' => '42',
+            'birth_place' => 'Portland',
+            'gender' => 'Woman',
+            'orientation' => 'Straight',
+            'bio' => 'A former detective.',
+            'appearance' => 'Dark hair and a silver ring.',
+            'setting' => [
+                'name' => 'Whitmore House',
+                'setting_type' => 'Building',
+                'description' => 'The family home.',
+            ],
+        ], $archiveCharacter['profile']);
+        static::assertSame('I', $archiveCharacter['personality']['mbti_energy']);
+        static::assertSame(5, $archiveCharacter['personality']['enneagram_type']);
+        static::assertSame(82, $archiveCharacter['personality']['big_five_openness']);
+        static::assertSame(68, $archiveCharacter['personality']['tki_collaborating']);
+        static::assertSame([
+            [
+                'related_character_name' => 'Daniel Reeves',
+                'type' => 'Trusted ally',
+                'description' => 'They investigate together.',
+            ],
+        ], $archiveCharacter['relationships']);
+
+        $targetFranchise = Franchise::create([
+            'user_id' => $this->user->id,
+            'name' => 'Restored Collection',
+            'slug' => 'restored-collection',
+        ]);
+        $targetNovel = Novel::create([
+            'franchise_id' => $targetFranchise->id,
+            'title' => 'Restored Mystery',
+            'slug' => 'restored-mystery',
+            'author_name' => 'Restorer',
+        ]);
+
+        app(ImportService::class)->importProject($targetNovel, $archive);
+
+        $restoredCharacter = $targetNovel->characters()
+            ->with(['profile.setting', 'personality', 'relationships.relatedCharacter'])
+            ->where('name', 'Eleanor Whitmore')
+            ->firstOrFail();
+        static::assertSame('Eleanor Grace Whitmore', $restoredCharacter->full_name);
+        static::assertSame('Ellie', $restoredCharacter->alias);
+        static::assertSame('deceased', $restoredCharacter->status->value);
+        static::assertSame('42', $restoredCharacter->profile->age);
+        static::assertSame('Dark hair and a silver ring.', $restoredCharacter->profile->appearance);
+        static::assertSame($targetFranchise->id, (int) $restoredCharacter->profile->setting->franchise_id);
+        static::assertSame('I', $restoredCharacter->personality->mbti_energy);
+        static::assertSame('Learns to trust her team.', $restoredCharacter->personality->expected_development);
+        static::assertSame('Daniel Reeves', $restoredCharacter->relationships->sole()->relatedCharacter->name);
+
+        $roundTripCharacter = collect(app(ExportService::class)->exportProjectData($targetNovel)['characters'])
+            ->firstWhere('name', 'Eleanor Whitmore');
+        static::assertSame($archiveCharacter['profile'], $roundTripCharacter['profile']);
+        static::assertSame($archiveCharacter['personality'], $roundTripCharacter['personality']);
+        static::assertSame($archiveCharacter['relationships'], $roundTripCharacter['relationships']);
+    }
+
     public function test_project_import_creates_franchise_scoped_themes_and_genres_by_name(): void
     {
         $theme = Theme::create([
@@ -687,6 +836,21 @@ class ProjectArchiveImportExportTest extends TestCase
             ['chapters' => ['not-an-object']],
             ['timelines' => [['name' => 'Timeline', 'events' => 'not-a-list']]],
             ['characters' => [['name' => ['not-a-string']]]],
+            [
+                'characters' => [[
+                    'name' => 'Character',
+                    'relationships' => [[
+                        'related_character_name' => 'Missing Character',
+                        'type' => 'ally',
+                    ]],
+                ]],
+            ],
+            [
+                'characters' => [[
+                    'name' => 'Character',
+                    'profile' => ['setting' => ['setting_type' => 'Building']],
+                ]],
+            ],
             ['themes' => 'not-a-list'],
             ['genres' => [['name' => ['not-a-string']]]],
             ['story_arcs' => [['name' => 'Arc', 'characters' => 'not-a-list']]],

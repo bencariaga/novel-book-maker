@@ -425,6 +425,12 @@ class ImportService
                 $franchiseId,
             );
             $settingMap = $this->importProjectSettings($targetNovel, $projectData, $franchiseId);
+            $this->importProjectCharacterDetails(
+                $characterData,
+                $characterMap,
+                $settingMap,
+                $franchiseId,
+            );
             $storylineMap = $this->importProjectStorylines($targetNovel, $projectData);
             $this->importProjectTimelines($targetNovel, $projectData, $franchiseId);
 
@@ -634,36 +640,134 @@ class ImportService
         $newCharacterIds = [];
 
         foreach ($characterData as $charData) {
-                if (empty($charData['name'])) {
-                    continue;
-                }
+            $name = $charData['name'] ?? null;
 
-                $character = Character::firstOrCreate(
-                    [
-                        'franchise_id' => $franchiseId,
-                        'name' => $charData['name'],
-                    ],
-                    [
-                        'summary' => $charData['description'] ?? null,
-                    ],
-                );
-                $characterMap[$charData['name']] = $character;
-
-                // Attach to novel if not attached
-                if (! $targetNovel->characters()->where('character_id', $character->id)->exists()) {
-                    $targetNovel->characters()->attach($character->id, [
-                        'role' => $charData['role'] ?? 'Supporting',
-                        'significance' => $charData['significance'] ?? 'major',
-                        'description' => $charData['description'] ?? null,
-                    ]);
-                    $newCharacterIds[$character->id] = true;
-                }
+            if (! \is_string($name) || $name === '') {
+                continue;
             }
+
+            $character = Character::firstOrCreate(
+                [
+                    'franchise_id' => $franchiseId,
+                    'name' => $name,
+                ],
+                [
+                    'full_name' => $charData['full_name'] ?? null,
+                    'alias' => $charData['alias'] ?? null,
+                    'status' => $charData['status'] ?? 'active',
+                    'summary' => $charData['summary'] ?? $charData['description'] ?? null,
+                ],
+            );
+            $characterMap[$name] = $character;
+
+            if (! $targetNovel->characters()->where('character_id', $character->id)->exists()) {
+                $targetNovel->characters()->attach($character->id, [
+                    'role' => $charData['role'] ?? 'Supporting',
+                    'significance' => $charData['significance'] ?? 'major',
+                    'description' => $charData['description'] ?? null,
+                ]);
+                $newCharacterIds[$character->id] = true;
+            }
+        }
 
         return [
             'characterMap' => $characterMap,
             'newCharacterIds' => $newCharacterIds,
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $characterData
+     * @param  array<string, Character>  $characterMap
+     * @param  array<string, Setting>  $settingMap
+     */
+    private function importProjectCharacterDetails(
+        array $characterData,
+        array $characterMap,
+        array $settingMap,
+        ?int $franchiseId,
+    ): void {
+        foreach ($characterData as $charData) {
+            $name = $charData['name'] ?? null;
+            $character = \is_string($name) ? ($characterMap[$name] ?? null) : null;
+
+            if ($character === null) {
+                continue;
+            }
+
+            $profile = $charData['profile'] ?? null;
+            if (\is_array($profile)) {
+                $profileSetting = $profile['setting'] ?? null;
+                $setting = null;
+
+                if (\is_array($profileSetting)) {
+                    $settingName = $profileSetting['name'];
+                    $setting = $settingMap[$settingName] ?? null;
+
+                    if ($setting === null && $franchiseId !== null) {
+                        $setting = Setting::firstOrCreate(
+                            [
+                                'franchise_id' => $franchiseId,
+                                'name' => $settingName,
+                            ],
+                            [
+                                'slug' => Str::slug($settingName) . '-' . uniqid(),
+                                'setting_type' => $profileSetting['setting_type'] ?? 'Location',
+                                'description' => $profileSetting['description'] ?? null,
+                            ],
+                        );
+                    }
+                }
+
+                $character->profile()->firstOrCreate([], [
+                    'age' => $profile['age'] ?? null,
+                    'birth_place' => $profile['birth_place'] ?? null,
+                    'gender' => $profile['gender'] ?? null,
+                    'orientation' => $profile['orientation'] ?? null,
+                    'bio' => $profile['bio'] ?? null,
+                    'appearance' => $profile['appearance'] ?? null,
+                    'setting_id' => $setting?->id,
+                ]);
+            }
+
+            $personality = $charData['personality'] ?? null;
+            if (\is_array($personality)) {
+                $character->personality()->firstOrCreate([], $personality);
+            }
+        }
+
+        foreach ($characterData as $charData) {
+            $name = $charData['name'] ?? null;
+            $character = \is_string($name) ? ($characterMap[$name] ?? null) : null;
+
+            if ($character === null) {
+                continue;
+            }
+
+            $relationships = $charData['relationships'] ?? [];
+
+            if (! \is_array($relationships)) {
+                continue;
+            }
+
+            foreach ($relationships as $relationshipData) {
+                $relatedCharacter = $characterMap[$relationshipData['related_character_name']] ?? null;
+
+                if ($relatedCharacter === null) {
+                    throw new LogicException('Validated character relationship was not imported.');
+                }
+
+                $character->relationships()->firstOrCreate(
+                    [
+                        'related_character_id' => $relatedCharacter->id,
+                        'type' => $relationshipData['type'],
+                    ],
+                    [
+                        'description' => $relationshipData['description'] ?? null,
+                    ],
+                );
+            }
+        }
     }
 
     /**
@@ -1076,11 +1180,81 @@ class ImportService
             'characters' => ['sometimes', 'nullable', 'list'],
             'characters.*' => ['array'],
             'characters.*.name' => ['sometimes', 'nullable', 'string'],
+            'characters.*.full_name' => ['sometimes', 'nullable', 'string'],
+            'characters.*.alias' => ['sometimes', 'nullable', 'string'],
+            'characters.*.status' => ['sometimes', 'nullable', 'string', 'in:active,inactive,deceased,unknown'],
             'characters.*.role' => ['sometimes', 'nullable', 'string'],
             'characters.*.significance' => ['sometimes', 'nullable', 'string'],
             'characters.*.description' => ['sometimes', 'nullable', 'string'],
+            'characters.*.summary' => ['sometimes', 'nullable', 'string'],
             'characters.*.first_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'characters.*.last_chapter_index' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'characters.*.profile' => [
+                'sometimes',
+                'nullable',
+                'array:age,birth_place,gender,orientation,bio,appearance,setting',
+            ],
+            'characters.*.profile.age' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.birth_place' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.gender' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.orientation' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.bio' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.appearance' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.setting' => ['sometimes', 'nullable', 'array:name,setting_type,description'],
+            'characters.*.profile.setting.name' => ['sometimes', 'required', 'string'],
+            'characters.*.profile.setting.setting_type' => ['sometimes', 'nullable', 'string'],
+            'characters.*.profile.setting.description' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality' => [
+                'sometimes',
+                'nullable',
+                'array:overview,temperament,mannerisms,mbti_energy,mbti_information,mbti_decision,mbti_lifestyle,mbti_notes,enneagram_type,enneagram_wing,enneagram_motivations,enneagram_fears,enneagram_desires,enneagram_tendencies,enneagram_notes,big_five_openness,big_five_conscientiousness,big_five_extraversion,big_five_agreeableness,big_five_neuroticism,big_five_openness_notes,big_five_conscientiousness_notes,big_five_extraversion_notes,big_five_agreeableness_notes,big_five_neuroticism_notes,big_five_notes,tki_competing,tki_collaborating,tki_compromising,tki_avoiding,tki_accommodating,tki_assertiveness,tki_cooperativeness,tki_examples,tki_notes,expected_tendencies,expected_strengths,expected_weaknesses,expected_development,expected_changes,expected_notes',
+            ],
+            'characters.*.personality.overview' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.temperament' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.mannerisms' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.mbti_energy' => ['sometimes', 'nullable', 'string', 'in:E,I'],
+            'characters.*.personality.mbti_information' => ['sometimes', 'nullable', 'string', 'in:S,N'],
+            'characters.*.personality.mbti_decision' => ['sometimes', 'nullable', 'string', 'in:T,F'],
+            'characters.*.personality.mbti_lifestyle' => ['sometimes', 'nullable', 'string', 'in:J,P'],
+            'characters.*.personality.enneagram_type' => ['sometimes', 'nullable', 'integer', 'between:1,9'],
+            'characters.*.personality.enneagram_wing' => ['sometimes', 'nullable', 'integer', 'between:1,9'],
+            'characters.*.personality.big_five_openness' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.big_five_conscientiousness' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.big_five_extraversion' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.big_five_agreeableness' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.big_five_neuroticism' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_competing' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_collaborating' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_compromising' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_avoiding' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_accommodating' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_assertiveness' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.tki_cooperativeness' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+            'characters.*.personality.mbti_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.enneagram_motivations' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.enneagram_fears' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.enneagram_desires' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.enneagram_tendencies' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.enneagram_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_openness_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_conscientiousness_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_extraversion_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_agreeableness_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_neuroticism_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.big_five_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.tki_examples' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.tki_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_tendencies' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_strengths' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_weaknesses' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_development' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_changes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.personality.expected_notes' => ['sometimes', 'nullable', 'string'],
+            'characters.*.relationships' => ['sometimes', 'nullable', 'list'],
+            'characters.*.relationships.*' => ['array:related_character_name,type,description'],
+            'characters.*.relationships.*.related_character_name' => ['required', 'string'],
+            'characters.*.relationships.*.type' => ['required', 'string'],
+            'characters.*.relationships.*.description' => ['sometimes', 'nullable', 'string'],
             'settings' => ['sometimes', 'nullable', 'list'],
             'settings.*' => ['array'],
             'settings.*.name' => ['sometimes', 'nullable', 'string'],
@@ -1142,6 +1316,44 @@ class ImportService
                         return "Malformed project data: {$collection}.{$recordIndex}.{$field}"
                             . ' references a missing chapter.';
                     }
+                }
+            }
+        }
+
+        $characterRecords = $this->projectRecords($data, 'characters');
+        $characterNames = [];
+
+        foreach ($characterRecords as $characterIndex => $character) {
+            $name = $character['name'] ?? null;
+
+            if (\is_string($name) && $name !== '') {
+                $characterNames[$name] = true;
+            }
+
+            $profileSetting = $character['profile']['setting'] ?? null;
+
+            if (\is_array($profileSetting)) {
+                $settingName = $profileSetting['name'] ?? null;
+
+                if (! \is_string($settingName) || trim($settingName) === '') {
+                    return "Malformed project data: characters.{$characterIndex}.profile.setting.name is required.";
+                }
+            }
+        }
+
+        foreach ($characterRecords as $characterIndex => $character) {
+            $relationships = $character['relationships'] ?? null;
+
+            if (! \is_array($relationships)) {
+                continue;
+            }
+
+            foreach ($relationships as $relationshipIndex => $relationship) {
+                $relatedName = $relationship['related_character_name'];
+
+                if (! \array_key_exists($relatedName, $characterNames)) {
+                    return "Malformed project data: characters.{$characterIndex}.relationships."
+                        . "{$relationshipIndex}.related_character_name references a missing character.";
                 }
             }
         }

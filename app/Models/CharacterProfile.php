@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $bio
  * @property string|null $age
  * @property string|null $gender
+ * @property-read Setting|null $setting
  */
 class CharacterProfile extends Model
 {
@@ -27,6 +28,9 @@ class CharacterProfile extends Model
         return $this->belongsTo(Character::class);
     }
 
+    /**
+     * @return BelongsTo<Setting, $this>
+     */
     public function setting(): BelongsTo
     {
         return $this->belongsTo(Setting::class);
