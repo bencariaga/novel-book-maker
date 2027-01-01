@@ -17,6 +17,7 @@ This is the main router for the Laravel knowledge base. Select a domain below to
 - [Roadmaps](roadmaps/index-roadmaps.md) — Learning paths and skill progression
 - [Security](security/index-security.md) — Authorization, authentication, and security boundaries
 - [TALL Stack](tall-stack/index-tall-stack.md) — Tailwind, Alpine.js, Livewire, and Laravel frontend
+- [Styling](styling/index-styling.md) — UI styling audits and design-system references
 - [Laravel Tips](tips/index-tips.md) — Best practices and code quality improvements
 - [Validation](validation/index-validation.md) — Form requests and validation rules
 - [Versions](versions/index-versions.md) — Laravel version upgrades and new features
