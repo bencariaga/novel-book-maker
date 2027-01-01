@@ -6,9 +6,7 @@ namespace Tests\Feature\Worldbuilding;
 
 use App\Features\Novels\Workspace\Actions\TimelineMutationAction;
 use App\Features\Novels\Workspace\Actions\WorldbuildingMutationAction;
-use App\Livewire\Pages\Novels\Workspace;
 use App\Models\Chapter;
-use App\Models\Character;
 use App\Models\Franchise;
 use App\Models\Novel;
 use App\Models\Scene;
@@ -16,12 +14,8 @@ use App\Models\Setting;
 use App\Models\Storyline;
 use App\Models\Timeline;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class CrossFranchiseIsolationTest extends TestCase

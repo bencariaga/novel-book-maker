@@ -4,20 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Authentication;
 
-use App\Livewire\Pages\Characters\Index as CharacterIndex;
-use App\Livewire\Pages\Search\Index as SearchIndex;
-use App\Models\Character;
-use App\Models\Franchise;
-use App\Models\Novel;
-use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Schema;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class LoginAndSessionTest extends TestCase
